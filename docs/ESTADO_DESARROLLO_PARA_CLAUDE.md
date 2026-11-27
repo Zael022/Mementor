@@ -1,6 +1,15 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-11-27. Asistentes de IA con página propia en otra pestaña y color por asistente; antes: `npm run ia:verificar` y Parte A del paquete de comunidad (Pausa paseante); Configuración, logo «MENTOR IA», mapa con fondo nuevo y mascotas interactivas.
+**Última actualización** — 2026-12-02. El recorrido guiado vuelve a abrirse en cada inicio de sesión con una cuenta de prueba (retoma el PR #23); antes, 2026-11-27: asistentes de IA con página propia en otra pestaña y color por asistente.
+
+## Sesión 2026-12-02 · Recorrido guiado en cada entrada de prueba (retoma el PR #23)
+Daisy pidió probar el PR #23 (`fix/recorrido-cada-entrada`, abierto el 2026-11-27 contra `main`) y llevarlo a `main` y a la nube. Se rehízo en la rama `fix/recorrido-demo-cada-entrada` desde `develop`, con el mismo cambio y estos ajustes:
+
+- **Comportamiento**: al entrar con una cuenta de prueba (`abrirSesion`, sea con el acceso rápido o con correo y contraseña) se olvidan los recorridos vistos, así el de cada página vuelve a abrirse solo. Al cerrarlo se recuerda hasta la siguiente entrada; recargar la página no lo reabre, porque la sesión restaurada con `/auth/me` no pasa por `abrirSesion`. Las cuentas reales no cambian.
+- **Sin importación circular**: el PR hacía que `SesionContext.jsx` importara `hooks/useRecorrido.js`, que a su vez importa `SesionContext.jsx`. Ahora `reiniciarRecorridos` y la llave viven en `utils/recorridos.js`.
+- **Pruebas nuevas** (`tests/RecorridoCadaEntrada.test.jsx`, 4): borra solo las llaves de recorridos; la cuenta de prueba lo ve otra vez en cada entrada; recargar no lo reabre; la cuenta real no lo reinicia. Se comprobó que la segunda falla si se quita el cambio.
+- **En navegador** (Chrome, `DEMO_MODE=on`, prueba temporal que no se versiona): entrar como estudiante de prueba abre el recorrido; «Saltar recorrido» lo cierra y al recargar sigue cerrado; al cerrar sesión y volver a entrar aparece otra vez («Paso 1 de 3»).
+- Frontend: lint limpio, Vitest 111/111 y build correcto. ADR 0011 actualizado (viene del PR).
 
 ## Sesión 2026-11-27 · Asistentes de IA: otra pestaña y más color
 Daisy pidió (video) que «Usar» abra otra pestaña en vez de mostrar el formulario abajo, y que la página tenga más color porque casi todo quedaba en dos colores. Rama `feature/asistentes-pestana-color`.
