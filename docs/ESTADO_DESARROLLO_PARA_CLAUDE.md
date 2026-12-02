@@ -62,6 +62,8 @@ Con permiso total de Daisy (dormida), se usaron las opciones recomendadas del pr
 - Frontend: `Asistencia.test.jsx`, 5 pruebas.
 - e2e: `asistencia.spec.js` (escritorio, con revisión axe) cubre el flujo completo pedido.
 
+**Arreglo de paso**: al probar en PostgreSQL se vio que corregir una nota de trabajo en clase no se guardaba en esa base (el `upsert` de Sequelize no usaba el índice único `(item_id, student_id)`). Ahora se busca y se actualiza o crea, igual en MySQL y PostgreSQL.
+
 **Resultados del 2026-12-02**
 - Backend: lint y 290/290.
 - Frontend: lint, 131/131 y build.
