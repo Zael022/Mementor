@@ -10,6 +10,7 @@ import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import LecturasCurso from '../Componentes/LecturasCurso.jsx';
 
 // Formulario corto de una sola línea para crear módulos y temas.
 function FormularioTitulo({ etiqueta, boton, alCrear }) {
@@ -49,6 +50,7 @@ export default function CursoContenidos() {
     <>
       <EncabezadoCurso curso={datos} />
       <MensajeError error={error} />
+      <LecturasCurso cursoId={datos.id} puedeEditar />
 
       <section className="tarjeta">
         <div className="tarjeta-cabecera">

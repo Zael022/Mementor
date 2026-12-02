@@ -262,3 +262,19 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | POST | `/attempts/:id/exits/confirm` | Docente asignado | `{ reason }`. Auditado. |
 | — | Resultado del intento y `/me/attempts` | — | Agregan `penaltyPct`, `finalScorePct`, `finishedByExits` y `exitControl` (las mismas salidas que ve el docente). |
 
+## Biblioteca virtual (2026-12-02, Parte G, ADR 0017)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/library/books` | Personas de la institución | `?q&subject&level&language&format&license&offline&status&sort&page`. Incluye las opciones de los filtros, `canUpload` y `canReview`. |
+| POST | `/library/books` | Administración (publica) y docentes (queda pendiente) | Multipart: `book` (PDF o EPUB, hasta 100 MB), `cover` opcional y los campos `title`, `authors`, `license` (obligatoria), `source` (obligatoria salvo publicación propia), `allowDownload`, etc. |
+| GET / PATCH / DELETE | `/library/books/:id` | Lectura: institución. Edición: administración, o su autor mientras no esté publicado | `GET` incluye la posición de lectura propia. |
+| POST | `/library/books/:id/review` | Administración | `{ decision: publish \| reject \| archive, note? }`; rechazar exige nota. |
+| GET | `/library/books/:id/content`, `/cover` | Institución | Archivo con `no-store`, `nosniff` y CSP `sandbox`. Cuenta una lectura agregada. |
+| POST | `/library/books/:id/download-link` | Institución (si la licencia lo permite; si no, 403 `READ_ONLY`) | Enlace firmado de 5 min. |
+| GET | `/library/files/:token` | La misma persona con sesión | Descarga; 410 si venció y 403 si es de otra persona. |
+| PUT | `/library/books/:id/progress` | Cualquier persona (su propio progreso) | `{ position, percent?, updatedAt? }`; uno más viejo no pisa al guardado. |
+| POST | `/library/reading/beat` | Estudiante | `{ bookId, seconds, beatId }`: tiempo de lectura activa (tope de 60 s, sin repetidos). |
+| GET | `/library/reading/me` | Persona | Minutos de lectura (7 días y total). |
+| GET / PUT / DELETE | `/courses/:courseId/readings[/:bookId]` | Leer: personas del curso. Asignar: docente o administración | Al asignar se avisa a los estudiantes (`reading.assigned`). |
+| — | Dedicación (Parte B) | — | `reading.weekMinutes` y `reading.totalMinutes`, además de las columnas del resumen y del CSV. No suman al tiempo activo. |
+

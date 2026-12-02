@@ -401,3 +401,33 @@ export const attemptDraftSchema = z.object({ answers: respuestasParciales.unwrap
 export const exitJustificationSchema = z.object({ text: text(1000, 3) }).strict();
 export const exitReasonSchema = z.object({ reason: text(500, 5) }).strict();
 export const reopenAttemptSchema = z.object({ reason: text(500, 5), minutes: z.number().int().min(5).max(240) }).strict();
+
+// Biblioteca virtual (Parte G). Los datos del libro llegan como campos de formulario (multipart).
+const LICENCIAS_LIBRO = ['public_domain', 'cc0', 'cc_by', 'cc_by_sa', 'cc_by_nc', 'cc_by_nc_sa', 'cc_by_nd', 'cc_by_nc_nd', 'open_textbook', 'institutional_own', 'institutional_license'];
+const opcionalTexto = (max) => z.string().trim().max(max, `Máximo ${max} caracteres.`).optional().transform((valor) => valor || null);
+const booleanoFormulario = z.union([z.boolean(), z.enum(['true', 'false'])]).transform((valor) => valor === true || valor === 'true');
+const camposLibro = {
+  title: text(200, 2), authors: text(300, 2), subject: opcionalTexto(80), level: opcionalTexto(80),
+  language: z.string().trim().min(2).max(40).default('Español'),
+  year: z.union([z.coerce.number().int().min(1000).max(2100), z.literal('')]).optional().transform((valor) => (valor === '' || valor == null ? null : valor)),
+  description: opcionalTexto(4000),
+  license: z.enum(LICENCIAS_LIBRO, { error: 'Declara una licencia válida: sin licencia el libro no se publica.' }),
+  licenseNotes: opcionalTexto(500), source: opcionalTexto(500),
+  allowDownload: booleanoFormulario.default(true),
+};
+// La fuente es obligatoria salvo para las publicaciones propias de la institución.
+const conFuente = (datos) => datos.license === 'institutional_own' || Boolean(datos.source);
+export const bookSchema = z.object(camposLibro).strict().refine(conFuente, { message: 'Indica la fuente del libro (sitio o editorial).', path: ['source'] });
+export const bookUpdateSchema = z.object(camposLibro).partial().strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');
+export const bookReviewSchema = z.object({ decision: z.enum(['publish', 'reject', 'archive']), note: z.string().trim().max(500).optional() }).strict();
+export const booksQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(), subject: z.string().trim().max(80).optional(), level: z.string().trim().max(80).optional(),
+  language: z.string().trim().max(40).optional(), format: z.enum(['pdf', 'epub']).optional(), license: z.enum(LICENCIAS_LIBRO).optional(),
+  offline: z.enum(['true', 'false']).optional().transform((valor) => valor === 'true'),
+  status: z.enum(['pending', 'published', 'rejected', 'archived']).optional(),
+  sort: z.enum(['recent', 'title', 'popular']).optional(), page: z.coerce.number().int().min(1).max(1000).optional(),
+});
+export const readingProgressSchema = z.object({
+  position: z.string().trim().min(1).max(300), percent: z.number().min(0).max(100).nullable().optional(), updatedAt: z.string().datetime().optional(),
+}).strict();
+export const readingBeatSchema = z.object({ bookId: id, seconds: z.number().int().min(1).max(120), beatId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/) }).strict();

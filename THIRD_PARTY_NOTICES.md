@@ -18,6 +18,10 @@ Se instalan desde npm con sus propias licencias (consulta `node_modules/<paquete
 | `@react-spring/web` | MIT | frontend |
 | `react-dropzone` | MIT | frontend |
 | `leaflet` | BSD-2-Clause | frontend (mapa de sedes, carga diferida) |
+| `pdfjs-dist` | Apache-2.0 | frontend (lector de PDF, carga diferida) |
+| `epubjs` | BSD-2-Clause | frontend (lector de EPUB, carga diferida) |
+| `@xmldom/xmldom` | MIT | frontend (dependencia de epubjs, fijada a la versión corregida) |
+| `vite-plugin-pwa` / Workbox | MIT | frontend (aplicación instalable y sin conexión) |
 | `gsap` | Standard «No Charge» GSAP License (https://gsap.com/standard-license); no es MIT | frontend |
 | `@gsap/react` | Standard «No Charge» GSAP License (https://gsap.com/standard-license); no es MIT | frontend |
 | `@anthropic-ai/sdk` | Apache-2.0 | backend |

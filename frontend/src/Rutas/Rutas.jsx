@@ -58,6 +58,9 @@ const CursoDedicacion = lazy(() => import('../Pages/CursoDedicacion.jsx'));
 const CursoRetroalimentacion = lazy(() => import('../Pages/CursoRetroalimentacion.jsx'));
 const Foros = lazy(() => import('../Pages/Foros.jsx'));
 const ForoTema = lazy(() => import('../Pages/ForoTema.jsx'));
+const Biblioteca = lazy(() => import('../Pages/Biblioteca.jsx'));
+const LectorLibro = lazy(() => import('../Pages/LectorLibro.jsx'));
+const LibrosDescargados = lazy(() => import('../Pages/LibrosDescargados.jsx'));
 const Sedes = lazy(() => import('../Pages/Sedes.jsx'));
 const AlertasSeguridad = lazy(() => import('../Pages/AlertasSeguridad.jsx'));
 const MiActividad = lazy(() => import('../Pages/MiActividad.jsx'));
@@ -105,6 +108,9 @@ export default function Rutas() {
       <Route path="/terminos" element={<Suspense fallback={<Cargando />}><Terminos /></Suspense>} />
       <Route path="/privacidad" element={<Suspense fallback={<Cargando />}><Privacidad /></Suspense>} />
       <Route path="/cuenta-eliminada" element={<Suspense fallback={<Cargando />}><CuentaEliminada /></Suspense>} />
+      {/* Parte G: los libros guardados en este dispositivo se leen sin conexión ni sesión. */}
+      <Route path="/sin-conexion/libros" element={<main className="pagina-sin-conexion"><Suspense fallback={<Cargando />}><LibrosDescargados sinConexion /></Suspense></main>} />
+      <Route path="/sin-conexion/libros/:id/leer" element={<main className="pagina-sin-conexion"><Suspense fallback={<Cargando />}><LectorLibro sinConexion /></Suspense></main>} />
 
       <Route element={<RutaProtegida />}>
         <Route element={<Layout />}>
@@ -127,6 +133,9 @@ export default function Rutas() {
             <Route path="/asistentes" element={<Asistentes />} />
             <Route path="/asistentes/:clave" element={<Asistente />} />
             <Route path="/sedes" element={<Sedes />} />
+            <Route path="/biblioteca" element={<Biblioteca />} />
+            <Route path="/biblioteca/descargados" element={<LibrosDescargados />} />
+            <Route path="/biblioteca/libros/:id/leer" element={<LectorLibro />} />
           </Route>
 
           {/* Vistas de trabajo diario para quien tiene clases. */}

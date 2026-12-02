@@ -37,6 +37,11 @@ export const ICONOS = {
     tono: 'M12.5 15.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0',
     trazo: 'M4.5 6h11M4.5 10.5h7M4.5 15h4.5M12.5 15.5a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M18.6 18.1 21 20.5',
   },
+  // Libro abierto (biblioteca, Parte G).
+  libro: {
+    tono: 'M4 5.5c2.8-.8 5.4-.4 8 1.2v12.6c-2.6-1.6-5.2-2-8-1.2z',
+    trazo: 'M4 5.5c2.8-.8 5.4-.4 8 1.2 2.6-1.6 5.2-2 8-1.2v12.6c-2.8-.8-5.4-.4-8 1.2-2.6-1.6-5.2-2-8-1.2zM12 6.7v12.6',
+  },
   // Globos de conversación (foros) y escudo (alertas de convivencia).
   foro: {
     tono: 'M4 6.5A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5v4a2.5 2.5 0 0 1-2.5 2.5H9l-3.5 3v-3A2.5 2.5 0 0 1 4 10.5z',

@@ -1,6 +1,55 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte H: control de salida de pestaña en exámenes (ADR 0016); antes, las Partes E, C, B, I, F y D.
+**Última actualización** — 2026-12-02. Parte G: biblioteca virtual con lectura sin conexión (ADR 0017); antes, las Partes H, E, C, B, I, F y D.
+
+## Sesión 2026-12-02 (tarde) · Parte G: biblioteca virtual
+Decisiones de Daisy:
+- suben libros la administración y los docentes, con revisión de la administración;
+- formatos PDF y EPUB;
+- hasta 100 MB por libro;
+- el tiempo de lectura en línea se registra solo con actividad (cambiar de página o desplazarse) y se muestra aparte como horas de lectura, sin peso en la dedicación.
+
+Rama `feature/parte-g-biblioteca`. El detalle está en el ADR 0017.
+
+- **Modelo**
+  - Migración `20261202000800-biblioteca-virtual` (up/down/up comprobado).
+  - Tablas `library_books`, `library_course_readings`, `library_reading_progress` y `library_reading_daily`.
+- **Servicios**
+  - `libraryService`:
+    - catálogo con búsqueda y filtros;
+    - subida con licencia y fuente obligatorias y firma PDF o EPUB comprobada;
+    - revisión de la administración;
+    - contenido con `no-store` y CSP `sandbox`;
+    - enlace firmado de 5 min (410 si vence, 403 si es de otra persona);
+    - progreso propio;
+    - lecturas del curso con aviso;
+    - latido de lectura activa.
+  - La dedicación (`activityService`) agrega `reading`, que no suma al tiempo activo ni dispara avisos.
+  - Conservación de 12 meses; la copia de datos y la baja incluyen la biblioteca.
+- **Pantallas**
+  - «Biblioteca» con subir o proponer, revisar, leer, descargar, guardar sin conexión y asignar a un curso.
+  - Lector (pdf.js o epub.js en carga diferida) con teclado, zoom, búsqueda, modo oscuro, tamaño de letra y última posición.
+  - «Mis libros descargados», también en `/sin-conexion/libros` sin sesión, con el espacio usado, almacenamiento persistente y borrar.
+  - Aviso global «Sin conexión».
+  - «Lecturas del curso» en el curso del estudiante y en «Contenidos» del docente.
+  - Columna de lectura en la dedicación.
+- **PWA**
+  - `pwa.config.js`: el service worker guarda solo la estructura de la app; `/api` queda excluida y no hay reglas de caché en tiempo de ejecución.
+  - CSP: `frame-src 'self' blob:`, `worker-src 'self' blob:` y `manifest-src 'self'`.
+  - Verificado con la compilación: la app abre sin red y la API no queda en caché.
+- **Dependencias**
+  - `pdfjs-dist` 6.5 y `epubjs` 0.3.93, con `@xmldom/xmldom` fijado a 0.8.15 mediante `overrides`.
+  - `vite-plugin-pwa`.
+  - `npm audit --omit=dev`: 0 vulnerabilidades.
+- **Pruebas**
+  - Backend `library.test.js` (8).
+  - Frontend `Biblioteca.test.jsx` (6), que incluye la regla de que el service worker no guarde la API.
+  - e2e `biblioteca.spec.js`: publicar, leer, guardar y leer sin red.
+- **Resultados del 2026-12-02**
+  - backend: lint y 326/326;
+  - frontend: lint, 159/159 y build;
+  - Playwright: 61 pasaron y 1 omitida;
+  - JS inicial: 100,2 KiB gzip (el lector va aparte).
 
 ## Sesión 2026-12-02 (noche) · Parte H: control de salida de pestaña
 Decisiones de Daisy:

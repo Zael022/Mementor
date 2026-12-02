@@ -40,7 +40,7 @@ export default function CursoDedicacion() {
           <table className="tabla">
             <caption className="solo-lector">Actividad de los últimos 7 días por estudiante</caption>
             <thead>
-              <tr><th scope="col">Estudiante</th><th scope="col">Minutos (7 días)</th><th scope="col">Días activos</th><th scope="col">Prácticas</th><th scope="col">Lecciones completadas</th><th scope="col">Preguntas al tutor</th><th scope="col">Entregas</th><th scope="col">Avisos</th></tr>
+              <tr><th scope="col">Estudiante</th><th scope="col">Minutos (7 días)</th><th scope="col">Días activos</th><th scope="col">Prácticas</th><th scope="col">Lecciones completadas</th><th scope="col">Preguntas al tutor</th><th scope="col">Entregas</th><th scope="col">Lectura (7 días / total)</th><th scope="col">Avisos</th></tr>
             </thead>
             <tbody>
               {resumen.datos.map((fila) => (
@@ -52,6 +52,7 @@ export default function CursoDedicacion() {
                   <td>{fila.lessonsCompletedWeek}</td>
                   <td>{fila.tutorQuestionsWeek}</td>
                   <td>{fila.onTime} a tiempo · {fila.late} tarde{fila.missing ? ` · ${fila.missing} sin entregar` : ''}</td>
+                  <td>{fila.readingWeekMinutes ?? 0} min / {((fila.readingTotalMinutes ?? 0) / 60).toFixed(1).replace('.', ',')} h</td>
                   <td>{fila.alerts.length ? fila.alerts.map((alerta) => <span key={alerta.code} className="bloque">{alerta.text}</span>) : '—'}</td>
                 </tr>
               ))}
