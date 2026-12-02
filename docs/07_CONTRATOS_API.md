@@ -232,3 +232,16 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | POST | `/institution/safety-alerts/:id/open` | Admin de institución | `{ reason (≥ 10), revealIdentity? }`. Mensaje, 3 antes y 3 después; autor solo si se pide y la categoría no es «otro». Auditado (`safety_alert.opened`). |
 | POST | `/institution/safety-alerts/:id/actions` | Admin de institución | `{ action: hide\|restore\|warn\|suspend\|close, note?, days? }`; cerrar exige nota. Auditado. |
 | PUT | `/institution/safety-protocol` | Admin de institución | `{ protocol }`. |
+
+## Sedes y clases presenciales (2026-12-02, Parte E, ADR 0015)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/campuses` | Personas de la institución | Sedes con edificios (accesibilidad) y aulas. Lista vacía si la institución es solo virtual. |
+| POST / PATCH / DELETE | `/campuses[/:campusId]` | Admin de institución | Latitud de -90 a 90 y longitud de -180 a 180. No se borra si hay clases próximas en sus aulas (409). |
+| POST / PATCH / DELETE | `/campuses/:campusId/buildings`, `/campus-buildings/:buildingId` | Admin de institución | Coordenadas opcionales, pero juntas; `hasRamp`, `hasElevator`, `hasAccessibleRestroom`. |
+| POST / PATCH / DELETE | `/campuses/:campusId/classrooms`, `/classrooms/:classroomId` | Admin de institución | `buildingId` de la misma sede (si no, 422). |
+| GET | `/campuses/:id/photo`, `/campus-buildings/:id/photo` | Personas de la institución | Imagen con `nosniff` y CSP `default-src 'none'`. |
+| POST / DELETE | `/campuses/:id/photo`, `/campus-buildings/:id/photo` | Admin de institución | Multipart `photo`: PNG, JPG o WebP de hasta 3 MB, con la firma comprobada. |
+| POST / PATCH | `/courses/:courseId/sessions`, `/sessions/:sessionId` | Docente | Nuevos `modality` (`virtual`, `in_person` o `hybrid`) y `classroomId`. La presencial exige aula y no guarda enlace; la híbrida exige ambos. Cambiar aula o modalidad avisa (`session.place_changed`). |
+| — | Respuesta de una clase | — | `modality`, `classroomId` y `location` (`label`, `point`, `campus`, `building`, `classroom`). El calendario agrega `modality` y `place`. |
+

@@ -2971,7 +2971,7 @@
     {
      "name": "meeting_url",
      "type": "varchar(500)",
-     "null": false,
+     "null": true,
      "key": "",
      "default": null,
      "extra": "",
@@ -3037,6 +3037,26 @@
      "extra": "",
      "purpose": "Fecha en que se agregó la grabación de la clase.",
      "fk": null
+    },
+    {
+     "name": "modality",
+     "type": "enum('virtual','in_person','hybrid')",
+     "null": false,
+     "key": "",
+     "default": "virtual",
+     "extra": "",
+     "purpose": "Modalidad de la clase: virtual, presencial o híbrida.",
+     "fk": null
+    },
+    {
+     "name": "classroom_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Aula de la clase presencial o híbrida.",
+     "fk": "classrooms.id"
     }
    ]
   },
@@ -3591,6 +3611,387 @@
      "default": "0",
      "extra": "",
      "purpose": "Segundos activos (pestaña visible e interacción en los últimos 2 minutos).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "campuses",
+   "purpose": "Sedes físicas de la institución (Parte E): dirección, coordenadas, horario e indicaciones.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre.",
+     "fk": null
+    },
+    {
+     "name": "address",
+     "type": "varchar(300)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Dirección escrita de la sede.",
+     "fk": null
+    },
+    {
+     "name": "latitude",
+     "type": "decimal(9,6)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Latitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "longitude",
+     "type": "decimal(10,6)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Longitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "opening_hours",
+     "type": "varchar(300)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Horario de atención.",
+     "fk": null
+    },
+    {
+     "name": "phone",
+     "type": "varchar(40)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Teléfono de contacto (opcional).",
+     "fk": null
+    },
+    {
+     "name": "access_notes",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Notas de acceso: entradas, parqueo y transporte público cercano.",
+     "fk": null
+    },
+    {
+     "name": "directions",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Indicaciones escritas paso a paso.",
+     "fk": null
+    },
+    {
+     "name": "photo_stored_name",
+     "type": "varchar(64)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre interno aleatorio de la foto de la entrada.",
+     "fk": null
+    },
+    {
+     "name": "photo_file_name",
+     "type": "varchar(255)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre original de la foto.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "campus_buildings",
+   "purpose": "Edificios de una sede, con accesibilidad (rampa, ascensor, baño accesible) e indicaciones.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "campus_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Sede a la que pertenece.",
+     "fk": "campuses.id"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre.",
+     "fk": null
+    },
+    {
+     "name": "latitude",
+     "type": "decimal(9,6)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Latitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "longitude",
+     "type": "decimal(10,6)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Longitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "directions",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Indicaciones escritas paso a paso.",
+     "fk": null
+    },
+    {
+     "name": "has_ramp",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si tiene rampa.",
+     "fk": null
+    },
+    {
+     "name": "has_elevator",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si tiene ascensor.",
+     "fk": null
+    },
+    {
+     "name": "has_accessible_restroom",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si tiene baño accesible.",
+     "fk": null
+    },
+    {
+     "name": "photo_stored_name",
+     "type": "varchar(64)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre interno aleatorio de la foto de la entrada.",
+     "fk": null
+    },
+    {
+     "name": "photo_file_name",
+     "type": "varchar(255)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre original de la foto.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "classrooms",
+   "purpose": "Aulas de una sede (y opcionalmente de un edificio) donde se dan clases presenciales.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "campus_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Sede a la que pertenece.",
+     "fk": "campuses.id"
+    },
+    {
+     "name": "building_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Edificio del aula (opcional).",
+     "fk": "campus_buildings.id"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre.",
+     "fk": null
+    },
+    {
+     "name": "floor",
+     "type": "varchar(30)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Piso del aula.",
+     "fk": null
+    },
+    {
+     "name": "capacity",
+     "type": "int",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Capacidad del aula (personas).",
+     "fk": null
+    },
+    {
+     "name": "directions",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Indicaciones escritas paso a paso.",
      "fk": null
     },
     {
@@ -10320,6 +10721,20 @@
    "card": "1:N"
   },
   {
+   "table": "campus_buildings",
+   "column": "campus_id",
+   "ref": "campuses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "campuses",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "class_feedback",
    "column": "institution_id",
    "ref": "institutions",
@@ -10358,6 +10773,13 @@
    "table": "class_feedback_authors",
    "column": "student_id",
    "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "class_sessions",
+   "column": "classroom_id",
+   "ref": "classrooms",
    "refcol": "id",
    "card": "1:N"
   },
@@ -10414,6 +10836,20 @@
    "table": "class_work_items",
    "column": "created_by",
    "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "classrooms",
+   "column": "campus_id",
+   "ref": "campuses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "classrooms",
+   "column": "building_id",
+   "ref": "campus_buildings",
    "refcol": "id",
    "card": "1:N"
   },
@@ -11508,7 +11944,10 @@
    "attendance_records",
    "attendance_justifications",
    "learning_activity_daily",
-   "lesson_activity_daily"
+   "lesson_activity_daily",
+   "campuses",
+   "campus_buildings",
+   "classrooms"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -11577,6 +12016,6 @@
    "safety_alerts"
   ]
  },
- "tables": 91,
- "columns": 940
+ "tables": 94,
+ "columns": 978
 }

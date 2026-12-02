@@ -15,7 +15,10 @@ export const ClassSession = sequelize.define('ClassSession', {
   description: { type: DataTypes.TEXT, allowNull: true },
   startsAt: { type: DataTypes.DATE, allowNull: false },
   durationMinutes: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 60 },
-  meetingUrl: { type: DataTypes.STRING(500), allowNull: false },
+  meetingUrl: { type: DataTypes.STRING(500), allowNull: true },
+  // Parte E: virtual, presencial (con aula) o híbrida (enlace y aula).
+  modality: { type: DataTypes.ENUM('virtual', 'in_person', 'hybrid'), allowNull: false, defaultValue: 'virtual' },
+  classroomId: ref(true),
   recordingUrl: { type: DataTypes.STRING(500), allowNull: true },
   recordingPublishedAt: { type: DataTypes.DATE, allowNull: true },
   status: { type: DataTypes.ENUM('scheduled', 'cancelled'), allowNull: false, defaultValue: 'scheduled' },

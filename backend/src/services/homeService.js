@@ -6,6 +6,7 @@ import { forbidden } from '../utils/AppError.js';
 import { clock, dayKey } from '../utils/clock.js';
 import { getStudentRanks } from './progressRankService.js';
 import { sessionDto } from './sessionService.js';
+import { INCLUIR_AULA } from './campusService.js';
 
 // Última actividad de aprendizaje real (no cuenta el inicio de sesión): lecciones, entregas, evaluaciones,
 // quizzes, práctica diaria, Parejas, tutor y clases en vivo.
@@ -58,8 +59,8 @@ export async function getStudentHome(user) {
   const [sessions, assignments, announcements, progress, ranks] = await Promise.all([
     ClassSession.findAll({
       where: { courseId: courseIds, status: 'scheduled', startsAt: { [Op.gte]: since } },
-      attributes: ['id', 'courseId', 'topicId', 'title', 'description', 'startsAt', 'durationMinutes', 'status', 'recordingUrl'],
-      include: [{ model: SessionAttendance, as: 'attendance', attributes: ['studentId'], where: { studentId: user.id }, required: false }],
+      attributes: ['id', 'courseId', 'topicId', 'title', 'description', 'startsAt', 'durationMinutes', 'status', 'recordingUrl', 'modality', 'classroomId'],
+      include: [{ model: SessionAttendance, as: 'attendance', attributes: ['studentId'], where: { studentId: user.id }, required: false }, INCLUIR_AULA],
       order: [['startsAt', 'ASC']],
       limit: 20,
       subQuery: false,

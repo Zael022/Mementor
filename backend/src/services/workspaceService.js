@@ -8,6 +8,7 @@ import { clock, dayKey } from '../utils/clock.js';
 import { getCourseAccess } from './accessService.js';
 import { avatarUrl } from './authService.js';
 import { streakView } from './streakService.js';
+import { INCLUIR_AULA, ubicacionDto } from './campusService.js';
 
 // Cursos visibles para el usuario (los mismos que su barra lateral).
 async function myCourses(user) {
@@ -68,14 +69,15 @@ export async function getCalendar(user, { from, to, courseId }) {
     }),
     ClassSession.findAll({
       where: { courseId: ids, status: 'scheduled', startsAt: { [Op.between]: [start, end] } },
-      attributes: ['id', 'courseId', 'title', 'startsAt', 'durationMinutes'],
+      attributes: ['id', 'courseId', 'title', 'startsAt', 'durationMinutes', 'modality', 'classroomId'],
+      include: [INCLUIR_AULA],
     }),
   ]);
   // Lo que el docente publicó en el rango, en su fecha de publicación (Parte D).
   const published = await publicacionesEnRango(user, courses, start, end);
   const items = [
     ...assignments.map((row) => ({ type: 'assignment', id: row.id, courseId: row.courseId, courseTitle: titleOf.get(row.courseId), title: row.title, at: row.dueAt, draft: row.status === 'draft' })),
-    ...sessions.map((row) => ({ type: 'session', id: row.id, courseId: row.courseId, courseTitle: titleOf.get(row.courseId), title: row.title, at: row.startsAt, durationMinutes: row.durationMinutes })),
+    ...sessions.map((row) => ({ type: 'session', id: row.id, courseId: row.courseId, courseTitle: titleOf.get(row.courseId), title: row.title, at: row.startsAt, durationMinutes: row.durationMinutes, modality: row.modality, place: row.modality !== 'virtual' ? ubicacionDto(row.classroom)?.label ?? null : null })),
     ...published,
   ].sort((a, b) => new Date(a.at) - new Date(b.at));
   if (['institution_admin', 'teacher'].includes(user.role)) {

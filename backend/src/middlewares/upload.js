@@ -73,6 +73,29 @@ export const receiveProof = multer({
   fileFilter: (req, file, done) => done(null, PROOF_TYPES[path.extname(file.originalname).toLowerCase()] === file.mimetype),
 }).single('file');
 
+// Fotos de sedes y edificios (Parte E): imágenes sin SVG, en su propia carpeta.
+const PLACE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+export const PLACE_PHOTO_MAX_MB = 3;
+
+export function placeDir() {
+  const dir = path.join(uploadDir(), 'places');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export function placeContentType(fileName) {
+  return PLACE_TYPES[path.extname(fileName).toLowerCase()] || null;
+}
+
+export const receivePlacePhoto = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, done) => done(null, placeDir()),
+    filename: (req, file, done) => done(null, `${randomBytes(16).toString('hex')}${path.extname(file.originalname).toLowerCase()}`),
+  }),
+  limits: { fileSize: PLACE_PHOTO_MAX_MB * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, done) => done(null, PLACE_TYPES[path.extname(file.originalname).toLowerCase()] === file.mimetype),
+}).single('photo');
+
 // Recibe un solo archivo con límite de tamaño y tipo.
 export const receiveFile = multer({
   storage,

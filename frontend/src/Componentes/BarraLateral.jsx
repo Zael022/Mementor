@@ -16,6 +16,7 @@ const GENERAL = {
     { to: '/admisiones', texto: 'Admisiones', icono: 'personas' },
     { to: '/admin/usuarios', texto: 'Usuarios', icono: 'personas' },
     { to: '/admin/cursos', texto: 'Cursos', icono: 'cursos' },
+    { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
     { to: '/admin/drive', texto: 'Drive', icono: 'drive' },
     { to: '/admin/consumo', texto: 'Consumo IA', icono: 'consumo' },
@@ -40,6 +41,7 @@ const GENERAL = {
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
     { to: '/pendientes', texto: 'Por revisar', icono: 'revisar' },
     { to: '/foros', texto: 'Sala de docentes', icono: 'foro' },
+    { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
   ],
   student: [
@@ -50,6 +52,7 @@ const GENERAL = {
     { to: '/estudiante/progreso', texto: 'Mi progreso', icono: 'progreso' },
     { to: '/estudiante/actividad', texto: 'Mi actividad', icono: 'progreso' },
     { to: '/foros', texto: 'Sala de estudiantes', icono: 'foro' },
+    { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
   ],
 };

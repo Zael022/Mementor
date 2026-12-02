@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (91 tablas, 940 columnas, 204 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (94 tablas, 978 columnas, 209 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -495,13 +495,15 @@ Clases en vivo programadas.
 | `description` | `text` | Sí |  | Descripción. |
 | `starts_at` | `datetime` | No |  | Fecha y hora de inicio. |
 | `duration_minutes` | `int` | No |  | Duración en minutos. |
-| `meeting_url` | `varchar(500)` | No |  | Enlace de la clase en vivo. |
+| `meeting_url` | `varchar(500)` | Sí |  | Enlace de la clase en vivo. |
 | `recording_url` | `varchar(500)` | Sí |  | Enlace de la grabación. |
 | `status` | `enum('scheduled','cancelled')` | No |  | Estado del registro. |
 | `created_by` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `recording_published_at` | `datetime` | Sí |  | Fecha en que se agregó la grabación de la clase. |
+| `modality` | `enum('virtual','in_person','hybrid')` | No |  | Modalidad de la clase: virtual, presencial o híbrida. |
+| `classroom_id` | `bigint unsigned` | Sí | FK → classrooms.id | Aula de la clase presencial o híbrida. |
 
 ### `session_attendance`
 
@@ -589,6 +591,63 @@ Tiempo activo por estudiante, lección y día (Parte B).
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `day` | `date` | No |  | Day. |
 | `active_seconds` | `int` | No |  | Segundos activos (pestaña visible e interacción en los últimos 2 minutos). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `campuses`
+
+Sedes físicas de la institución (Parte E): dirección, coordenadas, horario e indicaciones.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `name` | `varchar(120)` | No |  | Nombre. |
+| `address` | `varchar(300)` | No |  | Dirección escrita de la sede. |
+| `latitude` | `decimal(9,6)` | No |  | Latitud (grados decimales, WGS84). |
+| `longitude` | `decimal(10,6)` | No |  | Longitud (grados decimales, WGS84). |
+| `opening_hours` | `varchar(300)` | Sí |  | Horario de atención. |
+| `phone` | `varchar(40)` | Sí |  | Teléfono de contacto (opcional). |
+| `access_notes` | `text` | Sí |  | Notas de acceso: entradas, parqueo y transporte público cercano. |
+| `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
+| `photo_stored_name` | `varchar(64)` | Sí |  | Nombre interno aleatorio de la foto de la entrada. |
+| `photo_file_name` | `varchar(255)` | Sí |  | Nombre original de la foto. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `campus_buildings`
+
+Edificios de una sede, con accesibilidad (rampa, ascensor, baño accesible) e indicaciones.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `campus_id` | `bigint unsigned` | No | FK → campuses.id | Sede a la que pertenece. |
+| `name` | `varchar(120)` | No |  | Nombre. |
+| `latitude` | `decimal(9,6)` | Sí |  | Latitud (grados decimales, WGS84). |
+| `longitude` | `decimal(10,6)` | Sí |  | Longitud (grados decimales, WGS84). |
+| `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
+| `has_ramp` | `tinyint(1)` | No |  | Si tiene rampa. |
+| `has_elevator` | `tinyint(1)` | No |  | Si tiene ascensor. |
+| `has_accessible_restroom` | `tinyint(1)` | No |  | Si tiene baño accesible. |
+| `photo_stored_name` | `varchar(64)` | Sí |  | Nombre interno aleatorio de la foto de la entrada. |
+| `photo_file_name` | `varchar(255)` | Sí |  | Nombre original de la foto. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `classrooms`
+
+Aulas de una sede (y opcionalmente de un edificio) donde se dan clases presenciales.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `campus_id` | `bigint unsigned` | No | FK → campuses.id | Sede a la que pertenece. |
+| `building_id` | `bigint unsigned` | Sí | FK → campus_buildings.id | Edificio del aula (opcional). |
+| `name` | `varchar(120)` | No |  | Nombre. |
+| `floor` | `varchar(30)` | Sí |  | Piso del aula. |
+| `capacity` | `int` | Sí |  | Capacidad del aula (personas). |
+| `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 

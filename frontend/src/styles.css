@@ -1117,3 +1117,17 @@ img.comprobante { min-height: 0; height: auto; }
 .alerta-seguridad.urgente { border-left: 6px solid var(--error); }
 .contenido-alerta { margin-top: 10px; }
 .acciones-alerta { margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 10px; }
+
+/* Parte E: sedes, mapa de OpenStreetMap y lugar de las clases presenciales. */
+.mapa-lugar { height: 260px; width: 100%; border-radius: 12px; border: 1px solid var(--linea); margin: 10px 0; z-index: 0; }
+.mapa-lugar:focus-visible { outline: 3px solid var(--enlace); outline-offset: 2px; }
+.cargando-mapa { display: flex; align-items: center; justify-content: center; color: var(--tenue); background: var(--suave-neutro); }
+.ubicacion-clase { margin-top: 10px; padding: 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); }
+.ubicacion-clase p { margin: 4px 0; }
+.indicaciones { margin: 6px 0; padding-left: 20px; }
+.como-llegar { margin-top: 8px; }
+.evento-lugar { display: block; color: var(--tenue); font-size: 0.75rem; }
+.foto-lugar img { max-width: min(100%, 420px); border-radius: 10px; border: 1px solid var(--linea); display: block; margin: 8px 0; }
+.coordenadas { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
+.coordenadas legend { font-weight: 600; padding: 0 4px; }
+.sede h3 { margin-top: 18px; }

@@ -1,6 +1,43 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte C: retroalimentación de clases, foros separados y alertas graves (ADR 0014); antes, las Partes B, I, F y D.
+**Última actualización** — 2026-12-02. Parte E: sedes físicas y clases presenciales (ADR 0015); antes, las Partes C, B, I, F y D.
+
+## Sesión 2026-12-02 (noche) · Parte E: sedes y clases presenciales
+Decisiones de Daisy:
+- mapas de OpenStreetMap;
+- «Cómo llegar» con Google Maps y Waze;
+- sedes, edificios y aulas con foto opcional (sin plano interno);
+- sin «estás a X km».
+
+Rama `feature/parte-e-sedes`. El detalle está en el ADR 0015.
+
+- **Modelo**
+  - Migración `20261202000600-sedes-y-clases-presenciales` (up/down/up comprobado).
+  - Tablas `campuses`, `campus_buildings` y `classrooms`.
+  - En `class_sessions`: `modality` y `classroom_id` nuevos, y `meeting_url` opcional.
+- **Servicios**
+  - `campusService`: CRUD solo para la administración, lectura para la institución, fotos con firma comprobada en el área `places`, y no se borra un lugar con clases próximas.
+  - `sessionService`:
+    - reglas de modalidad (la presencial exige aula y no tiene enlace; la híbrida, ambos);
+    - aviso `session.place_changed` al cambiar de aula o de modalidad;
+    - una clase presencial no tiene «Entrar».
+  - El calendario muestra el lugar.
+- **Pantallas**
+  - «Sedes» (`/sedes`) para todos. La administración crea y edita sedes (coordenadas escritas o con un clic en el mapa), edificios con accesibilidad, aulas y fotos.
+  - En «Clases en vivo» el docente elige la modalidad y el aula, y puede «Cambiar aula o modalidad» con aviso.
+  - El estudiante ve el modo y el lugar en la tarjeta. Con «Ver lugar y cómo llegar» aparecen las indicaciones en texto, el mapa y los botones de Google Maps y Waze.
+  - Leaflet se carga aparte (unos 44 KiB gzip), solo al abrir un mapa.
+  - CSP: `img-src` agrega solo `https://tile.openstreetmap.org`.
+- **Gobernanza**: inventario, riesgos R72 y R73, `docs/07`, diccionario de datos y avisos de terceros (Leaflet y OSM).
+- **Pruebas**
+  - Backend `campus.test.js` (5): permisos, aislamiento, coordenadas, fotos, reglas de modalidad, calendario, aviso y borrado protegido.
+  - Frontend `Sedes.test.jsx` (5): enlaces, texto sin mapa, carga diferida y estado vacío.
+  - e2e `sedes.spec.js`.
+- **Resultados del 2026-12-02**
+  - backend: lint y 310/310;
+  - frontend: lint, 150/150 y build;
+  - Playwright: 59 pasaron y 1 omitida;
+  - JS inicial: 98,6 KiB gzip.
 
 ## Sesión 2026-12-02 (noche) · Parte C: retroalimentación, foros y alertas
 Decisiones de Daisy: foros por institución y por curso, nombre visible dentro de la sala, moderadores designados por la dirección y sin IA por ahora. El acceso de la dirección es el «intermedio» recomendado. Rama `feature/parte-c-retro-foros`; el detalle está en el ADR 0014.

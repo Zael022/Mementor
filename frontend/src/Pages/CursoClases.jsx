@@ -11,8 +11,43 @@ import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { aIso, fechaHora } from '../utils/fechas.js';
+import { MODALIDADES } from '../utils/mapas.js';
+import UbicacionClase from '../Componentes/UbicacionClase.jsx';
 
-const VACIO = { title: '', description: '', startsAt: '', durationMinutes: 60, meetingUrl: '' };
+const VACIO = { title: '', description: '', startsAt: '', durationMinutes: 60, meetingUrl: '', modality: 'virtual', classroomId: '' };
+
+// Aulas de todas las sedes como opciones legibles («Aula 204 · Edificio B · Sede Central»).
+function opcionesDeAulas(sedes) {
+  return (sedes ?? []).flatMap((sede) => sede.classrooms.map((aula) => {
+    const edificio = sede.buildings.find((item) => item.id === aula.buildingId);
+    return { valor: String(aula.id), texto: [aula.name, edificio?.name, sede.name].filter(Boolean).join(' · ') };
+  }));
+}
+
+// Cambia el aula o la modalidad de una clase próxima; por defecto avisa a los estudiantes (Partes E y F).
+function CambiarLugar({ sesion, aulas, alGuardar }) {
+  const [modalidad, setModalidad] = useState(sesion.modality);
+  const [aula, setAula] = useState(String(sesion.classroomId ?? ''));
+  const [enlace, setEnlace] = useState('');
+  const [avisar, setAvisar] = useState(true);
+  const { enviando, error, ejecutar } = useEnvio();
+  async function guardar(evento) {
+    evento.preventDefault();
+    const cambios = { modality: modalidad, classroomId: modalidad === 'virtual' ? null : Number(aula), notify: avisar };
+    if (modalidad !== 'in_person' && enlace) cambios.meetingUrl = enlace;
+    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, cambios))) alGuardar();
+  }
+  return (
+    <form className="formulario" onSubmit={guardar}>
+      <Campo etiqueta="Modalidad" tipo="select" valor={modalidad} alCambiar={setModalidad} opciones={Object.entries(MODALIDADES).map(([valor, texto]) => ({ valor, texto }))} />
+      {modalidad !== 'virtual' && <Campo etiqueta="Aula" tipo="select" valor={aula} alCambiar={setAula} required opciones={[{ valor: '', texto: 'Elige un aula' }, ...aulas]} />}
+      {modalidad !== 'in_person' && sesion.modality === 'in_person' && <Campo etiqueta="Enlace de la reunión" tipo="url" valor={enlace} alCambiar={setEnlace} required placeholder="https://" />}
+      <CasillaAviso activo={avisar} alCambiar={setAvisar} />
+      <button type="submit" className="boton secundario" disabled={enviando}>Guardar lugar</button>
+      <MensajeError error={error} />
+    </form>
+  );
+}
 
 // Cambia la fecha y hora de una clase; por defecto avisa a los estudiantes por correo (Parte F).
 function Reprogramar({ sesion, alGuardar }) {
@@ -63,6 +98,10 @@ export default function CursoClases() {
   const { id } = useParams();
   const curso = useDatos(`/courses/${id}`);
   const sesiones = useDatos(`/courses/${id}/sessions`);
+  // Parte E: si la institución tiene sedes, la clase puede ser presencial o híbrida.
+  const sedes = useDatos('/campuses');
+  const aulas = opcionesDeAulas(sedes.datos);
+  const [lugar, setLugar] = useState(null);
   const [formulario, setFormulario] = useState(VACIO);
   const [abierta, setAbierta] = useState(null);
   const [grabaciones, setGrabaciones] = useState({});
@@ -85,7 +124,9 @@ export default function CursoClases() {
       description: formulario.description || undefined,
       startsAt: aIso(formulario.startsAt),
       durationMinutes: Number(formulario.durationMinutes),
-      meetingUrl: formulario.meetingUrl,
+      modality: formulario.modality,
+      meetingUrl: formulario.modality === 'in_person' ? undefined : formulario.meetingUrl,
+      classroomId: formulario.modality === 'virtual' ? undefined : Number(formulario.classroomId),
     }));
     if (respuesta) setFormulario(VACIO);
   }
@@ -100,8 +141,19 @@ export default function CursoClases() {
             <Campo etiqueta="Fecha y hora" tipo="datetime-local" valor={formulario.startsAt} alCambiar={cambiar('startsAt')} required />
             <Campo etiqueta="Duración (min)" tipo="number" min={10} max={480} valor={formulario.durationMinutes} alCambiar={cambiar('durationMinutes')} required />
           </div>
-          <Campo etiqueta="Enlace de la reunión (Meet, Zoom, Teams…)" tipo="url" valor={formulario.meetingUrl} alCambiar={cambiar('meetingUrl')}
-            placeholder="https://" required ayuda="Los estudiantes solo lo reciben al pulsar Entrar, desde 15 minutos antes; ahí se registra su asistencia." />
+          {aulas.length > 0 && (
+            <div className="fila-formulario">
+              <Campo etiqueta="Modalidad" tipo="select" valor={formulario.modality} alCambiar={cambiar('modality')} opciones={Object.entries(MODALIDADES).map(([valor, texto]) => ({ valor, texto }))} />
+              {formulario.modality !== 'virtual' && (
+                <Campo etiqueta="Aula" tipo="select" valor={formulario.classroomId} alCambiar={cambiar('classroomId')} required opciones={[{ valor: '', texto: 'Elige un aula' }, ...aulas]} />
+              )}
+            </div>
+          )}
+          {sedes.datos?.length === 0 && <p className="tenue pequeno">Para clases presenciales, la administración debe registrar primero una sede con sus aulas.</p>}
+          {formulario.modality !== 'in_person' && (
+            <Campo etiqueta="Enlace de la reunión (Meet, Zoom, Teams…)" tipo="url" valor={formulario.meetingUrl} alCambiar={cambiar('meetingUrl')}
+              placeholder="https://" required ayuda="Los estudiantes solo lo reciben al pulsar Entrar, desde 15 minutos antes; ahí se registra su asistencia." />
+          )}
           <Campo etiqueta="Descripción (opcional)" tipo="textarea" filas={2} valor={formulario.description} alCambiar={cambiar('description')} />
           <button type="submit" className="boton" disabled={enviando}>Programar clase</button>
           <MensajeError error={error} />
@@ -120,14 +172,18 @@ export default function CursoClases() {
                 <li>{fechaHora(sesion.startsAt)}</li>
                 <li>{sesion.durationMinutes} min</li>
                 <li>{sesion.attendanceCount} asistencia(s) registrada(s)</li>
+                {sesion.modality !== 'virtual' && <li>{MODALIDADES[sesion.modality]}{sesion.location ? ` · ${sesion.location.label}` : ' · sin aula'}</li>}
               </ul>
               {sesion.description && <p>{sesion.description}</p>}
             </div>
             {(sesion.state === 'upcoming' || sesion.state === 'live') && <CuentaRegresiva fecha={sesion.startsAt} />}
           </div>
           <div className="acciones">
-            {(sesion.state === 'upcoming' || sesion.state === 'live') && (
+            {(sesion.state === 'upcoming' || sesion.state === 'live') && sesion.meetingUrl && (
               <a className={sesion.canJoin ? 'boton' : 'boton secundario'} href={sesion.meetingUrl} target="_blank" rel="noopener noreferrer">Abrir reunión</a>
+            )}
+            {sesion.location && (
+              <button type="button" className="boton secundario" aria-expanded={lugar === sesion.id} onClick={() => setLugar(lugar === sesion.id ? null : sesion.id)}>{lugar === sesion.id ? 'Ocultar lugar' : 'Ver lugar'}</button>
             )}
             <button type="button" className="boton secundario" onClick={() => setAbierta(abierta === sesion.id ? null : sesion.id)}>
               {abierta === sesion.id ? 'Ocultar asistencia' : 'Ver asistencia'}
@@ -137,6 +193,12 @@ export default function CursoClases() {
             )}
             <button type="button" className="boton peligro" onClick={() => accion(() => api.delete(`/sessions/${sesion.id}`))}>Eliminar</button>
           </div>
+          {lugar === sesion.id && <UbicacionClase ubicacion={sesion.location} modalidad={sesion.modality} />}
+          {sesion.state === 'upcoming' && aulas.length > 0 && (
+            <Desplegable etiqueta="Cambiar aula o modalidad">
+              <CambiarLugar sesion={sesion} aulas={aulas} alGuardar={sesiones.recargar} />
+            </Desplegable>
+          )}
           {sesion.state === 'upcoming' && (
             <Desplegable etiqueta="Reprogramar">
               <Reprogramar sesion={sesion} alGuardar={sesiones.recargar} />

@@ -25,6 +25,7 @@ import { LearningActivityDaily, LessonActivityDaily } from './Activity.js';
 import {
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
 } from './Community.js';
+import { Campus, CampusBuilding, Classroom } from './Campus.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame,
@@ -154,6 +155,13 @@ ForumPost.belongsTo(ForumTopic, { foreignKey: 'topicId', as: 'topic' });
 ForumPost.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
 ForumPost.hasMany(ForumReaction, { foreignKey: 'postId', as: 'reactions' });
 ForumModerator.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+// Parte E: sedes, edificios, aulas y la clase presencial.
+Campus.hasMany(CampusBuilding, { foreignKey: 'campusId', as: 'buildings' });
+Campus.hasMany(Classroom, { foreignKey: 'campusId', as: 'classrooms' });
+CampusBuilding.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
+Classroom.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
+Classroom.belongsTo(CampusBuilding, { foreignKey: 'buildingId', as: 'building' });
+ClassSession.belongsTo(Classroom, { foreignKey: 'classroomId', as: 'classroom' });
 
 export {
   PlatformCrmAccount, PlatformCrmContact,
@@ -171,4 +179,5 @@ export {
   NotificationOutbox, NotificationUnsubscribeToken, AttendanceRecord, AttendanceJustification,
   LearningActivityDaily, LessonActivityDaily,
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
+  Campus, CampusBuilding, Classroom,
 };
