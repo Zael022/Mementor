@@ -61,7 +61,7 @@ describe('Control de salida de pestaña', () => {
     act(() => { visible = 'visible'; document.dispatchEvent(new Event('visibilitychange')); });
     const dialogo = await screen.findByRole('alertdialog', { name: 'Advertencia' });
     expect(dialogo.getAttribute('aria-modal')).toBe('true');
-    expect(document.activeElement?.id).toBe('titulo-dialogo-salida');
+    await waitFor(() => expect(document.activeElement?.id).toBe('titulo-dialogo-salida'));
     const llamada = api.post.mock.calls.find(([ruta]) => ruta.endsWith('/exits'));
     expect(llamada[1]).toMatchObject({ kind: 'hidden', answers: [{ questionId: 11, selectedOptionId: 21 }] });
     expect(screen.getByText('Salidas: 1 de 4')).toBeTruthy();
