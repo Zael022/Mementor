@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import { enqueueNotification } from './notificationService.js';
 import {
   Enrollment, QuickQuiz, QuickQuizOption, QuickQuizQuestion, QuizPlay, QuizPlayAnswer, User, sequelize,
 } from '../models/index.js';
@@ -135,7 +136,11 @@ export async function changeStatus(user, quizId, status) {
   }
   if (status === 'archived' && quiz.status !== 'published') throw conflict('INVALID_STATUS', 'Solo se archiva un quiz publicado.');
   await sequelize.transaction(async (transaction) => {
+    const primeraVez = !quiz.publishedAt;
     await quiz.update({ status }, { transaction });
+    if (status === 'published' && primeraVez) {
+      await enqueueNotification({ courseId: quiz.courseId, category: 'publications', event: 'quiz.published', itemType: 'quiz', itemId: quiz.id, title: quiz.title, transaction });
+    }
     await recordAudit({ actor: user, action: `quick_quiz.${status}`, resourceType: 'quick_quiz', resourceId: quiz.id, transaction });
   });
   return quizDto(quiz);

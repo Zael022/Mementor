@@ -14,6 +14,10 @@ export const PREFERENCIAS_BASE = {
   showBigCelebrations: true,
   pausaWalks: true,
   pausaHiddenToday: false,
+  notifyPublications: 'daily',
+  notifyDates: 'immediate',
+  notifyGrades: 'immediate',
+  notifyClasses: 'immediate',
 };
 
 const CLAVE = 'mentor.preferencias';

@@ -5,6 +5,7 @@ import EncabezadoCurso from '../Componentes/EncabezadoCurso.jsx';
 import Desplegable from '../Componentes/Desplegable.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
+import CasillaAviso from '../Componentes/CasillaAviso.jsx';
 import RevisionTarea from '../Componentes/RevisionTarea.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
@@ -12,6 +13,51 @@ import { api } from '../services/api.js';
 import { aIso, fechaHora } from '../utils/fechas.js';
 
 const VACIO = { title: '', instructions: '', dueAt: '', maxPoints: 100, topicId: '' };
+
+// Valor de un campo datetime-local a partir de una fecha ISO (hora local).
+function aLocal(iso) {
+  if (!iso) return '';
+  const fecha = new Date(iso);
+  return new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+// Edita título, fecha e instrucciones. La casilla «Avisar» se marca sola si cambia la fecha o las instrucciones
+// (cambios importantes) y queda desmarcada si solo se corrige el título; el docente puede cambiarla.
+function EditarTarea({ tarea, alGuardar }) {
+  const inicial = { title: tarea.title, dueAt: aLocal(tarea.dueAt), instructions: tarea.instructions };
+  const [datos, setDatos] = useState(inicial);
+  const [avisoElegido, setAvisoElegido] = useState(null);
+  const { enviando, error, ejecutar } = useEnvio();
+  const importante = datos.dueAt !== inicial.dueAt || datos.instructions !== inicial.instructions;
+  const avisar = avisoElegido ?? importante;
+  const cambiar = (campo) => (valor) => setDatos((previo) => ({ ...previo, [campo]: valor }));
+
+  async function guardar(evento) {
+    evento.preventDefault();
+    const cambios = {};
+    if (datos.title !== inicial.title) cambios.title = datos.title;
+    if (datos.dueAt !== inicial.dueAt) cambios.dueAt = aIso(datos.dueAt);
+    if (datos.instructions !== inicial.instructions) cambios.instructions = datos.instructions;
+    if (!Object.keys(cambios).length) return;
+    if (await ejecutar(() => api.patch(`/assignments/${tarea.id}`, { ...cambios, notify: avisar }))) alGuardar();
+  }
+
+  return (
+    <form className="editar-tarea" onSubmit={guardar}>
+      <div className="fila-formulario">
+        <Campo etiqueta="Título" valor={datos.title} alCambiar={cambiar('title')} required minLength={2} maxLength={180} />
+        <Campo etiqueta="Fecha de entrega" tipo="datetime-local" valor={datos.dueAt} alCambiar={cambiar('dueAt')} />
+      </div>
+      <Campo etiqueta="Instrucciones (admite Markdown)" tipo="textarea" filas={4} valor={datos.instructions} alCambiar={cambiar('instructions')} required />
+      {tarea.status === 'published' && (
+        <CasillaAviso activo={avisar} alCambiar={setAvisoElegido}
+          ayuda={importante ? 'Cambiaste la fecha o las instrucciones: se recomienda avisar.' : 'Para correcciones menores (por ejemplo, una falta de ortografía) no hace falta avisar.'} />
+      )}
+      <button type="submit" className="boton secundario" disabled={enviando}>Guardar cambios</button>
+      <MensajeError error={error} />
+    </form>
+  );
+}
 
 // Permite crear tareas, publicarlas y calificar las entregas.
 export default function CursoTareas() {
@@ -99,6 +145,9 @@ export default function CursoTareas() {
               )}
             </div>
           </div>
+          <Desplegable etiqueta="Editar tarea">
+            <EditarTarea tarea={tarea} alGuardar={tareas.recargar} />
+          </Desplegable>
           {abierta === tarea.id && <RevisionTarea tareaId={tarea.id} alCalificar={tareas.recargar} />}
         </article>
       ))}

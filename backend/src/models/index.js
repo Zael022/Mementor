@@ -19,6 +19,7 @@ import { EmailChange } from './EmailChange.js';
 import { ConsentRecord, DataDeletionRequest } from './Governance.js';
 import { AgentRun, AiResponseCache } from './AgentRun.js';
 import { ExchangeRate, IntegrationRun, ReminderDelivery } from './Integration.js';
+import { NotificationOutbox, NotificationUnsubscribeToken } from './Notification.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame,
@@ -143,4 +144,5 @@ export {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame, PasswordReset, EmailChange,
   ConsentRecord, DataDeletionRequest, AgentRun, AiResponseCache, ExchangeRate, IntegrationRun, ReminderDelivery, Role,
+  NotificationOutbox, NotificationUnsubscribeToken,
 };
