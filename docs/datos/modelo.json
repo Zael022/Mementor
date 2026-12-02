@@ -4120,6 +4120,56 @@
      "extra": "",
      "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
      "fk": null
+    },
+    {
+     "name": "exit_mode",
+     "type": "enum('off','log','penalize','penalize_finish')",
+     "null": false,
+     "key": "",
+     "default": "off",
+     "extra": "",
+     "purpose": "Control de salida de pestaña: desactivado, solo registrar, penalizar o penalizar y finalizar.",
+     "fk": null
+    },
+    {
+     "name": "exit_tolerance_seconds",
+     "type": "smallint",
+     "null": false,
+     "key": "",
+     "default": "3",
+     "extra": "",
+     "purpose": "Salidas más cortas no cuentan.",
+     "fk": null
+    },
+    {
+     "name": "exit_scale",
+     "type": "json",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Escala de consecuencias por salida (advertencia, porcentaje o finalizar).",
+     "fk": null
+    },
+    {
+     "name": "exit_fullscreen",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si se pide pantalla completa (salir cuenta).",
+     "fk": null
+    },
+    {
+     "name": "exit_penalty_cap_pct",
+     "type": "smallint",
+     "null": false,
+     "key": "",
+     "default": "50",
+     "extra": "",
+     "purpose": "Tope de la penalización total (% de la nota).",
+     "fk": null
     }
    ]
   },
@@ -4401,6 +4451,96 @@
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
+    },
+    {
+     "name": "penalty_pct",
+     "type": "decimal(5,2)",
+     "null": false,
+     "key": "",
+     "default": "0.00",
+     "extra": "",
+     "purpose": "Penalización por salidas (% de la nota); la nota de las respuestas no cambia.",
+     "fk": null
+    },
+    {
+     "name": "final_score_pct",
+     "type": "decimal(5,2)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nota final: nota de las respuestas menos la penalización.",
+     "fk": null
+    },
+    {
+     "name": "finished_by_exits",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si el intento se finalizó por salidas de pestaña.",
+     "fk": null
+    },
+    {
+     "name": "rules_accepted_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo aceptó el estudiante las reglas de salida.",
+     "fk": null
+    },
+    {
+     "name": "last_beat_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Momento del último latido aceptado (para no contar más que el tiempo real).",
+     "fk": null
+    },
+    {
+     "name": "reopened_until",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Hasta cuándo está reabierto el intento.",
+     "fk": null
+    },
+    {
+     "name": "draft_answers",
+     "type": "json",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Respuestas guardadas mientras se responde.",
+     "fk": null
+    },
+    {
+     "name": "exit_justification",
+     "type": "varchar(1000)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Justificación del estudiante sobre sus salidas.",
+     "fk": null
+    },
+    {
+     "name": "exits_confirmed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo confirmó el docente la revisión.",
+     "fk": null
     }
    ]
   },
@@ -4486,6 +4626,260 @@
      "key": "",
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Evaluación y calificaciones",
+   "table": "attempt_exits",
+   "purpose": "Salidas de pestaña de un intento (Parte H): el navegador informa y el servidor decide si cuenta y su consecuencia.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "attempt_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a assessment_attempts.id (llave foránea).",
+     "fk": "assessment_attempts.id"
+    },
+    {
+     "name": "client_event_id",
+     "type": "varchar(40)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del evento del navegador (evita contarlo dos veces).",
+     "fk": null
+    },
+    {
+     "name": "kind",
+     "type": "enum('hidden','blur','fullscreen','gap','offline')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo de registro.",
+     "fk": null
+    },
+    {
+     "name": "started_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de inicio.",
+     "fk": null
+    },
+    {
+     "name": "duration_seconds",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Duración de la salida en segundos.",
+     "fk": null
+    },
+    {
+     "name": "counted",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si la salida contó.",
+     "fk": null
+    },
+    {
+     "name": "not_counted_reason",
+     "type": "enum('tolerance','exempt','offline')",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Por qué no contó: tolerancia, excepción o sin conexión.",
+     "fk": null
+    },
+    {
+     "name": "consequence",
+     "type": "enum('none','warning','penalty','finish')",
+     "null": false,
+     "key": "",
+     "default": "none",
+     "extra": "",
+     "purpose": "Consecuencia: ninguna, advertencia, penalización o finalizar.",
+     "fk": null
+    },
+    {
+     "name": "penalty_pct",
+     "type": "decimal(5,2)",
+     "null": false,
+     "key": "",
+     "default": "0.00",
+     "extra": "",
+     "purpose": "Penalización por salidas (% de la nota); la nota de las respuestas no cambia.",
+     "fk": null
+    },
+    {
+     "name": "voided_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo se anuló.",
+     "fk": null
+    },
+    {
+     "name": "voided_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la anuló.",
+     "fk": "users.id"
+    },
+    {
+     "name": "void_reason",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo de la anulación.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Evaluación y calificaciones",
+   "table": "assessment_exit_exemptions",
+   "purpose": "Excepciones del control de salidas por estudiante (exento o más tolerancia).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "assessment_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a assessments.id (llave foránea).",
+     "fk": "assessments.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "kind",
+     "type": "enum('exempt','extra_tolerance')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo de registro.",
+     "fk": null
+    },
+    {
+     "name": "tolerance_seconds",
+     "type": "smallint",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tolerancia propia del estudiante.",
+     "fk": null
+    },
+    {
+     "name": "note",
+     "type": "varchar(300)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Note.",
+     "fk": null
+    },
+    {
+     "name": "created_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
     }
@@ -10574,6 +10968,27 @@
    "card": "1:N"
   },
   {
+   "table": "assessment_exit_exemptions",
+   "column": "assessment_id",
+   "ref": "assessments",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "assessment_exit_exemptions",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "assessment_exit_exemptions",
+   "column": "created_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "assessments",
    "column": "course_id",
    "ref": "courses",
@@ -10640,6 +11055,20 @@
    "table": "attempt_answers",
    "column": "selected_option_id",
    "ref": "question_options",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attempt_exits",
+   "column": "attempt_id",
+   "ref": "assessment_attempts",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attempt_exits",
+   "column": "voided_by",
+   "ref": "users",
    "refcol": "id",
    "card": "1:N"
   },
@@ -11955,6 +12384,8 @@
    "question_options",
    "assessment_attempts",
    "attempt_answers",
+   "attempt_exits",
+   "assessment_exit_exemptions",
    "assignments",
    "assignment_submissions",
    "course_grade_policies",
@@ -12016,6 +12447,6 @@
    "safety_alerts"
   ]
  },
- "tables": 94,
- "columns": 978
+ "tables": 96,
+ "columns": 1016
 }

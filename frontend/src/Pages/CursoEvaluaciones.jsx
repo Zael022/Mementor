@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import EncabezadoCurso from '../Componentes/EncabezadoCurso.jsx';
 import Desplegable from '../Componentes/Desplegable.jsx';
+import { Configuracion, Excepciones, RevisionSalidas } from '../Componentes/ControlSalidas.jsx';
+import { useSesion } from '../context/SesionContext.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import EditorEvaluacion from '../Componentes/EditorEvaluacion.jsx';
@@ -11,7 +13,12 @@ import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 
 // Permite crear cuestionarios y administrar sus preguntas.
+// Nombre corto del control de salidas para la tarjeta.
+const MODO_CORTO = { log: 'solo registra salidas', penalize: 'advierte y penaliza salidas', penalize_finish: 'advierte, penaliza y finaliza por salidas' };
+
 export default function CursoEvaluaciones() {
+  const { usuario } = useSesion();
+  const esDocente = usuario.role === 'teacher';
   const { id } = useParams();
   const curso = useDatos(`/courses/${id}`);
   const evaluaciones = useDatos(`/courses/${id}/assessments`);
@@ -69,13 +76,26 @@ export default function CursoEvaluaciones() {
           <div className="tarjeta-cabecera">
             <div>
               <h3>{evaluacion.title} <Insignia estado={evaluacion.status} /></h3>
-              <p className="tenue">Tema: {evaluacion.topicTitle} · {evaluacion.questionCount} pregunta(s) · mínimo {evaluacion.passingScore} % · {evaluacion.maxAttempts} intento(s)</p>
+              <p className="tenue">Tema: {evaluacion.topicTitle} · {evaluacion.questionCount} pregunta(s) · mínimo {evaluacion.passingScore} % · {evaluacion.maxAttempts} intento(s)
+                {evaluacion.exitControl?.mode && evaluacion.exitControl.mode !== 'off' ? ` · ${MODO_CORTO[evaluacion.exitControl.mode]}` : ''}</p>
             </div>
             <button type="button" className="boton secundario" onClick={() => setAbierta(abierta === evaluacion.id ? null : evaluacion.id)}>
               {abierta === evaluacion.id ? 'Ocultar' : 'Ver preguntas'}
             </button>
           </div>
           {abierta === evaluacion.id && <EditorEvaluacion evaluacionId={evaluacion.id} alCambiar={evaluaciones.recargar} />}
+          {/* Parte H: control de salida de pestaña (lo configura y revisa el docente del curso). */}
+          {esDocente && (
+            <Desplegable etiqueta="Control de salida de pestaña">
+              <Configuracion evaluacion={evaluacion} alGuardar={evaluaciones.recargar} />
+              {evaluacion.exitControl?.mode !== 'off' && <Excepciones evaluacion={evaluacion} />}
+            </Desplegable>
+          )}
+          {esDocente && evaluacion.exitControl?.mode !== 'off' && evaluacion.status !== 'draft' && (
+            <Desplegable etiqueta="Revisar salidas de pestaña">
+              <RevisionSalidas evaluacion={evaluacion} />
+            </Desplegable>
+          )}
         </article>
       ))}
     </>

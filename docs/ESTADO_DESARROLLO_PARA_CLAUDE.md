@@ -1,6 +1,46 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte E: sedes físicas y clases presenciales (ADR 0015); antes, las Partes C, B, I, F y D.
+**Última actualización** — 2026-12-02. Parte H: control de salida de pestaña en exámenes (ADR 0016); antes, las Partes E, C, B, I, F y D.
+
+## Sesión 2026-12-02 (noche) · Parte H: control de salida de pestaña
+Decisiones de Daisy:
+- escala media (advertencia, −5 %, −10 % y finaliza a la 4.ª);
+- descuento en % de la nota;
+- tolerancia de 3 s;
+- pantalla completa solo recomendada;
+- tope del 50 %.
+
+Rama `feature/parte-h-salidas`. El detalle está en el ADR 0016 y la excepción, en `docs/10`.
+
+- **Modelo**
+  - Migración `20261202000700-control-de-salidas` (up/down/up comprobado).
+  - En `assessments`, las columnas `exit_*`.
+  - En `assessment_attempts`: `penalty_pct`, `final_score_pct`, `finished_by_exits`, `rules_accepted_at`, `last_beat_at`, `reopened_until`, `draft_answers`, `exit_justification` y `exits_confirmed_at`.
+  - Tablas `attempt_exits` (llave única por evento) y `assessment_exit_exemptions`.
+- **Servicios**
+  - `exitRules.js`: escala, reglas en lenguaje claro y resumen de salidas.
+  - `exitControlService.js`:
+    - configuración (409 con intentos en curso y auditada) y excepciones;
+    - salidas y latidos: tolerancia, la pérdida de conexión no cuenta, un hueco al recargar sí, y el evento repetido no se cuenta dos veces;
+    - borrador de respuestas;
+    - finalización con lo respondido;
+    - revisión del docente: anular, reabrir y confirmar, con motivo y auditado.
+  - `assessmentService.calificarIntento` se comparte con la entrega normal.
+  - La nota final (`notaFinal`) se usa en el libro de calificaciones, la analítica y «Mis intentos».
+  - Avisos: al estudiante (finalizado, penalización anulada) y a los docentes al cerrar (`staff: true`).
+- **Pantallas**
+  - El examen muestra las reglas y la aceptación obligatoria. Durante el intento hay un indicador «Salidas: n de N» y un diálogo accesible al volver; las respuestas se guardan solas y no aparecen avisos ni mascotas.
+  - En «Evaluaciones» el docente tiene «Control de salida de pestaña» (modo, escala, tolerancia, tope, pantalla completa y excepciones) y «Revisar salidas de pestaña».
+  - En el resultado, el estudiante ve sus salidas y puede escribir una justificación.
+- **Pruebas**
+  - Backend `exitControl.test.js` (8).
+  - Frontend `ControlSalidas.test.jsx` (3).
+  - e2e `salidas.spec.js`: advertencia, −5 %, −10 %, finalización y anulación por el docente.
+- **Resultados del 2026-12-02**
+  - backend: lint y 318/318;
+  - frontend: lint, 153/153 y build;
+  - Playwright: 60 pasaron y 1 omitida;
+  - JS inicial: 98,7 KiB gzip.
 
 ## Sesión 2026-12-02 (noche) · Parte E: sedes y clases presenciales
 Decisiones de Daisy:

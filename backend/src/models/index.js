@@ -6,7 +6,7 @@ import { Role, User } from './User.js';
 import { UserSession } from './UserSession.js';
 import { Course, CourseTeacher, Enrollment } from './Course.js';
 import { Module, Topic, TopicPrerequisite, Lesson, LessonProgress } from './Content.js';
-import { Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer } from './Assessment.js';
+import { Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer, AttemptExit, AssessmentExitExemption } from './Assessment.js';
 import { TopicMastery, LearningRecommendation, AiThread, AiMessage, AuditLog } from './Learning.js';
 import {
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
@@ -162,6 +162,10 @@ CampusBuilding.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
 Classroom.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
 Classroom.belongsTo(CampusBuilding, { foreignKey: 'buildingId', as: 'building' });
 ClassSession.belongsTo(Classroom, { foreignKey: 'classroomId', as: 'classroom' });
+// Parte H: salidas de pestaña de cada intento y excepciones por estudiante.
+AssessmentAttempt.hasMany(AttemptExit, { foreignKey: 'attemptId', as: 'exits' });
+AttemptExit.belongsTo(AssessmentAttempt, { foreignKey: 'attemptId', as: 'attempt' });
+AssessmentExitExemption.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
 
 export {
   PlatformCrmAccount, PlatformCrmContact,
@@ -179,5 +183,5 @@ export {
   NotificationOutbox, NotificationUnsubscribeToken, AttendanceRecord, AttendanceJustification,
   LearningActivityDaily, LessonActivityDaily,
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
-  Campus, CampusBuilding, Classroom,
+  Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
 };

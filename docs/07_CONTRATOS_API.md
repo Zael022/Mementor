@@ -245,3 +245,20 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | POST / PATCH | `/courses/:courseId/sessions`, `/sessions/:sessionId` | Docente | Nuevos `modality` (`virtual`, `in_person` o `hybrid`) y `classroomId`. La presencial exige aula y no guarda enlace; la híbrida exige ambos. Cambiar aula o modalidad avisa (`session.place_changed`). |
 | — | Respuesta de una clase | — | `modality`, `classroomId` y `location` (`label`, `point`, `campus`, `building`, `classroom`). El calendario agrega `modality` y `place`. |
 
+## Control de salida de pestaña (2026-12-02, Parte H, ADR 0016)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| PUT | `/assessments/:id/exit-control` | Docente asignado | `{ mode, toleranceSeconds, scale, fullscreen, penaltyCapPct }`. 409 con intentos en curso. Auditado. La evaluación responde `exitControl` con las reglas en lenguaje claro. |
+| GET / PUT / DELETE | `/assessments/:id/exit-exemptions[/:studentId]` | Docente asignado | `{ kind: exempt \| extra_tolerance, toleranceSeconds?, note? }`. |
+| POST | `/assessments/:id/attempts` | Estudiante | Con el control activo exige `{ acceptExitRules: true }` (409 `EXIT_RULES_NOT_ACCEPTED`). |
+| GET | `/attempts/:id/state` | Estudiante (su intento) | Salidas que cuentan, límite, penalización, borrador y reapertura. |
+| POST | `/attempts/:id/exits` | Estudiante (su intento; si no, 404) | `{ eventId, kind: hidden \| blur \| fullscreen \| offline, durationMs, answers? }`. Idempotente por `eventId`. Responde la consecuencia y el mensaje. |
+| POST | `/attempts/:id/beat` | Estudiante | `{ fresh?, offlineMs?, answers? }` cada 15 s. Un hueco al recargar cuenta y uno con la pestaña visible se anota como pérdida de conexión. |
+| PUT | `/attempts/:id/draft` | Estudiante | `{ answers }`: respuestas guardadas mientras se responde. |
+| PUT | `/attempts/:id/exit-justification` | Estudiante | `{ text }`. |
+| GET | `/assessments/:id/exit-report` | Docente asignado | Por intento: salidas, pérdidas de conexión, penalización, nota final, finalización y justificación. |
+| POST | `/attempt-exits/:exitId/void` | Docente asignado | `{ reason }`: anula una penalización y recalcula la nota final. Auditado. |
+| POST | `/attempts/:id/reopen` | Docente asignado | `{ reason, minutes }`: anula la finalización y reabre el intento. Auditado. |
+| POST | `/attempts/:id/exits/confirm` | Docente asignado | `{ reason }`. Auditado. |
+| — | Resultado del intento y `/me/attempts` | — | Agregan `penaltyPct`, `finalScorePct`, `finishedByExits` y `exitControl` (las mismas salidas que ve el docente). |
+

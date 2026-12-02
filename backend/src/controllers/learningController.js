@@ -36,7 +36,7 @@ export async function closeAssessment(req, res) {
 
 // --- Intentos ---
 export async function startAttempt(req, res) {
-  res.status(201).json({ data: await assessmentService.startAttempt(req.user, readId(req.params.assessmentId)) });
+  res.status(201).json({ data: await assessmentService.startAttempt(req.user, readId(req.params.assessmentId), { acceptExitRules: req.body?.acceptExitRules === true }) });
 }
 
 export async function submitAttempt(req, res) {
