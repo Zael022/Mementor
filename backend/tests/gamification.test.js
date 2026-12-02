@@ -314,7 +314,9 @@ test('vistas tipo aula: personas sin correos para el alumno, calendario, pendien
   const hasta = new Date(Date.now() + 7 * DIA).toISOString();
   const calendario = await ctx.student.get(`/me/calendar?from=${desde}&to=${hasta}`);
   assert.equal(calendario.status, 200, JSON.stringify(calendario.body));
-  assert.deepEqual(calendario.body.data.items.map((i) => i.title), ['Tarea vencida', 'Tarea con fecha']);
+  // Entregas y clases; lo publicado en el rango aparece aparte como «published» (Parte D).
+  assert.deepEqual(calendario.body.data.items.filter((i) => i.type !== 'published').map((i) => i.title), ['Tarea vencida', 'Tarea con fecha']);
+  assert.ok(calendario.body.data.items.some((i) => i.type === 'published' && i.kind === 'assignment' && i.title === 'Tarea con fecha'));
   assert.equal((await ctx.student.get(`/me/calendar?from=${desde}&to=${new Date(Date.now() + 90 * DIA).toISOString()}`)).status, 422);
 
   const pendientes = await ctx.student.get('/me/todo');

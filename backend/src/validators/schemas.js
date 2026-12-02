@@ -239,3 +239,24 @@ export const exchangeRateInSchema = z.object({
   sell: z.number().positive().max(10000),
 });
 export const notifiedSchema = z.object({ status: z.enum(['sent', 'failed']) });
+
+// Búsqueda del curso (Parte D). Los parámetros llegan como texto en la URL.
+const idTexto = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+const diaTexto = z.string().refine(isCalendarDate, 'Fecha no válida (AAAA-MM-DD).');
+const TIPOS_BUSQUEDA = ['announcement', 'material', 'lesson', 'assignment', 'session', 'recording', 'assessment', 'quiz', 'document'];
+export const courseSearchSchema = z.object({
+  q: z.string().trim().max(100, 'La búsqueda admite hasta 100 caracteres.').default(''),
+  types: z.string().max(200).optional()
+    .transform((valor) => (valor ? [...new Set(valor.split(',').map((tipo) => tipo.trim()).filter(Boolean))] : []))
+    .refine((lista) => lista.every((tipo) => TIPOS_BUSQUEDA.includes(tipo)), 'Tipo de contenido no válido.'),
+  moduleId: idTexto.optional(),
+  topicId: idTexto.optional(),
+  sessionId: idTexto.optional(),
+  authorId: idTexto.optional(),
+  from: diaTexto.optional(),
+  to: diaTexto.optional(),
+  withFile: z.enum(['1', 'true', '0', 'false']).optional().transform((valor) => valor === '1' || valor === 'true'),
+  order: z.enum(['newest', 'oldest', 'relevance']).default('newest'),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+}).refine((datos) => !datos.from || !datos.to || datos.from <= datos.to, { message: 'La fecha inicial debe ser anterior a la final.', path: ['from'] });

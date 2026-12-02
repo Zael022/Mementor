@@ -57,7 +57,7 @@
 <text text-anchor="start" x="630" y="-741.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
 </g>
 <!-- courses -->
-<g id="node11" class="node">
+<g id="node12" class="node">
 <title>courses</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M817,-879C817,-879 787,-879 787,-879 781,-879 775,-873 775,-867 775,-867 775,-855 775,-855 775,-849 781,-843 787,-843 787,-843 817,-843 817,-843 823,-843 829,-849 829,-855 829,-855 829,-867 829,-867 829,-873 823,-879 817,-879"/>
 <text text-anchor="middle" x="802" y="-858.2" font-family="Figtree" font-size="11.00" fill="#5b6280">courses</text>
@@ -254,7 +254,7 @@
 <polyline fill="none" stroke="#8a91b4" points="525.93,-1060.23 523.09,-1056.11 "/>
 </g>
 <!-- enrollments -->
-<g id="node12" class="node">
+<g id="node13" class="node">
 <title>enrollments</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M629,-659C629,-659 595,-659 595,-659 589,-659 583,-653 583,-647 583,-647 583,-635 583,-635 583,-629 589,-623 595,-623 595,-623 629,-623 629,-623 635,-623 641,-629 641,-635 641,-635 641,-647 641,-647 641,-653 635,-659 629,-659"/>
 <text text-anchor="middle" x="612" y="-638.2" font-family="Figtree" font-size="11.00" fill="#5b6280">enrollments</text>
@@ -520,7 +520,7 @@
 <polyline fill="none" stroke="#8a91b4" points="247.7,-534.24 245.65,-529.68 "/>
 </g>
 <!-- agent_runs -->
-<g id="node13" class="node">
+<g id="node11" class="node">
 <title>agent_runs</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M362.5,-189C362.5,-189 331.5,-189 331.5,-189 325.5,-189 319.5,-183 319.5,-177 319.5,-177 319.5,-165 319.5,-165 319.5,-159 325.5,-153 331.5,-153 331.5,-153 362.5,-153 362.5,-153 368.5,-153 374.5,-159 374.5,-165 374.5,-165 374.5,-177 374.5,-177 374.5,-183 368.5,-189 362.5,-189"/>
 <text text-anchor="middle" x="347" y="-168.2" font-family="Figtree" font-size="11.00" fill="#5b6280">agent_runs</text>

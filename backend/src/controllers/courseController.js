@@ -1,4 +1,5 @@
 import * as courseService from '../services/courseService.js';
+import * as courseSearchService from '../services/courseSearchService.js';
 import * as contentService from '../services/contentService.js';
 import { readId, readPagination } from '../utils/http.js';
 
@@ -102,4 +103,10 @@ export async function deleteLesson(req, res) {
 
 export async function completeLesson(req, res) {
   res.json({ data: await contentService.completeLesson(req.user, readId(req.params.lessonId)) });
+}
+
+// Búsqueda dentro del curso (Parte D).
+export async function search(req, res) {
+  const { items, meta, counts, options } = await courseSearchService.searchCourse(req.user, courseId(req), req.validQuery);
+  res.json({ data: items, meta, counts, options });
 }

@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import { publicacionesEnRango } from './courseSearchService.js';
 import {
   Assignment, AssignmentSubmission, ClassSession, Course, CourseStreak, CourseTeacher, Enrollment, QuickQuiz, User, sequelize, CrmApplication, CrmCycle,
 } from '../models/index.js';
@@ -22,7 +23,7 @@ async function myCourses(user) {
   } else if (user.role !== 'institution_admin') {
     throw forbidden();
   }
-  return Course.findAll({ where, attributes: ['id', 'code', 'title', 'status'], order: [['title', 'ASC']] });
+  return Course.findAll({ where, attributes: ['id', 'code', 'title', 'status', 'createdAt'], order: [['title', 'ASC']] });
 }
 
 // Docentes y compañeros del curso; el estudiante ve nombre, foto y presentación, el docente también los correos.
@@ -70,9 +71,12 @@ export async function getCalendar(user, { from, to, courseId }) {
       attributes: ['id', 'courseId', 'title', 'startsAt', 'durationMinutes'],
     }),
   ]);
+  // Lo que el docente publicó en el rango, en su fecha de publicación (Parte D).
+  const published = await publicacionesEnRango(user, courses, start, end);
   const items = [
     ...assignments.map((row) => ({ type: 'assignment', id: row.id, courseId: row.courseId, courseTitle: titleOf.get(row.courseId), title: row.title, at: row.dueAt, draft: row.status === 'draft' })),
     ...sessions.map((row) => ({ type: 'session', id: row.id, courseId: row.courseId, courseTitle: titleOf.get(row.courseId), title: row.title, at: row.startsAt, durationMinutes: row.durationMinutes })),
+    ...published,
   ].sort((a, b) => new Date(a.at) - new Date(b.at));
   if (['institution_admin', 'teacher'].includes(user.role)) {
     const applications = await CrmApplication.findAll({ where: { institutionId: user.institutionId, status: ['activo', 'lista_de_espera'], ...(user.role === 'teacher' ? { responsibleId: user.id } : {}) }, include: [{ model: CrmCycle, as: 'cycle', attributes: ['name', 'courseId'], ...(courseId ? { where: { courseId } } : {}) }], limit: 5000 });
@@ -82,7 +86,7 @@ export async function getCalendar(user, { from, to, courseId }) {
     }
     items.sort((a, b) => new Date(a.at) - new Date(b.at));
   }
-  return { courses: courses.map((course) => ({ id: course.id, title: course.title })), items };
+  return { courses: courses.map((course) => ({ id: course.id, title: course.title, startedAt: course.createdAt })), items };
 }
 
 // Pendientes del estudiante (asignado, faltante, entregado y racha) o del docente (entregas por revisar).

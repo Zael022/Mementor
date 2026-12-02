@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (76 tablas, 768 columnas, 159 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (76 tablas, 773 columnas, 159 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -368,6 +368,7 @@ Lecciones de un tema (contenido en Markdown).
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `video_url` | `varchar(500)` | Sí |  | Enlace de video. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `lesson_progress`
 
@@ -452,6 +453,7 @@ Clases en vivo programadas.
 | `created_by` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `recording_published_at` | `datetime` | Sí |  | Fecha en que se agregó la grabación de la clase. |
 
 ### `session_attendance`
 
@@ -483,6 +485,7 @@ Evaluaciones con corrección automática.
 | `max_attempts` | `int` | No |  | Intentos máximos permitidos. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `questions`
 
@@ -562,6 +565,7 @@ Tareas del curso.
 | `status` | `enum('draft','published')` | No |  | Estado del registro. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `assignment_submissions`
 
@@ -659,6 +663,7 @@ Quizzes rápidos con tiempo por pregunta.
 | `created_by` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `quick_quiz_questions`
 

@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import * as course from '../controllers/courseController.js';
 import { requireAuth, requireRole } from '../middlewares/auth.js';
-import { validateBody } from '../middlewares/common.js';
+import { limiter, validateBody, validateQuery } from '../middlewares/common.js';
 import {
-  courseSchema, enrollSchema, lessonSchema, moduleSchema, prerequisitesSchema, topicSchema,
+  courseSchema, courseSearchSchema, enrollSchema, lessonSchema, moduleSchema, prerequisitesSchema, topicSchema,
   updateCourseSchema, updateLessonSchema, userRefSchema,
 } from '../validators/schemas.js';
 
@@ -14,6 +14,9 @@ const staff = requireRole('institution_admin', 'teacher');
 router.get('/courses', requireAuth, course.list);
 router.post('/courses', staff, validateBody(courseSchema), course.create);
 router.get('/courses/:courseId', requireAuth, course.detail);
+// Búsqueda dentro del curso: el permiso y lo que se ve (borradores) se deciden en el servicio.
+const searchLimiter = limiter({ name: 'course-search', windowMinutes: 1, max: 60, key: (req) => req.user?.id ?? req.ip });
+router.get('/courses/:courseId/search', requireAuth, searchLimiter, validateQuery(courseSearchSchema), course.search);
 router.patch('/courses/:courseId', staff, validateBody(updateCourseSchema), course.update);
 
 router.post('/courses/:courseId/teachers', requireRole('institution_admin'), validateBody(userRefSchema), course.assignTeacher);

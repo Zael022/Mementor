@@ -49,6 +49,19 @@ export function validateBody(schema) {
   };
 }
 
+// Valida los parámetros de la URL; el resultado queda en req.validQuery (req.query es de solo lectura en Express 5).
+export function validateQuery(schema) {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.query ?? {});
+    if (!result.success) {
+      const details = result.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message }));
+      throw invalid('Revisa los filtros de la búsqueda.', details);
+    }
+    req.validQuery = result.data;
+    next();
+  };
+}
+
 // Limita solicitudes repetidas a rutas sensibles.
 // Con RATE_LIMIT_STORE=mysql el conteo se comparte entre instancias; por defecto vive en memoria.
 // Por defecto cuenta por IP. Con `key` cuenta por cuenta o correo: así cambiar la IP aparente
