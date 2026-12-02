@@ -707,19 +707,20 @@ export default function ShapeGrid({
       wake();
     };
 
-    const resizeObserver = new ResizeObserver(() => {
+    // Navegadores (o entornos de prueba) sin estos observadores: el fondo se dibuja igual, sin ajustarse solo.
+    const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
       resize();
       draw();
       wake();
     });
-    resizeObserver.observe(container);
+    resizeObserver?.observe(container);
 
-    const visibility = new IntersectionObserver(entries => {
+    const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
       state.inViewport = entries.some(entry => entry.isIntersecting);
       state.visible = state.inViewport && document.visibilityState !== 'hidden';
       if (state.visible) wake();
     });
-    visibility.observe(container);
+    visibility?.observe(container);
 
     // Pausa al ocultar la pestaña y retoma al volver.
     const onVisibility = () => {
@@ -766,8 +767,8 @@ export default function ShapeGrid({
     return () => {
       state.alive = false;
       cancelAnimationFrame(state.raf);
-      resizeObserver.disconnect();
-      visibility.disconnect();
+      resizeObserver?.disconnect();
+      visibility?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       motionPreference?.removeEventListener('change', onMotionPreference);
       window.removeEventListener(EVENTO_PREFERENCIAS, onMotionPreference);
