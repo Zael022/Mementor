@@ -13,6 +13,7 @@ import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { recordarAvance } from '../utils/avanceMapa.js';
 import { MENSAJE_LECCION_COMPLETADA } from '../utils/mensajesMascota.js';
+import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
 
 // Página de una lección: video, lectura, materiales, avance y preguntas.
 export default function Leccion() {
@@ -21,6 +22,8 @@ export default function Leccion() {
   const esEstudiante = usuario.role === 'student';
   const baseGestion = useBaseGestion();
   const leccion = useDatos(`/lessons/${id}`);
+  // Tiempo activo en la lección (Parte B): solo estudiantes, con la pestaña visible e interacción reciente.
+  useLatidoActividad(leccion.datos?.courseId, leccion.datos?.id);
   const { enviando, error, ejecutar } = useEnvio();
   const [logro, setLogro] = useState(null);
 

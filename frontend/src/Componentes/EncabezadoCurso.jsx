@@ -51,7 +51,8 @@ export default function EncabezadoCurso({ curso }) {
       </div>
       <BuscadorCurso cursoId={curso.id} rol={usuario.role} />
       <nav className="pestanas" aria-label="Secciones de la clase" ref={pestanas}>
-        {PESTANAS.map(([ruta, texto]) => <NavLink key={ruta} to={`${raiz}/${ruta}`}>{texto}</NavLink>)}
+        {/* «Dedicación» solo para el docente del curso (la administración ve agregados en otra página). */}
+        {[...PESTANAS, ...(usuario.role === 'teacher' ? [['dedicacion', 'Dedicación']] : [])].map(([ruta, texto]) => <NavLink key={ruta} to={`${raiz}/${ruta}`}>{texto}</NavLink>)}
       </nav>
     </header>
   );

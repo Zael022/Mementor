@@ -21,6 +21,7 @@ import { AgentRun, AiResponseCache } from './AgentRun.js';
 import { ExchangeRate, IntegrationRun, ReminderDelivery } from './Integration.js';
 import { NotificationOutbox, NotificationUnsubscribeToken } from './Notification.js';
 import { AttendanceJustification, AttendanceRecord } from './Attendance.js';
+import { LearningActivityDaily, LessonActivityDaily } from './Activity.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame,
@@ -60,6 +61,7 @@ Lesson.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
 Topic.belongsToMany(Topic, { through: TopicPrerequisite, foreignKey: 'topicId', otherKey: 'prerequisiteTopicId', as: 'prerequisites' });
 TopicPrerequisite.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
 Lesson.hasMany(LessonProgress, { foreignKey: 'lessonId', as: 'progress' });
+LessonProgress.belongsTo(Lesson, { foreignKey: 'lessonId', as: 'lesson' });
 
 Course.hasMany(Assessment, { foreignKey: 'courseId', as: 'assessments' });
 Assessment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
@@ -128,6 +130,7 @@ MemoryGame.belongsTo(Module, { foreignKey: 'moduleId', as: 'module' });
 User.hasOne(UserPreference, { foreignKey: 'userId', as: 'preferences' });
 TopicReview.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
 TopicReview.hasMany(TopicReviewLog, { foreignKey: 'reviewId', as: 'logs' });
+TopicReviewLog.belongsTo(TopicReview, { foreignKey: 'reviewId', as: 'review' });
 StudyPlan.hasMany(StudyPlanItem, { foreignKey: 'studyPlanId', as: 'items' });
 StudyPlanItem.belongsTo(StudyPlan, { foreignKey: 'studyPlanId', as: 'plan' });
 StudyPlanItem.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
@@ -154,4 +157,5 @@ export {
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame, PasswordReset, EmailChange,
   ConsentRecord, DataDeletionRequest, AgentRun, AiResponseCache, ExchangeRate, IntegrationRun, ReminderDelivery, Role,
   NotificationOutbox, NotificationUnsubscribeToken, AttendanceRecord, AttendanceJustification,
+  LearningActivityDaily, LessonActivityDaily,
 };

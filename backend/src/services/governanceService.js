@@ -67,6 +67,8 @@ const LEARNING_EXPORT = {
   lessonComments: `SELECT body, created_at AS createdAt FROM lesson_comments WHERE author_id = :id ORDER BY id`,
   tutorConversations: `SELECT t.id AS threadId, t.title AS thread, m.role, m.content, m.created_at AS createdAt
       FROM ai_threads t JOIN ai_messages m ON m.thread_id = t.id WHERE t.user_id = :id ORDER BY m.id`,
+  learningActivity: `SELECT c.title AS course, a.day, a.active_seconds AS activeSeconds FROM learning_activity_daily a JOIN courses c ON c.id = a.course_id WHERE a.student_id = :id ORDER BY a.day`,
+  lessonActivity: `SELECT l.title AS lesson, a.day, a.active_seconds AS activeSeconds FROM lesson_activity_daily a JOIN lessons l ON l.id = a.lesson_id WHERE a.student_id = :id ORDER BY a.day`,
   rollCall: `SELECT c.title AS course, r.class_date AS classDate, r.status, r.late_minutes AS lateMinutes, r.note,
       j.reason AS justification, j.status AS justificationStatus, j.submitted_at AS justificationSentAt, j.reviewed_at AS justificationReviewedAt, j.rejection_reason AS rejectionReason
       FROM attendance_records r JOIN courses c ON c.id = r.course_id LEFT JOIN attendance_justifications j ON j.record_id = r.id
@@ -177,6 +179,9 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     await sequelize.query('DELETE FROM user_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM reminder_deliveries WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM notification_outbox WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    // Indicadores de dedicación (Parte B): se borran con la baja.
+    await sequelize.query('DELETE FROM learning_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    await sequelize.query('DELETE FROM lesson_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM notification_unsubscribe_tokens WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     // Comprobantes de asistencia (pueden traer datos de salud): se borran el archivo y el motivo; el registro de asistencia queda.
     const [comprobantes] = await sequelize.query('SELECT stored_name AS storedName FROM attendance_justifications WHERE student_id = :id AND stored_name IS NOT NULL', { replacements: { id: user.id }, transaction });

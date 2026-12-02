@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (80 tablas, 834 columnas, 172 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (82 tablas, 853 columnas, 178 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -133,6 +133,7 @@ Preferencias de apariencia, accesibilidad y metas de cada persona.
 | `notify_dates` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de cambios de fechas e instrucciones. |
 | `notify_grades` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de calificaciones (sin la nota). |
 | `notify_classes` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de clases en vivo. |
+| `activity_notice_seen_at` | `datetime` | Sí |  | Cuándo vio el estudiante el aviso de indicadores de dedicación. |
 
 ## Gobernanza y bitácoras
 
@@ -554,6 +555,38 @@ Justificaciones de ausencias o tardías con comprobante (dato sensible) y su rev
 | `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Docente que revisó. |
 | `rejection_reason` | `varchar(500)` | Sí |  | Motivo del rechazo (se ve en MENTOR, nunca en correos). |
 | `file_purged_at` | `datetime` | Sí |  | Fecha en que se borró el comprobante por retención o baja. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `learning_activity_daily`
+
+Tiempo activo por estudiante, curso y día (Parte B, agregado; sin eventos crudos).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `day` | `date` | No |  | Day. |
+| `active_seconds` | `int` | No |  | Segundos activos (pestaña visible e interacción en los últimos 2 minutos). |
+| `last_beat_at` | `datetime(3)` | Sí |  | Momento del último latido aceptado (para no contar más que el tiempo real). |
+| `last_beat_id` | `varchar(40)` | Sí |  | Identificador del último latido (descarta repetidos). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `lesson_activity_daily`
+
+Tiempo activo por estudiante, lección y día (Parte B).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `lesson_id` | `bigint unsigned` | No | FK → lessons.id | Referencia a lessons.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `day` | `date` | No |  | Day. |
+| `active_seconds` | `int` | No |  | Segundos activos (pestaña visible e interacción en los últimos 2 minutos). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 

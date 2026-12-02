@@ -13,6 +13,7 @@ import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { gsap, useGSAP } from '../utils/gsap.js';
 import { MENSAJES_PAREJAS } from '../utils/mensajesMascota.js';
+import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
 
 const TIPO = { question: 'pregunta', answer: 'respuesta' };
 const reloj = (segundos) => `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
@@ -76,6 +77,7 @@ function Carta({ carta, vista, seleccionada, efecto, alVoltear, alTeclado }) {
 export default function ParejasModulo() {
   const { id: cursoId, moduleId } = useParams();
   const curso = useDatos(`/courses/${cursoId}`);
+  useLatidoActividad(cursoId);
   const mascotas = useMascotasVisibles();
   const [partida, setPartida] = useState(null);
   const [vistas, setVistas] = useState({});

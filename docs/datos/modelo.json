@@ -836,6 +836,16 @@
      "extra": "",
      "purpose": "Frecuencia de avisos de clases en vivo.",
      "fk": null
+    },
+    {
+     "name": "activity_notice_seen_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo vio el estudiante el aviso de indicadores de dedicación.",
+     "fk": null
     }
    ]
   },
@@ -3367,6 +3377,200 @@
      "default": null,
      "extra": "",
      "purpose": "Fecha en que se borró el comprobante por retención o baja.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "learning_activity_daily",
+   "purpose": "Tiempo activo por estudiante, curso y día (Parte B, agregado; sin eventos crudos).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "day",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Day.",
+     "fk": null
+    },
+    {
+     "name": "active_seconds",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Segundos activos (pestaña visible e interacción en los últimos 2 minutos).",
+     "fk": null
+    },
+    {
+     "name": "last_beat_at",
+     "type": "datetime(3)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Momento del último latido aceptado (para no contar más que el tiempo real).",
+     "fk": null
+    },
+    {
+     "name": "last_beat_id",
+     "type": "varchar(40)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del último latido (descarta repetidos).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "lesson_activity_daily",
+   "purpose": "Tiempo activo por estudiante, lección y día (Parte B).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "lesson_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a lessons.id (llave foránea).",
+     "fk": "lessons.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "day",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Day.",
+     "fk": null
+    },
+    {
+     "name": "active_seconds",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Segundos activos (pestaña visible e interacción en los últimos 2 minutos).",
      "fk": null
     },
     {
@@ -9652,6 +9856,27 @@
    "card": "1:N"
   },
   {
+   "table": "learning_activity_daily",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "learning_activity_daily",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "learning_activity_daily",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "learning_recommendations",
    "column": "student_id",
    "ref": "users",
@@ -9676,6 +9901,27 @@
    "table": "learning_recommendations",
    "column": "next_topic_id",
    "ref": "topics",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_activity_daily",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_activity_daily",
+   "column": "lesson_id",
+   "ref": "lessons",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_activity_daily",
+   "column": "student_id",
+   "ref": "users",
    "refcol": "id",
    "card": "1:N"
   },
@@ -10145,7 +10391,9 @@
    "class_sessions",
    "session_attendance",
    "attendance_records",
-   "attendance_justifications"
+   "attendance_justifications",
+   "learning_activity_daily",
+   "lesson_activity_daily"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -10203,6 +10451,6 @@
    "platform_crm_contacts"
   ]
  },
- "tables": 80,
- "columns": 834
+ "tables": 82,
+ "columns": 853
 }
