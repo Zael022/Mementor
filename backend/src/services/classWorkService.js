@@ -71,9 +71,12 @@ export async function saveGrades(user, itemId, grades, { notify } = {}) {
         continue;
       }
       if (grade.points > item.maxPoints) throw invalid(`La nota no puede pasar de ${item.maxPoints} puntos.`);
-      await ClassWorkGrade.upsert({
-        itemId: item.id, studentId: grade.studentId, points: grade.points, feedback: grade.feedback || null, gradedBy: user.id,
-      }, { transaction });
+      // Buscar y actualizar (o crear) en vez de upsert: en PostgreSQL el upsert de Sequelize no usa el índice único
+      // (item_id, student_id) y la nota corregida no se guardaba.
+      const datos = { points: grade.points, feedback: grade.feedback || null, gradedBy: user.id };
+      const existente = await ClassWorkGrade.findOne({ where: { itemId: item.id, studentId: grade.studentId }, transaction, lock: transaction.LOCK.UPDATE });
+      if (existente) await existente.update(datos, { transaction });
+      else await ClassWorkGrade.create({ itemId: item.id, studentId: grade.studentId, ...datos }, { transaction });
     }
     await recordAudit({ actor: user, action: 'class_work.graded', resourceType: 'class_work_item', resourceId: item.id, metadata: { count: grades.length }, transaction });
     // Cada estudiante con nota nueva o cambiada recibe su propio aviso, sin la nota.
