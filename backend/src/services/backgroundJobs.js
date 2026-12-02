@@ -4,6 +4,7 @@ import { runMaintenance } from './knowledgeService.js';
 import { syncAllLinks } from './driveSyncService.js';
 import { purgeExpiredRateLimits } from './rateLimitStore.js';
 import { runRetention } from './retentionService.js';
+import { processNotificationOutbox } from './notificationService.js';
 
 const LEASE_TTL_MS = 90000;
 
@@ -36,6 +37,8 @@ export function startBackgroundJobs() {
   every(20000, runMaintenance, 'de indexación', 'indexacion');
   every(minutes('UPLOAD_RECONCILE_MINUTES', 60) * 60000, reconcileUploads, 'de archivos', 'archivos');
   every(minutes('DRIVE_SYNC_INTERVAL_MINUTES', 0) * 60000, syncAllLinks, 'de Drive', 'drive');
+  // Avisos por correo (Parte F): cada minuto se agrupa y envía lo que ya está listo.
+  every(minutes('NOTIFY_INTERVAL_MINUTES', 1) * 60000, processNotificationOutbox, 'de avisos por correo', 'avisos');
   every(minutes('RETENTION_INTERVAL_MINUTES', 1440) * 60000, async () => {
     const result = await runRetention();
     await purgeExpiredRateLimits();

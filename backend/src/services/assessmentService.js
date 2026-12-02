@@ -1,6 +1,7 @@
 import {
   Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer, Topic, Enrollment, sequelize,
 } from '../models/index.js';
+import { enqueueNotification } from './notificationService.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
@@ -145,7 +146,11 @@ export async function changeStatus(user, assessmentId, status) {
   await sequelize.transaction(async (transaction) => {
     // El bloqueo espera a que termine cualquier entrega que se esté calificando.
     await Assessment.findByPk(assessment.id, { lock: transaction.LOCK.UPDATE, transaction });
+    const primeraVez = !assessment.publishedAt;
     await assessment.update({ status }, { transaction });
+    if (status === 'published' && primeraVez) {
+      await enqueueNotification({ courseId: assessment.courseId, category: 'publications', event: 'assessment.published', itemType: 'assessment', itemId: assessment.id, title: assessment.title, transaction });
+    }
     await recordAudit({ actor: user, action: `assessment.${status}`, resourceType: 'assessment', resourceId: assessment.id, transaction });
   });
   return assessmentDto(assessment);

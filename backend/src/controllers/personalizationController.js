@@ -1,4 +1,5 @@
 import * as preferenceService from '../services/preferenceService.js';
+import * as notificationService from '../services/notificationService.js';
 import * as reviewService from '../services/reviewService.js';
 import * as studyPlanService from '../services/studyPlanService.js';
 import { readId } from '../utils/http.js';
@@ -37,4 +38,9 @@ export async function updatePlanItem(req, res) {
 export async function archivePlan(req, res) {
   await studyPlanService.archivePlan(req.user, readId(req.params.planId));
   res.status(204).end();
+}
+
+// Baja de una categoría de avisos por correo (Parte F).
+export async function unsubscribe(req, res) {
+  res.json({ data: await notificationService.unsubscribe(req.body.token) });
 }

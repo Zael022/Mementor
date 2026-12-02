@@ -1,6 +1,52 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte D: búsqueda del curso y publicaciones en el calendario; antes, el recorrido guiado en cada entrada de prueba (retoma el PR #23).
+**Última actualización** — 2026-12-02. Parte F: avisos por correo de cambios del docente; antes, Parte D: búsqueda del curso y publicaciones en el calendario.
+
+## Sesión 2026-12-02 · Parte F: avisos por correo de cambios del docente
+Daisy durmiendo, con permiso total: se usaron las opciones recomendadas del prompt. Rama `feature/parte-f-avisos-correo`.
+
+- **Qué avisa** (`services/notificationService.js`):
+  - publicaciones (una sola vez): anuncio, material (si su lección está publicada), lección, tarea, evaluación, quiz y grabación de clase;
+  - cambios de una tarea publicada: fecha de entrega o instrucciones (cambiar solo el título no avisa);
+  - clases: nueva, reprogramada o cancelada;
+  - calificaciones de tareas y de trabajo en clase, solo a quien se calificó y **sin la nota** («Tienes una nueva calificación en «…». Ingresa para verla»). En trabajo en clase solo avisa a quien tiene una nota nueva o cambiada.
+  - Aún no hay sedes y aulas (Parte E) ni libros (Parte G): se sumarán al hacerlas.
+- **Cola** `notification_outbox` (migración `20261202000200-avisos-por-correo`, up/down/up comprobado): se encola dentro de la misma transacción del cambio. Tiene una llave única por evento, versión y persona, así que guardar el mismo cambio dos veces o reintentar no duplica. La tarea periódica `avisos` (cada minuto, `runExclusive`):
+  - agrupa por persona y curso los cambios de los últimos 10 min en un solo correo;
+  - arma un resumen diario a las 18:00 locales;
+  - omite cuentas inactivas, cursos sin publicar y categorías en «nunca»;
+  - reintenta a los 2, 4, 8 y 16 min y luego marca «fallido»;
+  - sin SMTP marca «no configurado» y no falla;
+  - envía como máximo 30 correos por revisión.
+- **Correos**:
+  - texto simple en español;
+  - asunto «[Curso] Nueva tarea: …» o «[Curso] 3 novedades: …», o «Resumen diario de MENTOR IA…»;
+  - enlace directo a la app, enlace a Configuración y una baja con un clic por cada categoría del correo;
+  - el enlace de baja es de un solo uso: se guarda solo su hash y vence a los 60 días.
+- **Preferencias** (Configuración → «Avisos por correo», solo estudiantes):
+  - por defecto, publicaciones en resumen diario; fechas, calificaciones y clases al momento;
+  - `emailReminders` (el recordatorio diario de n8n) no cambia;
+  - la página `/baja-avisos` pide un clic, como «Confirmar correo», porque algunos filtros abren los enlaces solos.
+- **Casilla «Avisar»** (`Componentes/CasillaAviso.jsx`):
+  - nuevo formulario «Editar tarea» con título, fecha e instrucciones; la casilla se marca sola si cambia la fecha o las instrucciones y queda desmarcada si solo se corrige el título;
+  - «Reprogramar» en las clases próximas (marcada);
+  - al calificar entregas y trabajo en clase (marcada).
+  - Para la API, `notify` es `true` por defecto.
+- **Gobernanza**:
+  - los avisos entran en la copia de datos y se borran con la baja de la cuenta;
+  - retención de 90 días para lo ya resuelto;
+  - inventario de datos y riesgos R61 a R64;
+  - variables `NOTIFY_*` en `.env.example`;
+  - contrato en `docs/07`.
+- **No se hizo (opcional del prompt)**: la campana de avisos dentro de MENTOR.
+- **Pruebas**:
+  - backend `notifications.test.js` (9): destinatarios correctos (nunca otro curso ni otra institución), calificación sin nota, casilla desmarcada, sin duplicados, agrupación, preferencias, resumen diario, baja de un solo uso, sin SMTP, clases, reintentos y trabajo en clase;
+  - frontend `AvisosCorreo.test.jsx` (5).
+- **Resultados del 2026-12-02**:
+  - backend: lint y 283/283;
+  - frontend: lint, 126/126 y build;
+  - Playwright: 54 pasaron y 1 omitida;
+  - JS inicial: 97,8 KiB gzip.
 
 ## Sesión 2026-12-02 · Parte D: búsqueda del curso y publicaciones en el calendario
 Daisy dejó trabajar sola (de noche) con permiso total. Decisiones suyas de antes: buscar también dentro del texto de los documentos indexados, con fragmento y respetando permisos; **sin** búsqueda global. Rama `feature/parte-d-busqueda-calendario-v2`.

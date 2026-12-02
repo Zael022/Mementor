@@ -77,7 +77,8 @@ export const tutorMessageSchema = z.object({ question: text(2000, 3), intent: z.
 // --- Aula: clases en vivo, anuncios, materiales, comentarios y tareas ---
 const httpsUrl = z.string().trim().max(500).url('Enlace no válido.').refine((value) => value.startsWith('https://'), 'El enlace debe comenzar con https://');
 const optionalId = id.nullable().optional();
-const noChanges = (data) => Object.keys(data).length > 0;
+// «notify» solo dice si se avisa: por sí solo no es un cambio.
+const hayCambios = (data) => Object.keys(data).some((clave) => clave !== 'notify');
 
 const sessionFields = {
   title: text(180, 2),
@@ -93,7 +94,9 @@ export const updateSessionSchema = z.object({
   durationMinutes: z.number().int().min(10).max(480),
   status: z.enum(['scheduled', 'cancelled']),
   recordingUrl: httpsUrl.nullable(),
-}).partial().refine(noChanges, 'No hay cambios.');
+  // Parte F: «Avisar a los estudiantes de este cambio» (por defecto sí).
+  notify: z.boolean(),
+}).partial().refine(hayCambios, 'No hay cambios.');
 
 export const announcementSchema = z.object({ title: text(180, 2), body: text(5000) });
 export const materialLinkSchema = z.object({ title: text(180, 2), url: httpsUrl, lessonId: optionalId });
@@ -111,9 +114,10 @@ export const updateAssignmentSchema = z.object({
   ...assignmentFields,
   maxPoints: z.number().int().min(1).max(1000),
   status: z.enum(['draft', 'published']),
-}).partial().refine(noChanges, 'No hay cambios.');
+  notify: z.boolean(),
+}).partial().refine(hayCambios, 'No hay cambios.');
 export const submissionSchema = z.object({ body: text(20000), linkUrl: httpsUrl.nullable().optional() });
-export const gradeSchema = z.object({ gradePoints: z.number().int().min(0).max(1000), feedback: z.string().trim().max(5000).optional() });
+export const gradeSchema = z.object({ gradePoints: z.number().int().min(0).max(1000), feedback: z.string().trim().max(5000).optional(), notify: z.boolean().optional() });
 
 // --- Fuentes del tutor, Drive y topes ---
 const limit = z.number().int().min(0).max(1000000).nullable().optional();
@@ -166,6 +170,7 @@ export const classWorkGradesSchema = z.object({
     points: z.number().min(0).max(1000).multipleOf(0.01).nullable(),
     feedback: z.string().trim().max(1000).optional(),
   })).min(1).max(500),
+  notify: z.boolean().optional(),
 });
 // Datos personales propios: un texto vacío borra el dato opcional.
 const optionalText = (max) => z.string().trim().max(max, `Máximo ${max} caracteres.`).optional();
@@ -198,6 +203,10 @@ export const preferencesSchema = z.object({
   showBigCelebrations: z.boolean().optional(),
   pausaWalks: z.boolean().optional(),
   pausaHiddenToday: z.boolean().optional(),
+  notifyPublications: z.enum(['immediate', 'daily', 'never']).optional(),
+  notifyDates: z.enum(['immediate', 'daily', 'never']).optional(),
+  notifyGrades: z.enum(['immediate', 'daily', 'never']).optional(),
+  notifyClasses: z.enum(['immediate', 'daily', 'never']).optional(),
 }).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
 
 export const selfReviewSchema = z.object({ grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]) });
@@ -260,3 +269,6 @@ export const courseSearchSchema = z.object({
   page: z.coerce.number().int().min(1).max(1000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 }).refine((datos) => !datos.from || !datos.to || datos.from <= datos.to, { message: 'La fecha inicial debe ser anterior a la final.', path: ['from'] });
+
+// Baja de una categoría de avisos con el enlace del correo (Parte F).
+export const unsubscribeSchema = z.object({ token: z.string().trim().min(30).max(100) });

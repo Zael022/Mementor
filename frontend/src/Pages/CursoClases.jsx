@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
+import CasillaAviso from '../Componentes/CasillaAviso.jsx';
 import { CuentaRegresiva } from '../Componentes/ClasesEnVivo.jsx';
 import EncabezadoCurso from '../Componentes/EncabezadoCurso.jsx';
 import Desplegable from '../Componentes/Desplegable.jsx';
@@ -12,6 +13,25 @@ import { api } from '../services/api.js';
 import { aIso, fechaHora } from '../utils/fechas.js';
 
 const VACIO = { title: '', description: '', startsAt: '', durationMinutes: 60, meetingUrl: '' };
+
+// Cambia la fecha y hora de una clase; por defecto avisa a los estudiantes por correo (Parte F).
+function Reprogramar({ sesion, alGuardar }) {
+  const [fecha, setFecha] = useState('');
+  const [avisar, setAvisar] = useState(true);
+  const { enviando, error, ejecutar } = useEnvio();
+  async function guardar(evento) {
+    evento.preventDefault();
+    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, { startsAt: aIso(fecha), notify: avisar }))) { setFecha(''); alGuardar(); }
+  }
+  return (
+    <form className="fila-formulario" onSubmit={guardar}>
+      <Campo etiqueta="Nueva fecha y hora" tipo="datetime-local" valor={fecha} alCambiar={setFecha} required />
+      <CasillaAviso activo={avisar} alCambiar={setAvisar} />
+      <button type="submit" className="boton secundario" disabled={enviando || !fecha}>Reprogramar</button>
+      <MensajeError error={error} />
+    </form>
+  );
+}
 
 // Lista de asistencia de una clase.
 function Asistencia({ sesionId }) {
@@ -117,6 +137,11 @@ export default function CursoClases() {
             )}
             <button type="button" className="boton peligro" onClick={() => accion(() => api.delete(`/sessions/${sesion.id}`))}>Eliminar</button>
           </div>
+          {sesion.state === 'upcoming' && (
+            <Desplegable etiqueta="Reprogramar">
+              <Reprogramar sesion={sesion} alGuardar={sesiones.recargar} />
+            </Desplegable>
+          )}
           {sesion.state === 'ended' && (
             <div className="fila-formulario">
               <Campo etiqueta="Enlace de la grabación (opcional)" tipo="url" placeholder="https://"

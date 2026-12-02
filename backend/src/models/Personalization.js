@@ -23,6 +23,11 @@ export const UserPreference = sequelize.define('UserPreference', {
   // Pausa paseante: si puede pasear y el día local en que la persona la escondió «por hoy».
   pausaWalks: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   pausaHiddenOn: { type: DataTypes.DATEONLY, allowNull: true },
+  // Avisos por correo (Parte F): inmediato, resumen diario o nunca, por categoría.
+  notifyPublications: { type: DataTypes.ENUM('immediate', 'daily', 'never'), allowNull: false, defaultValue: 'daily' },
+  notifyDates: { type: DataTypes.ENUM('immediate', 'daily', 'never'), allowNull: false, defaultValue: 'immediate' },
+  notifyGrades: { type: DataTypes.ENUM('immediate', 'daily', 'never'), allowNull: false, defaultValue: 'immediate' },
+  notifyClasses: { type: DataTypes.ENUM('immediate', 'daily', 'never'), allowNull: false, defaultValue: 'immediate' },
 }, { tableName: 'user_preferences', underscored: true });
 
 // Estado de memoria de un tema para un estudiante (repaso espaciado).
