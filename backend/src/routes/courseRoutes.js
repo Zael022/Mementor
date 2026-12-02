@@ -40,5 +40,5 @@ router.get('/topics/:topicId/lessons', requireAuth, course.listLessons);
 router.get('/lessons/:lessonId', requireAuth, course.getLesson);
 router.patch('/lessons/:lessonId', staff, validateBody(updateLessonSchema), course.updateLesson);
 router.delete('/lessons/:lessonId', staff, course.deleteLesson);
-router.post('/lessons/:lessonId/complete', requireRole('student'), course.completeLesson);
+router.post('/lessons/:lessonId/complete', requireRole('student', 'learner'), course.completeLesson);
 export default router;

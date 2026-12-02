@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (102 tablas, 1086 columnas, 226 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (103 tablas, 1120 columnas, 232 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -370,6 +370,7 @@ Cursos de una institución.
 | `created_by` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `audience` | `enum('internal','public')` | No |  | Público del curso: interno (institución) o público (catálogo). |
 
 ### `course_teachers`
 
@@ -394,6 +395,7 @@ Relación N:M entre cursos y estudiantes (matrícula).
 | `status` | `enum('active','withdrawn')` | No |  | Estado del registro. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `source` | `enum('institution','catalog')` | No |  | Origen de la matrícula: la institución o el catálogo público. |
 
 ### `modules`
 
@@ -536,7 +538,7 @@ Clases en vivo programadas.
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `recording_published_at` | `datetime` | Sí |  | Fecha en que se agregó la grabación de la clase. |
-| `modality` | `enum('virtual','in_person','hybrid')` | No |  | Modalidad de la clase: virtual, presencial o híbrida. |
+| `modality` | `enum('virtual','in_person','hybrid')` | No |  | Modalidad: virtual, presencial o híbrida. |
 | `classroom_id` | `bigint unsigned` | Sí | FK → classrooms.id | Aula de la clase presencial o híbrida. |
 
 ### `session_attendance`
@@ -588,9 +590,9 @@ Justificaciones de ausencias o tardías con comprobante (dato sensible) y su rev
 | `mime_type` | `varchar(120)` | Sí |  | Tipo de archivo (MIME). |
 | `size_bytes` | `int` | Sí |  | Tamaño en bytes. |
 | `status` | `enum('pending','accepted','rejected')` | No |  | Estado del registro. |
-| `submitted_at` | `datetime` | No |  | Fecha de entrega. |
+| `submitted_at` | `datetime` | No |  | Fecha de envío a revisión. |
 | `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
-| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Docente que revisó. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Quién la revisó. |
 | `rejection_reason` | `varchar(500)` | Sí |  | Motivo del rechazo (se ve en MENTOR, nunca en correos). |
 | `file_purged_at` | `datetime` | Sí |  | Fecha en que se borró el comprobante por retención o baja. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
@@ -680,7 +682,7 @@ Aulas de una sede (y opcionalmente de un edificio) donde se dan clases presencia
 | `building_id` | `bigint unsigned` | Sí | FK → campus_buildings.id | Edificio del aula (opcional). |
 | `name` | `varchar(120)` | No |  | Nombre. |
 | `floor` | `varchar(30)` | Sí |  | Piso del aula. |
-| `capacity` | `int` | Sí |  | Capacidad del aula (personas). |
+| `capacity` | `int` | Sí |  | Cupo máximo (vacío = sin límite). |
 | `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
@@ -710,8 +712,8 @@ Libros de la biblioteca virtual (Parte G) con su licencia, fuente, revisión y c
 | `source` | `varchar(500)` | Sí |  | Fuente del dato. |
 | `allow_download` | `tinyint(1)` | No |  | Si la licencia permite descargarlo; si no, solo lectura en línea. |
 | `status` | `enum('pending','published','rejected','archived')` | No |  | Estado del registro. |
-| `submitted_by` | `bigint unsigned` | Sí | FK → users.id | Quién lo subió. |
-| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Docente que revisó. |
+| `submitted_by` | `bigint unsigned` | Sí | FK → users.id | Quién la envió a revisión. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Quién la revisó. |
 | `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
 | `review_note` | `varchar(500)` | Sí |  | Nota de la revisión. |
 | `read_count` | `int` | No |  | Lecturas (agregadas, sin saber quién). |
@@ -760,6 +762,45 @@ Segundos de lectura activa por día y curso, sin el libro.
 | `reading_seconds` | `int` | No |  | Segundos de lectura activa. |
 | `last_beat_id` | `varchar(40)` | Sí |  | Identificador del último latido (descarta repetidos). |
 | `last_beat_at` | `datetime` | Sí |  | Momento del último latido aceptado (para no contar más que el tiempo real). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `catalog_listings`
+
+Ficha pública de un curso en el catálogo (Parte J2): la propone el docente, la publica la administración y la plataforma puede ocultarla.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `status` | `enum('draft','pending','published','rejected','hidden')` | No |  | Estado del registro. |
+| `summary` | `varchar(300)` | No |  | Resumen corto. |
+| `description` | `text` | No |  | Descripción. |
+| `objectives` | `text` | No |  | Objetivos de aprendizaje. |
+| `target_audience` | `varchar(300)` | No |  | A quién va dirigido. |
+| `requirements` | `text` | Sí |  | Requisitos previos. |
+| `modality` | `enum('virtual','in_person','hybrid')` | No |  | Modalidad: virtual, presencial o híbrida. |
+| `campus_id` | `bigint unsigned` | Sí | FK → campuses.id | Sede a la que pertenece. |
+| `language` | `varchar(10)` | No |  | Idioma. |
+| `level` | `enum('beginner','intermediate','advanced')` | No |  | Nivel educativo. |
+| `self_paced` | `tinyint(1)` | No |  | Indica si se lleva a ritmo propio, sin fechas. |
+| `start_date` | `date` | Sí |  | Fecha de inicio. |
+| `end_date` | `date` | Sí |  | End date. |
+| `duration_hours` | `int` | Sí |  | Duración estimada en horas. |
+| `capacity` | `int` | Sí |  | Cupo máximo (vacío = sin límite). |
+| `price_amount` | `decimal(12,2)` | No |  | Precio (0 = gratis). |
+| `currency` | `enum('CRC','USD')` | No |  | Moneda (CRC o USD). |
+| `refund_policy` | `text` | Sí |  | Política de reembolso. |
+| `submitted_by` | `bigint unsigned` | Sí | FK → users.id | Quién la envió a revisión. |
+| `submitted_at` | `datetime` | Sí |  | Fecha de envío a revisión. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Quién la revisó. |
+| `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
+| `review_note` | `varchar(500)` | Sí |  | Nota de la revisión. |
+| `hidden_by` | `bigint unsigned` | Sí | FK → users.id | Quién la ocultó en la plataforma. |
+| `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó. |
+| `hidden_reason` | `varchar(500)` | Sí |  | Motivo de la moderación. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -830,7 +871,7 @@ Intentos de evaluación y su puntaje.
 | `score_pct` | `decimal(5,2)` | Sí |  | Porcentaje obtenido. |
 | `earned_points` | `int` | Sí |  | Puntos obtenidos. |
 | `total_points` | `int` | Sí |  | Puntaje total. |
-| `submitted_at` | `datetime` | Sí |  | Fecha de entrega. |
+| `submitted_at` | `datetime` | Sí |  | Fecha de envío a revisión. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `penalty_pct` | `decimal(5,2)` | No |  | Penalización por salidas (% de la nota); la nota de las respuestas no cambia. |
@@ -925,7 +966,7 @@ Entregas de tareas y su calificación.
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `body` | `text` | No |  | Texto del contenido. |
 | `link_url` | `varchar(500)` | Sí |  | Enlace adjunto (HTTPS). |
-| `submitted_at` | `datetime` | No |  | Fecha de entrega. |
+| `submitted_at` | `datetime` | No |  | Fecha de envío a revisión. |
 | `grade_points` | `int` | Sí |  | Puntos asignados por el docente. |
 | `feedback` | `text` | Sí |  | Retroalimentación del docente. |
 | `graded_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id (llave foránea). |
@@ -1689,7 +1730,7 @@ Retroalimentación de una clase o lección con video (Parte C); sin autor: es an
 | `part_text` | `varchar(200)` | Sí |  | Tema o parte de la clase en vivo señalada. |
 | `comment` | `varchar(1000)` | Sí |  | Comentario libre (máximo 1000 caracteres). |
 | `editable_until` | `datetime` | No |  | Hasta cuándo el autor puede editarla o borrarla (48 h). |
-| `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó por moderación o por la dirección. |
+| `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -1715,7 +1756,7 @@ Salas de foro separadas: estudiantes (de la institución o de un curso) y docent
 | `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
 | `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
 | `course_id` | `bigint unsigned` | Sí | FK → courses.id | Referencia a courses.id (llave foránea). |
-| `audience` | `enum('students','teachers')` | No |  | Grupo de la sala: estudiantes o docentes. |
+| `audience` | `enum('students','teachers')` | No |  | Público del curso: interno (institución) o público (catálogo). |
 | `room_key` | `varchar(40)` | No | UQ | Clave única de la sala (institución o curso y grupo). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
@@ -1747,8 +1788,8 @@ Mensajes de un tema, con nombre visible dentro de la sala; ocultos o borrados no
 | `body` | `text` | No |  | Texto del contenido. |
 | `edited_at` | `datetime` | Sí |  | Fecha de la última edición. |
 | `deleted_at` | `datetime` | Sí |  | Fecha en que su autor lo borró. |
-| `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó por moderación o por la dirección. |
-| `hidden_by` | `bigint unsigned` | Sí | FK → users.id | Quién lo ocultó. |
+| `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó. |
+| `hidden_by` | `bigint unsigned` | Sí | FK → users.id | Quién la ocultó en la plataforma. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -1773,7 +1814,7 @@ Estudiantes o docentes que moderan su propia sala, designados por la dirección.
 | `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
 | `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
 | `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
-| `audience` | `enum('students','teachers')` | No |  | Grupo de la sala: estudiantes o docentes. |
+| `audience` | `enum('students','teachers')` | No |  | Público del curso: interno (institución) o público (catálogo). |
 | `designated_by` | `bigint unsigned` | Sí | FK → users.id | Quién designó a la persona moderadora. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
