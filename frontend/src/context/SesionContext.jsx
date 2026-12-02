@@ -4,6 +4,7 @@ import {
   PREFERENCIAS_BASE, aplicarPreferencias, borrarPreferenciasLocales, guardarPreferenciasLocales, leerPreferenciasLocales,
 } from '../services/preferencias.js';
 import { reiniciarRecorridos } from '../utils/recorridos.js';
+import { recordarUsuario, sincronizarProgreso } from '../services/librosSinConexion.js';
 
 const SesionContext = createContext(null);
 
@@ -39,6 +40,9 @@ export function SesionProvider({ children }) {
         setCsrfToken(data.csrfToken);
         setUsuario(data.user);
         setPendientes(data.pendingConsents || []);
+        // Parte G: recuerda quién usa el dispositivo (para sus libros sin conexión) y envía el avance pendiente.
+        recordarUsuario(data.user);
+        sincronizarProgreso(data.user.id).catch(() => {});
         return cargarPreferencias();
       })
       .catch(() => setUsuario(null))
@@ -75,6 +79,7 @@ export function SesionProvider({ children }) {
     if (data.user?.isDemo) reiniciarRecorridos();
     setCsrfToken(data.csrfToken);
     setUsuario(data.user);
+    recordarUsuario(data.user);
     setPendientes(data.pendingConsents || []);
     setVencida(false);
     await cargarPreferencias();

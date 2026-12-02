@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import { opcionesPwa } from './pwa.config.js';
 
 // Los encabezados de seguridad (CSP incluida) se definen una sola vez en vercel.json;
 // «vite preview» los repite para probar la compilación con la misma política que producción.
@@ -11,7 +13,7 @@ encabezadosSeguridad['Content-Security-Policy'] = encabezadosSeguridad['Content-
 
 // Configura el servidor de desarrollo.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), VitePWA(opcionesPwa)],
   server: {
     port: 5173,
     // VITE_API_PROXY permite apuntar a otro backend (por ejemplo, el de las pruebas en navegador).

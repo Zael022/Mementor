@@ -21,6 +21,7 @@ import activityRoutes from './activityRoutes.js';
 import communityRoutes from './communityRoutes.js';
 import campusRoutes from './campusRoutes.js';
 import exitRoutes from './exitRoutes.js';
+import libraryRoutes from './libraryRoutes.js';
 
 // Reúne todas las rutas de la API.
 const router = Router();
@@ -39,6 +40,7 @@ router.use(activityRoutes);
 router.use(communityRoutes);
 router.use(campusRoutes);
 router.use(exitRoutes);
+router.use(libraryRoutes);
 router.use(governanceRoutes);
 router.use(agentRoutes);
 router.use(integrationRoutes);

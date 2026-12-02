@@ -114,8 +114,25 @@ async function stream(path, body, { signal, onEvento }) {
   }
 }
 
+// Descarga un archivo de la API (por ejemplo, un libro de la biblioteca) como bytes y su tipo.
+async function archivo(path) {
+  let response;
+  try {
+    response = await fetch(path.startsWith('/api/') ? path : `/api/v1${path}`, { credentials: 'include' });
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'No se pudo conectar con el servidor.');
+  }
+  if (!response.ok) {
+    let payload = null;
+    try { payload = await response.json(); } catch { /* sin cuerpo JSON */ }
+    throw errorDeRespuesta(response, payload, path);
+  }
+  return { bytes: await response.arrayBuffer(), tipo: response.headers.get('content-type') || 'application/octet-stream' };
+}
+
 export const api = {
   stream,
+  archivo,
   get: (path, options) => request('GET', path, undefined, options),
   post: (path, body = {}, options) => request('POST', path, body, options),
   patch: (path, body = {}) => request('PATCH', path, body),

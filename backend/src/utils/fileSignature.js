@@ -46,6 +46,11 @@ export async function matchesSignature(filePath, extension) {
     const start = await readStart(filePath, 12);
     return start.subarray(0, 4).toString('latin1') === 'RIFF' && start.subarray(8, 12).toString('latin1') === 'WEBP';
   }
+  // EPUB (Parte G): un ZIP cuyo primer archivo es «mimetype» con «application/epub+zip».
+  if (ext === '.epub') {
+    const start = await readStart(filePath, 58);
+    return start.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])) && start.subarray(30, 58).toString('latin1') === 'mimetypeapplication/epub+zip';
+  }
   const expected = SIGNATURES[ext];
   if (!expected) return false;
   const start = await readStart(filePath, 16);
