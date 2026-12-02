@@ -11,4 +11,6 @@ export const Institution = sequelize.define('Institution', {
   aiDailyQuestionLimit: { type: DataTypes.INTEGER, allowNull: true },
   // Días hábiles para justificar una ausencia o tardía (Parte I).
   justificationDays: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 5 },
+  // Protocolo de la institución ante alertas urgentes (Parte C), por ejemplo el del oficial del MEP.
+  safetyProtocol: { type: DataTypes.TEXT, allowNull: true },
 }, { tableName: 'institutions', underscored: true });

@@ -619,6 +619,16 @@
      "extra": "",
      "purpose": "Días hábiles para justificar una ausencia o tardía.",
      "fk": null
+    },
+    {
+     "name": "safety_protocol",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Protocolo de la institución ante alertas urgentes (por ejemplo, el del MEP).",
+     "fk": null
     }
    ]
   },
@@ -835,6 +845,26 @@
      "default": "immediate",
      "extra": "",
      "purpose": "Frecuencia de avisos de clases en vivo.",
+     "fk": null
+    },
+    {
+     "name": "activity_notice_seen_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo vio el estudiante el aviso de indicadores de dedicación.",
+     "fk": null
+    },
+    {
+     "name": "forum_rules_accepted_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo aceptó la persona las reglas de convivencia de los foros.",
      "fk": null
     }
    ]
@@ -2941,7 +2971,7 @@
     {
      "name": "meeting_url",
      "type": "varchar(500)",
-     "null": false,
+     "null": true,
      "key": "",
      "default": null,
      "extra": "",
@@ -3007,6 +3037,26 @@
      "extra": "",
      "purpose": "Fecha en que se agregó la grabación de la clase.",
      "fk": null
+    },
+    {
+     "name": "modality",
+     "type": "enum('virtual','in_person','hybrid')",
+     "null": false,
+     "key": "",
+     "default": "virtual",
+     "extra": "",
+     "purpose": "Modalidad de la clase: virtual, presencial o híbrida.",
+     "fk": null
+    },
+    {
+     "name": "classroom_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Aula de la clase presencial o híbrida.",
+     "fk": "classrooms.id"
     }
    ]
   },
@@ -3392,6 +3442,581 @@
    ]
   },
   {
+   "module": "Cursos y contenido",
+   "table": "learning_activity_daily",
+   "purpose": "Tiempo activo por estudiante, curso y día (Parte B, agregado; sin eventos crudos).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "day",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Day.",
+     "fk": null
+    },
+    {
+     "name": "active_seconds",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Segundos activos (pestaña visible e interacción en los últimos 2 minutos).",
+     "fk": null
+    },
+    {
+     "name": "last_beat_at",
+     "type": "datetime(3)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Momento del último latido aceptado (para no contar más que el tiempo real).",
+     "fk": null
+    },
+    {
+     "name": "last_beat_id",
+     "type": "varchar(40)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del último latido (descarta repetidos).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "lesson_activity_daily",
+   "purpose": "Tiempo activo por estudiante, lección y día (Parte B).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "lesson_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a lessons.id (llave foránea).",
+     "fk": "lessons.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "day",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Day.",
+     "fk": null
+    },
+    {
+     "name": "active_seconds",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Segundos activos (pestaña visible e interacción en los últimos 2 minutos).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "campuses",
+   "purpose": "Sedes físicas de la institución (Parte E): dirección, coordenadas, horario e indicaciones.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre.",
+     "fk": null
+    },
+    {
+     "name": "address",
+     "type": "varchar(300)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Dirección escrita de la sede.",
+     "fk": null
+    },
+    {
+     "name": "latitude",
+     "type": "decimal(9,6)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Latitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "longitude",
+     "type": "decimal(10,6)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Longitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "opening_hours",
+     "type": "varchar(300)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Horario de atención.",
+     "fk": null
+    },
+    {
+     "name": "phone",
+     "type": "varchar(40)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Teléfono de contacto (opcional).",
+     "fk": null
+    },
+    {
+     "name": "access_notes",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Notas de acceso: entradas, parqueo y transporte público cercano.",
+     "fk": null
+    },
+    {
+     "name": "directions",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Indicaciones escritas paso a paso.",
+     "fk": null
+    },
+    {
+     "name": "photo_stored_name",
+     "type": "varchar(64)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre interno aleatorio de la foto de la entrada.",
+     "fk": null
+    },
+    {
+     "name": "photo_file_name",
+     "type": "varchar(255)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre original de la foto.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "campus_buildings",
+   "purpose": "Edificios de una sede, con accesibilidad (rampa, ascensor, baño accesible) e indicaciones.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "campus_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Sede a la que pertenece.",
+     "fk": "campuses.id"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre.",
+     "fk": null
+    },
+    {
+     "name": "latitude",
+     "type": "decimal(9,6)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Latitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "longitude",
+     "type": "decimal(10,6)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Longitud (grados decimales, WGS84).",
+     "fk": null
+    },
+    {
+     "name": "directions",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Indicaciones escritas paso a paso.",
+     "fk": null
+    },
+    {
+     "name": "has_ramp",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si tiene rampa.",
+     "fk": null
+    },
+    {
+     "name": "has_elevator",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si tiene ascensor.",
+     "fk": null
+    },
+    {
+     "name": "has_accessible_restroom",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si tiene baño accesible.",
+     "fk": null
+    },
+    {
+     "name": "photo_stored_name",
+     "type": "varchar(64)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre interno aleatorio de la foto de la entrada.",
+     "fk": null
+    },
+    {
+     "name": "photo_file_name",
+     "type": "varchar(255)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre original de la foto.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "classrooms",
+   "purpose": "Aulas de una sede (y opcionalmente de un edificio) donde se dan clases presenciales.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "campus_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Sede a la que pertenece.",
+     "fk": "campuses.id"
+    },
+    {
+     "name": "building_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Edificio del aula (opcional).",
+     "fk": "campus_buildings.id"
+    },
+    {
+     "name": "name",
+     "type": "varchar(120)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre.",
+     "fk": null
+    },
+    {
+     "name": "floor",
+     "type": "varchar(30)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Piso del aula.",
+     "fk": null
+    },
+    {
+     "name": "capacity",
+     "type": "int",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Capacidad del aula (personas).",
+     "fk": null
+    },
+    {
+     "name": "directions",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Indicaciones escritas paso a paso.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
    "module": "Evaluación y calificaciones",
    "table": "assessments",
    "purpose": "Evaluaciones con corrección automática.",
@@ -3494,6 +4119,56 @@
      "default": null,
      "extra": "",
      "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
+     "fk": null
+    },
+    {
+     "name": "exit_mode",
+     "type": "enum('off','log','penalize','penalize_finish')",
+     "null": false,
+     "key": "",
+     "default": "off",
+     "extra": "",
+     "purpose": "Control de salida de pestaña: desactivado, solo registrar, penalizar o penalizar y finalizar.",
+     "fk": null
+    },
+    {
+     "name": "exit_tolerance_seconds",
+     "type": "smallint",
+     "null": false,
+     "key": "",
+     "default": "3",
+     "extra": "",
+     "purpose": "Salidas más cortas no cuentan.",
+     "fk": null
+    },
+    {
+     "name": "exit_scale",
+     "type": "json",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Escala de consecuencias por salida (advertencia, porcentaje o finalizar).",
+     "fk": null
+    },
+    {
+     "name": "exit_fullscreen",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si se pide pantalla completa (salir cuenta).",
+     "fk": null
+    },
+    {
+     "name": "exit_penalty_cap_pct",
+     "type": "smallint",
+     "null": false,
+     "key": "",
+     "default": "50",
+     "extra": "",
+     "purpose": "Tope de la penalización total (% de la nota).",
      "fk": null
     }
    ]
@@ -3776,6 +4451,96 @@
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
+    },
+    {
+     "name": "penalty_pct",
+     "type": "decimal(5,2)",
+     "null": false,
+     "key": "",
+     "default": "0.00",
+     "extra": "",
+     "purpose": "Penalización por salidas (% de la nota); la nota de las respuestas no cambia.",
+     "fk": null
+    },
+    {
+     "name": "final_score_pct",
+     "type": "decimal(5,2)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nota final: nota de las respuestas menos la penalización.",
+     "fk": null
+    },
+    {
+     "name": "finished_by_exits",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si el intento se finalizó por salidas de pestaña.",
+     "fk": null
+    },
+    {
+     "name": "rules_accepted_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo aceptó el estudiante las reglas de salida.",
+     "fk": null
+    },
+    {
+     "name": "last_beat_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Momento del último latido aceptado (para no contar más que el tiempo real).",
+     "fk": null
+    },
+    {
+     "name": "reopened_until",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Hasta cuándo está reabierto el intento.",
+     "fk": null
+    },
+    {
+     "name": "draft_answers",
+     "type": "json",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Respuestas guardadas mientras se responde.",
+     "fk": null
+    },
+    {
+     "name": "exit_justification",
+     "type": "varchar(1000)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Justificación del estudiante sobre sus salidas.",
+     "fk": null
+    },
+    {
+     "name": "exits_confirmed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo confirmó el docente la revisión.",
+     "fk": null
     }
    ]
   },
@@ -3861,6 +4626,260 @@
      "key": "",
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Evaluación y calificaciones",
+   "table": "attempt_exits",
+   "purpose": "Salidas de pestaña de un intento (Parte H): el navegador informa y el servidor decide si cuenta y su consecuencia.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "attempt_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a assessment_attempts.id (llave foránea).",
+     "fk": "assessment_attempts.id"
+    },
+    {
+     "name": "client_event_id",
+     "type": "varchar(40)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del evento del navegador (evita contarlo dos veces).",
+     "fk": null
+    },
+    {
+     "name": "kind",
+     "type": "enum('hidden','blur','fullscreen','gap','offline')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo de registro.",
+     "fk": null
+    },
+    {
+     "name": "started_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de inicio.",
+     "fk": null
+    },
+    {
+     "name": "duration_seconds",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Duración de la salida en segundos.",
+     "fk": null
+    },
+    {
+     "name": "counted",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si la salida contó.",
+     "fk": null
+    },
+    {
+     "name": "not_counted_reason",
+     "type": "enum('tolerance','exempt','offline')",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Por qué no contó: tolerancia, excepción o sin conexión.",
+     "fk": null
+    },
+    {
+     "name": "consequence",
+     "type": "enum('none','warning','penalty','finish')",
+     "null": false,
+     "key": "",
+     "default": "none",
+     "extra": "",
+     "purpose": "Consecuencia: ninguna, advertencia, penalización o finalizar.",
+     "fk": null
+    },
+    {
+     "name": "penalty_pct",
+     "type": "decimal(5,2)",
+     "null": false,
+     "key": "",
+     "default": "0.00",
+     "extra": "",
+     "purpose": "Penalización por salidas (% de la nota); la nota de las respuestas no cambia.",
+     "fk": null
+    },
+    {
+     "name": "voided_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo se anuló.",
+     "fk": null
+    },
+    {
+     "name": "voided_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la anuló.",
+     "fk": "users.id"
+    },
+    {
+     "name": "void_reason",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo de la anulación.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Evaluación y calificaciones",
+   "table": "assessment_exit_exemptions",
+   "purpose": "Excepciones del control de salidas por estudiante (exento o más tolerancia).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "assessment_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a assessments.id (llave foránea).",
+     "fk": "assessments.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "kind",
+     "type": "enum('exempt','extra_tolerance')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo de registro.",
+     "fk": null
+    },
+    {
+     "name": "tolerance_seconds",
+     "type": "smallint",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tolerancia propia del estudiante.",
+     "fk": null
+    },
+    {
+     "name": "note",
+     "type": "varchar(300)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Note.",
+     "fk": null
+    },
+    {
+     "name": "created_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
     }
@@ -8006,7 +9025,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Closed (fecha).",
+     "purpose": "Cuándo se cerró.",
      "fk": null
     }
    ]
@@ -8899,6 +9918,919 @@
      "fk": null
     }
    ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "class_feedback",
+   "purpose": "Retroalimentación de una clase o lección con video (Parte C); sin autor: es anónima ante el docente.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "session_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a class_sessions.id (llave foránea).",
+     "fk": "class_sessions.id"
+    },
+    {
+     "name": "lesson_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a lessons.id (llave foránea).",
+     "fk": "lessons.id"
+    },
+    {
+     "name": "rating",
+     "type": "tinyint",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Valoración opcional de 1 a 5.",
+     "fk": null
+    },
+    {
+     "name": "categories",
+     "type": "json",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Categorías marcadas (no entendí, ritmo, audio o video, ejemplos, me gustó, otro).",
+     "fk": null
+    },
+    {
+     "name": "video_second",
+     "type": "int",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Segundo exacto del video señalado (solo contenido grabado).",
+     "fk": null
+    },
+    {
+     "name": "part_text",
+     "type": "varchar(200)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tema o parte de la clase en vivo señalada.",
+     "fk": null
+    },
+    {
+     "name": "comment",
+     "type": "varchar(1000)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Comentario libre (máximo 1000 caracteres).",
+     "fk": null
+    },
+    {
+     "name": "editable_until",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Hasta cuándo el autor puede editarla o borrarla (48 h).",
+     "fk": null
+    },
+    {
+     "name": "hidden_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se ocultó por moderación o por la dirección.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "class_feedback_authors",
+   "purpose": "Vínculo protegido entre una retroalimentación y su autor (editar 48 h y apertura auditada de alertas); se borra a los 90 días.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "feedback_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a class_feedback.id (llave foránea).",
+     "fk": "class_feedback.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "target_key",
+     "type": "varchar(24)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Clase de la retroalimentación: s:<id de la clase> o l:<id de la lección> (una por estudiante).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "forum_rooms",
+   "purpose": "Salas de foro separadas: estudiantes (de la institución o de un curso) y docentes (de la institución).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "audience",
+     "type": "enum('students','teachers')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Grupo de la sala: estudiantes o docentes.",
+     "fk": null
+    },
+    {
+     "name": "room_key",
+     "type": "varchar(40)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Clave única de la sala (institución o curso y grupo).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "forum_topics",
+   "purpose": "Temas de una sala de foro.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "room_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a forum_rooms.id (llave foránea).",
+     "fk": "forum_rooms.id"
+    },
+    {
+     "name": "author_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "title",
+     "type": "varchar(160)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Título visible.",
+     "fk": null
+    },
+    {
+     "name": "last_post_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha del último mensaje del tema.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "forum_posts",
+   "purpose": "Mensajes de un tema, con nombre visible dentro de la sala; ocultos o borrados no muestran su texto.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "topic_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a forum_topics.id (llave foránea).",
+     "fk": "forum_topics.id"
+    },
+    {
+     "name": "room_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a forum_rooms.id (llave foránea).",
+     "fk": "forum_rooms.id"
+    },
+    {
+     "name": "author_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "body",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Texto del contenido.",
+     "fk": null
+    },
+    {
+     "name": "edited_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de la última edición.",
+     "fk": null
+    },
+    {
+     "name": "deleted_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que su autor lo borró.",
+     "fk": null
+    },
+    {
+     "name": "hidden_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se ocultó por moderación o por la dirección.",
+     "fk": null
+    },
+    {
+     "name": "hidden_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién lo ocultó.",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "forum_reactions",
+   "purpose": "Reacciones «Me sirve» a mensajes (una por persona).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "post_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a forum_posts.id (llave foránea).",
+     "fk": "forum_posts.id"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "forum_moderators",
+   "purpose": "Estudiantes o docentes que moderan su propia sala, designados por la dirección.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "audience",
+     "type": "enum('students','teachers')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Grupo de la sala: estudiantes o docentes.",
+     "fk": null
+    },
+    {
+     "name": "designated_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién designó a la persona moderadora.",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "forum_sanctions",
+   "purpose": "Advertencias y suspensiones temporales de publicación en los foros.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "kind",
+     "type": "enum('warning','suspension')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Advertencia o suspensión temporal.",
+     "fk": null
+    },
+    {
+     "name": "until",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Hasta cuándo dura la suspensión.",
+     "fk": null
+    },
+    {
+     "name": "note",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Note.",
+     "fk": null
+    },
+    {
+     "name": "seen_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo vio la persona el aviso.",
+     "fk": null
+    },
+    {
+     "name": "created_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Retroalimentación, foros y convivencia",
+   "table": "safety_alerts",
+   "purpose": "Alertas de convivencia (reporte, marca automática o moderación): la bandeja no muestra contenido; abrirlas queda auditado.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "source",
+     "type": "enum('report','automatic','moderation')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Origen: reporte, marca automática o moderación.",
+     "fk": null
+    },
+    {
+     "name": "category",
+     "type": "enum('threat_violence','harassment','discrimination','sexual','self_harm','personal_data','academic_fraud','other')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Categoría grave (amenazas, acoso, discriminación, sexual, autolesión, datos personales, fraude u otro).",
+     "fk": null
+    },
+    {
+     "name": "urgent",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Si es urgente (autolesión o violencia): avisa de inmediato a la dirección.",
+     "fk": null
+    },
+    {
+     "name": "target_type",
+     "type": "enum('forum_post','class_feedback')",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo de contenido señalado (mensaje del foro o retroalimentación).",
+     "fk": null
+    },
+    {
+     "name": "target_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del contenido señalado.",
+     "fk": null
+    },
+    {
+     "name": "place_label",
+     "type": "varchar(200)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Lugar legible, sin contenido (sala o clase).",
+     "fk": null
+    },
+    {
+     "name": "reporter_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién reportó u ocultó (vacío si fue automática).",
+     "fk": "users.id"
+    },
+    {
+     "name": "report_reason",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo escrito del reporte.",
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "enum('open','in_review','closed')",
+     "null": false,
+     "key": "",
+     "default": "open",
+     "extra": "",
+     "purpose": "Estado: nueva, en revisión o cerrada.",
+     "fk": null
+    },
+    {
+     "name": "opened_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién abrió la alerta (la apertura queda en la bitácora).",
+     "fk": "users.id"
+    },
+    {
+     "name": "opened_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo se abrió por primera vez.",
+     "fk": null
+    },
+    {
+     "name": "closed_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la cerró.",
+     "fk": "users.id"
+    },
+    {
+     "name": "closed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cuándo se cerró.",
+     "fk": null
+    },
+    {
+     "name": "closing_note",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nota de cierre.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
   }
  ],
  "fks": [
@@ -9036,6 +10968,27 @@
    "card": "1:N"
   },
   {
+   "table": "assessment_exit_exemptions",
+   "column": "assessment_id",
+   "ref": "assessments",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "assessment_exit_exemptions",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "assessment_exit_exemptions",
+   "column": "created_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "assessments",
    "column": "course_id",
    "ref": "courses",
@@ -9102,6 +11055,20 @@
    "table": "attempt_answers",
    "column": "selected_option_id",
    "ref": "question_options",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attempt_exits",
+   "column": "attempt_id",
+   "ref": "assessment_attempts",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attempt_exits",
+   "column": "voided_by",
+   "ref": "users",
    "refcol": "id",
    "card": "1:N"
   },
@@ -9183,6 +11150,69 @@
    "card": "1:N"
   },
   {
+   "table": "campus_buildings",
+   "column": "campus_id",
+   "ref": "campuses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "campuses",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "class_feedback",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "class_feedback",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "class_feedback",
+   "column": "session_id",
+   "ref": "class_sessions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "class_feedback",
+   "column": "lesson_id",
+   "ref": "lessons",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "class_feedback_authors",
+   "column": "feedback_id",
+   "ref": "class_feedback",
+   "refcol": "id",
+   "card": "1:1"
+  },
+  {
+   "table": "class_feedback_authors",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "class_sessions",
+   "column": "classroom_id",
+   "ref": "classrooms",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "class_sessions",
    "column": "course_id",
    "ref": "courses",
@@ -9235,6 +11265,20 @@
    "table": "class_work_items",
    "column": "created_by",
    "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "classrooms",
+   "column": "campus_id",
+   "ref": "campuses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "classrooms",
+   "column": "building_id",
+   "ref": "campus_buildings",
    "refcol": "id",
    "card": "1:N"
   },
@@ -9582,6 +11626,118 @@
    "card": "1:N"
   },
   {
+   "table": "forum_moderators",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_moderators",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_moderators",
+   "column": "designated_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_posts",
+   "column": "topic_id",
+   "ref": "forum_topics",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_posts",
+   "column": "room_id",
+   "ref": "forum_rooms",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_posts",
+   "column": "author_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_posts",
+   "column": "hidden_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_reactions",
+   "column": "post_id",
+   "ref": "forum_posts",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_reactions",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_rooms",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_rooms",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_sanctions",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_sanctions",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_sanctions",
+   "column": "created_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_topics",
+   "column": "room_id",
+   "ref": "forum_rooms",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "forum_topics",
+   "column": "author_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "grade_bonus_events",
    "column": "course_id",
    "ref": "courses",
@@ -9652,6 +11808,27 @@
    "card": "1:N"
   },
   {
+   "table": "learning_activity_daily",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "learning_activity_daily",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "learning_activity_daily",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "learning_recommendations",
    "column": "student_id",
    "ref": "users",
@@ -9676,6 +11853,27 @@
    "table": "learning_recommendations",
    "column": "next_topic_id",
    "ref": "topics",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_activity_daily",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_activity_daily",
+   "column": "lesson_id",
+   "ref": "lessons",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_activity_daily",
+   "column": "student_id",
+   "ref": "users",
    "refcol": "id",
    "card": "1:N"
   },
@@ -9946,6 +12144,34 @@
    "card": "1:N"
   },
   {
+   "table": "safety_alerts",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "safety_alerts",
+   "column": "reporter_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "safety_alerts",
+   "column": "opened_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "safety_alerts",
+   "column": "closed_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "session_attendance",
    "column": "session_id",
    "ref": "class_sessions",
@@ -10145,7 +12371,12 @@
    "class_sessions",
    "session_attendance",
    "attendance_records",
-   "attendance_justifications"
+   "attendance_justifications",
+   "learning_activity_daily",
+   "lesson_activity_daily",
+   "campuses",
+   "campus_buildings",
+   "classrooms"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -10153,6 +12384,8 @@
    "question_options",
    "assessment_attempts",
    "attempt_answers",
+   "attempt_exits",
+   "assessment_exit_exemptions",
    "assignments",
    "assignment_submissions",
    "course_grade_policies",
@@ -10201,8 +12434,19 @@
    "crm_privacy_cases",
    "platform_crm_accounts",
    "platform_crm_contacts"
+  ],
+  "Retroalimentación, foros y convivencia": [
+   "class_feedback",
+   "class_feedback_authors",
+   "forum_rooms",
+   "forum_topics",
+   "forum_posts",
+   "forum_reactions",
+   "forum_moderators",
+   "forum_sanctions",
+   "safety_alerts"
   ]
  },
- "tables": 80,
- "columns": 834
+ "tables": 96,
+ "columns": 1016
 }

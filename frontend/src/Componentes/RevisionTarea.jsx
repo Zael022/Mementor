@@ -3,6 +3,8 @@ import CasillaAviso from './CasillaAviso.jsx';
 import Campo from './Campo.jsx';
 import { Cargando, MensajeError } from './Estados.jsx';
 import Markdown from './Markdown.jsx';
+import PanelActividad from './PanelActividad.jsx';
+import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
@@ -32,8 +34,23 @@ function Calificar({ entrega, maximo, alGuardar }) {
   );
 }
 
+// Indicadores de dedicación junto a la nota (Parte B): se cargan solo al pedirlos (la consulta queda en la bitácora).
+function ContextoDedicacion({ cursoId, estudianteId }) {
+  const [abierto, setAbierto] = useState(false);
+  const datos = useDatos(abierto ? `/courses/${cursoId}/activity/students/${estudianteId}` : null);
+  return (
+    <div className="contexto-dedicacion">
+      <button type="button" className="boton-texto" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+        {abierto ? 'Ocultar indicadores de dedicación' : 'Ver indicadores de dedicación'}
+      </button>
+      {abierto && (datos.cargando && !datos.datos ? <Cargando forma="lista" /> : <><MensajeError error={datos.error} /><PanelActividad datos={datos.datos} compacto /></>)}
+    </div>
+  );
+}
+
 // Muestra las entregas de cada estudiante matriculado.
 export default function RevisionTarea({ tareaId, alCalificar }) {
+  const { usuario } = useSesion();
   const tarea = useDatos(`/assignments/${tareaId}`);
   if (tarea.cargando && !tarea.datos) return <Cargando />;
   if (tarea.error) return <MensajeError error={tarea.error} />;
@@ -62,6 +79,7 @@ export default function RevisionTarea({ tareaId, alCalificar }) {
               <p>{estudiante.submission.body}</p>
               {estudiante.submission.linkUrl && <p><a href={estudiante.submission.linkUrl} target="_blank" rel="noopener noreferrer">Abrir enlace adjunto</a></p>}
               <Calificar entrega={estudiante.submission} maximo={datos.maxPoints} alGuardar={actualizar} />
+              {usuario.role === 'teacher' && <ContextoDedicacion cursoId={datos.courseId} estudianteId={estudiante.id} />}
             </>
           ) : (
             <p className="tenue">Sin entregar.</p>

@@ -17,6 +17,7 @@ Se instalan desde npm con sus propias licencias (consulta `node_modules/<paquete
 | `motion` | MIT | frontend |
 | `@react-spring/web` | MIT | frontend |
 | `react-dropzone` | MIT | frontend |
+| `leaflet` | BSD-2-Clause | frontend (mapa de sedes, carga diferida) |
 | `gsap` | Standard «No Charge» GSAP License (https://gsap.com/standard-license); no es MIT | frontend |
 | `@gsap/react` | Standard «No Charge» GSAP License (https://gsap.com/standard-license); no es MIT | frontend |
 | `@anthropic-ai/sdk` | Apache-2.0 | backend |
@@ -27,3 +28,6 @@ Se instalan desde npm con sus propias licencias (consulta `node_modules/<paquete
 
 ## GSAP
 `gsap` y `@gsap/react` (GreenSock) se usan bajo la Standard «No Charge» GSAP License, que no es una licencia MIT. Antes de redistribuir el proyecto, revisa sus condiciones en el texto completo: https://gsap.com/standard-license
+
+## OpenStreetMap
+Los mapas de las sedes (Parte E) usan mosaicos de `tile.openstreetmap.org`. Los datos son © colaboradores de OpenStreetMap, con licencia ODbL (https://www.openstreetmap.org/copyright), y la atribución se muestra en cada mapa. El uso respeta la política de mosaicos de la OSMF (https://operations.osmfoundation.org/policies/tiles/): el mapa solo se carga al abrir una sede o una clase presencial, sin descargas masivas ni uso fuera de la aplicación. Si el tráfico creciera mucho, conviene pasar a un proveedor de mosaicos propio o contratado.

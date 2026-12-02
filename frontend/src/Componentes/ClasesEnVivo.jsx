@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { Insignia, MensajeError } from './Estados.jsx';
 import { useAhora } from '../hooks/useAhora.js';
 import { useEstadoClase } from '../hooks/useEstadoClase.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { fechaHora, partesDeTiempo } from '../utils/fechas.js';
+import Retroalimentacion from './Retroalimentacion.jsx';
+import UbicacionClase from './UbicacionClase.jsx';
+import { MODALIDADES } from '../utils/mapas.js';
 
 // Cuenta regresiva que se actualiza cada segundo.
 export function CuentaRegresiva({ fecha }) {
@@ -53,6 +57,9 @@ export function TarjetaSesion({ sesion, alEntrar, destacada = false }) {
   const { entrar, enviando, error } = useEntrarClase(sesion, alEntrar);
   // El botón se activa solo al abrirse la ventana, aunque la página lleve tiempo abierta.
   const { estado, puedeEntrar } = useEstadoClase(sesion);
+  // Parte E: el lugar se muestra en texto; el mapa se abre a pedido para no cargar uno por tarjeta.
+  const [verLugar, setVerLugar] = useState(destacada);
+  const presencial = sesion.modality === 'in_person';
 
   return (
     <article className={`tarjeta sesion ${destacada ? 'destacada' : ''}`}>
@@ -64,17 +71,22 @@ export function TarjetaSesion({ sesion, alEntrar, destacada = false }) {
             <li>{fechaHora(sesion.startsAt)}</li>
             <li>{sesion.durationMinutes} min</li>
             {sesion.attended && <li className="texto-exito">Asistencia registrada</li>}
+            {sesion.modality && sesion.modality !== 'virtual' && <li>{MODALIDADES[sesion.modality]}{sesion.location ? ` · ${sesion.location.label}` : ''}</li>}
           </ul>
           {sesion.description && <p>{sesion.description}</p>}
         </div>
         {(estado === 'upcoming' || estado === 'live') && <CuentaRegresiva fecha={sesion.startsAt} />}
       </div>
       <div className="acciones">
-        {puedeEntrar && <button type="button" className="boton" disabled={enviando} onClick={entrar}>Entrar a la clase</button>}
-        {estado === 'upcoming' && !puedeEntrar && <span className="tenue pequeno">El botón para entrar se activa 15 minutos antes.</span>}
+        {puedeEntrar && !presencial && <button type="button" className="boton" disabled={enviando} onClick={entrar}>{sesion.modality === 'hybrid' ? 'Entrar en línea' : 'Entrar a la clase'}</button>}
+        {sesion.location && estado !== 'ended' && <button type="button" className="boton secundario" aria-expanded={verLugar} onClick={() => setVerLugar(!verLugar)}>{verLugar ? 'Ocultar lugar' : 'Ver lugar y cómo llegar'}</button>}
+        {estado === 'upcoming' && !puedeEntrar && !presencial && <span className="tenue pequeno">El botón para entrar se activa 15 minutos antes.</span>}
         {sesion.recordingUrl && <a className="boton secundario" href={sesion.recordingUrl} target="_blank" rel="noopener noreferrer">Ver grabación</a>}
       </div>
+      {verLugar && sesion.location && estado !== 'ended' && <UbicacionClase ubicacion={sesion.location} modalidad={sesion.modality} />}
       <MensajeError error={error} />
+      {/* Parte C: al terminar, quien asistió (o tiene la grabación) puede dar retroalimentación. */}
+      {estado === 'ended' && sesion.courseId && (sesion.attended || sesion.recordingUrl) && <Retroalimentacion cursoId={sesion.courseId} sessionId={sesion.id} />}
     </article>
   );
 }

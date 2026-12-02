@@ -1067,3 +1067,81 @@ html[data-movimiento="reducido"] .tarjeta-agente:hover, html[data-movimiento="re
 img.comprobante { min-height: 0; height: auto; }
 .detalle-estudiante { margin-top: 16px; }
 .acciones-asistencia { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+
+/* Parte B: indicadores de dedicación. */
+.recordatorio-indicadores { margin: 8px 0 12px; padding: 8px 12px; border-left: 4px solid var(--enlace); background: color-mix(in srgb, var(--enlace) 8%, var(--panel)); border-radius: 6px; font-size: 0.92rem; }
+.aviso-actividad { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--linea); border-left: 5px solid var(--enlace); border-radius: var(--radio); background: var(--panel); }
+.aviso-actividad h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.aviso-actividad p { margin: 0 0 10px; }
+.rejilla-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.indicador h3 { font-size: 1rem; margin: 0 0 6px; }
+.indicador .cifra { font-size: 1.25rem; font-weight: 800; margin: 0; }
+.indicador .explicacion { margin: 8px 0 0; }
+.alertas-actividad { margin: 0 0 12px; padding: 10px 14px 10px 32px; border: 1px solid color-mix(in srgb, #a35208 45%, var(--linea)); border-radius: var(--radio); background: color-mix(in srgb, #a35208 8%, var(--panel)); }
+.grafico-minutos { margin: 16px 0; }
+.grafico-minutos figcaption { font-weight: 700; margin-bottom: 6px; }
+.grafico-minutos .barras { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; align-items: end; height: 140px; padding: 6px; border: 1px solid var(--linea); border-radius: 8px; background: var(--panel); }
+.barra-dia { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.barra-dia .barra { width: 100%; max-width: 26px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--enlace); }
+.barra-etiqueta { font-size: 0.7rem; color: var(--tenue); }
+.panel-actividad.compacto .rejilla-indicadores { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.detalle-dedicacion { margin-top: 18px; }
+
+/* Parte C: retroalimentación de clases, foros separados y alertas de convivencia. */
+.retroalimentacion { margin-top: 12px; }
+.retro-formulario fieldset { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
+.retro-formulario legend { font-weight: 600; padding: 0 4px; }
+.retro-estrellas { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.retro-estrellas label { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 2px solid var(--campo-borde); border-radius: 999px; cursor: pointer; font-weight: 600; }
+.retro-estrellas label.activa { background: var(--naranja-boton); border-color: var(--naranja-boton-hondo); color: #fff; }
+.retro-estrellas input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.retro-estrellas label:has(input:focus-visible) { outline: 3px solid var(--enlace); outline-offset: 2px; }
+.retro-categorias { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px; }
+.retro-resumen { display: flex; gap: 24px; margin: 8px 0; }
+.retro-resumen dt { font-size: 0.85rem; color: var(--tenue); }
+.retro-resumen dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.retro-barras, .retro-linea, .retro-comentarios, .lista-temas, .lista-mensajes, .lista-alertas { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 8px; }
+.retro-barras li { display: grid; grid-template-columns: minmax(160px, 1fr) 2fr auto; gap: 10px; align-items: center; }
+.retro-barras meter { width: 100%; height: 14px; }
+.retro-linea li { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; }
+.retro-linea-barra { height: 12px; border-radius: 6px; background: var(--naranja-visible); width: calc(var(--peso, 0.1) * 100%); min-width: 6px; }
+.retro-comentarios li, .mensaje-foro { padding: 10px 14px; border: 1px solid var(--linea); border-radius: 10px; background: var(--panel); }
+.retro-comentarios p, .mensaje-foro p { margin: 4px 0; }
+.mensaje-foro.destacado { border: 2px solid var(--naranja-boton-hondo); background: var(--suave-naranja); }
+.cuerpo-mensaje { white-space: pre-wrap; overflow-wrap: anywhere; }
+.boton-texto.activo { font-weight: 700; color: var(--enlace); }
+.reglas-foro ul { padding-left: 20px; }
+.buscador-foro { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
+.buscador-foro .campo { flex: 1 1 260px; margin: 0; }
+.formulario.reportar { margin-top: 8px; padding: 10px; border: 1px dashed var(--linea-fuerte); border-radius: 10px; }
+.alerta-seguridad.urgente { border-left: 6px solid var(--error); }
+.contenido-alerta { margin-top: 10px; }
+.acciones-alerta { margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 10px; }
+
+/* Parte E: sedes, mapa de OpenStreetMap y lugar de las clases presenciales. */
+.mapa-lugar { height: 260px; width: 100%; border-radius: 12px; border: 1px solid var(--linea); margin: 10px 0; z-index: 0; }
+.mapa-lugar:focus-visible { outline: 3px solid var(--enlace); outline-offset: 2px; }
+.cargando-mapa { display: flex; align-items: center; justify-content: center; color: var(--tenue); background: var(--suave-neutro); }
+.ubicacion-clase { margin-top: 10px; padding: 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); }
+.ubicacion-clase p { margin: 4px 0; }
+.indicaciones { margin: 6px 0; padding-left: 20px; }
+.como-llegar { margin-top: 8px; }
+.evento-lugar { display: block; color: var(--tenue); font-size: 0.75rem; }
+.foto-lugar img { max-width: min(100%, 420px); border-radius: 10px; border: 1px solid var(--linea); display: block; margin: 8px 0; }
+.coordenadas { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
+.coordenadas legend { font-weight: 600; padding: 0 4px; }
+.sede h3 { margin-top: 18px; }
+
+/* Parte H: control de salida de pestaña en exámenes. */
+html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[data-examen] .pausa-paseante-capa { display: none; }
+.reglas-salida { border: 1px solid var(--linea); border-left: 5px solid var(--naranja-visible); border-radius: 10px; padding: 10px 16px; margin: 0 0 12px; background: var(--suave-naranja); }
+.reglas-salida ul, .reglas-salida ol { padding-left: 20px; }
+.indicador-salidas { position: sticky; top: 8px; z-index: 5; display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--suave-neutro); color: var(--texto-neutro); font-weight: 600; font-size: 0.9rem; }
+.dialogo-fondo { position: fixed; inset: 0; background: rgba(20, 25, 61, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.dialogo { max-width: 520px; width: 100%; background: var(--panel); color: var(--tinta); border-radius: 16px; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+.dialogo h2:focus { outline: none; }
+.dialogo-salida.penalty, .dialogo-salida.finish { border-top: 6px solid var(--error); }
+.dialogo-salida.warning { border-top: 6px solid var(--naranja-visible); }
+.salidas-intento { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.salidas-intento li { padding: 8px 12px; border: 1px solid var(--linea); border-radius: 8px; }
+.salidas-intento li.anulada { text-decoration: line-through; color: var(--tenue); }

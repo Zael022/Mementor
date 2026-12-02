@@ -5,6 +5,7 @@ import OpcionesQuiz, { useRetroalimentacion } from '../Componentes/OpcionesQuiz.
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
 
 const coma = (valor) => String(valor).replace('.', ',');
 
@@ -47,6 +48,7 @@ function Confeti() {
 // Quiz rápido: preguntas con tiempo, puntos por rapidez y tabla de posiciones al final.
 export default function JugarQuiz() {
   const { id: cursoId, quizId } = useParams();
+  useLatidoActividad(cursoId);
   const quizzes = useDatos(`/courses/${cursoId}/quick-quizzes`);
   const nota = useDatos(`/courses/${cursoId}/my-grade`);
   const [fase, setFase] = useState('inicio');

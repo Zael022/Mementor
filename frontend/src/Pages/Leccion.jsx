@@ -13,6 +13,8 @@ import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { recordarAvance } from '../utils/avanceMapa.js';
 import { MENSAJE_LECCION_COMPLETADA } from '../utils/mensajesMascota.js';
+import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
+import Retroalimentacion from '../Componentes/Retroalimentacion.jsx';
 
 // Página de una lección: video, lectura, materiales, avance y preguntas.
 export default function Leccion() {
@@ -21,6 +23,8 @@ export default function Leccion() {
   const esEstudiante = usuario.role === 'student';
   const baseGestion = useBaseGestion();
   const leccion = useDatos(`/lessons/${id}`);
+  // Tiempo activo en la lección (Parte B): solo estudiantes, con la pestaña visible e interacción reciente.
+  useLatidoActividad(leccion.datos?.courseId, leccion.datos?.id);
   const { enviando, error, ejecutar } = useEnvio();
   const [logro, setLogro] = useState(null);
 
@@ -78,6 +82,8 @@ export default function Leccion() {
         </div>
       )}
       {logro?.leccion === id && <Celebracion rango={logro.rango} subida={logro.subida} modulo={logro.modulo} alCerrar={() => setLogro(null)} />}
+
+      {esEstudiante && datos.videoEmbedUrl && <Retroalimentacion cursoId={datos.course.id} lessonId={datos.id} />}
 
       <nav className="navegacion-leccion" aria-label="Lecciones del curso">
         {datos.previous ? <Link to={rutaLeccion(datos.previous)}><small>Lección anterior</small>{datos.previous.title}</Link> : <span />}

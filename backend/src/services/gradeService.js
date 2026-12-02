@@ -19,7 +19,7 @@ function assessmentScores(assessments, attempts, studentId) {
   const counted = [];
   for (const assessment of assessments) {
     const mine = attempts.filter((attempt) => attempt.assessmentId === assessment.id && attempt.studentId === studentId);
-    if (mine.length) counted.push(Math.max(...mine.map((attempt) => Number(attempt.scorePct))));
+    if (mine.length) counted.push(Math.max(...mine.map((attempt) => Number(attempt.finalScorePct ?? attempt.scorePct))));
     else if (assessment.status === 'closed') counted.push(0);
   }
   return counted;
@@ -69,7 +69,7 @@ async function gradesFor(courseId, studentIds) {
   const attempts = assessments.length && studentIds.length
     ? await AssessmentAttempt.findAll({
       where: { assessmentId: assessments.map((item) => item.id), studentId: studentIds, status: 'submitted' },
-      attributes: ['assessmentId', 'studentId', 'scorePct'],
+      attributes: ['assessmentId', 'studentId', 'scorePct', 'finalScorePct'],
     })
     : [];
   const assignments = await Assignment.findAll({ where: { courseId, status: 'published' }, attributes: ['id', 'dueAt', 'maxPoints'] });

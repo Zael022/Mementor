@@ -197,3 +197,68 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | POST | `/justifications/:id/review` | Docente asignado | `{ decision: accept/reject, reason }`. Rechazar exige motivo; aceptar es definitivo. Avisa al estudiante por correo sin el motivo (Parte F). |
 | GET | `/justifications/:id/proof` | Estudiante dueño o docente asignado | Se muestra en línea, `private, no-store`. |
 | GET / PATCH | `/institution/attendance-settings` | Lectura: miembros; cambio: admin de la institución | `{ justificationDays }` (1 a 30). |
+
+## Indicadores de dedicación (2026-12-02, Parte B, ADR 0013)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| POST | `/activity/heartbeat` | Estudiante matriculado | `{ courseId, lessonId?, seconds (1 a 60), beatId }`. Responde `{ counted }`: nunca más que el tiempo real desde el latido anterior; `beatId` repetido cuenta 0. 6 envíos por minuto por cuenta. |
+| GET | `/courses/:courseId/activity/me` | Estudiante | «Mi actividad»: los mismos datos que ve el docente. |
+| GET | `/courses/:courseId/activity` | Docente asignado | Una fila por estudiante (orden alfabético). Queda en la bitácora. |
+| GET | `/courses/:courseId/activity/students/:studentId` | Docente asignado | Detalle individual. Queda en la bitácora (`activity.viewed`). |
+| GET | `/courses/:courseId/activity.csv` | Docente asignado | CSV con BOM y protección contra fórmulas. |
+| GET | `/institution/activity` | Admin de institución, auditoría | Solo agregados por curso publicado. |
+| PATCH | `/me/preferences` | Estudiante | `activityNoticeSeen: true` marca el aviso como visto (`activityNoticeSeen` en la respuesta). |
+
+## Retroalimentación de clases, foros y alertas (2026-12-02, Parte C, ADR 0014)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/courses/:courseId/feedback/mine?sessionId\|lessonId` | Estudiante | Su retroalimentación (`canEdit` durante 48 h), si puede darla y si el contenido está grabado. |
+| POST | `/courses/:courseId/feedback` | Estudiante que asistió o con acceso a la grabación o lección con video | `{ sessionId \| lessonId, rating?, categories[], videoSecond?, partText?, comment? }`. Una por clase (409). Filtro: 422 con el motivo. Responde `support` si el texto sugiere riesgo de autolesión. |
+| PUT / DELETE | `/feedback/:feedbackId` | Su autor, 48 h | No se borra con una alerta abierta (409). |
+| GET | `/courses/:courseId/feedback` | Docente asignado | Clases con retroalimentación (solo conteos). |
+| GET | `/courses/:courseId/feedback/detail?sessionId\|lessonId` | Docente asignado | Comentarios sin autor ni hora; `stats` (promedio, categorías y línea de tiempo en tramos de 30 s) solo con 3 respuestas o más. |
+| POST | `/feedback/:feedbackId/report` | Docente asignado | `{ category, reason? }` → alerta. |
+| GET | `/forums/rooms`, `/forums/status` | Estudiante, docente | Salas propias (`institucion`, `curso-<id>` para estudiantes); reglas, suspensión, avisos y si modera. |
+| POST | `/forums/rules/accept`, `/forums/notices/seen` | Estudiante, docente | — |
+| GET / POST | `/forums/rooms/:slug/topics` | Estudiante, docente de esa sala | `?q&page` (20 por página). Crear: `{ title, body }`. 409 sin reglas aceptadas, 403 si hay suspensión, 422 por el filtro, 429 con más de 5 publicaciones por minuto. |
+| GET | `/forums/topics/:topicId` | Personas de la sala (si no, 404) | Mensajes con nombre visible; ocultos y borrados sin texto. |
+| POST | `/forums/topics/:topicId/posts` | Igual | `{ body }`. |
+| PUT / DELETE | `/forums/posts/:postId` | Su autor | Editar y borrar lo propio. |
+| POST | `/forums/posts/:postId/reaction` | Personas de la sala | Alterna la reacción. |
+| POST | `/forums/posts/:postId/report` | Personas de la sala | `{ category, reason? }` → alerta. |
+| POST | `/forums/posts/:postId/hide` | Moderadores de esa sala | Oculta y crea una alerta con origen `moderation`. |
+| GET / POST / DELETE | `/institution/forum-moderators[/:id]` | Admin de institución | Designar por correo a un estudiante o docente activo. |
+| GET | `/institution/safety-alerts?status` | Admin de institución, auditoría | Solo metadatos y el protocolo. |
+| POST | `/institution/safety-alerts/:id/open` | Admin de institución | `{ reason (≥ 10), revealIdentity? }`. Mensaje, 3 antes y 3 después; autor solo si se pide y la categoría no es «otro». Auditado (`safety_alert.opened`). |
+| POST | `/institution/safety-alerts/:id/actions` | Admin de institución | `{ action: hide\|restore\|warn\|suspend\|close, note?, days? }`; cerrar exige nota. Auditado. |
+| PUT | `/institution/safety-protocol` | Admin de institución | `{ protocol }`. |
+
+## Sedes y clases presenciales (2026-12-02, Parte E, ADR 0015)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/campuses` | Personas de la institución | Sedes con edificios (accesibilidad) y aulas. Lista vacía si la institución es solo virtual. |
+| POST / PATCH / DELETE | `/campuses[/:campusId]` | Admin de institución | Latitud de -90 a 90 y longitud de -180 a 180. No se borra si hay clases próximas en sus aulas (409). |
+| POST / PATCH / DELETE | `/campuses/:campusId/buildings`, `/campus-buildings/:buildingId` | Admin de institución | Coordenadas opcionales, pero juntas; `hasRamp`, `hasElevator`, `hasAccessibleRestroom`. |
+| POST / PATCH / DELETE | `/campuses/:campusId/classrooms`, `/classrooms/:classroomId` | Admin de institución | `buildingId` de la misma sede (si no, 422). |
+| GET | `/campuses/:id/photo`, `/campus-buildings/:id/photo` | Personas de la institución | Imagen con `nosniff` y CSP `default-src 'none'`. |
+| POST / DELETE | `/campuses/:id/photo`, `/campus-buildings/:id/photo` | Admin de institución | Multipart `photo`: PNG, JPG o WebP de hasta 3 MB, con la firma comprobada. |
+| POST / PATCH | `/courses/:courseId/sessions`, `/sessions/:sessionId` | Docente | Nuevos `modality` (`virtual`, `in_person` o `hybrid`) y `classroomId`. La presencial exige aula y no guarda enlace; la híbrida exige ambos. Cambiar aula o modalidad avisa (`session.place_changed`). |
+| — | Respuesta de una clase | — | `modality`, `classroomId` y `location` (`label`, `point`, `campus`, `building`, `classroom`). El calendario agrega `modality` y `place`. |
+
+## Control de salida de pestaña (2026-12-02, Parte H, ADR 0016)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| PUT | `/assessments/:id/exit-control` | Docente asignado | `{ mode, toleranceSeconds, scale, fullscreen, penaltyCapPct }`. 409 con intentos en curso. Auditado. La evaluación responde `exitControl` con las reglas en lenguaje claro. |
+| GET / PUT / DELETE | `/assessments/:id/exit-exemptions[/:studentId]` | Docente asignado | `{ kind: exempt \| extra_tolerance, toleranceSeconds?, note? }`. |
+| POST | `/assessments/:id/attempts` | Estudiante | Con el control activo exige `{ acceptExitRules: true }` (409 `EXIT_RULES_NOT_ACCEPTED`). |
+| GET | `/attempts/:id/state` | Estudiante (su intento) | Salidas que cuentan, límite, penalización, borrador y reapertura. |
+| POST | `/attempts/:id/exits` | Estudiante (su intento; si no, 404) | `{ eventId, kind: hidden \| blur \| fullscreen \| offline, durationMs, answers? }`. Idempotente por `eventId`. Responde la consecuencia y el mensaje. |
+| POST | `/attempts/:id/beat` | Estudiante | `{ fresh?, offlineMs?, answers? }` cada 15 s. Un hueco al recargar cuenta y uno con la pestaña visible se anota como pérdida de conexión. |
+| PUT | `/attempts/:id/draft` | Estudiante | `{ answers }`: respuestas guardadas mientras se responde. |
+| PUT | `/attempts/:id/exit-justification` | Estudiante | `{ text }`. |
+| GET | `/assessments/:id/exit-report` | Docente asignado | Por intento: salidas, pérdidas de conexión, penalización, nota final, finalización y justificación. |
+| POST | `/attempt-exits/:exitId/void` | Docente asignado | `{ reason }`: anula una penalización y recalcula la nota final. Auditado. |
+| POST | `/attempts/:id/reopen` | Docente asignado | `{ reason, minutes }`: anula la finalización y reabre el intento. Auditado. |
+| POST | `/attempts/:id/exits/confirm` | Docente asignado | `{ reason }`. Auditado. |
+| — | Resultado del intento y `/me/attempts` | — | Agregan `penaltyPct`, `finalScorePct`, `finishedByExits` y `exitControl` (las mismas salidas que ve el docente). |
+
