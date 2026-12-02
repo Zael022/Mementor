@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (80 tablas, 834 columnas, 172 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (96 tablas, 1016 columnas, 214 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -105,6 +105,7 @@ Instituciones educativas (aislamiento de datos) y sus topes de uso.
 | `max_documents` | `int` | Sí |  | Máximo de documentos de la institución. |
 | `ai_daily_question_limit` | `int` | Sí |  | Límite diario de preguntas al tutor por estudiante. |
 | `justification_days` | `smallint` | No |  | Días hábiles para justificar una ausencia o tardía. |
+| `safety_protocol` | `text` | Sí |  | Protocolo de la institución ante alertas urgentes (por ejemplo, el del MEP). |
 
 ### `user_preferences`
 
@@ -133,6 +134,8 @@ Preferencias de apariencia, accesibilidad y metas de cada persona.
 | `notify_dates` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de cambios de fechas e instrucciones. |
 | `notify_grades` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de calificaciones (sin la nota). |
 | `notify_classes` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de clases en vivo. |
+| `activity_notice_seen_at` | `datetime` | Sí |  | Cuándo vio el estudiante el aviso de indicadores de dedicación. |
+| `forum_rules_accepted_at` | `datetime` | Sí |  | Cuándo aceptó la persona las reglas de convivencia de los foros. |
 
 ## Gobernanza y bitácoras
 
@@ -492,13 +495,15 @@ Clases en vivo programadas.
 | `description` | `text` | Sí |  | Descripción. |
 | `starts_at` | `datetime` | No |  | Fecha y hora de inicio. |
 | `duration_minutes` | `int` | No |  | Duración en minutos. |
-| `meeting_url` | `varchar(500)` | No |  | Enlace de la clase en vivo. |
+| `meeting_url` | `varchar(500)` | Sí |  | Enlace de la clase en vivo. |
 | `recording_url` | `varchar(500)` | Sí |  | Enlace de la grabación. |
 | `status` | `enum('scheduled','cancelled')` | No |  | Estado del registro. |
 | `created_by` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `recording_published_at` | `datetime` | Sí |  | Fecha en que se agregó la grabación de la clase. |
+| `modality` | `enum('virtual','in_person','hybrid')` | No |  | Modalidad de la clase: virtual, presencial o híbrida. |
+| `classroom_id` | `bigint unsigned` | Sí | FK → classrooms.id | Aula de la clase presencial o híbrida. |
 
 ### `session_attendance`
 
@@ -557,6 +562,95 @@ Justificaciones de ausencias o tardías con comprobante (dato sensible) y su rev
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+### `learning_activity_daily`
+
+Tiempo activo por estudiante, curso y día (Parte B, agregado; sin eventos crudos).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `day` | `date` | No |  | Day. |
+| `active_seconds` | `int` | No |  | Segundos activos (pestaña visible e interacción en los últimos 2 minutos). |
+| `last_beat_at` | `datetime(3)` | Sí |  | Momento del último latido aceptado (para no contar más que el tiempo real). |
+| `last_beat_id` | `varchar(40)` | Sí |  | Identificador del último latido (descarta repetidos). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `lesson_activity_daily`
+
+Tiempo activo por estudiante, lección y día (Parte B).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `lesson_id` | `bigint unsigned` | No | FK → lessons.id | Referencia a lessons.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `day` | `date` | No |  | Day. |
+| `active_seconds` | `int` | No |  | Segundos activos (pestaña visible e interacción en los últimos 2 minutos). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `campuses`
+
+Sedes físicas de la institución (Parte E): dirección, coordenadas, horario e indicaciones.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `name` | `varchar(120)` | No |  | Nombre. |
+| `address` | `varchar(300)` | No |  | Dirección escrita de la sede. |
+| `latitude` | `decimal(9,6)` | No |  | Latitud (grados decimales, WGS84). |
+| `longitude` | `decimal(10,6)` | No |  | Longitud (grados decimales, WGS84). |
+| `opening_hours` | `varchar(300)` | Sí |  | Horario de atención. |
+| `phone` | `varchar(40)` | Sí |  | Teléfono de contacto (opcional). |
+| `access_notes` | `text` | Sí |  | Notas de acceso: entradas, parqueo y transporte público cercano. |
+| `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
+| `photo_stored_name` | `varchar(64)` | Sí |  | Nombre interno aleatorio de la foto de la entrada. |
+| `photo_file_name` | `varchar(255)` | Sí |  | Nombre original de la foto. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `campus_buildings`
+
+Edificios de una sede, con accesibilidad (rampa, ascensor, baño accesible) e indicaciones.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `campus_id` | `bigint unsigned` | No | FK → campuses.id | Sede a la que pertenece. |
+| `name` | `varchar(120)` | No |  | Nombre. |
+| `latitude` | `decimal(9,6)` | Sí |  | Latitud (grados decimales, WGS84). |
+| `longitude` | `decimal(10,6)` | Sí |  | Longitud (grados decimales, WGS84). |
+| `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
+| `has_ramp` | `tinyint(1)` | No |  | Si tiene rampa. |
+| `has_elevator` | `tinyint(1)` | No |  | Si tiene ascensor. |
+| `has_accessible_restroom` | `tinyint(1)` | No |  | Si tiene baño accesible. |
+| `photo_stored_name` | `varchar(64)` | Sí |  | Nombre interno aleatorio de la foto de la entrada. |
+| `photo_file_name` | `varchar(255)` | Sí |  | Nombre original de la foto. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `classrooms`
+
+Aulas de una sede (y opcionalmente de un edificio) donde se dan clases presenciales.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `campus_id` | `bigint unsigned` | No | FK → campuses.id | Sede a la que pertenece. |
+| `building_id` | `bigint unsigned` | Sí | FK → campus_buildings.id | Edificio del aula (opcional). |
+| `name` | `varchar(120)` | No |  | Nombre. |
+| `floor` | `varchar(30)` | Sí |  | Piso del aula. |
+| `capacity` | `int` | Sí |  | Capacidad del aula (personas). |
+| `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
 ## Evaluación y calificaciones
 
 ### `assessments`
@@ -575,6 +669,11 @@ Evaluaciones con corrección automática.
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
+| `exit_mode` | `enum('off','log','penalize','penalize_finish')` | No |  | Control de salida de pestaña: desactivado, solo registrar, penalizar o penalizar y finalizar. |
+| `exit_tolerance_seconds` | `smallint` | No |  | Salidas más cortas no cuentan. |
+| `exit_scale` | `json` | Sí |  | Escala de consecuencias por salida (advertencia, porcentaje o finalizar). |
+| `exit_fullscreen` | `tinyint(1)` | No |  | Si se pide pantalla completa (salir cuenta). |
+| `exit_penalty_cap_pct` | `smallint` | No |  | Tope de la penalización total (% de la nota). |
 
 ### `questions`
 
@@ -622,6 +721,15 @@ Intentos de evaluación y su puntaje.
 | `submitted_at` | `datetime` | Sí |  | Fecha de entrega. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `penalty_pct` | `decimal(5,2)` | No |  | Penalización por salidas (% de la nota); la nota de las respuestas no cambia. |
+| `final_score_pct` | `decimal(5,2)` | Sí |  | Nota final: nota de las respuestas menos la penalización. |
+| `finished_by_exits` | `tinyint(1)` | No |  | Si el intento se finalizó por salidas de pestaña. |
+| `rules_accepted_at` | `datetime` | Sí |  | Cuándo aceptó el estudiante las reglas de salida. |
+| `last_beat_at` | `datetime` | Sí |  | Momento del último latido aceptado (para no contar más que el tiempo real). |
+| `reopened_until` | `datetime` | Sí |  | Hasta cuándo está reabierto el intento. |
+| `draft_answers` | `json` | Sí |  | Respuestas guardadas mientras se responde. |
+| `exit_justification` | `varchar(1000)` | Sí |  | Justificación del estudiante sobre sus salidas. |
+| `exits_confirmed_at` | `datetime` | Sí |  | Cuándo confirmó el docente la revisión. |
 
 ### `attempt_answers`
 
@@ -635,6 +743,44 @@ Respuestas de cada intento.
 | `selected_option_id` | `bigint unsigned` | Sí | FK → question_options.id | Referencia a question_options.id (llave foránea). |
 | `is_correct` | `tinyint(1)` | No |  | Indica si la opción o respuesta es correcta. |
 | `earned_points` | `int` | No |  | Puntos obtenidos. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `attempt_exits`
+
+Salidas de pestaña de un intento (Parte H): el navegador informa y el servidor decide si cuenta y su consecuencia.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `attempt_id` | `bigint unsigned` | No | FK → assessment_attempts.id | Referencia a assessment_attempts.id (llave foránea). |
+| `client_event_id` | `varchar(40)` | No |  | Identificador del evento del navegador (evita contarlo dos veces). |
+| `kind` | `enum('hidden','blur','fullscreen','gap','offline')` | No |  | Tipo de registro. |
+| `started_at` | `datetime` | No |  | Fecha y hora de inicio. |
+| `duration_seconds` | `int` | No |  | Duración de la salida en segundos. |
+| `counted` | `tinyint(1)` | No |  | Si la salida contó. |
+| `not_counted_reason` | `enum('tolerance','exempt','offline')` | Sí |  | Por qué no contó: tolerancia, excepción o sin conexión. |
+| `consequence` | `enum('none','warning','penalty','finish')` | No |  | Consecuencia: ninguna, advertencia, penalización o finalizar. |
+| `penalty_pct` | `decimal(5,2)` | No |  | Penalización por salidas (% de la nota); la nota de las respuestas no cambia. |
+| `voided_at` | `datetime` | Sí |  | Cuándo se anuló. |
+| `voided_by` | `bigint unsigned` | Sí | FK → users.id | Quién la anuló. |
+| `void_reason` | `varchar(500)` | Sí |  | Motivo de la anulación. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `assessment_exit_exemptions`
+
+Excepciones del control de salidas por estudiante (exento o más tolerancia).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `assessment_id` | `bigint unsigned` | No | FK → assessments.id | Referencia a assessments.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `kind` | `enum('exempt','extra_tolerance')` | No |  | Tipo de registro. |
+| `tolerance_seconds` | `smallint` | Sí |  | Tolerancia propia del estudiante. |
+| `note` | `varchar(300)` | Sí |  | Note. |
+| `created_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -1277,7 +1423,7 @@ Solicitud de una persona a una convocatoria: etapa, estado, responsable y conver
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `acquisition_origin` | `varchar(80)` | Sí |  | Acquisition origin. |
-| `closed_at` | `datetime` | Sí |  | Closed (fecha). |
+| `closed_at` | `datetime` | Sí |  | Cuándo se cerró. |
 
 ### `crm_stage_events`
 
@@ -1409,6 +1555,156 @@ Contactos profesionales de una institución cliente.
 | `phone` | `varchar(30)` | Sí |  | Teléfono de contacto (opcional). |
 | `request_key` | `varchar(36)` | No |  | Request key. |
 | `actor_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+## Retroalimentación, foros y convivencia
+
+### `class_feedback`
+
+Retroalimentación de una clase o lección con video (Parte C); sin autor: es anónima ante el docente.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `session_id` | `bigint unsigned` | Sí | FK → class_sessions.id | Referencia a class_sessions.id (llave foránea). |
+| `lesson_id` | `bigint unsigned` | Sí | FK → lessons.id | Referencia a lessons.id (llave foránea). |
+| `rating` | `tinyint` | Sí |  | Valoración opcional de 1 a 5. |
+| `categories` | `json` | No |  | Categorías marcadas (no entendí, ritmo, audio o video, ejemplos, me gustó, otro). |
+| `video_second` | `int` | Sí |  | Segundo exacto del video señalado (solo contenido grabado). |
+| `part_text` | `varchar(200)` | Sí |  | Tema o parte de la clase en vivo señalada. |
+| `comment` | `varchar(1000)` | Sí |  | Comentario libre (máximo 1000 caracteres). |
+| `editable_until` | `datetime` | No |  | Hasta cuándo el autor puede editarla o borrarla (48 h). |
+| `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó por moderación o por la dirección. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `class_feedback_authors`
+
+Vínculo protegido entre una retroalimentación y su autor (editar 48 h y apertura auditada de alertas); se borra a los 90 días.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `feedback_id` | `bigint unsigned` | No | FK → class_feedback.id | Referencia a class_feedback.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `target_key` | `varchar(24)` | No |  | Clase de la retroalimentación: s:<id de la clase> o l:<id de la lección> (una por estudiante). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `forum_rooms`
+
+Salas de foro separadas: estudiantes (de la institución o de un curso) y docentes (de la institución).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `course_id` | `bigint unsigned` | Sí | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `audience` | `enum('students','teachers')` | No |  | Grupo de la sala: estudiantes o docentes. |
+| `room_key` | `varchar(40)` | No | UQ | Clave única de la sala (institución o curso y grupo). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `forum_topics`
+
+Temas de una sala de foro.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `room_id` | `bigint unsigned` | No | FK → forum_rooms.id | Referencia a forum_rooms.id (llave foránea). |
+| `author_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `title` | `varchar(160)` | No |  | Título visible. |
+| `last_post_at` | `datetime` | No |  | Fecha del último mensaje del tema. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `forum_posts`
+
+Mensajes de un tema, con nombre visible dentro de la sala; ocultos o borrados no muestran su texto.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `topic_id` | `bigint unsigned` | No | FK → forum_topics.id | Referencia a forum_topics.id (llave foránea). |
+| `room_id` | `bigint unsigned` | No | FK → forum_rooms.id | Referencia a forum_rooms.id (llave foránea). |
+| `author_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `body` | `text` | No |  | Texto del contenido. |
+| `edited_at` | `datetime` | Sí |  | Fecha de la última edición. |
+| `deleted_at` | `datetime` | Sí |  | Fecha en que su autor lo borró. |
+| `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó por moderación o por la dirección. |
+| `hidden_by` | `bigint unsigned` | Sí | FK → users.id | Quién lo ocultó. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `forum_reactions`
+
+Reacciones «Me sirve» a mensajes (una por persona).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `post_id` | `bigint unsigned` | No | FK → forum_posts.id | Referencia a forum_posts.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `forum_moderators`
+
+Estudiantes o docentes que moderan su propia sala, designados por la dirección.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `audience` | `enum('students','teachers')` | No |  | Grupo de la sala: estudiantes o docentes. |
+| `designated_by` | `bigint unsigned` | Sí | FK → users.id | Quién designó a la persona moderadora. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `forum_sanctions`
+
+Advertencias y suspensiones temporales de publicación en los foros.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `kind` | `enum('warning','suspension')` | No |  | Advertencia o suspensión temporal. |
+| `until` | `datetime` | Sí |  | Hasta cuándo dura la suspensión. |
+| `note` | `varchar(500)` | Sí |  | Note. |
+| `seen_at` | `datetime` | Sí |  | Cuándo vio la persona el aviso. |
+| `created_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id (llave foránea). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `safety_alerts`
+
+Alertas de convivencia (reporte, marca automática o moderación): la bandeja no muestra contenido; abrirlas queda auditado.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `source` | `enum('report','automatic','moderation')` | No |  | Origen: reporte, marca automática o moderación. |
+| `category` | `enum('threat_violence','harassment','discrimination','sexual','self_harm','personal_data','academic_fraud','other')` | No |  | Categoría grave (amenazas, acoso, discriminación, sexual, autolesión, datos personales, fraude u otro). |
+| `urgent` | `tinyint(1)` | No |  | Si es urgente (autolesión o violencia): avisa de inmediato a la dirección. |
+| `target_type` | `enum('forum_post','class_feedback')` | No |  | Tipo de contenido señalado (mensaje del foro o retroalimentación). |
+| `target_id` | `bigint unsigned` | No |  | Identificador del contenido señalado. |
+| `place_label` | `varchar(200)` | No |  | Lugar legible, sin contenido (sala o clase). |
+| `reporter_id` | `bigint unsigned` | Sí | FK → users.id | Quién reportó u ocultó (vacío si fue automática). |
+| `report_reason` | `varchar(500)` | Sí |  | Motivo escrito del reporte. |
+| `status` | `enum('open','in_review','closed')` | No |  | Estado: nueva, en revisión o cerrada. |
+| `opened_by` | `bigint unsigned` | Sí | FK → users.id | Quién abrió la alerta (la apertura queda en la bitácora). |
+| `opened_at` | `datetime` | Sí |  | Cuándo se abrió por primera vez. |
+| `closed_by` | `bigint unsigned` | Sí | FK → users.id | Quién la cerró. |
+| `closed_at` | `datetime` | Sí |  | Cuándo se cerró. |
+| `closing_note` | `varchar(500)` | Sí |  | Nota de cierre. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 

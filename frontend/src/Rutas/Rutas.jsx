@@ -54,6 +54,14 @@ const Configuracion = lazy(() => import('../Pages/Configuracion.jsx'));
 const CursoQuizzes = lazy(() => import('../Pages/CursoQuizzes.jsx'));
 const CursoCalificaciones = lazy(() => import('../Pages/CursoCalificaciones.jsx'));
 const CursoAsistencia = lazy(() => import('../Pages/CursoAsistencia.jsx'));
+const CursoDedicacion = lazy(() => import('../Pages/CursoDedicacion.jsx'));
+const CursoRetroalimentacion = lazy(() => import('../Pages/CursoRetroalimentacion.jsx'));
+const Foros = lazy(() => import('../Pages/Foros.jsx'));
+const ForoTema = lazy(() => import('../Pages/ForoTema.jsx'));
+const Sedes = lazy(() => import('../Pages/Sedes.jsx'));
+const AlertasSeguridad = lazy(() => import('../Pages/AlertasSeguridad.jsx'));
+const MiActividad = lazy(() => import('../Pages/MiActividad.jsx'));
+const DedicacionInstitucion = lazy(() => import('../Pages/DedicacionInstitucion.jsx'));
 const JugarQuiz = lazy(() => import('../Pages/JugarQuiz.jsx'));
 const PracticaDiaria = lazy(() => import('../Pages/PracticaDiaria.jsx'));
 const ParejasModulo = lazy(() => import('../Pages/ParejasModulo.jsx'));
@@ -77,6 +85,8 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/quizzes`} element={<CursoQuizzes />} />
       <Route path={`${base}/cursos/:id/calificaciones`} element={<CursoCalificaciones />} />
       <Route path={`${base}/cursos/:id/asistencia`} element={<CursoAsistencia />} />
+      <Route path={`${base}/cursos/:id/dedicacion`} element={<CursoDedicacion />} />
+      <Route path={`${base}/cursos/:id/retroalimentacion`} element={<CursoRetroalimentacion />} />
     </>
   );
 }
@@ -109,17 +119,27 @@ export default function Rutas() {
             <Route path="/admisiones/atencion" element={<CrmAtencion />} />
           </Route>
           <Route element={<RutaProtegida roles={['institution_admin']} />}>
+            <Route path="/admin/dedicacion" element={<DedicacionInstitucion />} />
+            <Route path="/admin/alertas" element={<AlertasSeguridad />} />
             <Route path="/admisiones/convocatorias" element={<CrmConvocatorias />} />
           </Route>
           <Route element={<RutaProtegida roles={['institution_admin', 'teacher', 'student', 'auditor']} />}>
             <Route path="/asistentes" element={<Asistentes />} />
             <Route path="/asistentes/:clave" element={<Asistente />} />
+            <Route path="/sedes" element={<Sedes />} />
           </Route>
 
           {/* Vistas de trabajo diario para quien tiene clases. */}
           <Route element={<RutaProtegida roles={['institution_admin', 'teacher', 'student']} />}>
             <Route path="/calendario" element={<Calendario />} />
             <Route path="/pendientes" element={<Pendientes />} />
+          </Route>
+
+          {/* Foros separados: cada rol solo llega a su propia sala (el backend lo valida). */}
+          <Route element={<RutaProtegida roles={['teacher', 'student']} />}>
+            <Route path="/foros" element={<Foros />} />
+            <Route path="/foros/:sala" element={<Foros />} />
+            <Route path="/foros/temas/:id" element={<ForoTema />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['platform_admin']} />}>
@@ -137,6 +157,8 @@ export default function Rutas() {
           <Route element={<RutaProtegida roles={['auditor']} />}>
             <Route path="/auditoria/bitacora" element={<AdminAuditoria />} />
             <Route path="/auditoria/gobernanza" element={<Gobernanza />} />
+            <Route path="/auditoria/dedicacion" element={<DedicacionInstitucion />} />
+            <Route path="/auditoria/alertas" element={<AlertasSeguridad />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['institution_admin']} />}>
@@ -166,6 +188,7 @@ export default function Rutas() {
             <Route path="/estudiante/tutor/:courseId" element={<TutorCurso />} />
             <Route path="/estudiante/citas/:messageId/:posicion" element={<CitaTutor />} />
             <Route path="/estudiante/progreso" element={<EstudianteProgreso />} />
+            <Route path="/estudiante/actividad" element={<MiActividad />} />
             <Route path="/estudiante/plan" element={<EstudiantePlan />} />
           </Route>
 

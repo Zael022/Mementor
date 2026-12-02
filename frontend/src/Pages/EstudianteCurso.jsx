@@ -22,6 +22,7 @@ import { useRecorrido } from '../hooks/useRecorrido.js';
 import { colorDeCurso } from '../utils/cursos.js';
 import { fechaHora } from '../utils/fechas.js';
 import { RECORRIDO_CURSO } from '../utils/pasosRecorrido.js';
+import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
 
 // Pestañas de la clase, como en un aula virtual.
 const PESTANAS = [
@@ -85,6 +86,7 @@ export default function EstudianteCurso() {
   const seccion = ANTIGUAS[pedida] ? 'trabajo' : pedida;
   const filtro = ANTIGUAS[pedida] || parametros.get('ver') || 'todo';
   const curso = useDatos(`/courses/${id}`);
+  useLatidoActividad(id);
   const sesiones = useDatos(`/courses/${id}/sessions`);
   const tareas = useDatos(`/courses/${id}/assignments`);
   const evaluaciones = useDatos(`/courses/${id}/assessments`);

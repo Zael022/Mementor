@@ -17,6 +17,10 @@ import integrationRoutes from './integrationRoutes.js';
 import personalizationRoutes from './personalizationRoutes.js';
 import profileRoutes from './profileRoutes.js';
 import attendanceRoutes from './attendanceRoutes.js';
+import activityRoutes from './activityRoutes.js';
+import communityRoutes from './communityRoutes.js';
+import campusRoutes from './campusRoutes.js';
+import exitRoutes from './exitRoutes.js';
 
 // Reúne todas las rutas de la API.
 const router = Router();
@@ -31,6 +35,10 @@ router.use(driveRoutes);
 router.use(gamificationRoutes);
 router.use(workspaceRoutes);
 router.use(attendanceRoutes);
+router.use(activityRoutes);
+router.use(communityRoutes);
+router.use(campusRoutes);
+router.use(exitRoutes);
 router.use(governanceRoutes);
 router.use(agentRoutes);
 router.use(integrationRoutes);

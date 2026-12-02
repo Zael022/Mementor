@@ -6,7 +6,7 @@ import { Role, User } from './User.js';
 import { UserSession } from './UserSession.js';
 import { Course, CourseTeacher, Enrollment } from './Course.js';
 import { Module, Topic, TopicPrerequisite, Lesson, LessonProgress } from './Content.js';
-import { Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer } from './Assessment.js';
+import { Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer, AttemptExit, AssessmentExitExemption } from './Assessment.js';
 import { TopicMastery, LearningRecommendation, AiThread, AiMessage, AuditLog } from './Learning.js';
 import {
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
@@ -21,6 +21,11 @@ import { AgentRun, AiResponseCache } from './AgentRun.js';
 import { ExchangeRate, IntegrationRun, ReminderDelivery } from './Integration.js';
 import { NotificationOutbox, NotificationUnsubscribeToken } from './Notification.js';
 import { AttendanceJustification, AttendanceRecord } from './Attendance.js';
+import { LearningActivityDaily, LessonActivityDaily } from './Activity.js';
+import {
+  ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
+} from './Community.js';
+import { Campus, CampusBuilding, Classroom } from './Campus.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame,
@@ -60,6 +65,7 @@ Lesson.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
 Topic.belongsToMany(Topic, { through: TopicPrerequisite, foreignKey: 'topicId', otherKey: 'prerequisiteTopicId', as: 'prerequisites' });
 TopicPrerequisite.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
 Lesson.hasMany(LessonProgress, { foreignKey: 'lessonId', as: 'progress' });
+LessonProgress.belongsTo(Lesson, { foreignKey: 'lessonId', as: 'lesson' });
 
 Course.hasMany(Assessment, { foreignKey: 'courseId', as: 'assessments' });
 Assessment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
@@ -128,6 +134,7 @@ MemoryGame.belongsTo(Module, { foreignKey: 'moduleId', as: 'module' });
 User.hasOne(UserPreference, { foreignKey: 'userId', as: 'preferences' });
 TopicReview.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
 TopicReview.hasMany(TopicReviewLog, { foreignKey: 'reviewId', as: 'logs' });
+TopicReviewLog.belongsTo(TopicReview, { foreignKey: 'reviewId', as: 'review' });
 StudyPlan.hasMany(StudyPlanItem, { foreignKey: 'studyPlanId', as: 'items' });
 StudyPlanItem.belongsTo(StudyPlan, { foreignKey: 'studyPlanId', as: 'plan' });
 StudyPlanItem.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
@@ -139,6 +146,26 @@ AttendanceRecord.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
 AttendanceRecord.belongsTo(ClassSession, { foreignKey: 'sessionId', as: 'session' });
 AttendanceJustification.belongsTo(User, { foreignKey: 'reviewedBy', as: 'reviewer' });
 AttendanceJustification.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
+
+// Retroalimentación y foros (Parte C).
+ForumTopic.belongsTo(ForumRoom, { foreignKey: 'roomId', as: 'room' });
+ForumTopic.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+ForumTopic.hasMany(ForumPost, { foreignKey: 'topicId', as: 'posts' });
+ForumPost.belongsTo(ForumTopic, { foreignKey: 'topicId', as: 'topic' });
+ForumPost.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+ForumPost.hasMany(ForumReaction, { foreignKey: 'postId', as: 'reactions' });
+ForumModerator.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+// Parte E: sedes, edificios, aulas y la clase presencial.
+Campus.hasMany(CampusBuilding, { foreignKey: 'campusId', as: 'buildings' });
+Campus.hasMany(Classroom, { foreignKey: 'campusId', as: 'classrooms' });
+CampusBuilding.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
+Classroom.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
+Classroom.belongsTo(CampusBuilding, { foreignKey: 'buildingId', as: 'building' });
+ClassSession.belongsTo(Classroom, { foreignKey: 'classroomId', as: 'classroom' });
+// Parte H: salidas de pestaña de cada intento y excepciones por estudiante.
+AssessmentAttempt.hasMany(AttemptExit, { foreignKey: 'attemptId', as: 'exits' });
+AttemptExit.belongsTo(AssessmentAttempt, { foreignKey: 'attemptId', as: 'attempt' });
+AssessmentExitExemption.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
 
 export {
   PlatformCrmAccount, PlatformCrmContact,
@@ -154,4 +181,7 @@ export {
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame, PasswordReset, EmailChange,
   ConsentRecord, DataDeletionRequest, AgentRun, AiResponseCache, ExchangeRate, IntegrationRun, ReminderDelivery, Role,
   NotificationOutbox, NotificationUnsubscribeToken, AttendanceRecord, AttendanceJustification,
+  LearningActivityDaily, LessonActivityDaily,
+  ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
+  Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
 };

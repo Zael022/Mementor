@@ -85,13 +85,17 @@ const sessionFields = {
   description: z.string().trim().max(2000).optional(),
   startsAt: z.coerce.date(),
   durationMinutes: z.number().int().min(10).max(480).default(60),
-  meetingUrl: httpsUrl,
+  // Parte E: el enlace no aplica a una clase presencial; el servicio valida la combinación con el aula.
+  meetingUrl: httpsUrl.nullable().optional(),
+  modality: z.enum(['virtual', 'in_person', 'hybrid']).default('virtual'),
+  classroomId: optionalId,
   topicId: optionalId,
 };
 export const sessionSchema = z.object(sessionFields);
 export const updateSessionSchema = z.object({
   ...sessionFields,
   durationMinutes: z.number().int().min(10).max(480),
+  modality: z.enum(['virtual', 'in_person', 'hybrid']),
   status: z.enum(['scheduled', 'cancelled']),
   recordingUrl: httpsUrl.nullable(),
   // Parte F: «Avisar a los estudiantes de este cambio» (por defecto sí).
@@ -207,6 +211,7 @@ export const preferencesSchema = z.object({
   notifyDates: z.enum(['immediate', 'daily', 'never']).optional(),
   notifyGrades: z.enum(['immediate', 'daily', 'never']).optional(),
   notifyClasses: z.enum(['immediate', 'daily', 'never']).optional(),
+  activityNoticeSeen: z.literal(true).optional(),
 }).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
 
 export const selfReviewSchema = z.object({ grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]) });
@@ -300,3 +305,99 @@ export const justificationReviewSchema = z.object({
   reason: z.string().trim().max(500).optional(),
 });
 export const justificationDaysSchema = z.object({ justificationDays: z.number().int().min(1).max(30) });
+
+// Latido de tiempo activo (Parte B): como mucho 60 s por latido y un identificador único para descartar repetidos.
+export const heartbeatSchema = z.object({
+  courseId: id,
+  lessonId: id.optional(),
+  seconds: z.number().int().min(1).max(60),
+  beatId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/, 'Identificador de latido no válido.'),
+}).strict();
+
+// Retroalimentación de clases y foros (Parte C).
+const CATEGORIAS_RETRO = ['not_understood', 'pace_fast', 'pace_slow', 'av_problems', 'more_examples', 'liked', 'other'];
+const CATEGORIAS_ALERTA = ['threat_violence', 'harassment', 'discrimination', 'sexual', 'self_harm', 'personal_data', 'academic_fraud', 'other'];
+const camposRetro = {
+  rating: z.number().int().min(1).max(5).nullable().optional(),
+  categories: z.array(z.enum(CATEGORIAS_RETRO)).max(CATEGORIAS_RETRO.length).default([]),
+  videoSecond: z.number().int().min(0).max(86400).nullable().optional(),
+  partText: z.string().trim().max(200, 'Máximo 200 caracteres.').optional(),
+  comment: z.string().trim().max(1000, 'Máximo 1000 caracteres.').optional(),
+};
+export const feedbackSchema = z.object({ sessionId: id.optional(), lessonId: id.optional(), ...camposRetro }).strict()
+  .refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.lessonId), 'Elige una clase o una lección (solo una).');
+export const feedbackUpdateSchema = z.object(camposRetro).strict();
+export const feedbackTargetQuerySchema = z.object({ sessionId: idTexto.optional(), lessonId: idTexto.optional() })
+  .refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.lessonId), 'Elige una clase o una lección (solo una).');
+export const reportSchema = z.object({
+  category: z.enum(CATEGORIAS_ALERTA, { error: 'Elige un motivo.' }),
+  reason: z.string().trim().max(500, 'Máximo 500 caracteres.').optional(),
+}).strict();
+export const forumTopicSchema = z.object({ title: text(160, 3), body: text(4000, 2) }).strict();
+export const forumPostSchema = z.object({ body: text(4000, 2) }).strict();
+export const forumTopicsQuerySchema = z.object({ q: z.string().trim().max(100).optional(), page: z.coerce.number().int().min(1).max(1000).optional() });
+export const forumModeratorSchema = z.object({ email }).strict();
+export const alertsQuerySchema = z.object({ status: z.enum(['open', 'in_review', 'closed']).optional() });
+export const alertOpenSchema = z.object({ reason: text(500, 10), revealIdentity: z.boolean().optional() }).strict();
+export const alertActionSchema = z.object({
+  action: z.enum(['hide', 'restore', 'warn', 'suspend', 'close']),
+  note: z.string().trim().max(500).optional(),
+  days: z.number().int().min(1).max(30).optional(),
+}).strict();
+export const safetyProtocolSchema = z.object({ protocol: z.string().trim().max(4000) }).strict();
+
+// Sedes, edificios y aulas (Parte E).
+const latitud = z.number({ error: 'La latitud debe ser un número.' }).min(-90, 'La latitud va de -90 a 90.').max(90, 'La latitud va de -90 a 90.');
+const longitud = z.number({ error: 'La longitud debe ser un número.' }).min(-180, 'La longitud va de -180 a 180.').max(180, 'La longitud va de -180 a 180.');
+const textoLargo = (max) => z.string().trim().max(max, `Máximo ${max} caracteres.`).nullable().optional().transform((valor) => valor || null);
+const camposSede = {
+  name: text(120, 2), address: text(300, 5), latitude: latitud, longitude: longitud,
+  openingHours: textoLargo(300), phone: z.string().trim().max(40).regex(/^[0-9+()\-\s]*$/, 'Usa solo números y + ( ) -.').nullable().optional().transform((valor) => valor || null),
+  accessNotes: textoLargo(2000), directions: textoLargo(4000),
+};
+export const campusSchema = z.object(camposSede).strict();
+export const campusUpdateSchema = z.object(camposSede).partial().strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');
+const camposEdificio = {
+  name: text(120, 1), latitude: latitud.nullable().optional(), longitude: longitud.nullable().optional(), directions: textoLargo(4000),
+  hasRamp: z.boolean().optional(), hasElevator: z.boolean().optional(), hasAccessibleRestroom: z.boolean().optional(),
+};
+const ambasCoordenadas = (datos) => (datos.latitude == null) === (datos.longitude == null);
+export const buildingSchema = z.object(camposEdificio).strict().refine(ambasCoordenadas, 'Indica latitud y longitud juntas.');
+export const buildingUpdateSchema = z.object(camposEdificio).partial().strict()
+  .refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.')
+  .refine((datos) => !('latitude' in datos || 'longitude' in datos) || ambasCoordenadas(datos), 'Indica latitud y longitud juntas.');
+const camposAula = {
+  name: text(120, 1), buildingId: optionalId, floor: textoLargo(30), capacity: z.number().int().min(1).max(5000).nullable().optional(), directions: textoLargo(4000),
+};
+export const classroomSchema = z.object(camposAula).strict();
+export const classroomUpdateSchema = z.object(camposAula).partial().strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');
+
+// Control de salida de pestaña (Parte H).
+const pasoEscala = z.object({ type: z.enum(['warning', 'penalty', 'finish']), pct: z.number().min(1).max(100).optional() }).strict()
+  .refine((paso) => paso.type !== 'penalty' || paso.pct != null, 'Indica el porcentaje de la penalización.');
+export const exitConfigSchema = z.object({
+  mode: z.enum(['off', 'log', 'penalize', 'penalize_finish']).optional(),
+  toleranceSeconds: z.number().int().min(1).max(60).optional(),
+  scale: z.array(pasoEscala).min(1).max(10)
+    .refine((pasos) => pasos.findIndex((paso) => paso.type === 'finish') === -1 || pasos.findIndex((paso) => paso.type === 'finish') === pasos.length - 1, 'La finalización debe ser el último paso.')
+    .optional(),
+  fullscreen: z.boolean().optional(),
+  penaltyCapPct: z.number().int().min(0).max(100).optional(),
+}).strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');
+export const exitExemptionSchema = z.object({
+  kind: z.enum(['exempt', 'extra_tolerance']),
+  toleranceSeconds: z.number().int().min(1).max(300).nullable().optional(),
+  note: z.string().trim().max(300).optional(),
+}).strict();
+const respuestasParciales = z.array(z.object({ questionId: id, selectedOptionId: id }).strict()).max(500).optional();
+export const exitEventSchema = z.object({
+  eventId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/, 'Identificador de evento no válido.'),
+  kind: z.enum(['hidden', 'blur', 'fullscreen', 'offline']),
+  durationMs: z.number().int().min(0).max(86400000),
+  answers: respuestasParciales,
+}).strict();
+export const attemptBeatSchema = z.object({ fresh: z.boolean().optional(), offlineMs: z.number().int().min(0).max(86400000).optional(), answers: respuestasParciales }).strict();
+export const attemptDraftSchema = z.object({ answers: respuestasParciales.unwrap() }).strict();
+export const exitJustificationSchema = z.object({ text: text(1000, 3) }).strict();
+export const exitReasonSchema = z.object({ reason: text(500, 5) }).strict();
+export const reopenAttemptSchema = z.object({ reason: text(500, 5), minutes: z.number().int().min(5).max(240) }).strict();

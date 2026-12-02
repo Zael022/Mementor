@@ -15,8 +15,8 @@ export async function getCourseAnalytics(user, courseId) {
       `SELECT a.id, a.title, a.status, a.passing_score AS passingScore,
               COUNT(att.id) AS submittedAttempts,
               COUNT(DISTINCT att.student_id) AS studentsWithAttempts,
-              AVG(att.score_pct) AS averageScorePct,
-              SUM(CASE WHEN att.score_pct >= a.passing_score THEN 1 ELSE 0 END) AS passedAttempts
+              AVG(COALESCE(att.final_score_pct, att.score_pct)) AS averageScorePct,
+              SUM(CASE WHEN COALESCE(att.final_score_pct, att.score_pct) >= a.passing_score THEN 1 ELSE 0 END) AS passedAttempts
          FROM assessments a
          LEFT JOIN assessment_attempts att ON att.assessment_id = a.id AND att.status = 'submitted'
         WHERE a.course_id = :courseId
@@ -52,7 +52,7 @@ export async function getCourseAnalytics(user, courseId) {
     runSql(
       `SELECT u.id, u.display_name AS displayName,
               COUNT(att.id) AS submittedAttempts,
-              AVG(att.score_pct) AS averageScorePct,
+              AVG(COALESCE(att.final_score_pct, att.score_pct)) AS averageScorePct,
               MAX(att.submitted_at) AS lastSubmittedAt
          FROM enrollments e
          JOIN users u ON u.id = e.student_id

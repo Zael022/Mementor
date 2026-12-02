@@ -1,6 +1,150 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: Parte I (asistencia), Parte F (avisos por correo) y Parte D (búsqueda y calendario), más el recorrido guiado en cada entrada de prueba; antes: despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: Partes B, C, E y H adaptadas a PostgreSQL; antes, las Partes I, F y D y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-02 (noche) · Parte H: control de salida de pestaña
+Decisiones de Daisy:
+- escala media (advertencia, −5 %, −10 % y finaliza a la 4.ª);
+- descuento en % de la nota;
+- tolerancia de 3 s;
+- pantalla completa solo recomendada;
+- tope del 50 %.
+
+Rama `feature/parte-h-salidas`. El detalle está en el ADR 0016 y la excepción, en `docs/10`.
+
+- **Modelo**
+  - Migración `20261202000700-control-de-salidas` (up/down/up comprobado).
+  - En `assessments`, las columnas `exit_*`.
+  - En `assessment_attempts`: `penalty_pct`, `final_score_pct`, `finished_by_exits`, `rules_accepted_at`, `last_beat_at`, `reopened_until`, `draft_answers`, `exit_justification` y `exits_confirmed_at`.
+  - Tablas `attempt_exits` (llave única por evento) y `assessment_exit_exemptions`.
+- **Servicios**
+  - `exitRules.js`: escala, reglas en lenguaje claro y resumen de salidas.
+  - `exitControlService.js`:
+    - configuración (409 con intentos en curso y auditada) y excepciones;
+    - salidas y latidos: tolerancia, la pérdida de conexión no cuenta, un hueco al recargar sí, y el evento repetido no se cuenta dos veces;
+    - borrador de respuestas;
+    - finalización con lo respondido;
+    - revisión del docente: anular, reabrir y confirmar, con motivo y auditado.
+  - `assessmentService.calificarIntento` se comparte con la entrega normal.
+  - La nota final (`notaFinal`) se usa en el libro de calificaciones, la analítica y «Mis intentos».
+  - Avisos: al estudiante (finalizado, penalización anulada) y a los docentes al cerrar (`staff: true`).
+- **Pantallas**
+  - El examen muestra las reglas y la aceptación obligatoria. Durante el intento hay un indicador «Salidas: n de N» y un diálogo accesible al volver; las respuestas se guardan solas y no aparecen avisos ni mascotas.
+  - En «Evaluaciones» el docente tiene «Control de salida de pestaña» (modo, escala, tolerancia, tope, pantalla completa y excepciones) y «Revisar salidas de pestaña».
+  - En el resultado, el estudiante ve sus salidas y puede escribir una justificación.
+- **Pruebas**
+  - Backend `exitControl.test.js` (8).
+  - Frontend `ControlSalidas.test.jsx` (3).
+  - e2e `salidas.spec.js`: advertencia, −5 %, −10 %, finalización y anulación por el docente.
+- **Resultados del 2026-12-02**
+  - backend: lint y 318/318;
+  - frontend: lint, 153/153 y build;
+  - Playwright: 60 pasaron y 1 omitida;
+  - JS inicial: 98,7 KiB gzip.
+
+## Sesión 2026-12-02 (noche) · Parte E: sedes y clases presenciales
+Decisiones de Daisy:
+- mapas de OpenStreetMap;
+- «Cómo llegar» con Google Maps y Waze;
+- sedes, edificios y aulas con foto opcional (sin plano interno);
+- sin «estás a X km».
+
+Rama `feature/parte-e-sedes`. El detalle está en el ADR 0015.
+
+- **Modelo**
+  - Migración `20261202000600-sedes-y-clases-presenciales` (up/down/up comprobado).
+  - Tablas `campuses`, `campus_buildings` y `classrooms`.
+  - En `class_sessions`: `modality` y `classroom_id` nuevos, y `meeting_url` opcional.
+- **Servicios**
+  - `campusService`: CRUD solo para la administración, lectura para la institución, fotos con firma comprobada en el área `places`, y no se borra un lugar con clases próximas.
+  - `sessionService`:
+    - reglas de modalidad (la presencial exige aula y no tiene enlace; la híbrida, ambos);
+    - aviso `session.place_changed` al cambiar de aula o de modalidad;
+    - una clase presencial no tiene «Entrar».
+  - El calendario muestra el lugar.
+- **Pantallas**
+  - «Sedes» (`/sedes`) para todos. La administración crea y edita sedes (coordenadas escritas o con un clic en el mapa), edificios con accesibilidad, aulas y fotos.
+  - En «Clases en vivo» el docente elige la modalidad y el aula, y puede «Cambiar aula o modalidad» con aviso.
+  - El estudiante ve el modo y el lugar en la tarjeta. Con «Ver lugar y cómo llegar» aparecen las indicaciones en texto, el mapa y los botones de Google Maps y Waze.
+  - Leaflet se carga aparte (unos 44 KiB gzip), solo al abrir un mapa.
+  - CSP: `img-src` agrega solo `https://tile.openstreetmap.org`.
+- **Gobernanza**: inventario, riesgos R72 y R73, `docs/07`, diccionario de datos y avisos de terceros (Leaflet y OSM).
+- **Pruebas**
+  - Backend `campus.test.js` (5): permisos, aislamiento, coordenadas, fotos, reglas de modalidad, calendario, aviso y borrado protegido.
+  - Frontend `Sedes.test.jsx` (5): enlaces, texto sin mapa, carga diferida y estado vacío.
+  - e2e `sedes.spec.js`.
+- **Resultados del 2026-12-02**
+  - backend: lint y 310/310;
+  - frontend: lint, 150/150 y build;
+  - Playwright: 59 pasaron y 1 omitida;
+  - JS inicial: 98,6 KiB gzip.
+
+## Sesión 2026-12-02 (noche) · Parte C: retroalimentación, foros y alertas
+Decisiones de Daisy: foros por institución y por curso, nombre visible dentro de la sala, moderadores designados por la dirección y sin IA por ahora. El acceso de la dirección es el «intermedio» recomendado. Rama `feature/parte-c-retro-foros`; el detalle está en el ADR 0014.
+
+- **Modelo**
+  - Migración `20261202000500-retroalimentacion-y-foros` (up/down/up comprobado).
+  - Tablas: `class_feedback` (sin autor), `class_feedback_authors` (protegida), `forum_rooms`, `forum_topics`, `forum_posts`, `forum_reactions`, `forum_moderators`, `forum_sanctions` y `safety_alerts`.
+  - Columnas `user_preferences.forum_rules_accepted_at` e `institutions.safety_protocol`.
+- **Servicios**
+  - `feedbackService`: quién puede opinar, una por clase, 48 h para editar o borrar, panel del docente sin autor y sin estadísticas con menos de 3 respuestas, reporte del docente y conservación.
+  - `forumService`: la sala sale del rol (404 si no es la propia), reglas, filtro, 5 publicaciones por minuto contadas en la base, reacciones, búsqueda, reportes y moderación.
+  - `safetyService`: bandeja sin contenido, apertura con motivo auditada (mensaje, 3 antes y 3 después, identidad solo si se pide), acciones auditadas, aviso urgente sin contenido y protocolo.
+  - `utils/communityFilter.js`: filtro determinista que bloquea datos personales, insultos y enlaces sospechosos, y solo marca señales graves.
+- **Pantallas**
+  - «Dar retroalimentación» en las clases terminadas (si asististe o hay grabación) y en las lecciones con video, con el minuto exacto.
+  - Pestaña «Retroalimentación» del curso, solo para el docente, con «Responder a la clase» (anuncio con título sugerido) y «Crear material de repaso».
+  - «Sala de estudiantes» o «Sala de docentes» (`/foros`), con reglas, temas, búsqueda, reacciones, editar y borrar lo propio, «Reportar» y «Ocultar (moderación)».
+  - «Alertas de convivencia» (`/admin/alertas`; `/auditoria/alertas` en solo lectura), con el protocolo y los moderadores.
+- **Gobernanza**: conservación (vínculo de autoría 90 días, retroalimentación 12 meses, alertas cerradas 24 meses), copia de datos y baja de la cuenta; inventario, riesgos R69–R71, `docs/07` y diccionario de datos (módulo `er-8-comunidad`).
+- **Pruebas**
+  - Backend `community.test.js` (10): separación de salas e instituciones, la dirección, la auditoría y platform_admin sin lectura libre, apertura auditada, anonimato ante el docente, sin estadísticas con menos de 3, filtro, límite por minuto, reporte, urgencias, moderación y conservación.
+  - Frontend `Comunidad.test.jsx` (7).
+  - e2e `comunidad.spec.js` (2): retroalimentación sin nombre y reporte con apertura auditada.
+- **Resultados del 2026-12-02**
+  - backend: lint y 305/305;
+  - frontend: lint, 145/145 y build;
+  - Playwright: 57 pasaron y 1 omitida. `crm.spec.js` (aprobar borrador tras cambio de ficha) falló una vez en la corrida completa y pasó sola: queda anotada como inestable;
+  - JS inicial: 98,5 KiB gzip.
+- **Pendiente**
+  - Un rol de orientación o psicología que reciba alertas.
+  - Revisar con orientación la lista de frases del filtro.
+
+## Sesión 2026-12-02 (tarde) · Parte B: indicadores de dedicación
+Decisiones de Daisy: 2 minutos de inactividad, guardar los datos **mientras dure el curso**, aviso al entrar más «Mi actividad», y las dos alertas. Rama `feature/parte-b-dedicacion`. El detalle está en el ADR 0013.
+
+- **Modelo**
+  - Migración `20261202000400-indicadores-de-dedicacion` (up/down/up comprobado).
+  - Tablas nuevas `learning_activity_daily` y `lesson_activity_daily`: actividad agregada por día, no eventos crudos.
+  - Columna nueva `user_preferences.activity_notice_seen_at`.
+  - Lo demás se deriva de lo que ya existía: práctica diaria, quizzes, Parejas, intentos de evaluación, repaso, progreso de lecciones, rachas, mensajes del tutor (solo se cuentan) y entregas.
+- **Latidos** (`hooks/useLatidoActividad.js`)
+  - Cuentan cuando la pestaña está visible y hubo interacción en los últimos 2 minutos. Envía un latido por minuto y, al ocultar la pestaña, lo que tenga pendiente si lleva 5 s o más.
+  - Tocar a las mascotas no cuenta.
+  - Está en el curso, las lecciones, los quizzes, la práctica diaria y Parejas.
+  - El servidor (`services/activityService.js`) nunca cuenta más que el tiempo real transcurrido, descarta los latidos repetidos, pone un tope de 16 h por día y acepta 6 envíos por minuto.
+- **Cálculo único**: la misma función `calcular` sirve al estudiante, al docente y a los agregados. Así lo que ve cada uno coincide; una prueba lo verifica.
+  - Ventana de 7 días comparada con los 7 anteriores.
+  - Alertas:
+    - «Sin actividad de aprendizaje en los últimos 7 días», solo si la persona lleva 7 días o más matriculada;
+    - «Varios intentos sin mejora en …: podría necesitar ayuda» (3 intentos o más y el último no supera al primero).
+- **Pantallas**
+  - «Mi actividad» (`/estudiante/actividad`), con la explicación de qué se mide y para qué.
+  - Aviso único que no bloquea la página, con «Entendido».
+  - Pestaña «Dedicación» del curso, solo para el docente: tabla alfabética sin ranking, detalle individual (queda en la bitácora) y CSV.
+  - «Ver indicadores de dedicación» junto a la nota al calificar, con el recordatorio «Estos indicadores no miden el aprendizaje por sí solos».
+  - Página «Dedicación» con solo agregados para la administración y la auditoría. La administración de plataforma no tiene acceso.
+  - Cada gráfico tiene su tabla alternativa.
+- **Gobernanza**: los datos entran en la copia de datos, se borran con la baja de la cuenta y al archivar el curso; inventario de datos actualizado, riesgos R67 y R68, y contrato de API en `docs/07`.
+- **Pruebas**
+  - Backend `activity.test.js` (5): tiempo real, latidos repetidos o inválidos, que el estudiante y el docente vean lo mismo, auditoría, permisos por rol, alerta y retención.
+  - Frontend `Dedicacion.test.jsx` (7).
+  - e2e `dedicacion.spec.js`.
+- **Resultados del 2026-12-02**
+  - backend: lint y 295/295;
+  - frontend: lint, 138/138 y build;
+  - Playwright: 56 pasaron y 1 omitida;
+  - JS inicial: 98,1 KiB gzip (el aviso se carga aparte).
 
 ## Sesión 2026-12-02 · Parte I: asistencia, tardías y justificaciones
 Con permiso total de Daisy (dormida), se usaron las opciones recomendadas del prompt. Rama `feature/parte-i-asistencia`.

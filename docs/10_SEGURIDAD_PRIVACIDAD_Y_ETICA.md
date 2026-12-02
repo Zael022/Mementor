@@ -21,6 +21,13 @@
 - Generación de exámenes = borradores revisados por docentes.
 - Tutoría = asistencia, no autoridad; afirmaciones con material del curso.
 - No automatizar sanciones, calificaciones oficiales de respuestas subjetivas, expulsiones ni decisiones de alto impacto.
+  - **Excepción controlada (Parte H, ADR 0016):** el control de salida de pestaña en evaluaciones puede advertir, descontar un porcentaje de la nota y finalizar un intento. Es válido porque:
+    - lo activa el docente de forma explícita en cada evaluación (apagado por defecto);
+    - el estudiante ve las reglas y las acepta antes de empezar (queda en el intento);
+    - la regla es determinista y el servidor la aplica con su propia hora; no interviene la IA;
+    - la nota de las respuestas no cambia: la penalización se guarda aparte y tiene un tope (50 % por defecto);
+    - el docente revisa cada caso y puede anular una penalización o reabrir el intento, con motivo y en `audit_logs`;
+    - no se usa cámara, capturas, grabación ni registro de teclas, y la pérdida de conexión no penaliza.
 - Prompt injection: entradas de estudiantes y contenido de profesores son datos no confiables; herramienta LLM read-only e idempotente, sin permisos de administración.
 - Presupuesto de tokens y rate limits por usuario/institución; timeout, retry limitado y apagado del proveedor.
 - Posibilidad de reportar respuesta incorrecta; audit trail de versión de modelo y fuentes utilizadas.

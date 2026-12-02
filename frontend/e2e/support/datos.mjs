@@ -72,3 +72,11 @@ export async function llamadasAlModelo() {
   const res = await fetch(`http://127.0.0.1:${process.env.E2E_FAKE_AI_PORT || '4599'}/__log`);
   return (await res.json()).length;
 }
+
+// Invita a otra persona a la institución del curso (por ejemplo, un segundo estudiante).
+export async function invitarPersona(curso, { email, displayName, role = 'student' }) {
+  const admin = await sesion(curso.admin);
+  const invitacion = await admin.post('/users', { email, displayName, role });
+  await activar(invitacion.invitationToken);
+  return sesion(email);
+}

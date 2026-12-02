@@ -12,6 +12,8 @@ import { rutaConPausa } from '../utils/rutasPausa.js';
 
 // Pausa paseante se carga aparte: no pesa en la carga inicial ni en las páginas donde no aparece.
 const PausaPaseante = lazy(() => import('./PausaPaseante.jsx'));
+// Aviso de indicadores de dedicación (Parte B): se carga solo para quien aún no lo vio.
+const AvisoActividad = lazy(() => import('./AvisoActividad.jsx'));
 
 const ROLES = {
   platform_admin: 'Administración de plataforma',
@@ -69,6 +71,7 @@ export default function Layout() {
         {/* Velo que cierra el menú al tocar fuera en pantallas angostas. */}
         <div className="velo" aria-hidden="true" onClick={() => setMenuAbierto(false)} />
         <main id="contenido" className="contenido" key={pathname} ref={principal} tabIndex={-1}>
+          {usuario.role === 'student' && preferencias && preferencias.activityNoticeSeen === false && <Suspense fallback={null}><AvisoActividad /></Suspense>}
           <LimiteErrores><Suspense fallback={<Cargando />}><Outlet /></Suspense></LimiteErrores>
         </main>
       </div>

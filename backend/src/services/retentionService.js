@@ -2,6 +2,9 @@ import { sequelize, isPostgres } from '../config/database.js';
 import { affectedRows, nowMinus, yearMonth } from '../utils/sql.js';
 import { purgeOldNotifications } from './notificationService.js';
 import { purgeProofs } from './attendanceService.js';
+import { purgeArchivedActivity } from './activityService.js';
+import { purgeFeedback } from './feedbackService.js';
+import { purgeClosedAlerts } from './safetyService.js';
 import { retainCrmData } from './crmPrivacyService.js';
 import { reconcilePendingDeletions } from './governanceService.js';
 import { purgeExpiredCache } from './agents/responseCache.js';
@@ -94,5 +97,8 @@ export async function runRetention() {
     aiResponseCache: await purgeExpiredCache(),
     emailNotices: await purgeOldNotifications(),
     attendanceProofs: await purgeProofs(),
+    learningActivity: await purgeArchivedActivity(),
+    classFeedback: await purgeFeedback(),
+    safetyAlerts: await purgeClosedAlerts(),
   };
 }

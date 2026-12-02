@@ -33,7 +33,7 @@ export async function myConsents(user) {
 const LEARNING_EXPORT = {
   courses: `SELECT c.title AS course, e.status, e.created_at AS enrolledAt
       FROM enrollments e JOIN courses c ON c.id = e.course_id WHERE e.student_id = :id ORDER BY e.id`,
-  assessmentAttempts: `SELECT a.title AS assessment, t.status, t.score_pct AS scorePct, t.earned_points AS earnedPoints,
+  assessmentAttempts: `SELECT a.title AS assessment, t.status, t.score_pct AS scorePct, t.penalty_pct AS penaltyPct, t.final_score_pct AS finalScorePct, t.finished_by_exits AS finishedByExits, t.exit_justification AS exitJustification, t.earned_points AS earnedPoints,
       t.total_points AS totalPoints, t.submitted_at AS submittedAt
       FROM assessment_attempts t JOIN assessments a ON a.id = t.assessment_id WHERE t.student_id = :id ORDER BY t.id`,
   attemptAnswers: `SELECT aa.attempt_id AS attemptId, aa.question_id AS questionId, aa.is_correct AS isCorrect, aa.earned_points AS earnedPoints
@@ -68,10 +68,19 @@ const LEARNING_EXPORT = {
   lessonComments: `SELECT body, created_at AS createdAt FROM lesson_comments WHERE author_id = :id ORDER BY id`,
   tutorConversations: `SELECT t.id AS threadId, t.title AS thread, m.role, m.content, m.created_at AS createdAt
       FROM ai_threads t JOIN ai_messages m ON m.thread_id = t.id WHERE t.user_id = :id ORDER BY m.id`,
+  learningActivity: `SELECT c.title AS course, a.day, a.active_seconds AS activeSeconds FROM learning_activity_daily a JOIN courses c ON c.id = a.course_id WHERE a.student_id = :id ORDER BY a.day`,
+  lessonActivity: `SELECT l.title AS lesson, a.day, a.active_seconds AS activeSeconds FROM lesson_activity_daily a JOIN lessons l ON l.id = a.lesson_id WHERE a.student_id = :id ORDER BY a.day`,
   rollCall: `SELECT c.title AS course, r.class_date AS classDate, r.status, r.late_minutes AS lateMinutes, r.note,
       j.reason AS justification, j.status AS justificationStatus, j.submitted_at AS justificationSentAt, j.reviewed_at AS justificationReviewedAt, j.rejection_reason AS rejectionReason
       FROM attendance_records r JOIN courses c ON c.id = r.course_id LEFT JOIN attendance_justifications j ON j.record_id = r.id
       WHERE r.student_id = :id ORDER BY r.class_date, r.id`,
+  attemptExits: `SELECT a.title AS assessment, e.kind, e.started_at AS startedAt, e.duration_seconds AS durationSeconds, e.counted, e.consequence, e.penalty_pct AS penaltyPct, e.voided_at AS voidedAt
+      FROM attempt_exits e JOIN assessment_attempts t ON t.id = e.attempt_id JOIN assessments a ON a.id = t.assessment_id WHERE t.student_id = :id ORDER BY e.id`,
+  classFeedback: `SELECT c.title AS course, f.rating, f.categories, f.video_second AS videoSecond, f.part_text AS partText, f.comment, f.created_at AS createdAt
+      FROM class_feedback_authors a JOIN class_feedback f ON f.id = a.feedback_id JOIN courses c ON c.id = f.course_id WHERE a.student_id = :id ORDER BY f.id`,
+  forumPosts: `SELECT t.title AS topic, p.body, p.created_at AS createdAt, p.edited_at AS editedAt, p.deleted_at AS deletedAt, p.hidden_at AS hiddenAt
+      FROM forum_posts p JOIN forum_topics t ON t.id = p.topic_id WHERE p.author_id = :id ORDER BY p.id`,
+  forumNotices: `SELECT kind, until, note, created_at AS createdAt FROM forum_sanctions WHERE user_id = :id ORDER BY id`,
   emailNotices: `SELECT c.title AS course, n.category, n.event, n.title, n.status, n.created_at AS createdAt, n.sent_at AS sentAt
       FROM notification_outbox n JOIN courses c ON c.id = n.course_id WHERE n.user_id = :id ORDER BY n.id`,
   preferences: `SELECT theme, text_scale AS textScale, high_contrast AS highContrast, reduced_motion AS reducedMotion,
@@ -178,11 +187,20 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     await runSql('DELETE FROM user_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await runSql('DELETE FROM reminder_deliveries WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await runSql('DELETE FROM notification_outbox WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    // Indicadores de dedicación (Parte B): se borran con la baja.
+    await runSql('DELETE FROM learning_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM lesson_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     await runSql('DELETE FROM notification_unsubscribe_tokens WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     // Comprobantes de asistencia (pueden traer datos de salud): se borran el archivo y el motivo; el registro de asistencia queda.
     const [comprobantes] = await runSql('SELECT stored_name AS storedName FROM attendance_justifications WHERE student_id = :id AND stored_name IS NOT NULL', { replacements: { id: user.id }, transaction });
     await runSql("UPDATE attendance_justifications SET stored_name = NULL, file_name = NULL, reason = '(eliminado con la baja de la cuenta)', file_purged_at = :ahora WHERE student_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
     transaction.afterCommit(() => Promise.all(comprobantes.map((fila) => removeStored('proofs', fila.storedName).catch(() => {}))));
+    // Parte C: los mensajes del foro dejan de mostrarse y se vacían; la retroalimentación queda anónima sin vínculo con la persona.
+    await runSql("UPDATE forum_posts SET body = '', deleted_at = COALESCE(deleted_at, :ahora) WHERE author_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
+    await runSql('DELETE FROM forum_reactions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM forum_moderators WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM forum_sanctions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM class_feedback_authors WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     // Las partidas de Parejas son práctica personal: no forman parte del registro académico.
     await runSql('DELETE FROM memory_games WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     await row.update({ status: 'completed', processedAt: new Date(), processedVia: via, retainedSummary: RETAINED_SUMMARY }, { transaction });
