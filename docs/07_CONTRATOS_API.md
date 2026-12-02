@@ -278,3 +278,13 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | GET / PUT / DELETE | `/courses/:courseId/readings[/:bookId]` | Leer: personas del curso. Asignar: docente o administración | Al asignar se avisa a los estudiantes (`reading.assigned`). |
 | — | Dedicación (Parte B) | — | `reading.weekMinutes` y `reading.totalMinutes`, además de las columnas del resumen y del CSV. No suman al tiempo activo. |
 
+## Cuentas personales (2026-12-02, Parte J1, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| POST | `/auth/register` | Público (5 por hora e IP) | `{ email, password, displayName, birthDate, guardianEmail?, acceptTerms, acceptPrivacy, website, startedAt }`. Responde 202 con el mismo mensaje exista o no el correo. Menos de 13 años: 422 sin guardar nada. De 13 a 17: `guardianEmail` obligatorio. La cuenta (rol `learner`, sin institución) queda inactiva hasta confirmar. |
+| POST | `/auth/register/verify` | Público | `{ token }` de un solo uso (48 h). Devuelve `{ verified, guardianPending }`. |
+| POST | `/auth/register/resend` | Público | `{ email }`: 202 genérico. |
+| POST | `/auth/guardian/approve` | Público (con el enlace) | `{ token }` (7 días). Guarda la versión de la política aceptada. |
+| POST | `/auth/guardian/resend` | La propia persona con autorización pendiente | `{ guardianEmail }`: reemplaza el correo y envía un enlace nuevo. |
+| — | `GET /auth/me` y el inicio de sesión | — | Para `learner`, `user.account = { emailVerified, guardianStatus }`. |
+

@@ -6,6 +6,7 @@ import { purgeArchivedActivity } from './activityService.js';
 import { purgeFeedback } from './feedbackService.js';
 import { purgeClosedAlerts } from './safetyService.js';
 import { purgeReading } from './libraryService.js';
+import { purgeUnverifiedSignups } from './publicAccountService.js';
 import { retainCrmData } from './crmPrivacyService.js';
 import { reconcilePendingDeletions } from './governanceService.js';
 import { purgeExpiredCache } from './agents/responseCache.js';
@@ -102,5 +103,6 @@ export async function runRetention() {
     classFeedback: await purgeFeedback(),
     safetyAlerts: await purgeClosedAlerts(),
     libraryReading: await purgeReading(),
+    unverifiedSignups: await purgeUnverifiedSignups(),
   };
 }

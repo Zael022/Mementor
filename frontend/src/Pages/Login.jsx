@@ -37,7 +37,8 @@ export default function Login() {
         <MensajeError error={error} />
         <button type="submit" className="boton" disabled={enviando} aria-busy={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
         <p className="pequeno"><Link className="enlace-tactil" to="/recuperar">¿Olvidaste tu contraseña?</Link></p>
-        <p className="tenue pequeno">Las cuentas se crean por invitación de la administración de tu institución.</p>
+        <p className="pequeno">¿Aprendes por tu cuenta? <Link className="enlace-tactil" to="/registro">Crea una cuenta personal</Link></p>
+        <p className="tenue pequeno">Las cuentas de estudiantes y docentes de una institución se crean por invitación de su administración.</p>
       </form>
       <AccesoRapido alEntrar={entrarRapido} deshabilitado={enviando} />
     </Portada>

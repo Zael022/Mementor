@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (100 tablas, 1066 columnas, 224 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (102 tablas, 1086 columnas, 226 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -45,6 +45,10 @@ Personas que usan la plataforma, su rol, institución y datos de perfil.
 | `avatar_updated_at` | `datetime` | Sí |  | Fecha del último cambio de foto. |
 | `anonymized_at` | `datetime` | Sí |  | Fecha en que se anonimizó la cuenta tras la baja. |
 | `is_demo` | `tinyint(1)` | No |  | Si es una cuenta de prueba (solo entra con DEMO_MODE encendido). |
+| `birth_date` | `date` | Sí |  | Fecha de nacimiento (solo cuentas personales, para la regla de edad). |
+| `email_verified_at` | `datetime` | Sí |  | Fecha en que se confirmó el correo de la cuenta personal. |
+| `guardian_status` | `enum('not_required','pending','approved')` | Sí |  | Autorización de la persona responsable: no requerida, pendiente o aprobada. |
+| `public_signup` | `tinyint(1)` | No |  | Indica si la cuenta se creó con el registro público. |
 
 ### `user_sessions`
 
@@ -136,6 +140,36 @@ Preferencias de apariencia, accesibilidad y metas de cada persona.
 | `notify_classes` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de clases en vivo. |
 | `activity_notice_seen_at` | `datetime` | Sí |  | Cuándo vio el estudiante el aviso de indicadores de dedicación. |
 | `forum_rules_accepted_at` | `datetime` | Sí |  | Cuándo aceptó la persona las reglas de convivencia de los foros. |
+
+### `email_verifications`
+
+Enlaces para confirmar el correo de las cuentas personales (Parte J1; solo el hash del token).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `token_hash` | `char(64)` | No | UQ | Hash SHA-256 del token (nunca el token). |
+| `expires_at` | `datetime` | No |  | Fecha de vencimiento. |
+| `used_at` | `datetime` | Sí |  | Fecha en que se usó. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `guardian_consents`
+
+Autorizaciones de la persona responsable de quien tiene de 13 a 17 años (Parte J1).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `guardian_email` | `varchar(190)` | No |  | Correo de la persona responsable. |
+| `token_hash` | `char(64)` | No | UQ | Hash SHA-256 del token (nunca el token). |
+| `expires_at` | `datetime` | No |  | Fecha de vencimiento. |
+| `approved_at` | `datetime` | Sí |  | Fecha de aprobación. |
+| `policy_version` | `varchar(20)` | No |  | Versión de la política aceptada. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
 ## Gobernanza y bitácoras
 
@@ -1561,7 +1595,7 @@ Borradores de mensajes de admisiones (manuales o del agente) pendientes de revis
 | `version` | `int` | No |  | Versión del documento. |
 | `context_hash` | `varchar(64)` | No |  | Context hash. |
 | `context_json` | `json` | No |  | Context json. |
-| `approved_at` | `datetime` | Sí |  | Approved (fecha). |
+| `approved_at` | `datetime` | Sí |  | Fecha de aprobación. |
 | `approved_version` | `int` | Sí |  | Approved version. |
 | `source` | `varchar(20)` | No |  | Fuente del dato. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |

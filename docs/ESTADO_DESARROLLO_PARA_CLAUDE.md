@@ -1,6 +1,34 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`, más la Parte G (biblioteca) adaptada a PostgreSQL; antes, las Partes B, C, E, H, I, F y D y el despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: Parte J1 (cuentas personales, ADR 0018) probada también en PostgreSQL; antes, la Parte G adaptada y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-02 (noche) · Parte J1: cuentas personales
+Decisiones de Daisy (ADR 0018, aprobado):
+- cursos públicos separados de los internos (la misma institución puede tener uno de cada tipo);
+- cuentas personales desde 13 años; de 13 a 17, con autorización de una persona responsable;
+- pagos simulados por defecto (llegan en J3);
+- entrega por partes, J1 a J5, cada una con su PR.
+
+- **Modelo**
+  - Migración `20261203000100-cuentas-publicas` (up/down/up comprobado).
+  - Rol `learner`; `users.birth_date`, `email_verified_at`, `guardian_status`, `public_signup`.
+  - Tablas `email_verifications` y `guardian_consents` (solo hashes de los enlaces).
+- **Servicio** `publicAccountService`
+  - Registro con campo trampa, tiempo mínimo de 3 s, 5 por hora e IP y respuesta genérica.
+  - Menos de 13 años: 422 sin guardar nada. De 13 a 17: correo de la persona responsable obligatorio.
+  - Confirmación de correo de un solo uso (48 h); sin confirmar no se inicia sesión.
+  - Autorización del responsable (7 días) con la versión de la política; reenvío desde la cuenta.
+  - `exigirCuentaHabilitada` queda lista para la matrícula de J2.
+  - Conservación: las cuentas nunca confirmadas se borran a los 7 días.
+  - Copia de datos y anonimización incluyen los campos nuevos.
+- **Pantallas**
+  - «Crear cuenta personal» (enlace desde el inicio de sesión), «Confirmar cuenta», «Autorizar cuenta».
+  - Página principal del aprendiz con estado vacío real y aviso de autorización pendiente con reenvío.
+- **Pruebas**
+  - Backend 335/335 (MySQL); `publicAccounts.test.js` cubre aislamiento: el `learner` no ve cursos, biblioteca, foros ni sedes.
+  - Frontend 166/166 (Vitest); e2e `registro.spec.js` (2 pruebas, con axe).
+  - Lint y build sin errores; primera carga 100,4 KiB gzip.
+- **Pendiente**: J2 (catálogo y matrícula), J3 (pagos simulados), J4 (búsqueda), J5 (diagnóstico); adaptar J1 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (tarde) · Parte G: biblioteca virtual
 Decisiones de Daisy:

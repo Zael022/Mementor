@@ -2,7 +2,9 @@ import { Router } from 'express';
 import * as auth from '../controllers/authController.js';
 import { requireAuth } from '../middlewares/auth.js';
 import { limiter, validateBody } from '../middlewares/common.js';
-import { activateSchema, confirmEmailSchema, demoLoginSchema, forgotPasswordSchema, loginSchema, resetPasswordSchema } from '../validators/schemas.js';
+import {
+  activateSchema, confirmEmailSchema, demoLoginSchema, forgotPasswordSchema, guardianResendSchema, loginSchema, publicRegisterSchema, resendVerificationSchema, resetPasswordSchema, tokenSchema,
+} from '../validators/schemas.js';
 
 // Organiza las rutas de sesión, activación de cuentas y recuperación de contraseña.
 const router = Router();
@@ -18,6 +20,13 @@ router.post('/activate', loginLimiter, validateBody(activateSchema), auth.activa
 router.post('/password/forgot', loginLimiter, validateBody(forgotPasswordSchema), recoveryPerEmail, auth.forgotPassword);
 router.post('/password/reset', loginLimiter, validateBody(resetPasswordSchema), auth.resetPassword);
 router.post('/email/confirm', loginLimiter, validateBody(confirmEmailSchema), auth.confirmEmail);
+// Parte J1: registro abierto (aprendiz público), confirmación del correo y persona responsable.
+const registros = limiter({ name: 'registro-publico', windowMinutes: 60, max: Number(process.env.PUBLIC_SIGNUPS_PER_HOUR ?? 5), testMax: process.env.PUBLIC_SIGNUP_TEST_MAX });
+router.post('/register', registros, validateBody(publicRegisterSchema), auth.register);
+router.post('/register/verify', loginLimiter, validateBody(tokenSchema), auth.verifyAccount);
+router.post('/register/resend', loginLimiter, validateBody(resendVerificationSchema), recoveryPerEmail, auth.resendVerification);
+router.post('/guardian/approve', loginLimiter, validateBody(tokenSchema), auth.approveGuardian);
+router.post('/guardian/resend', requireAuth, loginLimiter, validateBody(guardianResendSchema), auth.resendGuardian);
 router.post('/logout', requireAuth, auth.logout);
 router.get('/me', requireAuth, auth.me);
 router.get('/csrf', auth.csrf);

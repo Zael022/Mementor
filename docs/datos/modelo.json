@@ -271,6 +271,46 @@
      "extra": "",
      "purpose": "Si es una cuenta de prueba (solo entra con DEMO_MODE encendido).",
      "fk": null
+    },
+    {
+     "name": "birth_date",
+     "type": "date",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de nacimiento (solo cuentas personales, para la regla de edad).",
+     "fk": null
+    },
+    {
+     "name": "email_verified_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se confirmó el correo de la cuenta personal.",
+     "fk": null
+    },
+    {
+     "name": "guardian_status",
+     "type": "enum('not_required','pending','approved')",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Autorización de la persona responsable: no requerida, pendiente o aprobada.",
+     "fk": null
+    },
+    {
+     "name": "public_signup",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Indica si la cuenta se creó con el registro público.",
+     "fk": null
     }
    ]
   },
@@ -865,6 +905,180 @@
      "default": null,
      "extra": "",
      "purpose": "Cuándo aceptó la persona las reglas de convivencia de los foros.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Seguridad e identidad",
+   "table": "email_verifications",
+   "purpose": "Enlaces para confirmar el correo de las cuentas personales (Parte J1; solo el hash del token).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "token_hash",
+     "type": "char(64)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Hash SHA-256 del token (nunca el token).",
+     "fk": null
+    },
+    {
+     "name": "expires_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de vencimiento.",
+     "fk": null
+    },
+    {
+     "name": "used_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se usó.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Seguridad e identidad",
+   "table": "guardian_consents",
+   "purpose": "Autorizaciones de la persona responsable de quien tiene de 13 a 17 años (Parte J1).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "guardian_email",
+     "type": "varchar(190)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Correo de la persona responsable.",
+     "fk": null
+    },
+    {
+     "name": "token_hash",
+     "type": "char(64)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Hash SHA-256 del token (nunca el token).",
+     "fk": null
+    },
+    {
+     "name": "expires_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de vencimiento.",
+     "fk": null
+    },
+    {
+     "name": "approved_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de aprobación.",
+     "fk": null
+    },
+    {
+     "name": "policy_version",
+     "type": "varchar(20)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Versión de la política aceptada.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
      "fk": null
     }
    ]
@@ -9964,7 +10178,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Approved (fecha).",
+     "purpose": "Fecha de aprobación.",
      "fk": null
     },
     {
@@ -12140,6 +12354,13 @@
    "card": "1:N"
   },
   {
+   "table": "email_verifications",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "enrollments",
    "column": "course_id",
    "ref": "courses",
@@ -12275,6 +12496,13 @@
   {
    "table": "grade_bonus_events",
    "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "guardian_consents",
+   "column": "user_id",
    "ref": "users",
    "refcol": "id",
    "card": "1:N"
@@ -12939,7 +13167,9 @@
    "password_resets",
    "email_changes",
    "institutions",
-   "user_preferences"
+   "user_preferences",
+   "email_verifications",
+   "guardian_consents"
   ],
   "Gobernanza y bitácoras": [
    "consent_records",
@@ -13049,6 +13279,6 @@
    "safety_alerts"
   ]
  },
- "tables": 100,
- "columns": 1066
+ "tables": 102,
+ "columns": 1086
 }
