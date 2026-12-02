@@ -13,7 +13,8 @@ module.exports = {
     await queryInterface.createTable('class_feedback', {
       id, institution_id: ref('institutions'), course_id: ref('courses'),
       session_id: ref('class_sessions', true), lesson_id: ref('lessons', true),
-      rating: { type: Sequelize.TINYINT, allowNull: true },
+      // PostgreSQL no tiene TINYINT: allí se usa SMALLINT (MySQL queda igual).
+      rating: { type: queryInterface.sequelize.getDialect() === 'postgres' ? Sequelize.SMALLINT : Sequelize.TINYINT, allowNull: true },
       categories: { type: Sequelize.JSON, allowNull: false },
       video_second: { type: Sequelize.INTEGER, allowNull: true },
       part_text: { type: Sequelize.STRING(200), allowNull: true },
