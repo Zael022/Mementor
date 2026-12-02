@@ -1,5 +1,6 @@
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/database.js';
+import { registrarPublicacion } from './publicacion.js';
 
 // Cada atributo necesita su propio objeto de definición.
 const id = () => ({ type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true });
@@ -38,8 +39,10 @@ export const Lesson = sequelize.define('Lesson', {
   bodyMd: { type: DataTypes.TEXT('medium'), allowNull: false },
   videoUrl: { type: DataTypes.STRING(500), allowNull: true },
   status: { type: DataTypes.ENUM('draft', 'published'), allowNull: false, defaultValue: 'draft' },
+  publishedAt: { type: DataTypes.DATE, allowNull: true },
   position: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
 }, { tableName: 'lessons', underscored: true });
+registrarPublicacion(Lesson);
 
 // Registra las lecciones completadas por cada estudiante.
 export const LessonProgress = sequelize.define('LessonProgress', {

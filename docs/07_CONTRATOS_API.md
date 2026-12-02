@@ -168,3 +168,9 @@ Detalle en [ADR 0011](adr/0011-modo-de-prueba.md). Todo depende de `DEMO_MODE=on
 | POST | `/auth/demo` | `{ role: "student" \| "teacher" \| "institution_admin" \| "auditor" \| "platform_admin" }` | Igual que `/auth/login`: cookie de sesión, `{ user, csrfToken, pendingConsents }`. Con el modo apagado responde `404`; rol inválido, `422`; mismo límite de intentos que el inicio de sesión |
 
 Con el modo apagado, `/auth/login` rechaza las cuentas con `users.is_demo` y sus sesiones abiertas dejan de valer (`401`).
+
+## Búsqueda del curso y publicaciones en el calendario (2026-12-02, Parte D)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/courses/:courseId/search` | Matriculado / docente asignado / admin de la institución (`getCourseAccess`) | Parámetros (Zod): `q` (≤ 100), `types` (lista separada por comas: `announcement, material, lesson, assignment, session, recording, assessment, quiz, document`), `moduleId`, `topicId`, `from`/`to` (AAAA-MM-DD, día local de la persona), `sessionId` («lo de una clase»), `authorId`, `withFile`, `order` (`newest`, `oldest`, `relevance`), `page`, `limit` (≤ 50). Responde `data`, `meta` (paginación), `counts` (por tipo) y `options` (módulos, temas, autores, `courseStart`). El estudiante solo ve lo publicado; el docente también los borradores (`draft: true`, `publishedAt: null`). 60 consultas por minuto por cuenta. |
+| GET | `/me/calendar` | Miembro | Además de entregas y clases, devuelve `type: "published"` con `kind` (tipo de contenido), `itemId` y `at` = fecha de publicación (no cambia al editar). `courses[].startedAt` alimenta el botón «Inicio del curso». Rango máximo: 6 semanas (alcanza para la vista mensual). |

@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Anuncios from '../Componentes/Anuncios.jsx';
 import BotonRecorrido from '../Componentes/BotonRecorrido.jsx';
+import BuscadorCurso from '../Componentes/BuscadorCurso.jsx';
 import { TarjetaSesion } from '../Componentes/ClasesEnVivo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { anunciar } from '../Componentes/Anunciador.jsx';
@@ -106,7 +107,12 @@ export default function EstudianteCurso() {
   const ver = (opcion) => filtro === 'todo' || filtro === opcion;
 
   function irA(nueva, extra = {}) {
-    setParametros({ seccion: nueva, ...extra }, { replace: true });
+    // Cambiar de pestaña conserva la búsqueda del curso (parámetros con «b»).
+    setParametros((previos) => {
+      const siguientes = new URLSearchParams([...previos].filter(([clave]) => /^b[a-z]+$/.test(clave)));
+      for (const [clave, valor] of Object.entries({ seccion: nueva, ...extra })) siguientes.set(clave, valor);
+      return siguientes;
+    }, { replace: true });
     const nombre = PESTANAS.find((opcion) => opcion.id === nueva)?.texto;
     if (nombre && nueva !== seccion) anunciar(`Sección ${nombre}`);
   }
@@ -130,6 +136,8 @@ export default function EstudianteCurso() {
           <BotonRecorrido ref={recorrido.boton} alAbrir={recorrido.abrir} claro />
         </div>
       </section>
+
+      <BuscadorCurso cursoId={datos.id} rol="student" />
 
       <nav className="pestanas" aria-label="Secciones de la clase" data-recorrido="pestanas">
         {PESTANAS.map((opcion) => (

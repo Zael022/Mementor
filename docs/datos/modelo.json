@@ -2138,6 +2138,16 @@
      "extra": "",
      "purpose": "Enlace de video.",
      "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
+     "fk": null
     }
    ]
   },
@@ -2663,6 +2673,16 @@
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
+    },
+    {
+     "name": "recording_published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se agregó la grabación de la clase.",
+     "fk": null
     }
    ]
   },
@@ -2826,6 +2846,16 @@
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
      "fk": null
     }
    ]
@@ -3301,6 +3331,16 @@
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
      "fk": null
     }
    ]
@@ -3873,6 +3913,16 @@
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
      "fk": null
     }
    ]
@@ -9421,5 +9471,5 @@
   ]
  },
  "tables": 76,
- "columns": 768
+ "columns": 773
 }

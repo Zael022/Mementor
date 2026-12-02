@@ -1,5 +1,6 @@
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/database.js';
+import { registrarGrabacion, registrarPublicacion } from './publicacion.js';
 
 // Cada atributo necesita su propio objeto de definición.
 const id = () => ({ type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true });
@@ -16,9 +17,11 @@ export const ClassSession = sequelize.define('ClassSession', {
   durationMinutes: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 60 },
   meetingUrl: { type: DataTypes.STRING(500), allowNull: false },
   recordingUrl: { type: DataTypes.STRING(500), allowNull: true },
+  recordingPublishedAt: { type: DataTypes.DATE, allowNull: true },
   status: { type: DataTypes.ENUM('scheduled', 'cancelled'), allowNull: false, defaultValue: 'scheduled' },
   createdBy: ref(),
 }, { tableName: 'class_sessions', underscored: true });
+registrarGrabacion(ClassSession);
 
 // Registra que un estudiante entró a una clase.
 export const SessionAttendance = sequelize.define('SessionAttendance', {
@@ -73,7 +76,9 @@ export const Assignment = sequelize.define('Assignment', {
   dueAt: { type: DataTypes.DATE, allowNull: true },
   maxPoints: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 100 },
   status: { type: DataTypes.ENUM('draft', 'published'), allowNull: false, defaultValue: 'draft' },
+  publishedAt: { type: DataTypes.DATE, allowNull: true },
 }, { tableName: 'assignments', underscored: true });
+registrarPublicacion(Assignment);
 
 // Entrega de un estudiante con su nota y retroalimentación.
 export const AssignmentSubmission = sequelize.define('AssignmentSubmission', {

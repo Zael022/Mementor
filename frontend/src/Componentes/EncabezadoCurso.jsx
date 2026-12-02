@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useSesion } from '../context/SesionContext.jsx';
 import { colorDeCurso } from '../utils/cursos.js';
+import BuscadorCurso from './BuscadorCurso.jsx';
 import { Insignia } from './Estados.jsx';
 
 // Devuelve la ruta base de gestión según el rol.
@@ -47,6 +48,7 @@ export default function EncabezadoCurso({ curso }) {
         </div>
         {usuario.role === 'teacher' && <Link className="boton secundario" to={`/docente/tutor/${curso.id}`}>Probar tutor</Link>}
       </div>
+      <BuscadorCurso cursoId={curso.id} rol={usuario.role} />
       <nav className="pestanas" aria-label="Secciones de la clase" ref={pestanas}>
         {PESTANAS.map(([ruta, texto]) => <NavLink key={ruta} to={`${raiz}/${ruta}`}>{texto}</NavLink>)}
       </nav>
