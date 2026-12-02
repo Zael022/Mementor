@@ -66,12 +66,12 @@ export function validateQuery(schema) {
 // Con RATE_LIMIT_STORE=mysql el conteo se comparte entre instancias; por defecto vive en memoria.
 // Por defecto cuenta por IP. Con `key` cuenta por cuenta o correo: así cambiar la IP aparente
 // (por ejemplo con un X-Forwarded-For falso) no sirve para saltarse el límite de una cuenta.
-export function limiter({ name, windowMinutes, max, key }) {
+export function limiter({ name, windowMinutes, max, key, testMax }) {
   const shared = (process.env.RATE_LIMIT_STORE || 'memory').trim().toLowerCase() === 'mysql';
   return rateLimit({
     windowMs: windowMinutes * 60 * 1000,
     // En pruebas el límite es alto salvo que la prueba fije otro.
-    limit: process.env.NODE_ENV === 'test' ? Number(process.env.RATE_LIMIT_TEST_MAX || 10000) : max,
+    limit: process.env.NODE_ENV === 'test' ? Number(testMax || process.env.RATE_LIMIT_TEST_MAX || 10000) : max,
     standardHeaders: true,
     legacyHeaders: false,
     ...(key ? { keyGenerator: (req) => `${name}:${key(req)}` } : {}),

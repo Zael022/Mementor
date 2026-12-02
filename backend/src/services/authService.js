@@ -22,6 +22,8 @@ export function publicUser(user) {
     avatarUrl: avatarUrl(user),
     // Cuenta de prueba: el frontend abre solo el recorrido guiado la primera vez.
     isDemo: Boolean(user.isDemo),
+    // Parte J1: estado de una cuenta pública (aprendiz). La fecha de nacimiento no sale del servidor.
+    ...(user.role === 'learner' ? { account: { emailVerified: Boolean(user.emailVerifiedAt), guardianStatus: user.guardianStatus ?? null } } : {}),
   };
 }
 

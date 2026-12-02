@@ -19,6 +19,10 @@ const Gobernanza = lazy(() => import('../Pages/Gobernanza.jsx'));
 const Asistentes = lazy(() => import('../Pages/Asistentes.jsx'));
 const Asistente = lazy(() => import('../Pages/Asistente.jsx'));
 const RestablecerClave = lazy(() => import('../Pages/RestablecerClave.jsx'));
+const Registro = lazy(() => import('../Pages/Registro.jsx'));
+const ConfirmarCuenta = lazy(() => import('../Pages/ConfirmarCuenta.jsx'));
+const AutorizarResponsable = lazy(() => import('../Pages/AutorizarResponsable.jsx'));
+const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
 const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
 const PlataformaInstituciones = lazy(() => import('../Pages/PlataformaInstituciones.jsx'));
@@ -102,6 +106,10 @@ export default function Rutas() {
       <Route path="/activar" element={<Suspense fallback={<Cargando />}><Activar /></Suspense>} />
       <Route path="/recuperar" element={<Suspense fallback={<Cargando />}><RecuperarClave /></Suspense>} />
       <Route path="/restablecer" element={<Suspense fallback={<Cargando />}><RestablecerClave /></Suspense>} />
+      {/* Parte J1: cuentas personales para el catálogo público. */}
+      <Route path="/registro" element={<Suspense fallback={<Cargando />}><Registro /></Suspense>} />
+      <Route path="/confirmar-cuenta" element={<Suspense fallback={<Cargando />}><ConfirmarCuenta /></Suspense>} />
+      <Route path="/autorizar-responsable" element={<Suspense fallback={<Cargando />}><AutorizarResponsable /></Suspense>} />
       <Route path="/confirmar-correo" element={<Suspense fallback={<Cargando />}><ConfirmarCorreo /></Suspense>} />
       <Route path="/baja-avisos" element={<Suspense fallback={<Cargando />}><BajaAvisos /></Suspense>} />
       {/* Documentos legales: públicos, se leen sin iniciar sesión. */}
@@ -181,6 +189,10 @@ export default function Rutas() {
             {rutasDeGestion('/docente')}
             <Route path="/docente/tutor/:courseId" element={<TutorCurso />} />
             <Route path="/docente/citas/:messageId/:posicion" element={<CitaTutor />} />
+          </Route>
+
+          <Route element={<RutaProtegida roles={['learner']} />}>
+            <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['student']} />}>
