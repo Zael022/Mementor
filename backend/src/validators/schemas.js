@@ -371,3 +371,33 @@ const camposAula = {
 };
 export const classroomSchema = z.object(camposAula).strict();
 export const classroomUpdateSchema = z.object(camposAula).partial().strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');
+
+// Control de salida de pestaña (Parte H).
+const pasoEscala = z.object({ type: z.enum(['warning', 'penalty', 'finish']), pct: z.number().min(1).max(100).optional() }).strict()
+  .refine((paso) => paso.type !== 'penalty' || paso.pct != null, 'Indica el porcentaje de la penalización.');
+export const exitConfigSchema = z.object({
+  mode: z.enum(['off', 'log', 'penalize', 'penalize_finish']).optional(),
+  toleranceSeconds: z.number().int().min(1).max(60).optional(),
+  scale: z.array(pasoEscala).min(1).max(10)
+    .refine((pasos) => pasos.findIndex((paso) => paso.type === 'finish') === -1 || pasos.findIndex((paso) => paso.type === 'finish') === pasos.length - 1, 'La finalización debe ser el último paso.')
+    .optional(),
+  fullscreen: z.boolean().optional(),
+  penaltyCapPct: z.number().int().min(0).max(100).optional(),
+}).strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');
+export const exitExemptionSchema = z.object({
+  kind: z.enum(['exempt', 'extra_tolerance']),
+  toleranceSeconds: z.number().int().min(1).max(300).nullable().optional(),
+  note: z.string().trim().max(300).optional(),
+}).strict();
+const respuestasParciales = z.array(z.object({ questionId: id, selectedOptionId: id }).strict()).max(500).optional();
+export const exitEventSchema = z.object({
+  eventId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/, 'Identificador de evento no válido.'),
+  kind: z.enum(['hidden', 'blur', 'fullscreen', 'offline']),
+  durationMs: z.number().int().min(0).max(86400000),
+  answers: respuestasParciales,
+}).strict();
+export const attemptBeatSchema = z.object({ fresh: z.boolean().optional(), offlineMs: z.number().int().min(0).max(86400000).optional(), answers: respuestasParciales }).strict();
+export const attemptDraftSchema = z.object({ answers: respuestasParciales.unwrap() }).strict();
+export const exitJustificationSchema = z.object({ text: text(1000, 3) }).strict();
+export const exitReasonSchema = z.object({ reason: text(500, 5) }).strict();
+export const reopenAttemptSchema = z.object({ reason: text(500, 5), minutes: z.number().int().min(5).max(240) }).strict();

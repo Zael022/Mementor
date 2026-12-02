@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (94 tablas, 978 columnas, 209 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (96 tablas, 1016 columnas, 214 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -669,6 +669,11 @@ Evaluaciones con corrección automática.
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
+| `exit_mode` | `enum('off','log','penalize','penalize_finish')` | No |  | Control de salida de pestaña: desactivado, solo registrar, penalizar o penalizar y finalizar. |
+| `exit_tolerance_seconds` | `smallint` | No |  | Salidas más cortas no cuentan. |
+| `exit_scale` | `json` | Sí |  | Escala de consecuencias por salida (advertencia, porcentaje o finalizar). |
+| `exit_fullscreen` | `tinyint(1)` | No |  | Si se pide pantalla completa (salir cuenta). |
+| `exit_penalty_cap_pct` | `smallint` | No |  | Tope de la penalización total (% de la nota). |
 
 ### `questions`
 
@@ -716,6 +721,15 @@ Intentos de evaluación y su puntaje.
 | `submitted_at` | `datetime` | Sí |  | Fecha de entrega. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `penalty_pct` | `decimal(5,2)` | No |  | Penalización por salidas (% de la nota); la nota de las respuestas no cambia. |
+| `final_score_pct` | `decimal(5,2)` | Sí |  | Nota final: nota de las respuestas menos la penalización. |
+| `finished_by_exits` | `tinyint(1)` | No |  | Si el intento se finalizó por salidas de pestaña. |
+| `rules_accepted_at` | `datetime` | Sí |  | Cuándo aceptó el estudiante las reglas de salida. |
+| `last_beat_at` | `datetime` | Sí |  | Momento del último latido aceptado (para no contar más que el tiempo real). |
+| `reopened_until` | `datetime` | Sí |  | Hasta cuándo está reabierto el intento. |
+| `draft_answers` | `json` | Sí |  | Respuestas guardadas mientras se responde. |
+| `exit_justification` | `varchar(1000)` | Sí |  | Justificación del estudiante sobre sus salidas. |
+| `exits_confirmed_at` | `datetime` | Sí |  | Cuándo confirmó el docente la revisión. |
 
 ### `attempt_answers`
 
@@ -729,6 +743,44 @@ Respuestas de cada intento.
 | `selected_option_id` | `bigint unsigned` | Sí | FK → question_options.id | Referencia a question_options.id (llave foránea). |
 | `is_correct` | `tinyint(1)` | No |  | Indica si la opción o respuesta es correcta. |
 | `earned_points` | `int` | No |  | Puntos obtenidos. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `attempt_exits`
+
+Salidas de pestaña de un intento (Parte H): el navegador informa y el servidor decide si cuenta y su consecuencia.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `attempt_id` | `bigint unsigned` | No | FK → assessment_attempts.id | Referencia a assessment_attempts.id (llave foránea). |
+| `client_event_id` | `varchar(40)` | No |  | Identificador del evento del navegador (evita contarlo dos veces). |
+| `kind` | `enum('hidden','blur','fullscreen','gap','offline')` | No |  | Tipo de registro. |
+| `started_at` | `datetime` | No |  | Fecha y hora de inicio. |
+| `duration_seconds` | `int` | No |  | Duración de la salida en segundos. |
+| `counted` | `tinyint(1)` | No |  | Si la salida contó. |
+| `not_counted_reason` | `enum('tolerance','exempt','offline')` | Sí |  | Por qué no contó: tolerancia, excepción o sin conexión. |
+| `consequence` | `enum('none','warning','penalty','finish')` | No |  | Consecuencia: ninguna, advertencia, penalización o finalizar. |
+| `penalty_pct` | `decimal(5,2)` | No |  | Penalización por salidas (% de la nota); la nota de las respuestas no cambia. |
+| `voided_at` | `datetime` | Sí |  | Cuándo se anuló. |
+| `voided_by` | `bigint unsigned` | Sí | FK → users.id | Quién la anuló. |
+| `void_reason` | `varchar(500)` | Sí |  | Motivo de la anulación. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `assessment_exit_exemptions`
+
+Excepciones del control de salidas por estudiante (exento o más tolerancia).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `assessment_id` | `bigint unsigned` | No | FK → assessments.id | Referencia a assessments.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `kind` | `enum('exempt','extra_tolerance')` | No |  | Tipo de registro. |
+| `tolerance_seconds` | `smallint` | Sí |  | Tolerancia propia del estudiante. |
+| `note` | `varchar(300)` | Sí |  | Note. |
+| `created_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 

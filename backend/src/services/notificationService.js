@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Op } from 'sequelize';
 import {
-  Course, Enrollment, NotificationOutbox, NotificationUnsubscribeToken, User, UserPreference,
+  Course, CourseTeacher, Enrollment, NotificationOutbox, NotificationUnsubscribeToken, User, UserPreference,
 } from '../models/index.js';
 import { invalid } from '../utils/AppError.js';
 import { appTimeZone, clock, dayKey } from '../utils/clock.js';
@@ -36,6 +36,9 @@ const ACCION = {
   'grade.assignment': 'Nueva calificación',
   'grade.classwork': 'Nueva calificación',
   'attendance.reviewed': 'Se revisó tu justificación de asistencia',
+  'attempt.finished_by_exits': 'Tu examen se finalizó por salidas de pestaña',
+  'attempt.penalty_voided': 'Tu docente anuló una penalización',
+  'assessment.exit_summary': 'Resumen de salidas de pestaña',
 };
 
 // Ruta del estudiante para cada elemento (se arma la dirección completa con appUrl al enviar).
@@ -58,7 +61,7 @@ const hash = (texto) => createHash('sha256').update(texto).digest('hex');
 // Encola un aviso para los estudiantes matriculados (o para las personas indicadas). Devuelve cuántas filas nuevas quedaron.
 // `version` distingue cambios distintos del mismo elemento (por ejemplo, la nueva fecha) para no repetir el mismo aviso.
 export async function enqueueNotification({
-  courseId, category, event, itemType, itemId, title, linkPath, recipients = null, version = '', transaction,
+  courseId, category, event, itemType, itemId, title, linkPath, recipients = null, version = '', staff = false, transaction,
 }) {
   if (!CATEGORIAS.includes(category) || !ACCION[event]) throw new Error(`Aviso desconocido: ${category}/${event}`);
   const course = await Course.findByPk(courseId, { attributes: ['id', 'institutionId', 'status'], transaction });
@@ -68,6 +71,10 @@ export async function enqueueNotification({
   if (!ids) {
     const matriculas = await Enrollment.findAll({ where: { courseId: course.id, status: 'active' }, attributes: ['studentId'], transaction });
     ids = matriculas.map((fila) => fila.studentId);
+  } else if (staff) {
+    // Avisos para el personal docente del curso (por ejemplo, el resumen de salidas de la Parte H).
+    const docentes = await CourseTeacher.findAll({ where: { courseId: course.id, userId: ids }, attributes: ['userId'], transaction });
+    ids = docentes.map((fila) => fila.userId);
   } else {
     // Solo personas realmente matriculadas en este curso.
     const validas = await Enrollment.findAll({ where: { courseId: course.id, status: 'active', studentId: ids }, attributes: ['studentId'], transaction });

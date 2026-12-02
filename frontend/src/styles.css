@@ -1131,3 +1131,17 @@ img.comprobante { min-height: 0; height: auto; }
 .coordenadas { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
 .coordenadas legend { font-weight: 600; padding: 0 4px; }
 .sede h3 { margin-top: 18px; }
+
+/* Parte H: control de salida de pestaña en exámenes. */
+html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[data-examen] .pausa-paseante-capa { display: none; }
+.reglas-salida { border: 1px solid var(--linea); border-left: 5px solid var(--naranja-visible); border-radius: 10px; padding: 10px 16px; margin: 0 0 12px; background: var(--suave-naranja); }
+.reglas-salida ul, .reglas-salida ol { padding-left: 20px; }
+.indicador-salidas { position: sticky; top: 8px; z-index: 5; display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--suave-neutro); color: var(--texto-neutro); font-weight: 600; font-size: 0.9rem; }
+.dialogo-fondo { position: fixed; inset: 0; background: rgba(20, 25, 61, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.dialogo { max-width: 520px; width: 100%; background: var(--panel); color: var(--tinta); border-radius: 16px; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+.dialogo h2:focus { outline: none; }
+.dialogo-salida.penalty, .dialogo-salida.finish { border-top: 6px solid var(--error); }
+.dialogo-salida.warning { border-top: 6px solid var(--naranja-visible); }
+.salidas-intento { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.salidas-intento li { padding: 8px 12px; border: 1px solid var(--linea); border-radius: 8px; }
+.salidas-intento li.anulada { text-decoration: line-through; color: var(--tenue); }
