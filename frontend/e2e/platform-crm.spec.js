@@ -16,9 +16,13 @@ test('plataforma configura una ficha y registra un contacto @movil', async ({ pa
     await consent.getByRole('checkbox').check();
     await consent.getByRole('button', { name: 'Aceptar y continuar' }).click();
   }
-  const menu = page.getByRole('button', { name: 'Abrir menú' });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('link', { name: 'Seguimiento institucional' }).click();
+  // En móvil el menú se abre con animación: se reintenta el clic hasta que la ruta cambie.
+  await expect(async () => {
+    const menu = page.getByRole('button', { name: 'Abrir menú' });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole('link', { name: 'Seguimiento institucional' }).click({ timeout: 2000 });
+    await expect(page).toHaveURL(/\/plataforma\/crm-instituciones/, { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   const card = page.locator('article').filter({ hasText: name });
   await expect(card).toContainText('Sin seguimiento configurado');
   await card.getByRole('link', { name: 'Abrir ficha' }).click();

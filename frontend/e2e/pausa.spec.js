@@ -53,7 +53,15 @@ test.describe('Pausa paseante @movil', () => {
     await page.goto('/estudiante/inicio');
     const dibujo = page.locator('.pausa-paseante-boton svg');
     await dibujo.waitFor();
-    const caja = await dibujo.boundingBox();
+    // Se espera a que Pausa termine de acomodarse antes de medir su cabeza.
+    let caja = await dibujo.boundingBox();
+    await expect(async () => {
+      await page.waitForTimeout(250);
+      const ahora = await dibujo.boundingBox();
+      const quieto = Math.abs(ahora.x - caja.x) < 1 && Math.abs(ahora.y - caja.y) < 1;
+      caja = ahora;
+      expect(quieto).toBe(true);
+    }).toPass({ timeout: 10000 });
     // Centro de la cabeza en el dibujo (490, 118 del viewBox 362 36 276 209).
     const x = caja.x + caja.width * 0.464;
     const y = caja.y + caja.height * 0.392;
