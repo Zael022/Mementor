@@ -431,3 +431,19 @@ export const readingProgressSchema = z.object({
   position: z.string().trim().min(1).max(300), percent: z.number().min(0).max(100).nullable().optional(), updatedAt: z.string().datetime().optional(),
 }).strict();
 export const readingBeatSchema = z.object({ bookId: id, seconds: z.number().int().min(1).max(120), beatId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/) }).strict();
+
+// Cuentas públicas (Parte J1).
+export const publicRegisterSchema = z.object({
+  email,
+  password: z.string().min(1).max(200),
+  displayName: text(120, 2),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Escribe la fecha de nacimiento.').refine((valor) => !Number.isNaN(Date.parse(`${valor}T00:00:00Z`)), 'Fecha no válida.'),
+  guardianEmail: z.string().trim().email('Correo de la persona responsable no válido.').max(190).optional().or(z.literal('')),
+  acceptTerms: z.boolean(),
+  acceptPrivacy: z.boolean(),
+  website: z.string().max(200).optional(),
+  startedAt: z.number().int(),
+}).strict();
+export const tokenSchema = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/, 'Enlace no válido.') }).strict();
+export const resendVerificationSchema = z.object({ email }).strict();
+export const guardianResendSchema = z.object({ guardianEmail: email }).strict();

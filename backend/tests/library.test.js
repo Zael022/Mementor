@@ -135,7 +135,9 @@ test('lecturas del curso: el docente asigna, se avisa y el estudiante las ve; pr
 
 test('tiempo de lectura: tope por latido, sin repetidos, va al curso y se muestra aparte en la dedicación', async () => {
   let desfase = 0;
-  clock.now = () => new Date(Date.now() + desfase);
+  // Reloj congelado en un segundo exacto: el tiempo real del CI no se suma a los latidos.
+  const base = Math.floor(Date.now() / 1000) * 1000;
+  clock.now = () => new Date(base + desfase);
   const latir = (beatId, seconds = 60) => ctx.a.student.post('/library/reading/beat', { bookId: ctx.bookId, seconds, beatId });
   assert.equal((await latir('latido-000001')).body.data.counted, 60);
   assert.equal((await latir('latido-000001')).body.data.duplicate, true);

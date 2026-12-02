@@ -20,6 +20,7 @@ const ROLES = {
   institution_admin: 'Administración de institución',
   teacher: 'Docente',
   student: 'Estudiante',
+  learner: 'Aprendizaje personal',
   auditor: 'Auditoría',
 };
 

@@ -2,7 +2,7 @@ import { sequelize } from '../config/database.js';
 import { PlatformCrmAccount, PlatformCrmContact } from './PlatformCrm.js';
 import { CrmCycle, CrmProspect, CrmApplication, CrmStageEvent, CrmFollowup, CrmDraft, CrmConsent, CrmPrivacyCase } from './Crm.js';
 import { Institution } from './Institution.js';
-import { Role, User } from './User.js';
+import { EmailVerification, GuardianConsent, Role, User } from './User.js';
 import { UserSession } from './UserSession.js';
 import { Course, CourseTeacher, Enrollment } from './Course.js';
 import { Module, Topic, TopicPrerequisite, Lesson, LessonProgress } from './Content.js';
@@ -190,5 +190,5 @@ export {
   LearningActivityDaily, LessonActivityDaily,
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
   Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
-  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress,
+  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent,
 };

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Op, QueryTypes } from 'sequelize';
 import { removeStored } from './fileStore.js';
 import {
+  EmailVerification, GuardianConsent,
   ConsentRecord, DataDeletionRequest, EmailChange, PasswordReset, User, UserSession, sequelize,
 } from '../models/index.js';
 import { POLICY_VERSIONS, pendingConsents } from './consentService.js';
@@ -107,6 +108,8 @@ export async function exportMyData(user) {
     profile: {
       email: row.email, displayName: row.displayName, firstName: row.firstName, lastName: row.lastName,
       phone: row.phone, bio: row.bio, role: row.role, createdAt: row.createdAt,
+      // Parte J1: datos de una cuenta pública.
+      ...(row.publicSignup ? { birthDate: row.birthDate, emailVerifiedAt: row.emailVerifiedAt, guardianStatus: row.guardianStatus } : {}),
     },
     consents: (await myConsents(user)).history,
     admissions: await exportLinkedCrm(user),
@@ -176,13 +179,16 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
       email: `eliminado-${user.id}@anonimo.invalid`,
       displayName: 'Usuario eliminado',
       firstName: null, lastName: null, phone: null, bio: null, avatarFile: null, avatarUpdatedAt: null,
-      passwordHash: null, invitationTokenHash: null, invitationExpiresAt: null,
+      passwordHash: null, invitationTokenHash: null, invitationExpiresAt: null, birthDate: null,
       status: 'disabled', anonymizedAt: new Date(),
     }, { transaction });
     await anonymizeLinkedCrm(user, transaction);
     await UserSession.update({ revokedAt: new Date() }, { where: { userId: user.id, revokedAt: null }, transaction });
     await PasswordReset.destroy({ where: { userId: user.id }, transaction });
     await EmailChange.destroy({ where: { userId: user.id }, transaction });
+    // Parte J1: enlaces de confirmación; el registro de la autorización del responsable pierde el correo.
+    await EmailVerification.destroy({ where: { userId: user.id }, transaction });
+    await GuardianConsent.update({ guardianEmail: 'eliminado@anonimo.invalid' }, { where: { userId: user.id }, transaction });
     // Conversaciones con el tutor (sus mensajes y citas se borran en cascada) y preferencias personales.
     await sequelize.query('DELETE FROM ai_threads WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM user_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });

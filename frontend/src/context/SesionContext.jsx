@@ -155,5 +155,6 @@ export function rutaInicial(rol) {
   if (rol === 'institution_admin') return '/admin/usuarios';
   if (rol === 'teacher') return '/docente/cursos';
   if (rol === 'auditor') return '/auditoria/bitacora';
+  if (rol === 'learner') return '/aprendiz/inicio';
   return '/estudiante/inicio';
 }
