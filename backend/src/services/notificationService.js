@@ -39,6 +39,7 @@ const ACCION = {
   'attempt.finished_by_exits': 'Tu examen se finalizó por salidas de pestaña',
   'attempt.penalty_voided': 'Tu docente anuló una penalización',
   'assessment.exit_summary': 'Resumen de salidas de pestaña',
+  'reading.assigned': 'Nueva lectura del curso',
 };
 
 // Ruta del estudiante para cada elemento (se arma la dirección completa con appUrl al enviar).

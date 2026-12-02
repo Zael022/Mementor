@@ -73,6 +73,38 @@ export const receiveProof = multer({
   fileFilter: (req, file, done) => done(null, PROOF_TYPES[path.extname(file.originalname).toLowerCase()] === file.mimetype),
 }).single('file');
 
+// Biblioteca (Parte G): el libro (PDF o EPUB, hasta 100 MB) y una portada opcional.
+const BOOK_TYPES = { '.pdf': ['application/pdf'], '.epub': ['application/epub+zip'] };
+const COVER_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+export const BOOK_MAX_MB = Number(process.env.LIBRARY_BOOK_MAX_MB ?? 100);
+export const COVER_MAX_MB = 2;
+
+export function libraryDir() {
+  const dir = path.join(uploadDir(), 'library');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export function bookContentType(fileName) {
+  const ext = path.extname(fileName).toLowerCase();
+  return BOOK_TYPES[ext]?.[0] ?? COVER_TYPES[ext] ?? null;
+}
+
+export const receiveBook = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, done) => done(null, libraryDir()),
+    filename: (req, file, done) => done(null, `${randomBytes(16).toString('hex')}${path.extname(file.originalname).toLowerCase()}`),
+  }),
+  limits: { fileSize: BOOK_MAX_MB * 1024 * 1024, files: 2 },
+  fileFilter: (req, file, done) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    // Algunos navegadores envían EPUB como application/octet-stream: la firma se revisa después.
+    if (file.fieldname === 'book') return done(null, Boolean(BOOK_TYPES[ext]) && (BOOK_TYPES[ext].includes(file.mimetype) || (ext === '.epub' && file.mimetype === 'application/octet-stream')));
+    if (file.fieldname === 'cover') return done(null, COVER_TYPES[ext] === file.mimetype);
+    return done(null, false);
+  },
+}).fields([{ name: 'book', maxCount: 1 }, { name: 'cover', maxCount: 1 }]);
+
 // Fotos de sedes y edificios (Parte E): imágenes sin SVG, en su propia carpeta.
 const PLACE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 export const PLACE_PHOTO_MAX_MB = 3;

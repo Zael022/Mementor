@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { avatarDir, placeDir, proofDir, uploadDir } from '../middlewares/upload.js';
+import { avatarDir, libraryDir, placeDir, proofDir, uploadDir } from '../middlewares/upload.js';
 import { GoogleCallError, googleRequest } from './googleCloud.js';
 import { notFound } from '../utils/AppError.js';
 import {
@@ -14,7 +14,7 @@ import {
 // así un reinicio o redespliegue no pierde los originales.
 // supabase: lo mismo, pero en un bucket privado de Supabase Storage (despliegue Vercel + Render + Supabase).
 
-const AREAS = { materials: () => uploadDir(), avatars: () => avatarDir(), proofs: () => proofDir(), places: () => placeDir() };
+const AREAS = { materials: () => uploadDir(), avatars: () => avatarDir(), proofs: () => proofDir(), places: () => placeDir(), library: () => libraryDir() };
 // Solo se manejan nombres generados por MENTOR al recibir la carga.
 const MANAGED_NAME = /^[0-9a-f]{32}\.[a-z0-9]{2,5}$/;
 

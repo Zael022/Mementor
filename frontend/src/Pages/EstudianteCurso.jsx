@@ -10,6 +10,7 @@ import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import ListaPersonas from '../Componentes/ListaPersonas.jsx';
 import MiAsistencia from '../Componentes/MiAsistencia.jsx';
 import { ResumenAsistencia } from '../Componentes/AsistenciaComun.jsx';
+import LecturasCurso from '../Componentes/LecturasCurso.jsx';
 import { ListaMateriales } from '../Componentes/Materiales.jsx';
 import NotaCurso from '../Componentes/NotaCurso.jsx';
 import { RangoConSticker } from '../Componentes/RangoAvance.jsx';
@@ -170,6 +171,7 @@ export default function EstudianteCurso() {
 
       {seccion === 'trabajo' && (
         <>
+          <LecturasCurso cursoId={datos.id} />
           <div className="chips" role="group" aria-label="Filtrar trabajo en clase">
             {FILTROS.map((opcion) => (
               <button key={opcion.id} type="button" className={`chip ${filtro === opcion.id ? 'activo' : ''}`} aria-pressed={filtro === opcion.id}

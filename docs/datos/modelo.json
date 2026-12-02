@@ -4017,6 +4017,534 @@
    ]
   },
   {
+   "module": "Cursos y contenido",
+   "table": "library_books",
+   "purpose": "Libros de la biblioteca virtual (Parte G) con su licencia, fuente, revisión y contadores agregados.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "title",
+     "type": "varchar(200)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Título visible.",
+     "fk": null
+    },
+    {
+     "name": "authors",
+     "type": "varchar(300)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Autoría del libro.",
+     "fk": null
+    },
+    {
+     "name": "subject",
+     "type": "varchar(80)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Materia.",
+     "fk": null
+    },
+    {
+     "name": "level",
+     "type": "varchar(80)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nivel educativo.",
+     "fk": null
+    },
+    {
+     "name": "language",
+     "type": "varchar(40)",
+     "null": false,
+     "key": "",
+     "default": "Español",
+     "extra": "",
+     "purpose": "Idioma.",
+     "fk": null
+    },
+    {
+     "name": "year",
+     "type": "smallint",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Año de publicación.",
+     "fk": null
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Descripción.",
+     "fk": null
+    },
+    {
+     "name": "format",
+     "type": "enum('pdf','epub')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Formato del archivo (PDF o EPUB).",
+     "fk": null
+    },
+    {
+     "name": "file_stored_name",
+     "type": "varchar(64)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre interno aleatorio del archivo.",
+     "fk": null
+    },
+    {
+     "name": "file_name",
+     "type": "varchar(255)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre original del archivo.",
+     "fk": null
+    },
+    {
+     "name": "size_bytes",
+     "type": "bigint",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tamaño en bytes.",
+     "fk": null
+    },
+    {
+     "name": "cover_stored_name",
+     "type": "varchar(64)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre interno de la portada.",
+     "fk": null
+    },
+    {
+     "name": "license",
+     "type": "enum('public_domain','cc0','cc_by','cc_by_sa','cc_by_nc','cc_by_nc_sa','cc_by_nd','cc_by_nc_nd','open_textbook','institutional_own','institutional_license')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Licencia declarada; sin licencia válida no se publica.",
+     "fk": null
+    },
+    {
+     "name": "license_notes",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Notas de la licencia (por ejemplo, la atribución).",
+     "fk": null
+    },
+    {
+     "name": "source",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fuente del dato.",
+     "fk": null
+    },
+    {
+     "name": "allow_download",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "1",
+     "extra": "",
+     "purpose": "Si la licencia permite descargarlo; si no, solo lectura en línea.",
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "enum('pending','published','rejected','archived')",
+     "null": false,
+     "key": "",
+     "default": "pending",
+     "extra": "",
+     "purpose": "Estado del registro.",
+     "fk": null
+    },
+    {
+     "name": "submitted_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién lo subió.",
+     "fk": "users.id"
+    },
+    {
+     "name": "reviewed_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Docente que revisó.",
+     "fk": "users.id"
+    },
+    {
+     "name": "reviewed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de revisión.",
+     "fk": null
+    },
+    {
+     "name": "review_note",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nota de la revisión.",
+     "fk": null
+    },
+    {
+     "name": "read_count",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Lecturas (agregadas, sin saber quién).",
+     "fk": null
+    },
+    {
+     "name": "download_count",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Descargas (agregadas).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "library_course_readings",
+   "purpose": "Libros asignados como lecturas de un curso.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "book_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Libro.",
+     "fk": "library_books.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "assigned_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la asignó.",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "library_reading_progress",
+   "purpose": "Última posición de lectura de cada persona (solo la ve ella).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "book_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Libro.",
+     "fk": "library_books.id"
+    },
+    {
+     "name": "position",
+     "type": "varchar(300)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Orden dentro de su grupo.",
+     "fk": null
+    },
+    {
+     "name": "percent",
+     "type": "decimal(5,2)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Percent.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "library_reading_daily",
+   "purpose": "Segundos de lectura activa por día y curso, sin el libro.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "scope_key",
+     "type": "varchar(30)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Curso de la lectura o «personal».",
+     "fk": null
+    },
+    {
+     "name": "day",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Day.",
+     "fk": null
+    },
+    {
+     "name": "reading_seconds",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Segundos de lectura activa.",
+     "fk": null
+    },
+    {
+     "name": "last_beat_id",
+     "type": "varchar(40)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del último latido (descarta repetidos).",
+     "fk": null
+    },
+    {
+     "name": "last_beat_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Momento del último latido aceptado (para no contar más que el tiempo real).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
    "module": "Evaluación y calificaciones",
    "table": "assessments",
    "purpose": "Evaluaciones con corrección automática.",
@@ -11934,6 +12462,76 @@
    "card": "1:N"
   },
   {
+   "table": "library_books",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_books",
+   "column": "submitted_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_books",
+   "column": "reviewed_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_course_readings",
+   "column": "book_id",
+   "ref": "library_books",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_course_readings",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_course_readings",
+   "column": "assigned_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_reading_daily",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_reading_daily",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_reading_progress",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "library_reading_progress",
+   "column": "book_id",
+   "ref": "library_books",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "materials",
    "column": "course_id",
    "ref": "courses",
@@ -12376,7 +12974,11 @@
    "lesson_activity_daily",
    "campuses",
    "campus_buildings",
-   "classrooms"
+   "classrooms",
+   "library_books",
+   "library_course_readings",
+   "library_reading_progress",
+   "library_reading_daily"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -12447,6 +13049,6 @@
    "safety_alerts"
   ]
  },
- "tables": 96,
- "columns": 1016
+ "tables": 100,
+ "columns": 1066
 }

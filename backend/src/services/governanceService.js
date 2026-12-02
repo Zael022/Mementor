@@ -76,6 +76,8 @@ const LEARNING_EXPORT = {
       WHERE r.student_id = :id ORDER BY r.class_date, r.id`,
   attemptExits: `SELECT a.title AS assessment, e.kind, e.started_at AS startedAt, e.duration_seconds AS durationSeconds, e.counted, e.consequence, e.penalty_pct AS penaltyPct, e.voided_at AS voidedAt
       FROM attempt_exits e JOIN assessment_attempts t ON t.id = e.attempt_id JOIN assessments a ON a.id = t.assessment_id WHERE t.student_id = :id ORDER BY e.id`,
+  libraryReadingProgress: `SELECT b.title AS book, p.position, p.percent, p.updated_at AS updatedAt FROM library_reading_progress p JOIN library_books b ON b.id = p.book_id WHERE p.user_id = :id ORDER BY p.id`,
+  libraryReadingTime: `SELECT day, course_id AS courseId, reading_seconds AS readingSeconds FROM library_reading_daily WHERE student_id = :id ORDER BY day`,
   classFeedback: `SELECT c.title AS course, f.rating, f.categories, f.video_second AS videoSecond, f.part_text AS partText, f.comment, f.created_at AS createdAt
       FROM class_feedback_authors a JOIN class_feedback f ON f.id = a.feedback_id JOIN courses c ON c.id = f.course_id WHERE a.student_id = :id ORDER BY f.id`,
   forumPosts: `SELECT t.title AS topic, p.body, p.created_at AS createdAt, p.edited_at AS editedAt, p.deleted_at AS deletedAt, p.hidden_at AS hiddenAt
@@ -201,6 +203,9 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     await runSql('DELETE FROM forum_moderators WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await runSql('DELETE FROM forum_sanctions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await runSql('DELETE FROM class_feedback_authors WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    // Parte G: posición y tiempo de lectura de la persona.
+    await runSql('DELETE FROM library_reading_progress WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM library_reading_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     // Las partidas de Parejas son práctica personal: no forman parte del registro académico.
     await runSql('DELETE FROM memory_games WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     await row.update({ status: 'completed', processedAt: new Date(), processedVia: via, retainedSummary: RETAINED_SUMMARY }, { transaction });
