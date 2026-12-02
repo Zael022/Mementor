@@ -98,7 +98,7 @@ export async function deleteClassWork(req, res) {
 }
 
 export async function saveClassWorkGrades(req, res) {
-  res.json({ data: await classWorkService.saveGrades(req.user, readId(req.params.itemId), req.body.grades) });
+  res.json({ data: await classWorkService.saveGrades(req.user, readId(req.params.itemId), req.body.grades, { notify: req.body.notify }) });
 }
 
 // --- Parejas (práctica del módulo, sin nota ni bono) ---

@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import { enqueueNotification } from './notificationService.js';
 import { Assignment, AssignmentSubmission, Enrollment, Topic, User, sequelize } from '../models/index.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { getCourseAccess } from './accessService.js';
@@ -71,12 +72,32 @@ export async function createAssignment(user, courseId, data) {
 
 // El puntaje máximo es el denominador de las notas ya emitidas: con entregas calificadas no se cambia,
 // porque una entrega de 80/100 pasaría a valer 160 % sin que nadie la recalificara.
-export async function updateAssignment(user, assignmentId, changes) {
+// Avisos por correo (Parte F): al publicarla por primera vez y, si el docente no desmarca «Avisar»,
+// cuando cambia la fecha de entrega o las instrucciones de una tarea ya publicada.
+async function avisarCambiosTarea(assignment, previo, notify, transaction) {
+  const base = { courseId: assignment.courseId, itemType: 'assignment', itemId: assignment.id, title: assignment.title, transaction };
+  if (assignment.status !== 'published') return;
+  if (!previo.publishedAt) {
+    await enqueueNotification({ ...base, category: 'publications', event: 'assignment.published' });
+    return;
+  }
+  if (notify === false) return;
+  const fecha = (valor) => (valor ? new Date(valor).getTime() : null);
+  if (fecha(previo.dueAt) !== fecha(assignment.dueAt)) {
+    await enqueueNotification({ ...base, category: 'dates', event: 'assignment.due_changed', version: String(fecha(assignment.dueAt)) });
+  }
+  if (previo.instructions !== assignment.instructions) {
+    await enqueueNotification({ ...base, category: 'dates', event: 'assignment.instructions_changed', version: String(assignment.updatedAt?.getTime?.() ?? Date.now()) });
+  }
+}
+
+export async function updateAssignment(user, assignmentId, { notify, ...changes }) {
   const { assignment: found } = await loadAssignment(user, assignmentId, { write: true });
   if (changes.topicId) await assertTopic(changes.topicId, found.courseId);
   return sequelize.transaction(async (transaction) => {
     const assignment = await Assignment.findByPk(found.id, { lock: transaction.LOCK.UPDATE, transaction });
     const wasStatus = assignment.status;
+    const previo = { publishedAt: assignment.publishedAt, dueAt: assignment.dueAt, instructions: assignment.instructions };
     const previousMax = assignment.maxPoints;
     const maxChanges = changes.maxPoints !== undefined && changes.maxPoints !== previousMax;
     if (maxChanges) {
@@ -92,6 +113,7 @@ export async function updateAssignment(user, assignmentId, changes) {
     if (changes.status && changes.status !== wasStatus) {
       await recordAudit({ actor: user, action: `assignment.${changes.status}`, resourceType: 'assignment', resourceId: assignment.id, transaction });
     }
+    await avisarCambiosTarea(assignment, previo, notify, transaction);
     return assignmentDto(assignment);
   });
 }
@@ -163,7 +185,7 @@ export async function submitAssignment(user, assignmentId, { body, linkUrl }) {
 }
 
 // Registra la nota y la retroalimentación del docente.
-export async function gradeSubmission(user, submissionId, { gradePoints, feedback }) {
+export async function gradeSubmission(user, submissionId, { gradePoints, feedback, notify }) {
   const submission = submissionId ? await AssignmentSubmission.findByPk(submissionId) : null;
   if (!submission) throw notFound('Entrega no encontrada.');
   await loadAssignment(user, submission.assignmentId, { write: true });
@@ -175,6 +197,13 @@ export async function gradeSubmission(user, submissionId, { gradePoints, feedbac
     await recordAudit({
       actor: user, action: 'assignment.graded', resourceType: 'assignment_submission', resourceId: submission.id, metadata: { studentId: submission.studentId, maxPoints: assignment.maxPoints }, transaction,
     });
+    // Solo a quien se calificó y sin la nota en el texto del correo.
+    if (notify !== false) {
+      await enqueueNotification({
+        courseId: assignment.courseId, category: 'grades', event: 'grade.assignment', itemType: 'assignment', itemId: assignment.id, title: assignment.title,
+        recipients: [submission.studentId], version: `${submission.id}:${submission.gradedAt.getTime()}`, transaction,
+      });
+    }
     return submissionDto(submission);
   });
 }

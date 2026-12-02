@@ -609,6 +609,16 @@
      "extra": "",
      "purpose": "Límite diario de preguntas al tutor por estudiante.",
      "fk": null
+    },
+    {
+     "name": "justification_days",
+     "type": "smallint",
+     "null": false,
+     "key": "",
+     "default": "5",
+     "extra": "",
+     "purpose": "Días hábiles para justificar una ausencia o tardía.",
+     "fk": null
     }
    ]
   },
@@ -785,6 +795,46 @@
      "default": null,
      "extra": "",
      "purpose": "Día local en que la persona escondió a Pausa «por hoy»; deja de valer al día siguiente.",
+     "fk": null
+    },
+    {
+     "name": "notify_publications",
+     "type": "enum('immediate','daily','never')",
+     "null": false,
+     "key": "",
+     "default": "daily",
+     "extra": "",
+     "purpose": "Frecuencia de avisos por correo de publicaciones (inmediato, resumen diario o nunca).",
+     "fk": null
+    },
+    {
+     "name": "notify_dates",
+     "type": "enum('immediate','daily','never')",
+     "null": false,
+     "key": "",
+     "default": "immediate",
+     "extra": "",
+     "purpose": "Frecuencia de avisos de cambios de fechas e instrucciones.",
+     "fk": null
+    },
+    {
+     "name": "notify_grades",
+     "type": "enum('immediate','daily','never')",
+     "null": false,
+     "key": "",
+     "default": "immediate",
+     "extra": "",
+     "purpose": "Frecuencia de avisos de calificaciones (sin la nota).",
+     "fk": null
+    },
+    {
+     "name": "notify_classes",
+     "type": "enum('immediate','daily','never')",
+     "null": false,
+     "key": "",
+     "default": "immediate",
+     "extra": "",
+     "purpose": "Frecuencia de avisos de clases en vivo.",
      "fk": null
     }
    ]
@@ -1550,6 +1600,280 @@
   },
   {
    "module": "Gobernanza y bitácoras",
+   "table": "notification_outbox",
+   "purpose": "Cola de avisos por correo de cambios del docente (Parte F): una fila por persona y evento, sin notas ni contenido privado.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "category",
+     "type": "enum('publications','dates','grades','classes')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Categoría del aviso (publicaciones, fechas, calificaciones o clases).",
+     "fk": null
+    },
+    {
+     "name": "event",
+     "type": "varchar(40)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Evento que lo originó (por ejemplo assignment.published).",
+     "fk": null
+    },
+    {
+     "name": "item_type",
+     "type": "varchar(30)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo del elemento del curso.",
+     "fk": null
+    },
+    {
+     "name": "item_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del elemento del curso.",
+     "fk": null
+    },
+    {
+     "name": "title",
+     "type": "varchar(200)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Título visible.",
+     "fk": null
+    },
+    {
+     "name": "link_path",
+     "type": "varchar(300)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Ruta de la aplicación a la que lleva el correo.",
+     "fk": null
+    },
+    {
+     "name": "dedupe_key",
+     "type": "varchar(191)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Huella única para no repetir el mismo aviso.",
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "enum('pending','sent','failed','not_configured','skipped')",
+     "null": false,
+     "key": "MUL",
+     "default": "pending",
+     "extra": "",
+     "purpose": "Estado del envío (pendiente, enviado, fallido, no configurado u omitido).",
+     "fk": null
+    },
+    {
+     "name": "attempts",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Intentos de envío registrados.",
+     "fk": null
+    },
+    {
+     "name": "available_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Desde cuándo se puede enviar (espera de reintento).",
+     "fk": null
+    },
+    {
+     "name": "sent_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de envío.",
+     "fk": null
+    },
+    {
+     "name": "last_error",
+     "type": "varchar(200)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Último error registrado.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Gobernanza y bitácoras",
+   "table": "notification_unsubscribe_tokens",
+   "purpose": "Enlaces de baja de avisos de un solo uso (solo el hash).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "category",
+     "type": "enum('publications','dates','grades','classes')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Category.",
+     "fk": null
+    },
+    {
+     "name": "token_hash",
+     "type": "char(64)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Hash SHA-256 del token (nunca el token).",
+     "fk": null
+    },
+    {
+     "name": "expires_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de vencimiento.",
+     "fk": null
+    },
+    {
+     "name": "used_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se usó.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Gobernanza y bitácoras",
    "table": "rate_limit_hits",
    "purpose": "Contadores compartidos de límites por IP (varias instancias).",
    "columns": [
@@ -2138,6 +2462,16 @@
      "extra": "",
      "purpose": "Enlace de video.",
      "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
+     "fk": null
     }
    ]
   },
@@ -2663,6 +2997,16 @@
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
+    },
+    {
+     "name": "recording_published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se agregó la grabación de la clase.",
+     "fk": null
     }
    ]
   },
@@ -2728,6 +3072,320 @@
      "key": "",
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "attendance_records",
+   "purpose": "Pase de lista oficial por estudiante y clase (Parte I); la entrada al enlace solo sugiere.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "session_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a class_sessions.id (llave foránea).",
+     "fk": "class_sessions.id"
+    },
+    {
+     "name": "roll_key",
+     "type": "varchar(24)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Clase del registro: s:<id de la clase> o d:<fecha> sin clase programada.",
+     "fk": null
+    },
+    {
+     "name": "class_date",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de la clase.",
+     "fk": null
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "status",
+     "type": "enum('present','late','absent')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Estado del registro.",
+     "fk": null
+    },
+    {
+     "name": "late_minutes",
+     "type": "smallint",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Minutos de atraso (tardía).",
+     "fk": null
+    },
+    {
+     "name": "note",
+     "type": "varchar(300)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Note.",
+     "fk": null
+    },
+    {
+     "name": "recorded_by",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Docente que pasó o editó la lista.",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "attendance_justifications",
+   "purpose": "Justificaciones de ausencias o tardías con comprobante (dato sensible) y su revisión (Parte I).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "record_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a attendance_records.id (llave foránea).",
+     "fk": "attendance_records.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "student_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "reason",
+     "type": "varchar(500)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo indicado por la persona.",
+     "fk": null
+    },
+    {
+     "name": "file_name",
+     "type": "varchar(200)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre original del archivo.",
+     "fk": null
+    },
+    {
+     "name": "stored_name",
+     "type": "varchar(120)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nombre interno del archivo guardado.",
+     "fk": null
+    },
+    {
+     "name": "mime_type",
+     "type": "varchar(120)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo de archivo (MIME).",
+     "fk": null
+    },
+    {
+     "name": "size_bytes",
+     "type": "int",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tamaño en bytes.",
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "enum('pending','accepted','rejected')",
+     "null": false,
+     "key": "",
+     "default": "pending",
+     "extra": "",
+     "purpose": "Estado del registro.",
+     "fk": null
+    },
+    {
+     "name": "submitted_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de entrega.",
+     "fk": null
+    },
+    {
+     "name": "reviewed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de revisión.",
+     "fk": null
+    },
+    {
+     "name": "reviewed_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Docente que revisó.",
+     "fk": "users.id"
+    },
+    {
+     "name": "rejection_reason",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo del rechazo (se ve en MENTOR, nunca en correos).",
+     "fk": null
+    },
+    {
+     "name": "file_purged_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se borró el comprobante por retención o baja.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
     }
@@ -2826,6 +3484,16 @@
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
      "fk": null
     }
    ]
@@ -3302,6 +3970,16 @@
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
+     "fk": null
     }
    ]
   },
@@ -3638,7 +4316,7 @@
      "key": "MUL",
      "default": null,
      "extra": "",
-     "purpose": "Referencia a class_work_items.id (llave foránea).",
+     "purpose": "Identificador del elemento del curso.",
      "fk": "class_work_items.id"
     },
     {
@@ -3873,6 +4551,16 @@
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
      "fk": null
     }
    ]
@@ -8418,6 +9106,69 @@
    "card": "1:N"
   },
   {
+   "table": "attendance_justifications",
+   "column": "record_id",
+   "ref": "attendance_records",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_justifications",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_justifications",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_justifications",
+   "column": "reviewed_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_records",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_records",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_records",
+   "column": "session_id",
+   "ref": "class_sessions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_records",
+   "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "attendance_records",
+   "column": "recorded_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "audit_logs",
    "column": "institution_id",
    "ref": "institutions",
@@ -9041,6 +9792,34 @@
    "card": "1:N"
   },
   {
+   "table": "notification_outbox",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "notification_outbox",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "notification_outbox",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "notification_unsubscribe_tokens",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "password_resets",
    "column": "user_id",
    "ref": "users",
@@ -9346,6 +10125,8 @@
    "integration_runs",
    "exchange_rates",
    "reminder_deliveries",
+   "notification_outbox",
+   "notification_unsubscribe_tokens",
    "rate_limit_hits",
    "job_leases"
   ],
@@ -9362,7 +10143,9 @@
    "materials",
    "announcements",
    "class_sessions",
-   "session_attendance"
+   "session_attendance",
+   "attendance_records",
+   "attendance_justifications"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -9420,6 +10203,6 @@
    "platform_crm_contacts"
   ]
  },
- "tables": 76,
- "columns": 768
+ "tables": 80,
+ "columns": 834
 }

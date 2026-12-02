@@ -1,4 +1,5 @@
 import { Module, Topic, TopicPrerequisite, Lesson, LessonProgress, Material, sequelize } from '../models/index.js';
+import { enqueueNotification } from './notificationService.js';
 import { forbidden, invalid, notFound } from '../utils/AppError.js';
 import { toEmbedUrl } from '../utils/links.js';
 import { getCourseAccess } from './accessService.js';
@@ -155,8 +156,13 @@ export async function getLesson(user, lessonId) {
 export async function updateLesson(user, lessonId, changes) {
   const { record } = await loadWithAccess(Lesson, lessonId, user, { write: true, label: 'Lección' });
   const wasStatus = record.status;
+  const yaPublicada = Boolean(record.publishedAt);
   if ('videoUrl' in changes) changes.videoUrl = cleanVideoUrl(changes.videoUrl);
   await record.update(changes);
+  // Aviso por correo solo la primera vez que se publica (Parte F).
+  if (!yaPublicada && record.status === 'published') {
+    await enqueueNotification({ courseId: record.courseId, category: 'publications', event: 'lesson.published', itemType: 'lesson', itemId: record.id, title: record.title });
+  }
   // Un resumen guardado de esta lección deja de valer si cambió su contenido o su estado.
   await invalidateSource(`lesson:${record.id}`);
   if (changes.status && changes.status !== wasStatus) {

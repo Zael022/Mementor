@@ -20,6 +20,7 @@ const Asistentes = lazy(() => import('../Pages/Asistentes.jsx'));
 const Asistente = lazy(() => import('../Pages/Asistente.jsx'));
 const RestablecerClave = lazy(() => import('../Pages/RestablecerClave.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
+const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
 const PlataformaInstituciones = lazy(() => import('../Pages/PlataformaInstituciones.jsx'));
 const PlataformaCrm = lazy(() => import('../Pages/PlataformaCrm.jsx'));
 const AdminUsuarios = lazy(() => import('../Pages/AdminUsuarios.jsx'));
@@ -52,6 +53,7 @@ const Pendientes = lazy(() => import('../Pages/Pendientes.jsx'));
 const Configuracion = lazy(() => import('../Pages/Configuracion.jsx'));
 const CursoQuizzes = lazy(() => import('../Pages/CursoQuizzes.jsx'));
 const CursoCalificaciones = lazy(() => import('../Pages/CursoCalificaciones.jsx'));
+const CursoAsistencia = lazy(() => import('../Pages/CursoAsistencia.jsx'));
 const JugarQuiz = lazy(() => import('../Pages/JugarQuiz.jsx'));
 const PracticaDiaria = lazy(() => import('../Pages/PracticaDiaria.jsx'));
 const ParejasModulo = lazy(() => import('../Pages/ParejasModulo.jsx'));
@@ -74,6 +76,7 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/analitica`} element={<CursoAnalitica />} />
       <Route path={`${base}/cursos/:id/quizzes`} element={<CursoQuizzes />} />
       <Route path={`${base}/cursos/:id/calificaciones`} element={<CursoCalificaciones />} />
+      <Route path={`${base}/cursos/:id/asistencia`} element={<CursoAsistencia />} />
     </>
   );
 }
@@ -87,6 +90,7 @@ export default function Rutas() {
       <Route path="/recuperar" element={<Suspense fallback={<Cargando />}><RecuperarClave /></Suspense>} />
       <Route path="/restablecer" element={<Suspense fallback={<Cargando />}><RestablecerClave /></Suspense>} />
       <Route path="/confirmar-correo" element={<Suspense fallback={<Cargando />}><ConfirmarCorreo /></Suspense>} />
+      <Route path="/baja-avisos" element={<Suspense fallback={<Cargando />}><BajaAvisos /></Suspense>} />
       {/* Documentos legales: públicos, se leen sin iniciar sesión. */}
       <Route path="/terminos" element={<Suspense fallback={<Cargando />}><Terminos /></Suspense>} />
       <Route path="/privacidad" element={<Suspense fallback={<Cargando />}><Privacidad /></Suspense>} />

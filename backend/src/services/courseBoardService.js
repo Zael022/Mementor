@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { enqueueNotification, rutaEstudiante } from './notificationService.js';
 import { Announcement, Institution, KnowledgeSource, Material, Lesson, LessonComment, User, sequelize } from '../models/index.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { readRagConfig } from '../config/rag.js';
@@ -35,7 +36,11 @@ export async function listAnnouncements(user, courseId) {
 
 export async function createAnnouncement(user, courseId, { title, body }) {
   const { course } = await getCourseAccess(user, courseId, { write: true });
-  const row = await Announcement.create({ courseId: course.id, authorId: user.id, title, body });
+  const row = await sequelize.transaction(async (transaction) => {
+    const created = await Announcement.create({ courseId: course.id, authorId: user.id, title, body }, { transaction });
+    await enqueueNotification({ courseId: course.id, category: 'publications', event: 'announcement.published', itemType: 'announcement', itemId: created.id, title, transaction });
+    return created;
+  });
   row.author = user;
   await recordAudit({ actor: user, action: 'announcement.created', resourceType: 'announcement', resourceId: row.id });
   return announcementDto(row);
@@ -92,10 +97,25 @@ export async function listMaterials(user, courseId, { lessonId } = {}) {
   }));
 }
 
+// Aviso de material nuevo; el de una lección en borrador no se anuncia (los estudiantes aún no lo ven).
+async function avisarMaterial(material, transaction) {
+  if (material.lessonId) {
+    const leccion = await Lesson.findByPk(material.lessonId, { attributes: ['status'], transaction });
+    if (leccion?.status !== 'published') return;
+  }
+  await enqueueNotification({
+    courseId: material.courseId, category: 'publications', event: 'material.published', itemType: 'material', itemId: material.id, title: material.title,
+    linkPath: rutaEstudiante('material', material.id, material.courseId, { lessonId: material.lessonId }), transaction,
+  });
+}
+
 export async function createLinkMaterial(user, courseId, { title, url, lessonId }) {
   const { course } = await getCourseAccess(user, courseId, { write: true });
-  const row = await Material.create({
-    courseId: course.id, lessonId: await resolveLesson(lessonId, course.id), title, kind: 'link', url, uploadedBy: user.id,
+  const resolved = await resolveLesson(lessonId, course.id);
+  const row = await sequelize.transaction(async (transaction) => {
+    const created = await Material.create({ courseId: course.id, lessonId: resolved, title, kind: 'link', url, uploadedBy: user.id }, { transaction });
+    await avisarMaterial(created, transaction);
+    return created;
   });
   return materialDto(row);
 }
@@ -129,6 +149,7 @@ export async function createFileMaterial(user, courseId, { title, lessonId, file
         uploadedBy: user.id,
       }, { transaction });
       await recordAudit({ actor: user, action: 'material.uploaded', resourceType: 'material', resourceId: created.id, transaction });
+      await avisarMaterial(created, transaction);
       return created;
     });
     committed = true;

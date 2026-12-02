@@ -1,4 +1,5 @@
 import { ClassSession, SessionAttendance, Enrollment, Topic, User } from '../models/index.js';
+import { enqueueNotification } from './notificationService.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
@@ -73,14 +74,26 @@ export async function createSession(user, courseId, data) {
   await assertTopic(data.topicId, course.id);
   const session = await ClassSession.create({ ...data, topicId: data.topicId || null, courseId: course.id, createdBy: user.id });
   await recordAudit({ actor: user, action: 'session.created', resourceType: 'class_session', resourceId: session.id });
+  await enqueueNotification({ courseId: course.id, category: 'classes', event: 'session.scheduled', itemType: 'session', itemId: session.id, title: session.title });
   return sessionDto(session, { canEdit: true });
 }
 
 // Cambia los datos de la clase, la cancela o agrega la grabación.
-export async function updateSession(user, sessionId, changes) {
+export async function updateSession(user, sessionId, { notify, ...changes }) {
   const { session } = await loadSession(user, sessionId, { write: true });
   if (changes.topicId) await assertTopic(changes.topicId, session.courseId);
+  const previo = { startsAt: session.startsAt.getTime(), status: session.status, recordingPublishedAt: session.recordingPublishedAt };
   await session.update(changes);
+  // Avisos (Parte F): reprogramación y cancelación salvo que el docente desmarque «Avisar»; la grabación siempre.
+  const base = { courseId: session.courseId, itemType: 'session', itemId: session.id, title: session.title };
+  if (notify !== false && session.status === 'cancelled' && previo.status !== 'cancelled') {
+    await enqueueNotification({ ...base, category: 'classes', event: 'session.cancelled' });
+  } else if (notify !== false && session.status === 'scheduled' && session.startsAt.getTime() !== previo.startsAt) {
+    await enqueueNotification({ ...base, category: 'classes', event: 'session.rescheduled', version: String(session.startsAt.getTime()) });
+  }
+  if (!previo.recordingPublishedAt && session.recordingPublishedAt) {
+    await enqueueNotification({ ...base, itemType: 'recording', title: `Grabación: ${session.title}`, category: 'publications', event: 'recording.published' });
+  }
   const attendanceCount = await SessionAttendance.count({ where: { sessionId: session.id } });
   return sessionDto(session, { canEdit: true, attendanceCount });
 }

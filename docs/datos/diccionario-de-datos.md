@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (76 tablas, 768 columnas, 159 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (80 tablas, 834 columnas, 172 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -104,6 +104,7 @@ Instituciones educativas (aislamiento de datos) y sus topes de uso.
 | `status` | `enum('active','inactive')` | No |  | Estado del registro. |
 | `max_documents` | `int` | Sí |  | Máximo de documentos de la institución. |
 | `ai_daily_question_limit` | `int` | Sí |  | Límite diario de preguntas al tutor por estudiante. |
+| `justification_days` | `smallint` | No |  | Días hábiles para justificar una ausencia o tardía. |
 
 ### `user_preferences`
 
@@ -128,6 +129,10 @@ Preferencias de apariencia, accesibilidad y metas de cada persona.
 | `show_big_celebrations` | `tinyint(1)` | No |  | Si quiere celebraciones grandes (confeti y stickers) al subir de rango o terminar un módulo. |
 | `pausa_walks` | `tinyint(1)` | No |  | Si Pausa puede pasear por la pantalla (apagado se queda quieto en una esquina). |
 | `pausa_hidden_on` | `date` | Sí |  | Día local en que la persona escondió a Pausa «por hoy»; deja de valer al día siguiente. |
+| `notify_publications` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos por correo de publicaciones (inmediato, resumen diario o nunca). |
+| `notify_dates` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de cambios de fechas e instrucciones. |
+| `notify_grades` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de calificaciones (sin la nota). |
+| `notify_classes` | `enum('immediate','daily','never')` | No |  | Frecuencia de avisos de clases en vivo. |
 
 ## Gobernanza y bitácoras
 
@@ -251,6 +256,46 @@ Recordatorios diarios enviados o fallidos por persona y día (evita repetirlos a
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+### `notification_outbox`
+
+Cola de avisos por correo de cambios del docente (Parte F): una fila por persona y evento, sin notas ni contenido privado.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `category` | `enum('publications','dates','grades','classes')` | No |  | Categoría del aviso (publicaciones, fechas, calificaciones o clases). |
+| `event` | `varchar(40)` | No |  | Evento que lo originó (por ejemplo assignment.published). |
+| `item_type` | `varchar(30)` | No |  | Tipo del elemento del curso. |
+| `item_id` | `bigint unsigned` | No |  | Identificador del elemento del curso. |
+| `title` | `varchar(200)` | No |  | Título visible. |
+| `link_path` | `varchar(300)` | No |  | Ruta de la aplicación a la que lleva el correo. |
+| `dedupe_key` | `varchar(191)` | No | UQ | Huella única para no repetir el mismo aviso. |
+| `status` | `enum('pending','sent','failed','not_configured','skipped')` | No |  | Estado del envío (pendiente, enviado, fallido, no configurado u omitido). |
+| `attempts` | `int` | No |  | Intentos de envío registrados. |
+| `available_at` | `datetime` | No |  | Desde cuándo se puede enviar (espera de reintento). |
+| `sent_at` | `datetime` | Sí |  | Fecha y hora de envío. |
+| `last_error` | `varchar(200)` | Sí |  | Último error registrado. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `notification_unsubscribe_tokens`
+
+Enlaces de baja de avisos de un solo uso (solo el hash).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `category` | `enum('publications','dates','grades','classes')` | No |  | Category. |
+| `token_hash` | `char(64)` | No | UQ | Hash SHA-256 del token (nunca el token). |
+| `expires_at` | `datetime` | No |  | Fecha de vencimiento. |
+| `used_at` | `datetime` | Sí |  | Fecha en que se usó. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
 ### `rate_limit_hits`
 
 Contadores compartidos de límites por IP (varias instancias).
@@ -368,6 +413,7 @@ Lecciones de un tema (contenido en Markdown).
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `video_url` | `varchar(500)` | Sí |  | Enlace de video. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `lesson_progress`
 
@@ -452,6 +498,7 @@ Clases en vivo programadas.
 | `created_by` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `recording_published_at` | `datetime` | Sí |  | Fecha en que se agregó la grabación de la clase. |
 
 ### `session_attendance`
 
@@ -463,6 +510,50 @@ Asistencia a clases en vivo.
 | `session_id` | `bigint unsigned` | No | FK → class_sessions.id | Referencia a class_sessions.id (llave foránea). |
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `joined_at` | `datetime` | No |  | Fecha de ingreso a la clase. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `attendance_records`
+
+Pase de lista oficial por estudiante y clase (Parte I); la entrada al enlace solo sugiere.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `session_id` | `bigint unsigned` | Sí | FK → class_sessions.id | Referencia a class_sessions.id (llave foránea). |
+| `roll_key` | `varchar(24)` | No |  | Clase del registro: s:<id de la clase> o d:<fecha> sin clase programada. |
+| `class_date` | `date` | No |  | Fecha de la clase. |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `status` | `enum('present','late','absent')` | No |  | Estado del registro. |
+| `late_minutes` | `smallint` | Sí |  | Minutos de atraso (tardía). |
+| `note` | `varchar(300)` | Sí |  | Note. |
+| `recorded_by` | `bigint unsigned` | No | FK → users.id | Docente que pasó o editó la lista. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `attendance_justifications`
+
+Justificaciones de ausencias o tardías con comprobante (dato sensible) y su revisión (Parte I).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `record_id` | `bigint unsigned` | No | FK → attendance_records.id | Referencia a attendance_records.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `reason` | `varchar(500)` | No |  | Motivo indicado por la persona. |
+| `file_name` | `varchar(200)` | Sí |  | Nombre original del archivo. |
+| `stored_name` | `varchar(120)` | Sí |  | Nombre interno del archivo guardado. |
+| `mime_type` | `varchar(120)` | Sí |  | Tipo de archivo (MIME). |
+| `size_bytes` | `int` | Sí |  | Tamaño en bytes. |
+| `status` | `enum('pending','accepted','rejected')` | No |  | Estado del registro. |
+| `submitted_at` | `datetime` | No |  | Fecha de entrega. |
+| `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Docente que revisó. |
+| `rejection_reason` | `varchar(500)` | Sí |  | Motivo del rechazo (se ve en MENTOR, nunca en correos). |
+| `file_purged_at` | `datetime` | Sí |  | Fecha en que se borró el comprobante por retención o baja. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -483,6 +574,7 @@ Evaluaciones con corrección automática.
 | `max_attempts` | `int` | No |  | Intentos máximos permitidos. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `questions`
 
@@ -562,6 +654,7 @@ Tareas del curso.
 | `status` | `enum('draft','published')` | No |  | Estado del registro. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `assignment_submissions`
 
@@ -620,7 +713,7 @@ Notas de trabajo en clase por estudiante.
 | Campo | Tipo | Nulo | Llave | Propósito |
 | --- | --- | --- | --- | --- |
 | `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
-| `item_id` | `bigint unsigned` | No | FK → class_work_items.id | Referencia a class_work_items.id (llave foránea). |
+| `item_id` | `bigint unsigned` | No | FK → class_work_items.id | Identificador del elemento del curso. |
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `points` | `decimal(6,2)` | No |  | Puntos asignados. |
 | `feedback` | `varchar(1000)` | Sí |  | Retroalimentación del docente. |
@@ -659,6 +752,7 @@ Quizzes rápidos con tiempo por pregunta.
 | `created_by` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+| `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
 
 ### `quick_quiz_questions`
 

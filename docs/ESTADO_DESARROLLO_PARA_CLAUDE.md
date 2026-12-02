@@ -1,6 +1,131 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: el recorrido guiado vuelve a abrirse en cada inicio de sesión con una cuenta de prueba (retoma el PR #23); antes: asistentes de IA con página propia y color, `npm run ia:verificar`, Parte A y despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: Parte I (asistencia), Parte F (avisos por correo) y Parte D (búsqueda y calendario), más el recorrido guiado en cada entrada de prueba; antes: despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-02 · Parte I: asistencia, tardías y justificaciones
+Con permiso total de Daisy (dormida), se usaron las opciones recomendadas del prompt. Rama `feature/parte-i-asistencia`.
+
+**Decisiones tomadas**
+- El plazo para justificar lo configura cada institución; por defecto son 5 días hábiles.
+- Tras un rechazo se permite **un** reenvío dentro del plazo.
+- **No** se puede justificar por adelantado: solo después de que se pasó lista.
+- La asistencia es informativa: el rubro opcional en la nota (I5) **no** se implementó, así que la nota, la racha y los bonos no cambian.
+- La administración ve los totales y el CSV, pero **no** los comprobantes.
+
+**Modelo**
+- Migración `20261202000300-asistencia-y-justificaciones`, comprobada en ambos sentidos (up/down/up).
+- `attendance_records`: un registro por estudiante y clase, con índice único `(course_id, roll_key, student_id)`. `roll_key` vale `s:<clase>` o, si no hay clase programada, `d:<fecha>`.
+- `attendance_justifications`: motivo, comprobante, estado (en revisión, aceptada o rechazada), fechas, quién revisó y motivo del rechazo.
+- `institutions.justification_days`: los días hábiles de plazo.
+- Los comprobantes se guardan en un área propia del almacén de archivos (`proofs`, `middlewares/upload.js` + `fileStore`). Así la reconciliación de materiales no los toca.
+
+**Reglas** (`services/attendanceService.js`)
+- El estado que cuenta lo decide la última justificación:
+  - en revisión o aceptada: deja de contar al instante;
+  - rechazada: vuelve a contar.
+- El porcentaje de asistencia es (clases − ausencias que cuentan) ÷ clases.
+- La sugerencia desde el enlace de la clase:
+  - nunca se guarda sola;
+  - cuenta como tardía si la persona entró más de 10 min después del inicio (`ATTENDANCE_LATE_TOLERANCE_MINUTES`).
+- Cada cambio de lista queda en `audit_logs` con el estado anterior.
+- El comprobante:
+  - se valida por firma (PDF, PNG o JPG, hasta 5 MB);
+  - se muestra en línea con `private, no-store`;
+  - solo lo abren el estudiante y el docente asignado.
+- Al revisar una justificación, el estudiante recibe un aviso por correo (Parte F, categoría «Clases en vivo y asistencia»). El correo no dice el resultado ni el motivo: eso se ve en MENTOR.
+
+**Pantallas**
+- **Docente** (`Pages/CursoAsistencia.jsx`, pestaña «Asistencia» del curso):
+  - «Pasar lista» por clase o por fecha, con tres botones grandes (radio), «Marcar todos presentes», minutos de atraso, nota corta, sugerencia marcada y fechas de cuándo se pasó o editó la lista;
+  - teclado: flechas arriba y abajo para cambiar de estudiante, izquierda y derecha para cambiar el estado, y P, T y A;
+  - «Justificaciones»: bandeja con filtros, el comprobante visible dentro de MENTOR, «Aceptar» y «Rechazar» con motivo obligatorio;
+  - «Resumen»: totales por estudiante, detalle de cada clase, filtro por fechas y CSV.
+  - El resumen también aparece en Calificaciones.
+- **Estudiante**: pestaña «Mi asistencia» con los totales y cada clase (fecha, estado, atraso, justificación, fechas y motivo del rechazo), más «Justificar» o «Enviar otro comprobante» con motivo y archivo. En «Calificaciones» se ve el resumen.
+
+**Gobernanza**
+- La asistencia entra en la copia de datos.
+- Con la baja de la cuenta se borran el motivo y el comprobante; el registro de asistencia queda.
+- Los comprobantes se borran 180 días después de revisarse (`ATTENDANCE_PROOF_KEEP_DAYS`).
+- Inventario de datos actualizado; riesgos nuevos R65 y R66; contrato de API en `docs/07`.
+
+**Pruebas**
+- Backend: `attendance.test.js`, 7 pruebas:
+  - plazo en días hábiles y totales;
+  - la sugerencia no se guarda sola;
+  - solo el docente pasa lista, un registro por clase y la corrección queda auditada;
+  - justificar, rechazar con motivo, el reenvío y la aceptación definitiva;
+  - comprobante falso y permisos del comprobante;
+  - fuera de plazo;
+  - bandeja, CSV y aislamiento por institución;
+  - plazo configurable.
+- Frontend: `Asistencia.test.jsx`, 5 pruebas.
+- e2e: `asistencia.spec.js` (escritorio, con revisión axe) cubre el flujo completo pedido.
+
+**Resultados del 2026-12-02**
+- Backend: lint y 290/290.
+- Frontend: lint, 131/131 y build.
+- Playwright: 55 pasaron y 1 omitida.
+- JS inicial: 97,9 KiB gzip.
+
+## Sesión 2026-12-02 · Parte F: avisos por correo de cambios del docente
+Daisy durmiendo, con permiso total: se usaron las opciones recomendadas del prompt. Rama `feature/parte-f-avisos-correo`.
+
+- **Qué avisa** (`services/notificationService.js`):
+  - publicaciones (una sola vez): anuncio, material (si su lección está publicada), lección, tarea, evaluación, quiz y grabación de clase;
+  - cambios de una tarea publicada: fecha de entrega o instrucciones (cambiar solo el título no avisa);
+  - clases: nueva, reprogramada o cancelada;
+  - calificaciones de tareas y de trabajo en clase, solo a quien se calificó y **sin la nota** («Tienes una nueva calificación en «…». Ingresa para verla»). En trabajo en clase solo avisa a quien tiene una nota nueva o cambiada.
+  - Aún no hay sedes y aulas (Parte E) ni libros (Parte G): se sumarán al hacerlas.
+- **Cola** `notification_outbox` (migración `20261202000200-avisos-por-correo`, up/down/up comprobado): se encola dentro de la misma transacción del cambio. Tiene una llave única por evento, versión y persona, así que guardar el mismo cambio dos veces o reintentar no duplica. La tarea periódica `avisos` (cada minuto, `runExclusive`):
+  - agrupa por persona y curso los cambios de los últimos 10 min en un solo correo;
+  - arma un resumen diario a las 18:00 locales;
+  - omite cuentas inactivas, cursos sin publicar y categorías en «nunca»;
+  - reintenta a los 2, 4, 8 y 16 min y luego marca «fallido»;
+  - sin SMTP marca «no configurado» y no falla;
+  - envía como máximo 30 correos por revisión.
+- **Correos**:
+  - texto simple en español;
+  - asunto «[Curso] Nueva tarea: …» o «[Curso] 3 novedades: …», o «Resumen diario de MENTOR IA…»;
+  - enlace directo a la app, enlace a Configuración y una baja con un clic por cada categoría del correo;
+  - el enlace de baja es de un solo uso: se guarda solo su hash y vence a los 60 días.
+- **Preferencias** (Configuración → «Avisos por correo», solo estudiantes):
+  - por defecto, publicaciones en resumen diario; fechas, calificaciones y clases al momento;
+  - `emailReminders` (el recordatorio diario de n8n) no cambia;
+  - la página `/baja-avisos` pide un clic, como «Confirmar correo», porque algunos filtros abren los enlaces solos.
+- **Casilla «Avisar»** (`Componentes/CasillaAviso.jsx`):
+  - nuevo formulario «Editar tarea» con título, fecha e instrucciones; la casilla se marca sola si cambia la fecha o las instrucciones y queda desmarcada si solo se corrige el título;
+  - «Reprogramar» en las clases próximas (marcada);
+  - al calificar entregas y trabajo en clase (marcada).
+  - Para la API, `notify` es `true` por defecto.
+- **Gobernanza**:
+  - los avisos entran en la copia de datos y se borran con la baja de la cuenta;
+  - retención de 90 días para lo ya resuelto;
+  - inventario de datos y riesgos R61 a R64;
+  - variables `NOTIFY_*` en `.env.example`;
+  - contrato en `docs/07`.
+- **No se hizo (opcional del prompt)**: la campana de avisos dentro de MENTOR.
+- **Pruebas**:
+  - backend `notifications.test.js` (9): destinatarios correctos (nunca otro curso ni otra institución), calificación sin nota, casilla desmarcada, sin duplicados, agrupación, preferencias, resumen diario, baja de un solo uso, sin SMTP, clases, reintentos y trabajo en clase;
+  - frontend `AvisosCorreo.test.jsx` (5).
+- **Resultados del 2026-12-02**:
+  - backend: lint y 283/283;
+  - frontend: lint, 126/126 y build;
+  - Playwright: 54 pasaron y 1 omitida;
+  - JS inicial: 97,8 KiB gzip.
+
+## Sesión 2026-12-02 · Parte D: búsqueda del curso y publicaciones en el calendario
+Daisy dejó trabajar sola (de noche) con permiso total. Decisiones suyas de antes: buscar también dentro del texto de los documentos indexados, con fragmento y respetando permisos; **sin** búsqueda global. Rama `feature/parte-d-busqueda-calendario-v2`.
+
+- **Qué se busca**: anuncios, materiales (título, enlace y nombre del archivo), lecciones, tareas, clases en vivo, grabaciones, evaluaciones, quizzes y, con dos letras o más, el texto de los documentos ya indexados de los materiales. Sin tildes ni mayúsculas («funcion» encuentra «Función»).
+- **Técnica**: el contenido de un curso es acotado, así que título, descripción y nombre de archivo se comparan en memoria con la misma normalización que usa el resaltado del navegador (igual en MySQL y PostgreSQL). El texto de los documentos puede ser largo: se filtra en la base con `LIKE` (comodines escapados, cotejamiento `utf8mb4_0900_ai_ci`, que ya ignora tildes) y solo se leen hasta 40 coincidencias para armar el fragmento. No se usó FULLTEXT porque no existe igual en PostgreSQL (rama de la nube) y no ignora tildes ni encuentra palabras parciales. Índices nuevos `(course_id, published_at)` y `(course_id, created_at)` para el calendario.
+- **Fechas de publicación**: migración `20261202000100-fechas-de-publicacion` (up/down/up comprobado). `published_at` en lecciones, tareas, evaluaciones y quizzes, y `recording_published_at` en clases; lo ya publicado toma su `created_at`. Se fija con un *hook* del modelo la primera vez que algo pasa a visible y no cambia al editar (`models/publicacion.js`). Anuncios y materiales se publican al crearse: usan `created_at`.
+- **API**: `GET /courses/:courseId/search` (Zod, `getCourseAccess`, 60 por minuto por cuenta, hasta 50 por página) y `GET /me/calendar` con eventos `published`. Contrato en `docs/07`.
+- **Barra** (`Componentes/BuscadorCurso.jsx`): arriba de la página del curso del estudiante y en el encabezado de todas las páginas del curso del docente. `role="search"` con etiqueta visible, atajo «/», espera de 300 ms, chips de tipo combinables, «Más filtros» (módulo, tema, desde y hasta, «Lo de una clase», «Publicado por», solo con archivo, orden) y atajos «Esta semana», «Este mes» e «Inicio del curso». Todo queda en la URL (`bq`, `btipos`, `bdesde`…), así que cambiar de pestaña del curso no la borra. Resultados agrupados por tipo, con el término marcado (sin HTML: React escapa todo), fecha de publicación, «Actualizado el…» si se editó, módulo y tema, autor y enlace directo. Conteo en `aria-live`.
+- **Calendario**: vista Semana y Mes, flechas por semana y por mes, «Hoy», «Ir a fecha», «Inicio del curso» (al elegir una clase) y casillas para mostrar u ocultar entregas, clases, publicaciones y (para el personal) admisiones. Las publicaciones llevan ícono, etiqueta de texto «Publicado · Material» y borde punteado (no solo color), con el mismo enlace que la búsqueda (`utils/enlacesCurso.js`).
+- **Límite conocido**: «Publicado por» solo aplica a lo que guarda su autor (anuncios, materiales, quizzes y clases); lecciones, tareas y evaluaciones no lo guardan y se ocultan con ese filtro. En la rama de la nube (PostgreSQL) la búsqueda dentro de documentos distingue tildes.
+- **Pruebas**: backend `courseSearch.test.js` (10: tildes y mayúsculas, cada filtro, borradores, cursos ajenos y otra institución, paginación, inyección SQL y comodines, documentos, fecha que no cambia al editar, calendario). Frontend `BuscadorCurso.test.jsx` (6) y `CalendarioPublicaciones.test.jsx` (4). e2e `busqueda.spec.js` (escritorio y móvil, con revisión axe). Se corrigió un detalle: dos cambios de filtro seguidos se pisaban en la URL; ahora se guarda el último valor conocido.
+- Resultados del 2026-12-02: backend lint y 274/274; frontend lint, 121/121 y build; Playwright 54 pasaron y 1 omitida. JS inicial 97,7 KiB gzip (antes 97,6). Diccionario de datos y entregables regenerados.
 
 ## Sesión 2026-12-02 · Recorrido guiado en cada entrada de prueba (retoma el PR #23)
 Daisy pidió probar el PR #23 (`fix/recorrido-cada-entrada`, abierto el 2026-11-27 contra `main`) y llevarlo a `main` y a la nube. Se rehízo en la rama `fix/recorrido-demo-cada-entrada` desde `develop`, con el mismo cambio y estos ajustes:

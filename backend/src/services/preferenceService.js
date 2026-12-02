@@ -20,6 +20,11 @@ export const DEFAULT_PREFERENCES = {
   // Pausa paseante (Parte A): pasea por defecto; «pausaHiddenToday» la esconde hasta que cambie el día.
   pausaWalks: true,
   pausaHiddenToday: false,
+  // Avisos por correo (Parte F): calificaciones, fechas y clases al momento; publicaciones en un resumen diario.
+  notifyPublications: 'daily',
+  notifyDates: 'immediate',
+  notifyGrades: 'immediate',
+  notifyClasses: 'immediate',
 };
 const FIELDS = Object.keys(DEFAULT_PREFERENCES).filter((field) => field !== 'pausaHiddenToday');
 

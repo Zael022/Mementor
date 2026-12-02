@@ -77,7 +77,8 @@ export const tutorMessageSchema = z.object({ question: text(2000, 3), intent: z.
 // --- Aula: clases en vivo, anuncios, materiales, comentarios y tareas ---
 const httpsUrl = z.string().trim().max(500).url('Enlace no válido.').refine((value) => value.startsWith('https://'), 'El enlace debe comenzar con https://');
 const optionalId = id.nullable().optional();
-const noChanges = (data) => Object.keys(data).length > 0;
+// «notify» solo dice si se avisa: por sí solo no es un cambio.
+const hayCambios = (data) => Object.keys(data).some((clave) => clave !== 'notify');
 
 const sessionFields = {
   title: text(180, 2),
@@ -93,7 +94,9 @@ export const updateSessionSchema = z.object({
   durationMinutes: z.number().int().min(10).max(480),
   status: z.enum(['scheduled', 'cancelled']),
   recordingUrl: httpsUrl.nullable(),
-}).partial().refine(noChanges, 'No hay cambios.');
+  // Parte F: «Avisar a los estudiantes de este cambio» (por defecto sí).
+  notify: z.boolean(),
+}).partial().refine(hayCambios, 'No hay cambios.');
 
 export const announcementSchema = z.object({ title: text(180, 2), body: text(5000) });
 export const materialLinkSchema = z.object({ title: text(180, 2), url: httpsUrl, lessonId: optionalId });
@@ -111,9 +114,10 @@ export const updateAssignmentSchema = z.object({
   ...assignmentFields,
   maxPoints: z.number().int().min(1).max(1000),
   status: z.enum(['draft', 'published']),
-}).partial().refine(noChanges, 'No hay cambios.');
+  notify: z.boolean(),
+}).partial().refine(hayCambios, 'No hay cambios.');
 export const submissionSchema = z.object({ body: text(20000), linkUrl: httpsUrl.nullable().optional() });
-export const gradeSchema = z.object({ gradePoints: z.number().int().min(0).max(1000), feedback: z.string().trim().max(5000).optional() });
+export const gradeSchema = z.object({ gradePoints: z.number().int().min(0).max(1000), feedback: z.string().trim().max(5000).optional(), notify: z.boolean().optional() });
 
 // --- Fuentes del tutor, Drive y topes ---
 const limit = z.number().int().min(0).max(1000000).nullable().optional();
@@ -166,6 +170,7 @@ export const classWorkGradesSchema = z.object({
     points: z.number().min(0).max(1000).multipleOf(0.01).nullable(),
     feedback: z.string().trim().max(1000).optional(),
   })).min(1).max(500),
+  notify: z.boolean().optional(),
 });
 // Datos personales propios: un texto vacío borra el dato opcional.
 const optionalText = (max) => z.string().trim().max(max, `Máximo ${max} caracteres.`).optional();
@@ -198,6 +203,10 @@ export const preferencesSchema = z.object({
   showBigCelebrations: z.boolean().optional(),
   pausaWalks: z.boolean().optional(),
   pausaHiddenToday: z.boolean().optional(),
+  notifyPublications: z.enum(['immediate', 'daily', 'never']).optional(),
+  notifyDates: z.enum(['immediate', 'daily', 'never']).optional(),
+  notifyGrades: z.enum(['immediate', 'daily', 'never']).optional(),
+  notifyClasses: z.enum(['immediate', 'daily', 'never']).optional(),
 }).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
 
 export const selfReviewSchema = z.object({ grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]) });
@@ -239,3 +248,55 @@ export const exchangeRateInSchema = z.object({
   sell: z.number().positive().max(10000),
 });
 export const notifiedSchema = z.object({ status: z.enum(['sent', 'failed']) });
+
+// Búsqueda del curso (Parte D). Los parámetros llegan como texto en la URL.
+const idTexto = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+const diaTexto = z.string().refine(isCalendarDate, 'Fecha no válida (AAAA-MM-DD).');
+const TIPOS_BUSQUEDA = ['announcement', 'material', 'lesson', 'assignment', 'session', 'recording', 'assessment', 'quiz', 'document'];
+export const courseSearchSchema = z.object({
+  q: z.string().trim().max(100, 'La búsqueda admite hasta 100 caracteres.').default(''),
+  types: z.string().max(200).optional()
+    .transform((valor) => (valor ? [...new Set(valor.split(',').map((tipo) => tipo.trim()).filter(Boolean))] : []))
+    .refine((lista) => lista.every((tipo) => TIPOS_BUSQUEDA.includes(tipo)), 'Tipo de contenido no válido.'),
+  moduleId: idTexto.optional(),
+  topicId: idTexto.optional(),
+  sessionId: idTexto.optional(),
+  authorId: idTexto.optional(),
+  from: diaTexto.optional(),
+  to: diaTexto.optional(),
+  withFile: z.enum(['1', 'true', '0', 'false']).optional().transform((valor) => valor === '1' || valor === 'true'),
+  order: z.enum(['newest', 'oldest', 'relevance']).default('newest'),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+}).refine((datos) => !datos.from || !datos.to || datos.from <= datos.to, { message: 'La fecha inicial debe ser anterior a la final.', path: ['from'] });
+
+// Baja de una categoría de avisos con el enlace del correo (Parte F).
+export const unsubscribeSchema = z.object({ token: z.string().trim().min(30).max(100) });
+
+// Asistencia y justificaciones (Parte I).
+const diaAsistencia = z.string().refine(isCalendarDate, 'Usa una fecha real en formato AAAA-MM-DD.');
+export const rollQuerySchema = z.object({
+  sessionId: z.coerce.number().int().positive().optional(),
+  date: diaAsistencia.optional(),
+}).refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.date), 'Elige una clase o una fecha (solo una).');
+export const rollSchema = z.object({
+  sessionId: id.optional(),
+  date: diaAsistencia.optional(),
+  entries: z.array(z.object({
+    studentId: id,
+    status: z.enum(['present', 'late', 'absent']),
+    lateMinutes: z.number().int().min(1).max(600).nullable().optional(),
+    note: z.string().trim().max(300).optional(),
+  })).min(1).max(500),
+}).refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.date), 'Elige una clase o una fecha (solo una).');
+export const attendanceQuerySchema = z.object({
+  from: diaAsistencia.optional(),
+  to: diaAsistencia.optional(),
+  studentId: z.coerce.number().int().positive().optional(),
+  status: z.enum(['pending', 'accepted', 'rejected']).optional(),
+});
+export const justificationReviewSchema = z.object({
+  decision: z.enum(['accept', 'reject']),
+  reason: z.string().trim().max(500).optional(),
+});
+export const justificationDaysSchema = z.object({ justificationDays: z.number().int().min(1).max(30) });

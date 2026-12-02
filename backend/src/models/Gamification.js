@@ -1,5 +1,6 @@
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/database.js';
+import { registrarPublicacion } from './publicacion.js';
 
 // Cada atributo necesita su propio objeto de definición.
 const id = () => ({ type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true });
@@ -46,7 +47,9 @@ export const QuickQuiz = sequelize.define('QuickQuiz', {
   status: { type: DataTypes.ENUM('draft', 'published', 'archived'), allowNull: false, defaultValue: 'draft' },
   secondsPerQuestion: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 20 },
   createdBy: ref(),
+  publishedAt: { type: DataTypes.DATE, allowNull: true },
 }, { tableName: 'quick_quizzes', underscored: true });
+registrarPublicacion(QuickQuiz, ['published', 'archived']);
 
 // Pregunta del quiz; también forma el banco de la práctica diaria.
 export const QuickQuizQuestion = sequelize.define('QuickQuizQuestion', {

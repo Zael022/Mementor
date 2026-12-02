@@ -9,4 +9,6 @@ export const Institution = sequelize.define('Institution', {
   status: { type: DataTypes.ENUM('active', 'inactive'), allowNull: false, defaultValue: 'active' },
   maxDocuments: { type: DataTypes.INTEGER, allowNull: true },
   aiDailyQuestionLimit: { type: DataTypes.INTEGER, allowNull: true },
+  // Días hábiles para justificar una ausencia o tardía (Parte I).
+  justificationDays: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 5 },
 }, { tableName: 'institutions', underscored: true });

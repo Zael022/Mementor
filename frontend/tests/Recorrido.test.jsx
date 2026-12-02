@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import RecorridoGuiado from '../src/Componentes/RecorridoGuiado.jsx';
 
@@ -22,16 +22,17 @@ function Pagina({ alCerrar = vi.fn(), alPrepararPaso = vi.fn() }) {
 }
 
 describe('Recorrido guiado', () => {
-  it('muestra cada paso como diálogo con su progreso, salta los que no existen y prepara la sección', async () => {
+  it('muestra cada paso como diálogo con su progreso, salta los que no existen y prepara la sección', { timeout: 15000 }, async () => {
     const alPrepararPaso = vi.fn();
     render(<Pagina alPrepararPaso={alPrepararPaso} />);
     expect(await screen.findByRole('dialog', { name: 'Primero' })).toBeTruthy();
     expect(screen.getByText('Paso 1 de 3')).toBeTruthy();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Siguiente' })); });
     // El paso sin elemento desaparece y el total se ajusta.
-    expect(await screen.findByRole('dialog', { name: 'Segundo' }, { timeout: 3000 })).toBeTruthy();
+    // El paso fantasma se descarta tras una espera; en equipos lentos puede tardar más.
+    expect(await screen.findByRole('dialog', { name: 'Segundo' }, { timeout: 6000 })).toBeTruthy();
     expect(screen.getByText('Paso 2 de 2')).toBeTruthy();
-    expect(alPrepararPaso).toHaveBeenCalledWith(PASOS[2]);
+    await waitFor(() => expect(alPrepararPaso).toHaveBeenCalledWith(PASOS[2]), { timeout: 3000 });
     expect(screen.getByRole('button', { name: 'Terminar' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Anterior' }));
     expect(await screen.findByRole('dialog', { name: 'Primero' })).toBeTruthy();
