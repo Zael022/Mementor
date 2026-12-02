@@ -10,12 +10,14 @@ import { Llama } from '../Componentes/TarjetaRacha.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
 
 const coma = (valor) => String(valor).replace('.', ',');
 
 // Práctica del día: responder todas las preguntas mantiene la racha (acertar no es obligatorio).
 export default function PracticaDiaria() {
   const { id: cursoId } = useParams();
+  useLatidoActividad(cursoId);
   const practica = useDatos(`/courses/${cursoId}/daily-practice`);
   const [respuestas, setRespuestas] = useState({});
   const [racha, setRacha] = useState(null);

@@ -1,6 +1,42 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte I: asistencia, tardías y justificaciones; antes, las Partes F (avisos por correo) y D (búsqueda y calendario).
+**Última actualización** — 2026-12-02. Parte B: indicadores de dedicación (ADR 0013); antes, las Partes I, F y D.
+
+## Sesión 2026-12-02 (tarde) · Parte B: indicadores de dedicación
+Decisiones de Daisy: 2 minutos de inactividad, guardar los datos **mientras dure el curso**, aviso al entrar más «Mi actividad», y las dos alertas. Rama `feature/parte-b-dedicacion`. El detalle está en el ADR 0013.
+
+- **Modelo**
+  - Migración `20261202000400-indicadores-de-dedicacion` (up/down/up comprobado).
+  - Tablas nuevas `learning_activity_daily` y `lesson_activity_daily`: actividad agregada por día, no eventos crudos.
+  - Columna nueva `user_preferences.activity_notice_seen_at`.
+  - Lo demás se deriva de lo que ya existía: práctica diaria, quizzes, Parejas, intentos de evaluación, repaso, progreso de lecciones, rachas, mensajes del tutor (solo se cuentan) y entregas.
+- **Latidos** (`hooks/useLatidoActividad.js`)
+  - Cuentan cuando la pestaña está visible y hubo interacción en los últimos 2 minutos. Envía un latido por minuto y, al ocultar la pestaña, lo que tenga pendiente si lleva 5 s o más.
+  - Tocar a las mascotas no cuenta.
+  - Está en el curso, las lecciones, los quizzes, la práctica diaria y Parejas.
+  - El servidor (`services/activityService.js`) nunca cuenta más que el tiempo real transcurrido, descarta los latidos repetidos, pone un tope de 16 h por día y acepta 6 envíos por minuto.
+- **Cálculo único**: la misma función `calcular` sirve al estudiante, al docente y a los agregados. Así lo que ve cada uno coincide; una prueba lo verifica.
+  - Ventana de 7 días comparada con los 7 anteriores.
+  - Alertas:
+    - «Sin actividad de aprendizaje en los últimos 7 días», solo si la persona lleva 7 días o más matriculada;
+    - «Varios intentos sin mejora en …: podría necesitar ayuda» (3 intentos o más y el último no supera al primero).
+- **Pantallas**
+  - «Mi actividad» (`/estudiante/actividad`), con la explicación de qué se mide y para qué.
+  - Aviso único que no bloquea la página, con «Entendido».
+  - Pestaña «Dedicación» del curso, solo para el docente: tabla alfabética sin ranking, detalle individual (queda en la bitácora) y CSV.
+  - «Ver indicadores de dedicación» junto a la nota al calificar, con el recordatorio «Estos indicadores no miden el aprendizaje por sí solos».
+  - Página «Dedicación» con solo agregados para la administración y la auditoría. La administración de plataforma no tiene acceso.
+  - Cada gráfico tiene su tabla alternativa.
+- **Gobernanza**: los datos entran en la copia de datos, se borran con la baja de la cuenta y al archivar el curso; inventario de datos actualizado, riesgos R67 y R68, y contrato de API en `docs/07`.
+- **Pruebas**
+  - Backend `activity.test.js` (5): tiempo real, latidos repetidos o inválidos, que el estudiante y el docente vean lo mismo, auditoría, permisos por rol, alerta y retención.
+  - Frontend `Dedicacion.test.jsx` (7).
+  - e2e `dedicacion.spec.js`.
+- **Resultados del 2026-12-02**
+  - backend: lint y 295/295;
+  - frontend: lint, 138/138 y build;
+  - Playwright: 56 pasaron y 1 omitida;
+  - JS inicial: 98,1 KiB gzip (el aviso se carga aparte).
 
 ## Sesión 2026-12-02 · Parte I: asistencia, tardías y justificaciones
 Con permiso total de Daisy (dormida), se usaron las opciones recomendadas del prompt. Rama `feature/parte-i-asistencia`.

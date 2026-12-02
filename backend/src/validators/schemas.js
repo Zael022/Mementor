@@ -207,6 +207,7 @@ export const preferencesSchema = z.object({
   notifyDates: z.enum(['immediate', 'daily', 'never']).optional(),
   notifyGrades: z.enum(['immediate', 'daily', 'never']).optional(),
   notifyClasses: z.enum(['immediate', 'daily', 'never']).optional(),
+  activityNoticeSeen: z.literal(true).optional(),
 }).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
 
 export const selfReviewSchema = z.object({ grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]) });
@@ -300,3 +301,11 @@ export const justificationReviewSchema = z.object({
   reason: z.string().trim().max(500).optional(),
 });
 export const justificationDaysSchema = z.object({ justificationDays: z.number().int().min(1).max(30) });
+
+// Latido de tiempo activo (Parte B): como mucho 60 s por latido y un identificador único para descartar repetidos.
+export const heartbeatSchema = z.object({
+  courseId: id,
+  lessonId: id.optional(),
+  seconds: z.number().int().min(1).max(60),
+  beatId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/, 'Identificador de latido no válido.'),
+}).strict();

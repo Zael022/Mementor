@@ -25,8 +25,11 @@ export const DEFAULT_PREFERENCES = {
   notifyDates: 'immediate',
   notifyGrades: 'immediate',
   notifyClasses: 'immediate',
+  // Parte B: el estudiante ya vio el aviso de qué se mide (se muestra una sola vez).
+  activityNoticeSeen: false,
 };
-const FIELDS = Object.keys(DEFAULT_PREFERENCES).filter((field) => field !== 'pausaHiddenToday');
+const CALCULADOS = ['pausaHiddenToday', 'activityNoticeSeen'];
+const FIELDS = Object.keys(DEFAULT_PREFERENCES).filter((field) => !CALCULADOS.includes(field));
 
 // Comprueba que la zona horaria exista en la base IANA del entorno.
 export function isValidTimeZone(timeZone) {
@@ -44,6 +47,7 @@ const todayFor = (row) => dayKey(undefined, row?.timeZone || appTimeZone());
 const toDto = (row) => ({
   ...Object.fromEntries(FIELDS.map((field) => [field, row ? row[field] : DEFAULT_PREFERENCES[field]])),
   pausaHiddenToday: Boolean(row?.pausaHiddenOn) && row.pausaHiddenOn === todayFor(row),
+  activityNoticeSeen: Boolean(row?.activityNoticeSeenAt),
 });
 
 // Devuelve las preferencias propias (o las de por defecto si nunca se guardaron).
@@ -55,7 +59,9 @@ export async function getPreferences(user, { transaction } = {}) {
 export async function updatePreferences(user, changes) {
   if (changes.timeZone && !isValidTimeZone(changes.timeZone)) throw invalid('Zona horaria no reconocida.');
   const [row] = await UserPreference.findOrCreate({ where: { userId: user.id }, defaults: { userId: user.id } });
-  const { pausaHiddenToday, ...rest } = changes;
+  const { pausaHiddenToday, activityNoticeSeen, ...rest } = changes;
+  // El aviso solo se marca como visto (no se puede «desver»).
+  if (activityNoticeSeen === true && !row.activityNoticeSeenAt) rest.activityNoticeSeenAt = new Date();
   if (pausaHiddenToday !== undefined) {
     // Se guarda el día local; al día siguiente Pausa vuelve sola.
     rest.pausaHiddenOn = pausaHiddenToday ? dayKey(undefined, rest.timeZone || row.timeZone || appTimeZone()) : null;

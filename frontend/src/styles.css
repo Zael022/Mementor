@@ -1067,3 +1067,22 @@ html[data-movimiento="reducido"] .tarjeta-agente:hover, html[data-movimiento="re
 img.comprobante { min-height: 0; height: auto; }
 .detalle-estudiante { margin-top: 16px; }
 .acciones-asistencia { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+
+/* Parte B: indicadores de dedicación. */
+.recordatorio-indicadores { margin: 8px 0 12px; padding: 8px 12px; border-left: 4px solid var(--enlace); background: color-mix(in srgb, var(--enlace) 8%, var(--panel)); border-radius: 6px; font-size: 0.92rem; }
+.aviso-actividad { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--linea); border-left: 5px solid var(--enlace); border-radius: var(--radio); background: var(--panel); }
+.aviso-actividad h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.aviso-actividad p { margin: 0 0 10px; }
+.rejilla-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.indicador h3 { font-size: 1rem; margin: 0 0 6px; }
+.indicador .cifra { font-size: 1.25rem; font-weight: 800; margin: 0; }
+.indicador .explicacion { margin: 8px 0 0; }
+.alertas-actividad { margin: 0 0 12px; padding: 10px 14px 10px 32px; border: 1px solid color-mix(in srgb, #a35208 45%, var(--linea)); border-radius: var(--radio); background: color-mix(in srgb, #a35208 8%, var(--panel)); }
+.grafico-minutos { margin: 16px 0; }
+.grafico-minutos figcaption { font-weight: 700; margin-bottom: 6px; }
+.grafico-minutos .barras { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; align-items: end; height: 140px; padding: 6px; border: 1px solid var(--linea); border-radius: 8px; background: var(--panel); }
+.barra-dia { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.barra-dia .barra { width: 100%; max-width: 26px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--enlace); }
+.barra-etiqueta { font-size: 0.7rem; color: var(--tenue); }
+.panel-actividad.compacto .rejilla-indicadores { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.detalle-dedicacion { margin-top: 18px; }

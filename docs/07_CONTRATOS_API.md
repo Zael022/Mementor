@@ -197,3 +197,14 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | POST | `/justifications/:id/review` | Docente asignado | `{ decision: accept/reject, reason }`. Rechazar exige motivo; aceptar es definitivo. Avisa al estudiante por correo sin el motivo (Parte F). |
 | GET | `/justifications/:id/proof` | Estudiante dueño o docente asignado | Se muestra en línea, `private, no-store`. |
 | GET / PATCH | `/institution/attendance-settings` | Lectura: miembros; cambio: admin de la institución | `{ justificationDays }` (1 a 30). |
+
+## Indicadores de dedicación (2026-12-02, Parte B, ADR 0013)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| POST | `/activity/heartbeat` | Estudiante matriculado | `{ courseId, lessonId?, seconds (1 a 60), beatId }`. Responde `{ counted }`: nunca más que el tiempo real desde el latido anterior; `beatId` repetido cuenta 0. 6 envíos por minuto por cuenta. |
+| GET | `/courses/:courseId/activity/me` | Estudiante | «Mi actividad»: los mismos datos que ve el docente. |
+| GET | `/courses/:courseId/activity` | Docente asignado | Una fila por estudiante (orden alfabético). Queda en la bitácora. |
+| GET | `/courses/:courseId/activity/students/:studentId` | Docente asignado | Detalle individual. Queda en la bitácora (`activity.viewed`). |
+| GET | `/courses/:courseId/activity.csv` | Docente asignado | CSV con BOM y protección contra fórmulas. |
+| GET | `/institution/activity` | Admin de institución, auditoría | Solo agregados por curso publicado. |
+| PATCH | `/me/preferences` | Estudiante | `activityNoticeSeen: true` marca el aviso como visto (`activityNoticeSeen` en la respuesta). |
