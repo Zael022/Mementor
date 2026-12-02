@@ -1086,3 +1086,34 @@ img.comprobante { min-height: 0; height: auto; }
 .barra-etiqueta { font-size: 0.7rem; color: var(--tenue); }
 .panel-actividad.compacto .rejilla-indicadores { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .detalle-dedicacion { margin-top: 18px; }
+
+/* Parte C: retroalimentación de clases, foros separados y alertas de convivencia. */
+.retroalimentacion { margin-top: 12px; }
+.retro-formulario fieldset { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
+.retro-formulario legend { font-weight: 600; padding: 0 4px; }
+.retro-estrellas { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.retro-estrellas label { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 2px solid var(--campo-borde); border-radius: 999px; cursor: pointer; font-weight: 600; }
+.retro-estrellas label.activa { background: var(--naranja-boton); border-color: var(--naranja-boton-hondo); color: #fff; }
+.retro-estrellas input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.retro-estrellas label:has(input:focus-visible) { outline: 3px solid var(--enlace); outline-offset: 2px; }
+.retro-categorias { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px; }
+.retro-resumen { display: flex; gap: 24px; margin: 8px 0; }
+.retro-resumen dt { font-size: 0.85rem; color: var(--tenue); }
+.retro-resumen dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.retro-barras, .retro-linea, .retro-comentarios, .lista-temas, .lista-mensajes, .lista-alertas { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 8px; }
+.retro-barras li { display: grid; grid-template-columns: minmax(160px, 1fr) 2fr auto; gap: 10px; align-items: center; }
+.retro-barras meter { width: 100%; height: 14px; }
+.retro-linea li { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; }
+.retro-linea-barra { height: 12px; border-radius: 6px; background: var(--naranja-visible); width: calc(var(--peso, 0.1) * 100%); min-width: 6px; }
+.retro-comentarios li, .mensaje-foro { padding: 10px 14px; border: 1px solid var(--linea); border-radius: 10px; background: var(--panel); }
+.retro-comentarios p, .mensaje-foro p { margin: 4px 0; }
+.mensaje-foro.destacado { border: 2px solid var(--naranja-boton-hondo); background: var(--suave-naranja); }
+.cuerpo-mensaje { white-space: pre-wrap; overflow-wrap: anywhere; }
+.boton-texto.activo { font-weight: 700; color: var(--enlace); }
+.reglas-foro ul { padding-left: 20px; }
+.buscador-foro { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
+.buscador-foro .campo { flex: 1 1 260px; margin: 0; }
+.formulario.reportar { margin-top: 8px; padding: 10px; border: 1px dashed var(--linea-fuerte); border-radius: 10px; }
+.alerta-seguridad.urgente { border-left: 6px solid var(--error); }
+.contenido-alerta { margin-top: 10px; }
+.acciones-alerta { margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 10px; }

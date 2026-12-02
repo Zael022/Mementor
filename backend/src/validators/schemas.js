@@ -309,3 +309,35 @@ export const heartbeatSchema = z.object({
   seconds: z.number().int().min(1).max(60),
   beatId: z.string().regex(/^[A-Za-z0-9-]{8,40}$/, 'Identificador de latido no válido.'),
 }).strict();
+
+// Retroalimentación de clases y foros (Parte C).
+const CATEGORIAS_RETRO = ['not_understood', 'pace_fast', 'pace_slow', 'av_problems', 'more_examples', 'liked', 'other'];
+const CATEGORIAS_ALERTA = ['threat_violence', 'harassment', 'discrimination', 'sexual', 'self_harm', 'personal_data', 'academic_fraud', 'other'];
+const camposRetro = {
+  rating: z.number().int().min(1).max(5).nullable().optional(),
+  categories: z.array(z.enum(CATEGORIAS_RETRO)).max(CATEGORIAS_RETRO.length).default([]),
+  videoSecond: z.number().int().min(0).max(86400).nullable().optional(),
+  partText: z.string().trim().max(200, 'Máximo 200 caracteres.').optional(),
+  comment: z.string().trim().max(1000, 'Máximo 1000 caracteres.').optional(),
+};
+export const feedbackSchema = z.object({ sessionId: id.optional(), lessonId: id.optional(), ...camposRetro }).strict()
+  .refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.lessonId), 'Elige una clase o una lección (solo una).');
+export const feedbackUpdateSchema = z.object(camposRetro).strict();
+export const feedbackTargetQuerySchema = z.object({ sessionId: idTexto.optional(), lessonId: idTexto.optional() })
+  .refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.lessonId), 'Elige una clase o una lección (solo una).');
+export const reportSchema = z.object({
+  category: z.enum(CATEGORIAS_ALERTA, { error: 'Elige un motivo.' }),
+  reason: z.string().trim().max(500, 'Máximo 500 caracteres.').optional(),
+}).strict();
+export const forumTopicSchema = z.object({ title: text(160, 3), body: text(4000, 2) }).strict();
+export const forumPostSchema = z.object({ body: text(4000, 2) }).strict();
+export const forumTopicsQuerySchema = z.object({ q: z.string().trim().max(100).optional(), page: z.coerce.number().int().min(1).max(1000).optional() });
+export const forumModeratorSchema = z.object({ email }).strict();
+export const alertsQuerySchema = z.object({ status: z.enum(['open', 'in_review', 'closed']).optional() });
+export const alertOpenSchema = z.object({ reason: text(500, 10), revealIdentity: z.boolean().optional() }).strict();
+export const alertActionSchema = z.object({
+  action: z.enum(['hide', 'restore', 'warn', 'suspend', 'close']),
+  note: z.string().trim().max(500).optional(),
+  days: z.number().int().min(1).max(30).optional(),
+}).strict();
+export const safetyProtocolSchema = z.object({ protocol: z.string().trim().max(4000) }).strict();

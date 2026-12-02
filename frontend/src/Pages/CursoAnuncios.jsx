@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import Anuncios from '../Componentes/Anuncios.jsx';
 import Campo from '../Componentes/Campo.jsx';
 import Desplegable from '../Componentes/Desplegable.jsx';
@@ -15,7 +15,10 @@ export default function CursoAnuncios() {
   const { id } = useParams();
   const curso = useDatos(`/courses/${id}`);
   const anuncios = useDatos(`/courses/${id}/announcements`);
-  const [titulo, setTitulo] = useState('');
+  // «Responder a la clase» desde la retroalimentación llega con un título sugerido.
+  const [busqueda] = useSearchParams();
+  const sugerido = busqueda.get('titulo') ?? '';
+  const [titulo, setTitulo] = useState(sugerido);
   const [mensaje, setMensaje] = useState('');
   const { enviando, error, ejecutar } = useEnvio();
 
@@ -38,7 +41,7 @@ export default function CursoAnuncios() {
   return (
     <>
       <EncabezadoCurso curso={curso.datos} />
-      <Desplegable etiqueta="Nuevo anuncio" sugerirAbierto={anuncios.datos?.length === 0}>
+      <Desplegable etiqueta="Nuevo anuncio" sugerirAbierto={Boolean(sugerido) || anuncios.datos?.length === 0}>
         <form className="tarjeta" onSubmit={publicar}>
           <Campo etiqueta="Título" valor={titulo} alCambiar={setTitulo} required minLength={2} maxLength={180} />
           <Campo etiqueta="Mensaje" tipo="textarea" filas={3} valor={mensaje} alCambiar={setMensaje} required maxLength={5000} />
