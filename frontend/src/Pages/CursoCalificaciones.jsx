@@ -7,6 +7,7 @@ import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import CasillaAviso from '../Componentes/CasillaAviso.jsx';
 import { useDatos } from '../hooks/useDatos.js';
+import { ResumenCurso } from './CursoAsistencia.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 
@@ -219,6 +220,9 @@ export default function CursoCalificaciones() {
           {estudiantes.length > 0 && <CalificarActividad actividad={actividad} estudiantes={estudiantes} alGuardar={recargarTodo} />}
         </section>
       )}
+
+      {/* Parte I: totales de asistencia por estudiante (informativos, no cambian la nota). */}
+      <ResumenCurso cursoId={id} />
 
       <h2>Configuración de la nota</h2>
       <FormularioPolitica key={JSON.stringify(politica)} cursoId={id} politica={politica} alGuardar={notas.recargar} />

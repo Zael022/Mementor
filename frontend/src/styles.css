@@ -1034,3 +1034,36 @@ html[data-movimiento="reducido"] .tarjeta-agente:hover, html[data-movimiento="re
 /* Configuración: documentos legales y cierre de sesión. */
 .config-legales { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .config-legales a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+
+/* Parte I: asistencia y justificaciones. Cada estado lleva texto e ícono, no solo color. */
+.resumen-asistencia { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.resumen-asistencia li { padding: 6px 12px; border: 1px solid var(--linea); border-radius: 999px; background: var(--panel); font-size: 0.9rem; }
+.estado-asistencia { font-weight: 700; white-space: nowrap; }
+.estado-asistencia.present, .estado-asistencia.justified { color: color-mix(in srgb, #1d7a3a 80%, var(--tinta)); }
+.estado-asistencia.late { color: color-mix(in srgb, #a35208 85%, var(--tinta)); }
+.estado-asistencia.absent { color: color-mix(in srgb, #b42318 85%, var(--tinta)); }
+.estado-asistencia.justified_pending { color: var(--enlace); }
+.estado-justificacion { font-weight: 700; }
+.motivo-rechazo { color: color-mix(in srgb, #b42318 85%, var(--tinta)); }
+.bloque { display: block; }
+.tabla-asistencia td, .tabla-asistencia th { vertical-align: top; }
+.justificar { margin: 12px 0; }
+.pase-lista { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.pase-lista > li { display: grid; grid-template-columns: minmax(140px, 1fr) auto; gap: 8px 14px; align-items: center; padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--radio-control, 10px); background: var(--panel); }
+.pase-lista > li:focus-visible { outline: 3px solid var(--foco, var(--azul)); outline-offset: 2px; }
+.pase-nombre { font-weight: 700; }
+.pase-opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.pase-opcion { min-width: 104px; min-height: 44px; border: 2px solid var(--linea-fuerte); border-radius: 10px; background: var(--panel); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer; }
+.pase-opcion.activa.present { background: #1d7a3a; border-color: #1d7a3a; color: #fff; }
+.pase-opcion.activa.late { background: #a35208; border-color: #a35208; color: #fff; }
+.pase-opcion.activa.absent { background: #b42318; border-color: #b42318; color: #fff; }
+.pase-opcion.activa::before { content: '✓ '; }
+.pase-minutos, .pase-nota { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+.pase-minutos input { width: 90px; }
+.pase-nota { grid-column: 1 / -1; }
+@media (max-width: 640px) { .pase-lista > li { grid-template-columns: 1fr; } .pase-opcion { min-width: 0; flex: 1; } }
+.lista-revision { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.comprobante { display: block; width: 100%; max-width: 720px; min-height: 420px; border: 1px solid var(--linea); border-radius: 8px; margin: 8px 0; background: #fff; }
+img.comprobante { min-height: 0; height: auto; }
+.detalle-estudiante { margin-top: 16px; }
+.acciones-asistencia { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }

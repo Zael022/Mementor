@@ -8,6 +8,8 @@ import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { anunciar } from '../Componentes/Anunciador.jsx';
 import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import ListaPersonas from '../Componentes/ListaPersonas.jsx';
+import MiAsistencia from '../Componentes/MiAsistencia.jsx';
+import { ResumenAsistencia } from '../Componentes/AsistenciaComun.jsx';
 import { ListaMateriales } from '../Componentes/Materiales.jsx';
 import NotaCurso from '../Componentes/NotaCurso.jsx';
 import { RangoConSticker } from '../Componentes/RangoAvance.jsx';
@@ -27,6 +29,7 @@ const PESTANAS = [
   { id: 'trabajo', texto: 'Trabajo en clase' },
   { id: 'quizzes', texto: 'Quizzes y racha' },
   { id: 'calificaciones', texto: 'Calificaciones' },
+  { id: 'asistencia', texto: 'Mi asistencia' },
   { id: 'personas', texto: 'Personas' },
 ];
 
@@ -91,6 +94,7 @@ export default function EstudianteCurso() {
   const practica = useDatos(seccion === 'quizzes' ? `/courses/${id}/daily-practice` : null);
   const nota = useDatos(seccion === 'calificaciones' || seccion === 'quizzes' ? `/courses/${id}/my-grade` : null);
   const trabajoClase = useDatos(seccion === 'calificaciones' ? `/courses/${id}/class-work` : null);
+  const asistencia = useDatos(seccion === 'calificaciones' ? `/courses/${id}/attendance` : null);
   const recorrido = useRecorrido('curso', Boolean(curso.datos));
   // El recorrido cambia de pestaña con la versión más reciente de irA (sin reiniciar el paso en cada render).
   const irARef = useRef(null);
@@ -276,11 +280,20 @@ export default function EstudianteCurso() {
         </>
       )}
 
+      {seccion === 'asistencia' && <MiAsistencia cursoId={datos.id} />}
+
       {seccion === 'calificaciones' && (
         <>
           <MensajeError error={nota.error} />
           {nota.cargando && !nota.datos && <Cargando texto="Cargando tu nota…" forma="lista" cantidad={2} />}
           {nota.datos && <NotaCurso nota={nota.datos.grade} politica={nota.datos.policy} />}
+          {asistencia.datos?.records.length > 0 && (
+            <section aria-labelledby="titulo-asistencia-nota">
+              <h2 id="titulo-asistencia-nota">Asistencia</h2>
+              <p className="tenue pequeno">Es informativa: no cambia tu nota. <a href="?seccion=asistencia" onClick={(evento) => { evento.preventDefault(); irA('asistencia'); }}>Ver el detalle y justificar</a></p>
+              <ResumenAsistencia resumen={asistencia.datos.summary} />
+            </section>
+          )}
           <h2>Trabajo en clase</h2>
           <MensajeError error={trabajoClase.error} />
           {trabajoClase.datos?.length === 0 && <p className="tenue">Tu docente aún no ha registrado actividades de trabajo en clase.</p>}

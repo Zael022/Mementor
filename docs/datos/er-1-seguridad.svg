@@ -13,24 +13,24 @@
 <!-- roles -->
 <g id="node1" class="node">
 <title>roles</title>
-<path fill="none" stroke="#d7dcf2" d="M695.5,-725C695.5,-725 570.5,-725 570.5,-725 564.5,-725 558.5,-719 558.5,-713 558.5,-713 558.5,-629 558.5,-629 558.5,-623 564.5,-617 570.5,-617 570.5,-617 695.5,-617 695.5,-617 701.5,-617 707.5,-623 707.5,-629 707.5,-629 707.5,-713 707.5,-713 707.5,-719 701.5,-725 695.5,-725"/>
-<polygon fill="#3451e1" stroke="transparent" points="559,-707 559,-725 708,-725 708,-707 559,-707"/>
-<text text-anchor="start" x="620.5" y="-714.2" font-family="Figtree" font-weight="bold" font-size="11.00" fill="white">roles</text>
-<text text-anchor="start" x="562" y="-695.2" font-family="Figtree" font-size="11.00" fill="#5b6280">PK</text>
-<text text-anchor="start" x="581" y="-696.2" font-family="Figtree" font-weight="bold" font-size="11.00">code</text>
-<text text-anchor="start" x="644" y="-695.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(30)</text>
-<text text-anchor="start" x="562" y="-677.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="581" y="-677.2" font-family="Figtree" font-size="11.00">name</text>
-<text text-anchor="start" x="644" y="-677.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(80)</text>
-<text text-anchor="start" x="562" y="-659.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="581" y="-659.2" font-family="Figtree" font-size="11.00">description</text>
-<text text-anchor="start" x="644" y="-659.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(255)</text>
-<text text-anchor="start" x="562" y="-641.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="581" y="-641.2" font-family="Figtree" font-size="11.00">created_at</text>
-<text text-anchor="start" x="644" y="-641.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
-<text text-anchor="start" x="562" y="-623.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="581" y="-623.2" font-family="Figtree" font-size="11.00">updated_at</text>
-<text text-anchor="start" x="644" y="-623.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
+<path fill="none" stroke="#d7dcf2" d="M695.5,-730C695.5,-730 570.5,-730 570.5,-730 564.5,-730 558.5,-724 558.5,-718 558.5,-718 558.5,-634 558.5,-634 558.5,-628 564.5,-622 570.5,-622 570.5,-622 695.5,-622 695.5,-622 701.5,-622 707.5,-628 707.5,-634 707.5,-634 707.5,-718 707.5,-718 707.5,-724 701.5,-730 695.5,-730"/>
+<polygon fill="#3451e1" stroke="transparent" points="559,-712 559,-730 708,-730 708,-712 559,-712"/>
+<text text-anchor="start" x="620.5" y="-719.2" font-family="Figtree" font-weight="bold" font-size="11.00" fill="white">roles</text>
+<text text-anchor="start" x="562" y="-700.2" font-family="Figtree" font-size="11.00" fill="#5b6280">PK</text>
+<text text-anchor="start" x="581" y="-701.2" font-family="Figtree" font-weight="bold" font-size="11.00">code</text>
+<text text-anchor="start" x="644" y="-700.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(30)</text>
+<text text-anchor="start" x="562" y="-682.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="581" y="-682.2" font-family="Figtree" font-size="11.00">name</text>
+<text text-anchor="start" x="644" y="-682.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(80)</text>
+<text text-anchor="start" x="562" y="-664.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="581" y="-664.2" font-family="Figtree" font-size="11.00">description</text>
+<text text-anchor="start" x="644" y="-664.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(255)</text>
+<text text-anchor="start" x="562" y="-646.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="581" y="-646.2" font-family="Figtree" font-size="11.00">created_at</text>
+<text text-anchor="start" x="644" y="-646.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
+<text text-anchor="start" x="562" y="-628.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="581" y="-628.2" font-family="Figtree" font-size="11.00">updated_at</text>
+<text text-anchor="start" x="644" y="-628.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
 </g>
 <!-- users -->
 <g id="node2" class="node">
@@ -105,55 +105,58 @@
 <!-- users&#45;&gt;roles -->
 <g id="edge5" class="edge">
 <title>users&#45;&gt;roles</title>
-<path fill="none" stroke="#8a91b4" d="M484.82,-626.65C506.27,-633.11 528.23,-639.73 548.42,-645.82"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="476.83,-624.24 468.55,-617.05 472.04,-622.8 467.25,-621.36 467.25,-621.36 467.25,-621.36 472.04,-622.8 465.95,-625.67 476.83,-624.24 476.83,-624.24"/>
-<ellipse fill="none" stroke="#8a91b4" cx="480.66" cy="-625.4" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="558.67,-643.68 555.78,-653.26 553.87,-652.68 556.75,-643.1 558.67,-643.68"/>
-<polyline fill="none" stroke="#8a91b4" points="558.18,-648.76 553.4,-647.31 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="553.88,-642.24 551,-651.81 549.08,-651.24 551.97,-641.66 553.88,-642.24"/>
-<polyline fill="none" stroke="#8a91b4" points="553.4,-647.31 548.61,-645.87 "/>
+<path fill="none" stroke="#8a91b4" d="M484.45,-628.76C506.1,-635.69 528.28,-642.79 548.65,-649.32"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="476.78,-626.31 468.62,-618.97 472.01,-624.78 467.25,-623.26 467.25,-623.26 467.25,-623.26 472.01,-624.78 465.88,-627.54 476.78,-626.31 476.78,-626.31"/>
+<ellipse fill="none" stroke="#8a91b4" cx="480.59" cy="-627.52" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="558.75,-647.3 555.71,-656.82 553.8,-656.21 556.85,-646.69 558.75,-647.3"/>
+<polyline fill="none" stroke="#8a91b4" points="558.18,-652.37 553.42,-650.84 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="553.99,-645.78 550.94,-655.3 549.04,-654.69 552.09,-645.17 553.99,-645.78"/>
+<polyline fill="none" stroke="#8a91b4" points="553.42,-650.84 548.66,-649.32 "/>
 </g>
 <!-- institutions -->
 <g id="node6" class="node">
 <title>institutions</title>
-<path fill="none" stroke="#d7dcf2" d="M722,-592C722,-592 544,-592 544,-592 538,-592 532,-586 532,-580 532,-580 532,-442 532,-442 532,-436 538,-430 544,-430 544,-430 722,-430 722,-430 728,-430 734,-436 734,-442 734,-442 734,-580 734,-580 734,-586 728,-592 722,-592"/>
-<polygon fill="#3451e1" stroke="transparent" points="532,-574 532,-592 734,-592 734,-574 532,-574"/>
-<text text-anchor="start" x="604" y="-581.2" font-family="Figtree" font-weight="bold" font-size="11.00" fill="white">institutions</text>
-<text text-anchor="start" x="535" y="-562.2" font-family="Figtree" font-size="11.00" fill="#5b6280">PK</text>
-<text text-anchor="start" x="557" y="-563.2" font-family="Figtree" font-weight="bold" font-size="11.00">id</text>
-<text text-anchor="start" x="670" y="-562.2" font-family="Figtree" font-size="11.00" fill="#5b6280">bigint</text>
-<text text-anchor="start" x="535" y="-544.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="557" y="-544.2" font-family="Figtree" font-size="11.00">name</text>
-<text text-anchor="start" x="670" y="-544.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(150)</text>
-<text text-anchor="start" x="535" y="-526.2" font-family="Figtree" font-size="11.00" fill="#5b6280">UQ</text>
-<text text-anchor="start" x="557" y="-526.2" font-family="Figtree" font-size="11.00">slug</text>
-<text text-anchor="start" x="670" y="-526.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(100)</text>
-<text text-anchor="start" x="535" y="-508.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="557" y="-508.2" font-family="Figtree" font-size="11.00">created_at</text>
-<text text-anchor="start" x="670" y="-508.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
-<text text-anchor="start" x="535" y="-490.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="557" y="-490.2" font-family="Figtree" font-size="11.00">updated_at</text>
-<text text-anchor="start" x="670" y="-490.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
-<text text-anchor="start" x="535" y="-472.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="557" y="-472.2" font-family="Figtree" font-size="11.00">status</text>
-<text text-anchor="start" x="670" y="-472.2" font-family="Figtree" font-size="11.00" fill="#5b6280">enum</text>
-<text text-anchor="start" x="535" y="-454.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="557" y="-454.2" font-family="Figtree" font-size="11.00">max_documents</text>
-<text text-anchor="start" x="670" y="-454.2" font-family="Figtree" font-size="11.00" fill="#5b6280">int</text>
-<text text-anchor="start" x="535" y="-436.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
-<text text-anchor="start" x="557" y="-436.2" font-family="Figtree" font-size="11.00">ai_daily_question_limit</text>
-<text text-anchor="start" x="670" y="-436.2" font-family="Figtree" font-size="11.00" fill="#5b6280">int</text>
+<path fill="none" stroke="#d7dcf2" d="M722,-597C722,-597 544,-597 544,-597 538,-597 532,-591 532,-585 532,-585 532,-429 532,-429 532,-423 538,-417 544,-417 544,-417 722,-417 722,-417 728,-417 734,-423 734,-429 734,-429 734,-585 734,-585 734,-591 728,-597 722,-597"/>
+<polygon fill="#3451e1" stroke="transparent" points="532,-579 532,-597 734,-597 734,-579 532,-579"/>
+<text text-anchor="start" x="604" y="-586.2" font-family="Figtree" font-weight="bold" font-size="11.00" fill="white">institutions</text>
+<text text-anchor="start" x="535" y="-567.2" font-family="Figtree" font-size="11.00" fill="#5b6280">PK</text>
+<text text-anchor="start" x="557" y="-568.2" font-family="Figtree" font-weight="bold" font-size="11.00">id</text>
+<text text-anchor="start" x="670" y="-567.2" font-family="Figtree" font-size="11.00" fill="#5b6280">bigint</text>
+<text text-anchor="start" x="535" y="-549.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="557" y="-549.2" font-family="Figtree" font-size="11.00">name</text>
+<text text-anchor="start" x="670" y="-549.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(150)</text>
+<text text-anchor="start" x="535" y="-531.2" font-family="Figtree" font-size="11.00" fill="#5b6280">UQ</text>
+<text text-anchor="start" x="557" y="-531.2" font-family="Figtree" font-size="11.00">slug</text>
+<text text-anchor="start" x="670" y="-531.2" font-family="Figtree" font-size="11.00" fill="#5b6280">varchar(100)</text>
+<text text-anchor="start" x="535" y="-513.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="557" y="-513.2" font-family="Figtree" font-size="11.00">created_at</text>
+<text text-anchor="start" x="670" y="-513.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
+<text text-anchor="start" x="535" y="-495.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="557" y="-495.2" font-family="Figtree" font-size="11.00">updated_at</text>
+<text text-anchor="start" x="670" y="-495.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
+<text text-anchor="start" x="535" y="-477.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="557" y="-477.2" font-family="Figtree" font-size="11.00">status</text>
+<text text-anchor="start" x="670" y="-477.2" font-family="Figtree" font-size="11.00" fill="#5b6280">enum</text>
+<text text-anchor="start" x="535" y="-459.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="557" y="-459.2" font-family="Figtree" font-size="11.00">max_documents</text>
+<text text-anchor="start" x="670" y="-459.2" font-family="Figtree" font-size="11.00" fill="#5b6280">int</text>
+<text text-anchor="start" x="535" y="-441.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="557" y="-441.2" font-family="Figtree" font-size="11.00">ai_daily_question_limit</text>
+<text text-anchor="start" x="670" y="-441.2" font-family="Figtree" font-size="11.00" fill="#5b6280">int</text>
+<text text-anchor="start" x="535" y="-423.2" font-family="Figtree" font-size="11.00" fill="#5b6280"> </text>
+<text text-anchor="start" x="557" y="-423.2" font-family="Figtree" font-size="11.00">justification_days</text>
+<text text-anchor="start" x="670" y="-423.2" font-family="Figtree" font-size="11.00" fill="#5b6280">smallint</text>
 </g>
 <!-- users&#45;&gt;institutions -->
 <g id="edge6" class="edge">
 <title>users&#45;&gt;institutions</title>
-<path fill="none" stroke="#8a91b4" d="M484.54,-555.43C496.97,-551.69 509.58,-547.89 521.93,-544.17"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="476.83,-557.76 465.95,-556.33 472.04,-559.2 467.25,-560.64 467.25,-560.64 467.25,-560.64 472.04,-559.2 468.55,-564.95 476.83,-557.76 476.83,-557.76"/>
-<ellipse fill="none" stroke="#8a91b4" cx="480.66" cy="-556.6" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="529.36,-536.71 532.24,-546.28 530.33,-546.86 527.44,-537.28 529.36,-536.71"/>
-<polyline fill="none" stroke="#8a91b4" points="531.76,-541.21 526.97,-542.65 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="524.57,-538.15 527.45,-547.72 525.54,-548.3 522.65,-538.73 524.57,-538.15"/>
-<polyline fill="none" stroke="#8a91b4" points="526.97,-542.65 522.18,-544.09 "/>
+<path fill="none" stroke="#8a91b4" d="M484.54,-553.65C496.97,-549.72 509.58,-545.73 521.93,-541.83"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="476.79,-556.11 465.9,-554.83 472.02,-557.62 467.25,-559.12 467.25,-559.12 467.25,-559.12 472.02,-557.62 468.61,-563.41 476.79,-556.11 476.79,-556.11"/>
+<ellipse fill="none" stroke="#8a91b4" cx="480.6" cy="-554.9" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="529.29,-534.25 532.31,-543.78 530.4,-544.39 527.39,-534.85 529.29,-534.25"/>
+<polyline fill="none" stroke="#8a91b4" points="531.76,-538.72 526.99,-540.22 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="524.53,-535.76 527.54,-545.29 525.64,-545.9 522.62,-536.36 524.53,-535.76"/>
+<polyline fill="none" stroke="#8a91b4" points="526.99,-540.22 522.22,-541.73 "/>
 </g>
 <!-- user_sessions -->
 <g id="node3" class="node">

@@ -53,6 +53,7 @@ const Pendientes = lazy(() => import('../Pages/Pendientes.jsx'));
 const Configuracion = lazy(() => import('../Pages/Configuracion.jsx'));
 const CursoQuizzes = lazy(() => import('../Pages/CursoQuizzes.jsx'));
 const CursoCalificaciones = lazy(() => import('../Pages/CursoCalificaciones.jsx'));
+const CursoAsistencia = lazy(() => import('../Pages/CursoAsistencia.jsx'));
 const JugarQuiz = lazy(() => import('../Pages/JugarQuiz.jsx'));
 const PracticaDiaria = lazy(() => import('../Pages/PracticaDiaria.jsx'));
 const ParejasModulo = lazy(() => import('../Pages/ParejasModulo.jsx'));
@@ -75,6 +76,7 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/analitica`} element={<CursoAnalitica />} />
       <Route path={`${base}/cursos/:id/quizzes`} element={<CursoQuizzes />} />
       <Route path={`${base}/cursos/:id/calificaciones`} element={<CursoCalificaciones />} />
+      <Route path={`${base}/cursos/:id/asistencia`} element={<CursoAsistencia />} />
     </>
   );
 }

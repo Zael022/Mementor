@@ -54,6 +54,25 @@ export const receiveAvatar = multer({
   fileFilter: (req, file, done) => done(null, AVATAR_TYPES[path.extname(file.originalname).toLowerCase()] === file.mimetype),
 }).single('avatar');
 
+// Comprobantes de asistencia (Parte I): solo PDF o imagen, en su propia carpeta (pueden traer datos de salud).
+const PROOF_TYPES = { '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
+export const PROOF_MAX_MB = 5;
+
+export function proofDir() {
+  const dir = path.join(uploadDir(), 'proofs');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export const receiveProof = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, done) => done(null, proofDir()),
+    filename: (req, file, done) => done(null, `${randomBytes(16).toString('hex')}${path.extname(file.originalname).toLowerCase()}`),
+  }),
+  limits: { fileSize: PROOF_MAX_MB * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, done) => done(null, PROOF_TYPES[path.extname(file.originalname).toLowerCase()] === file.mimetype),
+}).single('file');
+
 // Recibe un solo archivo con límite de tamaño y tipo.
 export const receiveFile = multer({
   storage,

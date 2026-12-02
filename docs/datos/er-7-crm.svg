@@ -56,25 +56,8 @@
 <text text-anchor="start" x="553" y="-741.2" font-family="Figtree" font-size="11.00">updated_at</text>
 <text text-anchor="start" x="630" y="-741.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
 </g>
-<!-- courses -->
-<g id="node14" class="node">
-<title>courses</title>
-<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M817,-879C817,-879 787,-879 787,-879 781,-879 775,-873 775,-867 775,-867 775,-855 775,-855 775,-849 781,-843 787,-843 787,-843 817,-843 817,-843 823,-843 829,-849 829,-855 829,-855 829,-867 829,-867 829,-873 823,-879 817,-879"/>
-<text text-anchor="middle" x="802" y="-858.2" font-family="Figtree" font-size="11.00" fill="#5b6280">courses</text>
-</g>
-<!-- crm_admission_cycles&#45;&gt;courses -->
-<g id="edge2" class="edge">
-<title>crm_admission_cycles&#45;&gt;courses</title>
-<path fill="none" stroke="#8a91b4" d="M711.75,-861C730.65,-861 749.29,-861 764.61,-861"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="703.55,-861 693.55,-856.5 698.55,-861 693.55,-861 693.55,-861 693.55,-861 698.55,-861 693.55,-865.5 703.55,-861 703.55,-861"/>
-<ellipse fill="none" stroke="#8a91b4" cx="707.55" cy="-861" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="773.65,-856 773.65,-866 771.65,-866 771.65,-856 773.65,-856"/>
-<polyline fill="none" stroke="#8a91b4" points="774.65,-861 769.65,-861 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="768.65,-856 768.65,-866 766.65,-866 766.65,-856 768.65,-856"/>
-<polyline fill="none" stroke="#8a91b4" points="769.65,-861 764.65,-861 "/>
-</g>
 <!-- institutions -->
-<g id="node15" class="node">
+<g id="node12" class="node">
 <title>institutions</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M818,-1335C818,-1335 786,-1335 786,-1335 780,-1335 774,-1329 774,-1323 774,-1323 774,-1311 774,-1311 774,-1305 780,-1299 786,-1299 786,-1299 818,-1299 818,-1299 824,-1299 830,-1305 830,-1311 830,-1311 830,-1323 830,-1323 830,-1329 824,-1335 818,-1335"/>
 <text text-anchor="middle" x="802" y="-1314.2" font-family="Figtree" font-size="11.00" fill="#5b6280">institutions</text>
@@ -89,6 +72,23 @@
 <polyline fill="none" stroke="#8a91b4" points="797.59,-1298.79 796.61,-1293.89 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="801.32,-1291.93 791.52,-1293.88 791.12,-1291.92 800.93,-1289.97 801.32,-1291.93"/>
 <polyline fill="none" stroke="#8a91b4" points="796.61,-1293.89 795.64,-1288.98 "/>
+</g>
+<!-- courses -->
+<g id="node13" class="node">
+<title>courses</title>
+<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M817,-879C817,-879 787,-879 787,-879 781,-879 775,-873 775,-867 775,-867 775,-855 775,-855 775,-849 781,-843 787,-843 787,-843 817,-843 817,-843 823,-843 829,-849 829,-855 829,-855 829,-867 829,-867 829,-873 823,-879 817,-879"/>
+<text text-anchor="middle" x="802" y="-858.2" font-family="Figtree" font-size="11.00" fill="#5b6280">courses</text>
+</g>
+<!-- crm_admission_cycles&#45;&gt;courses -->
+<g id="edge2" class="edge">
+<title>crm_admission_cycles&#45;&gt;courses</title>
+<path fill="none" stroke="#8a91b4" d="M711.75,-861C730.65,-861 749.29,-861 764.61,-861"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="703.55,-861 693.55,-856.5 698.55,-861 693.55,-861 693.55,-861 693.55,-861 698.55,-861 693.55,-865.5 703.55,-861 703.55,-861"/>
+<ellipse fill="none" stroke="#8a91b4" cx="707.55" cy="-861" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="773.65,-856 773.65,-866 771.65,-866 771.65,-856 773.65,-856"/>
+<polyline fill="none" stroke="#8a91b4" points="774.65,-861 769.65,-861 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="768.65,-856 768.65,-866 766.65,-866 766.65,-856 768.65,-856"/>
+<polyline fill="none" stroke="#8a91b4" points="769.65,-861 764.65,-861 "/>
 </g>
 <!-- crm_prospects -->
 <g id="node2" class="node">
@@ -130,8 +130,19 @@
 <text text-anchor="start" x="551" y="-1069.2" font-family="Figtree" font-size="11.00">updated_at</text>
 <text text-anchor="start" x="631" y="-1069.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
 </g>
+<!-- crm_prospects&#45;&gt;institutions -->
+<g id="edge21" class="edge">
+<title>crm_prospects&#45;&gt;institutions</title>
+<path fill="none" stroke="#8a91b4" d="M709.69,-1246.09C731.32,-1262.89 752.75,-1279.53 769.42,-1292.47"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="703.08,-1240.96 697.95,-1231.27 699.14,-1237.89 695.19,-1234.83 695.19,-1234.83 695.19,-1234.83 699.14,-1237.89 692.43,-1238.38 703.08,-1240.96 703.08,-1240.96"/>
+<ellipse fill="none" stroke="#8a91b4" cx="706.24" cy="-1243.41" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="779.95,-1294.32 773.81,-1302.22 772.23,-1300.99 778.37,-1293.09 779.95,-1294.32"/>
+<polyline fill="none" stroke="#8a91b4" points="777.67,-1298.88 773.72,-1295.82 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="776,-1291.25 769.86,-1299.15 768.29,-1297.92 774.42,-1290.03 776,-1291.25"/>
+<polyline fill="none" stroke="#8a91b4" points="773.72,-1295.82 769.77,-1292.75 "/>
+</g>
 <!-- users -->
-<g id="node11" class="node">
+<g id="node15" class="node">
 <title>users</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M817,-347C817,-347 787,-347 787,-347 781,-347 775,-341 775,-335 775,-335 775,-323 775,-323 775,-317 781,-311 787,-311 787,-311 817,-311 817,-311 823,-311 829,-317 829,-323 829,-323 829,-335 829,-335 829,-341 823,-347 817,-347"/>
 <text text-anchor="middle" x="802" y="-326.2" font-family="Figtree" font-size="11.00" fill="#5b6280">users</text>
@@ -146,17 +157,6 @@
 <polyline fill="none" stroke="#8a91b4" points="800.95,-347.15 800.89,-352.15 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="795.88,-353.09 805.88,-353.21 805.85,-355.21 795.85,-355.09 795.88,-353.09"/>
 <polyline fill="none" stroke="#8a91b4" points="800.89,-352.15 800.83,-357.15 "/>
-</g>
-<!-- crm_prospects&#45;&gt;institutions -->
-<g id="edge21" class="edge">
-<title>crm_prospects&#45;&gt;institutions</title>
-<path fill="none" stroke="#8a91b4" d="M709.69,-1246.09C731.32,-1262.89 752.75,-1279.53 769.42,-1292.47"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="703.08,-1240.96 697.95,-1231.27 699.14,-1237.89 695.19,-1234.83 695.19,-1234.83 695.19,-1234.83 699.14,-1237.89 692.43,-1238.38 703.08,-1240.96 703.08,-1240.96"/>
-<ellipse fill="none" stroke="#8a91b4" cx="706.24" cy="-1243.41" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="779.95,-1294.32 773.81,-1302.22 772.23,-1300.99 778.37,-1293.09 779.95,-1294.32"/>
-<polyline fill="none" stroke="#8a91b4" points="777.67,-1298.88 773.72,-1295.82 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="776,-1291.25 769.86,-1299.15 768.29,-1297.92 774.42,-1290.03 776,-1291.25"/>
-<polyline fill="none" stroke="#8a91b4" points="773.72,-1295.82 769.77,-1292.75 "/>
 </g>
 <!-- crm_applications -->
 <g id="node3" class="node">
@@ -253,19 +253,8 @@
 <polygon fill="#8a91b4" stroke="#8a91b4" points="529.48,-1056.57 521.24,-1062.24 520.11,-1060.59 528.34,-1054.92 529.48,-1056.57"/>
 <polyline fill="none" stroke="#8a91b4" points="525.93,-1060.23 523.09,-1056.11 "/>
 </g>
-<!-- crm_applications&#45;&gt;users -->
-<g id="edge6" class="edge">
-<title>crm_applications&#45;&gt;users</title>
-<path fill="none" stroke="#8a91b4" d="M452.87,-522.72C482.57,-461.33 508.63,-409.99 515,-405 584.46,-350.61 624.3,-387.69 709,-363 727.86,-357.5 748.4,-350.06 765.28,-343.53"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="449.38,-529.95 440.99,-537.01 447.21,-534.46 445.04,-538.96 445.04,-538.96 445.04,-538.96 447.21,-534.46 449.09,-540.92 449.38,-529.95 449.38,-529.95"/>
-<ellipse fill="none" stroke="#8a91b4" cx="451.12" cy="-526.35" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="772,-335.53 775.65,-344.84 773.79,-345.57 770.14,-336.26 772,-335.53"/>
-<polyline fill="none" stroke="#8a91b4" points="774.76,-339.82 770.1,-341.64 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="767.35,-337.35 771,-346.67 769.13,-347.39 765.49,-338.08 767.35,-337.35"/>
-<polyline fill="none" stroke="#8a91b4" points="770.1,-341.64 765.45,-343.47 "/>
-</g>
 <!-- enrollments -->
-<g id="node12" class="node">
+<g id="node11" class="node">
 <title>enrollments</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M629,-659C629,-659 595,-659 595,-659 589,-659 583,-653 583,-647 583,-647 583,-635 583,-635 583,-629 589,-623 595,-623 595,-623 629,-623 629,-623 635,-623 641,-629 641,-635 641,-635 641,-647 641,-647 641,-653 635,-659 629,-659"/>
 <text text-anchor="middle" x="612" y="-638.2" font-family="Figtree" font-size="11.00" fill="#5b6280">enrollments</text>
@@ -291,6 +280,17 @@
 <polyline fill="none" stroke="#8a91b4" points="800.36,-1298.99 800.02,-1294 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="804.95,-1292.67 794.97,-1293.33 794.84,-1291.34 804.81,-1290.67 804.95,-1292.67"/>
 <polyline fill="none" stroke="#8a91b4" points="800.02,-1294 799.69,-1289.01 "/>
+</g>
+<!-- crm_applications&#45;&gt;users -->
+<g id="edge6" class="edge">
+<title>crm_applications&#45;&gt;users</title>
+<path fill="none" stroke="#8a91b4" d="M452.87,-522.72C482.57,-461.33 508.63,-409.99 515,-405 584.46,-350.61 624.3,-387.69 709,-363 727.86,-357.5 748.4,-350.06 765.28,-343.53"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="449.38,-529.95 440.99,-537.01 447.21,-534.46 445.04,-538.96 445.04,-538.96 445.04,-538.96 447.21,-534.46 449.09,-540.92 449.38,-529.95 449.38,-529.95"/>
+<ellipse fill="none" stroke="#8a91b4" cx="451.12" cy="-526.35" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="772,-335.53 775.65,-344.84 773.79,-345.57 770.14,-336.26 772,-335.53"/>
+<polyline fill="none" stroke="#8a91b4" points="774.76,-339.82 770.1,-341.64 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="767.35,-337.35 771,-346.67 769.13,-347.39 765.49,-338.08 767.35,-337.35"/>
+<polyline fill="none" stroke="#8a91b4" points="770.1,-341.64 765.45,-343.47 "/>
 </g>
 <!-- crm_stage_events -->
 <g id="node4" class="node">
@@ -349,17 +349,6 @@
 <polygon fill="#8a91b4" stroke="#8a91b4" points="235.9,-799.36 240.62,-808.18 238.86,-809.12 234.14,-800.31 235.9,-799.36"/>
 <polyline fill="none" stroke="#8a91b4" points="239.14,-803.3 234.74,-805.66 "/>
 </g>
-<!-- crm_stage_events&#45;&gt;users -->
-<g id="edge25" class="edge">
-<title>crm_stage_events&#45;&gt;users</title>
-<path fill="none" stroke="#8a91b4" d="M178.53,-741.18C209.44,-623.48 172.76,-364.51 244,-303 321.82,-235.81 653.93,-298.01 764.8,-321.15"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="176.09,-748.94 168.79,-757.13 174.59,-753.71 173.09,-758.48 173.09,-758.48 173.09,-758.48 174.59,-753.71 177.38,-759.83 176.09,-748.94 176.09,-748.94"/>
-<ellipse fill="none" stroke="#8a91b4" cx="177.29" cy="-745.12" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="774.88,-318.16 772.82,-327.95 770.86,-327.53 772.92,-317.75 774.88,-318.16"/>
-<polyline fill="none" stroke="#8a91b4" points="774.83,-323.26 769.93,-322.23 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="769.99,-317.13 767.92,-326.91 765.97,-326.5 768.03,-316.72 769.99,-317.13"/>
-<polyline fill="none" stroke="#8a91b4" points="769.93,-322.23 765.04,-321.2 "/>
-</g>
 <!-- crm_stage_events&#45;&gt;institutions -->
 <g id="edge23" class="edge">
 <title>crm_stage_events&#45;&gt;institutions</title>
@@ -370,6 +359,17 @@
 <polyline fill="none" stroke="#8a91b4" points="800.03,-1335.22 799.59,-1340.2 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="794.52,-1340.75 804.48,-1341.64 804.3,-1343.63 794.34,-1342.74 794.52,-1340.75"/>
 <polyline fill="none" stroke="#8a91b4" points="799.59,-1340.2 799.14,-1345.18 "/>
+</g>
+<!-- crm_stage_events&#45;&gt;users -->
+<g id="edge25" class="edge">
+<title>crm_stage_events&#45;&gt;users</title>
+<path fill="none" stroke="#8a91b4" d="M178.53,-741.18C209.44,-623.48 172.76,-364.51 244,-303 321.82,-235.81 653.93,-298.01 764.8,-321.15"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="176.09,-748.94 168.79,-757.13 174.59,-753.71 173.09,-758.48 173.09,-758.48 173.09,-758.48 174.59,-753.71 177.38,-759.83 176.09,-748.94 176.09,-748.94"/>
+<ellipse fill="none" stroke="#8a91b4" cx="177.29" cy="-745.12" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="774.88,-318.16 772.82,-327.95 770.86,-327.53 772.92,-317.75 774.88,-318.16"/>
+<polyline fill="none" stroke="#8a91b4" points="774.83,-323.26 769.93,-322.23 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="769.99,-317.13 767.92,-326.91 765.97,-326.5 768.03,-316.72 769.99,-317.13"/>
+<polyline fill="none" stroke="#8a91b4" points="769.93,-322.23 765.04,-321.2 "/>
 </g>
 <!-- crm_followups -->
 <g id="node5" class="node">
@@ -425,17 +425,6 @@
 <polygon fill="#8a91b4" stroke="#8a91b4" points="240.64,-686.36 236.07,-695.26 234.29,-694.34 238.86,-685.45 240.64,-686.36"/>
 <polyline fill="none" stroke="#8a91b4" points="239.24,-691.26 234.8,-688.98 "/>
 </g>
-<!-- crm_followups&#45;&gt;users -->
-<g id="edge12" class="edge">
-<title>crm_followups&#45;&gt;users</title>
-<path fill="none" stroke="#8a91b4" d="M131.35,-480.55C161.58,-391.01 204.25,-285.15 244,-259 330.33,-202.21 611.08,-225.98 709,-259 735.22,-267.84 759.89,-287.47 777.06,-303.69"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="128.82,-488.14 121.39,-496.21 127.24,-492.89 125.66,-497.63 125.66,-497.63 125.66,-497.63 127.24,-492.89 129.93,-499.05 128.82,-488.14 128.82,-488.14"/>
-<ellipse fill="none" stroke="#8a91b4" cx="130.08" cy="-484.35" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="787.18,-306.58 780.2,-313.74 778.77,-312.34 785.75,-305.18 787.18,-306.58"/>
-<polyline fill="none" stroke="#8a91b4" points="784.41,-310.86 780.83,-307.37 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="783.61,-303.09 776.62,-310.25 775.19,-308.85 782.17,-301.69 783.61,-303.09"/>
-<polyline fill="none" stroke="#8a91b4" points="780.83,-307.37 777.25,-303.87 "/>
-</g>
 <!-- crm_followups&#45;&gt;institutions -->
 <g id="edge10" class="edge">
 <title>crm_followups&#45;&gt;institutions</title>
@@ -446,6 +435,17 @@
 <polyline fill="none" stroke="#8a91b4" points="797.82,-1335.03 796.74,-1339.91 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="791.65,-1339.82 801.41,-1341.96 800.99,-1343.92 791.22,-1341.77 791.65,-1339.82"/>
 <polyline fill="none" stroke="#8a91b4" points="796.74,-1339.91 795.67,-1344.8 "/>
+</g>
+<!-- crm_followups&#45;&gt;users -->
+<g id="edge12" class="edge">
+<title>crm_followups&#45;&gt;users</title>
+<path fill="none" stroke="#8a91b4" d="M131.35,-480.55C161.58,-391.01 204.25,-285.15 244,-259 330.33,-202.21 611.08,-225.98 709,-259 735.22,-267.84 759.89,-287.47 777.06,-303.69"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="128.82,-488.14 121.39,-496.21 127.24,-492.89 125.66,-497.63 125.66,-497.63 125.66,-497.63 127.24,-492.89 129.93,-499.05 128.82,-488.14 128.82,-488.14"/>
+<ellipse fill="none" stroke="#8a91b4" cx="130.08" cy="-484.35" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="787.18,-306.58 780.2,-313.74 778.77,-312.34 785.75,-305.18 787.18,-306.58"/>
+<polyline fill="none" stroke="#8a91b4" points="784.41,-310.86 780.83,-307.37 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="783.61,-303.09 776.62,-310.25 775.19,-308.85 782.17,-301.69 783.61,-303.09"/>
+<polyline fill="none" stroke="#8a91b4" points="780.83,-307.37 777.25,-303.87 "/>
 </g>
 <!-- crm_message_drafts -->
 <g id="node6" class="node">
@@ -519,6 +519,34 @@
 <polygon fill="#8a91b4" stroke="#8a91b4" points="251.85,-531.27 242.73,-535.38 241.91,-533.55 251.03,-529.45 251.85,-531.27"/>
 <polyline fill="none" stroke="#8a91b4" points="247.7,-534.24 245.65,-529.68 "/>
 </g>
+<!-- crm_message_drafts&#45;&gt;institutions -->
+<g id="edge13" class="edge">
+<title>crm_message_drafts&#45;&gt;institutions</title>
+<path fill="none" stroke="#8a91b4" d="M150.5,-359.67C161.6,-400.63 171.91,-443.98 179,-485 197.26,-590.68 165.66,-1374.77 244,-1448 320.92,-1519.9 610.99,-1395.47 709,-1357 727.43,-1349.77 747.64,-1341.07 764.4,-1333.63"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="148.36,-351.92 150.04,-341.08 147.03,-347.1 145.7,-342.28 145.7,-342.28 145.7,-342.28 147.03,-347.1 141.36,-343.47 148.36,-351.92 148.36,-351.92"/>
+<ellipse fill="none" stroke="#8a91b4" cx="149.42" cy="-355.77" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="770.89,-1325.26 774.97,-1334.4 773.14,-1335.21 769.06,-1326.08 770.89,-1325.26"/>
+<polyline fill="none" stroke="#8a91b4" points="773.84,-1329.42 769.28,-1331.46 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="766.32,-1327.3 770.4,-1336.43 768.57,-1337.25 764.5,-1328.12 766.32,-1327.3"/>
+<polyline fill="none" stroke="#8a91b4" points="769.28,-1331.46 764.71,-1333.5 "/>
+</g>
+<!-- agent_runs -->
+<g id="node14" class="node">
+<title>agent_runs</title>
+<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M362.5,-189C362.5,-189 331.5,-189 331.5,-189 325.5,-189 319.5,-183 319.5,-177 319.5,-177 319.5,-165 319.5,-165 319.5,-159 325.5,-153 331.5,-153 331.5,-153 362.5,-153 362.5,-153 368.5,-153 374.5,-159 374.5,-165 374.5,-165 374.5,-177 374.5,-177 374.5,-183 368.5,-189 362.5,-189"/>
+<text text-anchor="middle" x="347" y="-168.2" font-family="Figtree" font-size="11.00" fill="#5b6280">agent_runs</text>
+</g>
+<!-- crm_message_drafts&#45;&gt;agent_runs -->
+<g id="edge17" class="edge">
+<title>crm_message_drafts&#45;&gt;agent_runs</title>
+<path fill="none" stroke="#8a91b4" d="M197.37,-171C237.2,-171 279.81,-171 309.15,-171"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="189.14,-171 179.14,-166.5 184.14,-171 179.14,-171 179.14,-171 179.14,-171 184.14,-171 179.14,-175.5 189.14,-171 189.14,-171"/>
+<ellipse fill="none" stroke="#8a91b4" cx="193.14" cy="-171" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="318.33,-166 318.33,-176 316.33,-176 316.33,-166 318.33,-166"/>
+<polyline fill="none" stroke="#8a91b4" points="319.33,-171 314.33,-171 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="313.33,-166 313.33,-176 311.33,-176 311.33,-166 313.33,-166"/>
+<polyline fill="none" stroke="#8a91b4" points="314.33,-171 309.33,-171 "/>
+</g>
 <!-- crm_message_drafts&#45;&gt;users -->
 <g id="edge15" class="edge">
 <title>crm_message_drafts&#45;&gt;users</title>
@@ -540,34 +568,6 @@
 <polyline fill="none" stroke="#8a91b4" points="786.99,-310.89 784.31,-306.67 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="788,-303.15 779.56,-308.5 778.48,-306.82 786.93,-301.46 788,-303.15"/>
 <polyline fill="none" stroke="#8a91b4" points="784.31,-306.67 781.64,-302.45 "/>
-</g>
-<!-- agent_runs -->
-<g id="node13" class="node">
-<title>agent_runs</title>
-<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M362.5,-189C362.5,-189 331.5,-189 331.5,-189 325.5,-189 319.5,-183 319.5,-177 319.5,-177 319.5,-165 319.5,-165 319.5,-159 325.5,-153 331.5,-153 331.5,-153 362.5,-153 362.5,-153 368.5,-153 374.5,-159 374.5,-165 374.5,-165 374.5,-177 374.5,-177 374.5,-183 368.5,-189 362.5,-189"/>
-<text text-anchor="middle" x="347" y="-168.2" font-family="Figtree" font-size="11.00" fill="#5b6280">agent_runs</text>
-</g>
-<!-- crm_message_drafts&#45;&gt;agent_runs -->
-<g id="edge17" class="edge">
-<title>crm_message_drafts&#45;&gt;agent_runs</title>
-<path fill="none" stroke="#8a91b4" d="M197.37,-171C237.2,-171 279.81,-171 309.15,-171"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="189.14,-171 179.14,-166.5 184.14,-171 179.14,-171 179.14,-171 179.14,-171 184.14,-171 179.14,-175.5 189.14,-171 189.14,-171"/>
-<ellipse fill="none" stroke="#8a91b4" cx="193.14" cy="-171" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="318.33,-166 318.33,-176 316.33,-176 316.33,-166 318.33,-166"/>
-<polyline fill="none" stroke="#8a91b4" points="319.33,-171 314.33,-171 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="313.33,-166 313.33,-176 311.33,-176 311.33,-166 313.33,-166"/>
-<polyline fill="none" stroke="#8a91b4" points="314.33,-171 309.33,-171 "/>
-</g>
-<!-- crm_message_drafts&#45;&gt;institutions -->
-<g id="edge13" class="edge">
-<title>crm_message_drafts&#45;&gt;institutions</title>
-<path fill="none" stroke="#8a91b4" d="M150.5,-359.67C161.6,-400.63 171.91,-443.98 179,-485 197.26,-590.68 165.66,-1374.77 244,-1448 320.92,-1519.9 610.99,-1395.47 709,-1357 727.43,-1349.77 747.64,-1341.07 764.4,-1333.63"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="148.36,-351.92 150.04,-341.08 147.03,-347.1 145.7,-342.28 145.7,-342.28 145.7,-342.28 147.03,-347.1 141.36,-343.47 148.36,-351.92 148.36,-351.92"/>
-<ellipse fill="none" stroke="#8a91b4" cx="149.42" cy="-355.77" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="770.89,-1325.26 774.97,-1334.4 773.14,-1335.21 769.06,-1326.08 770.89,-1325.26"/>
-<polyline fill="none" stroke="#8a91b4" points="773.84,-1329.42 769.28,-1331.46 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="766.32,-1327.3 770.4,-1336.43 768.57,-1337.25 764.5,-1328.12 766.32,-1327.3"/>
-<polyline fill="none" stroke="#8a91b4" points="769.28,-1331.46 764.71,-1333.5 "/>
 </g>
 <!-- crm_consent_records -->
 <g id="node7" class="node">
@@ -682,17 +682,6 @@
 <polygon fill="#8a91b4" stroke="#8a91b4" points="524.39,-1137.75 521.32,-1147.27 519.41,-1146.65 522.49,-1137.14 524.39,-1137.75"/>
 <polyline fill="none" stroke="#8a91b4" points="523.8,-1142.82 519.05,-1141.28 "/>
 </g>
-<!-- crm_privacy_cases&#45;&gt;users -->
-<g id="edge20" class="edge">
-<title>crm_privacy_cases&#45;&gt;users</title>
-<path fill="none" stroke="#8a91b4" d="M440.97,-980.78C444.21,-975.57 447.24,-970.3 450,-965 501.71,-865.88 435.78,-800.88 515,-722 578.18,-659.1 645.78,-733.86 709,-671 754.09,-626.17 786.37,-430.54 797.11,-357.04"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="436.27,-987.87 426.99,-993.71 433.5,-992.03 430.74,-996.2 430.74,-996.2 430.74,-996.2 433.5,-992.03 434.49,-998.69 436.27,-987.87 436.27,-987.87"/>
-<ellipse fill="none" stroke="#8a91b4" cx="438.48" cy="-984.53" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="793.45,-347.4 803.35,-348.82 803.06,-350.8 793.16,-349.38 793.45,-347.4"/>
-<polyline fill="none" stroke="#8a91b4" points="798.54,-347.12 797.83,-352.07 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="792.74,-352.35 802.63,-353.77 802.35,-355.75 792.45,-354.33 792.74,-352.35"/>
-<polyline fill="none" stroke="#8a91b4" points="797.83,-352.07 797.12,-357.02 "/>
-</g>
 <!-- crm_privacy_cases&#45;&gt;institutions -->
 <g id="edge18" class="edge">
 <title>crm_privacy_cases&#45;&gt;institutions</title>
@@ -703,6 +692,17 @@
 <polyline fill="none" stroke="#8a91b4" points="773.71,-1321.51 768.75,-1322.15 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="767.11,-1317.33 768.41,-1327.24 766.43,-1327.5 765.13,-1317.58 767.11,-1317.33"/>
 <polyline fill="none" stroke="#8a91b4" points="768.75,-1322.15 763.79,-1322.8 "/>
+</g>
+<!-- crm_privacy_cases&#45;&gt;users -->
+<g id="edge20" class="edge">
+<title>crm_privacy_cases&#45;&gt;users</title>
+<path fill="none" stroke="#8a91b4" d="M440.97,-980.78C444.21,-975.57 447.24,-970.3 450,-965 501.71,-865.88 435.78,-800.88 515,-722 578.18,-659.1 645.78,-733.86 709,-671 754.09,-626.17 786.37,-430.54 797.11,-357.04"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="436.27,-987.87 426.99,-993.71 433.5,-992.03 430.74,-996.2 430.74,-996.2 430.74,-996.2 433.5,-992.03 434.49,-998.69 436.27,-987.87 436.27,-987.87"/>
+<ellipse fill="none" stroke="#8a91b4" cx="438.48" cy="-984.53" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="793.45,-347.4 803.35,-348.82 803.06,-350.8 793.16,-349.38 793.45,-347.4"/>
+<polyline fill="none" stroke="#8a91b4" points="798.54,-347.12 797.83,-352.07 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="792.74,-352.35 802.63,-353.77 802.35,-355.75 792.45,-354.33 792.74,-352.35"/>
+<polyline fill="none" stroke="#8a91b4" points="797.83,-352.07 797.12,-357.02 "/>
 </g>
 <!-- platform_crm_accounts -->
 <g id="node9" class="node">
@@ -738,17 +738,6 @@
 <text text-anchor="start" x="537" y="-424.2" font-family="Figtree" font-size="11.00">updated_at</text>
 <text text-anchor="start" x="636" y="-424.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
 </g>
-<!-- platform_crm_accounts&#45;&gt;users -->
-<g id="edge27" class="edge">
-<title>platform_crm_accounts&#45;&gt;users</title>
-<path fill="none" stroke="#8a91b4" d="M720.79,-405.37C740.78,-386.34 759.91,-368.12 774.48,-354.25"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="714.79,-411.08 704.45,-414.72 711.17,-414.53 707.55,-417.98 707.55,-417.98 707.55,-417.98 711.17,-414.53 710.65,-421.23 714.79,-411.08 714.79,-411.08"/>
-<ellipse fill="none" stroke="#8a91b4" cx="717.69" cy="-408.32" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="777.9,-344.09 784.8,-351.33 783.35,-352.71 776.46,-345.47 777.9,-344.09"/>
-<polyline fill="none" stroke="#8a91b4" points="782.08,-347.02 778.46,-350.47 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="774.28,-347.53 781.18,-354.78 779.73,-356.16 772.83,-348.91 774.28,-347.53"/>
-<polyline fill="none" stroke="#8a91b4" points="778.46,-350.47 774.83,-353.91 "/>
-</g>
 <!-- platform_crm_accounts&#45;&gt;institutions -->
 <g id="edge26" class="edge">
 <title>platform_crm_accounts&#45;&gt;institutions</title>
@@ -760,6 +749,17 @@
 <polyline fill="none" stroke="#8a91b4" points="800.14,-1298.7 799.89,-1293.71 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="804.83,-1292.46 794.84,-1292.96 794.74,-1290.96 804.73,-1290.46 804.83,-1292.46"/>
 <polyline fill="none" stroke="#8a91b4" points="799.89,-1293.71 799.64,-1288.71 "/>
+</g>
+<!-- platform_crm_accounts&#45;&gt;users -->
+<g id="edge27" class="edge">
+<title>platform_crm_accounts&#45;&gt;users</title>
+<path fill="none" stroke="#8a91b4" d="M720.79,-405.37C740.78,-386.34 759.91,-368.12 774.48,-354.25"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="714.79,-411.08 704.45,-414.72 711.17,-414.53 707.55,-417.98 707.55,-417.98 707.55,-417.98 711.17,-414.53 710.65,-421.23 714.79,-411.08 714.79,-411.08"/>
+<ellipse fill="none" stroke="#8a91b4" cx="717.69" cy="-408.32" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="777.9,-344.09 784.8,-351.33 783.35,-352.71 776.46,-345.47 777.9,-344.09"/>
+<polyline fill="none" stroke="#8a91b4" points="782.08,-347.02 778.46,-350.47 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="774.28,-347.53 781.18,-354.78 779.73,-356.16 772.83,-348.91 774.28,-347.53"/>
+<polyline fill="none" stroke="#8a91b4" points="778.46,-350.47 774.83,-353.91 "/>
 </g>
 <!-- platform_crm_contacts -->
 <g id="node10" class="node">

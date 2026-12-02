@@ -20,6 +20,7 @@ import { ConsentRecord, DataDeletionRequest } from './Governance.js';
 import { AgentRun, AiResponseCache } from './AgentRun.js';
 import { ExchangeRate, IntegrationRun, ReminderDelivery } from './Integration.js';
 import { NotificationOutbox, NotificationUnsubscribeToken } from './Notification.js';
+import { AttendanceJustification, AttendanceRecord } from './Attendance.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame,
@@ -131,6 +132,14 @@ StudyPlan.hasMany(StudyPlanItem, { foreignKey: 'studyPlanId', as: 'items' });
 StudyPlanItem.belongsTo(StudyPlan, { foreignKey: 'studyPlanId', as: 'plan' });
 StudyPlanItem.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
 
+// Asistencia (Parte I).
+AttendanceRecord.hasMany(AttendanceJustification, { foreignKey: 'recordId', as: 'justifications' });
+AttendanceJustification.belongsTo(AttendanceRecord, { foreignKey: 'recordId', as: 'record' });
+AttendanceRecord.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
+AttendanceRecord.belongsTo(ClassSession, { foreignKey: 'sessionId', as: 'session' });
+AttendanceJustification.belongsTo(User, { foreignKey: 'reviewedBy', as: 'reviewer' });
+AttendanceJustification.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
+
 export {
   PlatformCrmAccount, PlatformCrmContact,
   CrmCycle, CrmProspect, CrmApplication, CrmStageEvent, CrmFollowup, CrmDraft, CrmConsent, CrmPrivacyCase,
@@ -144,5 +153,5 @@ export {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame, PasswordReset, EmailChange,
   ConsentRecord, DataDeletionRequest, AgentRun, AiResponseCache, ExchangeRate, IntegrationRun, ReminderDelivery, Role,
-  NotificationOutbox, NotificationUnsubscribeToken,
+  NotificationOutbox, NotificationUnsubscribeToken, AttendanceRecord, AttendanceJustification,
 };
