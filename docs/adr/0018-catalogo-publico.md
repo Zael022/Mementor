@@ -1,6 +1,6 @@
 # ADR 0018 · Catálogo público, cuentas abiertas, pagos, búsqueda inteligente y diagnóstico (Parte J)
 
-**Estado:** propuesta · 2026-12-02. **Necesita la aprobación de Daisy antes de programar.**
+**Estado:** aceptada · 2026-12-02 (aprobada por Daisy, con la «Sala del catálogo» aparte).
 
 Decisiones de Daisy:
 - **Pagos:** ONVO Pay solo si el modo de pruebas no cobra; si no, un pago totalmente simulado.
@@ -36,7 +36,7 @@ Decisiones de Daisy:
 - **Lo que sí se abre**, de forma explícita y probada, se calcula a partir de las instituciones donde la persona tiene una matrícula pública activa (`institucionesDelAprendiz`):
   - su curso público: contenido, tareas, evaluaciones, clases, foro del curso y lecturas;
   - la biblioteca de esa institución (solo libros publicados, como un estudiante);
-  - **la sala de foro de la institución: propongo una sala aparte, «Sala del catálogo»**, solo para las personas matriculadas en cursos públicos de esa institución. Hay una razón de seguridad: en la sala de estudiantes de un colegio hay menores, y no conviene mezclarlos con adultos externos. Si prefieres la misma sala del alumnado, dímelo y lo cambio.
+  - **la «Sala del catálogo» de la institución**, aparte de la sala del alumnado y solo para las personas matriculadas en sus cursos públicos. Así no se mezclan adultos externos con estudiantes menores (decisión de Daisy).
 - **Nunca ve:** cursos internos, analítica, CRM, dedicación de otras personas, alertas, sedes administrativas ni datos de otras instituciones.
 - Cada matrícula termina cuando termina el curso o si la persona se retira. Al terminar se pierde el acceso a la biblioteca y a la sala de esa institución.
 
