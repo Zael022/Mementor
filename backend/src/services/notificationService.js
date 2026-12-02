@@ -32,6 +32,7 @@ const ACCION = {
   'session.scheduled': 'Nueva clase en vivo',
   'session.rescheduled': 'Clase reprogramada',
   'session.cancelled': 'Clase cancelada',
+  'session.place_changed': 'Cambio de aula o modalidad',
   'grade.assignment': 'Nueva calificación',
   'grade.classwork': 'Nueva calificación',
   'attendance.reviewed': 'Se revisó tu justificación de asistencia',

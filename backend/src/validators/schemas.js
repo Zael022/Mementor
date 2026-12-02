@@ -85,13 +85,17 @@ const sessionFields = {
   description: z.string().trim().max(2000).optional(),
   startsAt: z.coerce.date(),
   durationMinutes: z.number().int().min(10).max(480).default(60),
-  meetingUrl: httpsUrl,
+  // Parte E: el enlace no aplica a una clase presencial; el servicio valida la combinación con el aula.
+  meetingUrl: httpsUrl.nullable().optional(),
+  modality: z.enum(['virtual', 'in_person', 'hybrid']).default('virtual'),
+  classroomId: optionalId,
   topicId: optionalId,
 };
 export const sessionSchema = z.object(sessionFields);
 export const updateSessionSchema = z.object({
   ...sessionFields,
   durationMinutes: z.number().int().min(10).max(480),
+  modality: z.enum(['virtual', 'in_person', 'hybrid']),
   status: z.enum(['scheduled', 'cancelled']),
   recordingUrl: httpsUrl.nullable(),
   // Parte F: «Avisar a los estudiantes de este cambio» (por defecto sí).
@@ -341,3 +345,29 @@ export const alertActionSchema = z.object({
   days: z.number().int().min(1).max(30).optional(),
 }).strict();
 export const safetyProtocolSchema = z.object({ protocol: z.string().trim().max(4000) }).strict();
+
+// Sedes, edificios y aulas (Parte E).
+const latitud = z.number({ error: 'La latitud debe ser un número.' }).min(-90, 'La latitud va de -90 a 90.').max(90, 'La latitud va de -90 a 90.');
+const longitud = z.number({ error: 'La longitud debe ser un número.' }).min(-180, 'La longitud va de -180 a 180.').max(180, 'La longitud va de -180 a 180.');
+const textoLargo = (max) => z.string().trim().max(max, `Máximo ${max} caracteres.`).nullable().optional().transform((valor) => valor || null);
+const camposSede = {
+  name: text(120, 2), address: text(300, 5), latitude: latitud, longitude: longitud,
+  openingHours: textoLargo(300), phone: z.string().trim().max(40).regex(/^[0-9+()\-\s]*$/, 'Usa solo números y + ( ) -.').nullable().optional().transform((valor) => valor || null),
+  accessNotes: textoLargo(2000), directions: textoLargo(4000),
+};
+export const campusSchema = z.object(camposSede).strict();
+export const campusUpdateSchema = z.object(camposSede).partial().strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');
+const camposEdificio = {
+  name: text(120, 1), latitude: latitud.nullable().optional(), longitude: longitud.nullable().optional(), directions: textoLargo(4000),
+  hasRamp: z.boolean().optional(), hasElevator: z.boolean().optional(), hasAccessibleRestroom: z.boolean().optional(),
+};
+const ambasCoordenadas = (datos) => (datos.latitude == null) === (datos.longitude == null);
+export const buildingSchema = z.object(camposEdificio).strict().refine(ambasCoordenadas, 'Indica latitud y longitud juntas.');
+export const buildingUpdateSchema = z.object(camposEdificio).partial().strict()
+  .refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.')
+  .refine((datos) => !('latitude' in datos || 'longitude' in datos) || ambasCoordenadas(datos), 'Indica latitud y longitud juntas.');
+const camposAula = {
+  name: text(120, 1), buildingId: optionalId, floor: textoLargo(30), capacity: z.number().int().min(1).max(5000).nullable().optional(), directions: textoLargo(4000),
+};
+export const classroomSchema = z.object(camposAula).strict();
+export const classroomUpdateSchema = z.object(camposAula).partial().strict().refine((datos) => Object.keys(datos).length > 0, 'No hay cambios.');

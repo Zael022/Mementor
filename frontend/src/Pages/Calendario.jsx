@@ -39,7 +39,7 @@ function enlaceDe(item, rol) {
 // Etiqueta de texto de cada evento (además del color y el ícono, para no depender solo del color).
 function etiquetaDe(item) {
   if (item.type === 'published') return `Publicado · ${NOMBRE_TIPO[item.kind] || 'Contenido'}`;
-  if (item.type === 'session') return 'Clase en vivo';
+  if (item.type === 'session') return item.modality === 'in_person' ? 'Clase presencial' : 'Clase en vivo';
   if (item.type === 'assignment') return 'Entrega';
   return 'Admisiones';
 }
@@ -53,6 +53,7 @@ function Evento({ item, rol, compacto }) {
         {!compacto && <span className="evento-hora">{new Date(item.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span>}
         <span className="evento-titulo">{item.title}{item.draft ? ' (borrador)' : ''}</span>
         {!compacto && <span className="evento-curso">{item.courseTitle}</span>}
+        {!compacto && item.place && <span className="evento-lugar">{item.modality === 'hybrid' ? 'Híbrida' : 'Presencial'} · {item.place}</span>}
       </Link>
     </li>
   );

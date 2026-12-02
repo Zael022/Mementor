@@ -58,6 +58,7 @@ const CursoDedicacion = lazy(() => import('../Pages/CursoDedicacion.jsx'));
 const CursoRetroalimentacion = lazy(() => import('../Pages/CursoRetroalimentacion.jsx'));
 const Foros = lazy(() => import('../Pages/Foros.jsx'));
 const ForoTema = lazy(() => import('../Pages/ForoTema.jsx'));
+const Sedes = lazy(() => import('../Pages/Sedes.jsx'));
 const AlertasSeguridad = lazy(() => import('../Pages/AlertasSeguridad.jsx'));
 const MiActividad = lazy(() => import('../Pages/MiActividad.jsx'));
 const DedicacionInstitucion = lazy(() => import('../Pages/DedicacionInstitucion.jsx'));
@@ -125,6 +126,7 @@ export default function Rutas() {
           <Route element={<RutaProtegida roles={['institution_admin', 'teacher', 'student', 'auditor']} />}>
             <Route path="/asistentes" element={<Asistentes />} />
             <Route path="/asistentes/:clave" element={<Asistente />} />
+            <Route path="/sedes" element={<Sedes />} />
           </Route>
 
           {/* Vistas de trabajo diario para quien tiene clases. */}
