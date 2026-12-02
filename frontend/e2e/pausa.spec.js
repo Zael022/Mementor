@@ -66,11 +66,15 @@ test.describe('Pausa paseante @movil', () => {
     const x = caja.x + caja.width * 0.464;
     const y = caja.y + caja.height * 0.392;
     await page.mouse.move(x, y);
-    for (let paso = 0; paso < 8; paso += 1) {
-      await page.waitForTimeout(110);
-      await page.mouse.move(x + (paso % 2 ? 3 : -3), y);
-    }
-    await expect(page.locator('.pausa-paseante-burbuja')).toHaveText(FRASES_PAUSA_CARICIA[0]);
+    // Movimiento suave sobre la cabeza hasta que Pausa reacciona (en equipos lentos tarda un poco más).
+    const burbuja = page.locator('.pausa-paseante-burbuja');
+    await expect(async () => {
+      for (let paso = 0; paso < 8; paso += 1) {
+        await page.waitForTimeout(110);
+        await page.mouse.move(x + (paso % 2 ? 3 : -3), y);
+      }
+      await expect(burbuja).toHaveText(FRASES_PAUSA_CARICIA[0], { timeout: 500 });
+    }).toPass({ timeout: 12000 });
     await expect(page.locator('.pausa-corazones')).toHaveCount(1);
   });
 

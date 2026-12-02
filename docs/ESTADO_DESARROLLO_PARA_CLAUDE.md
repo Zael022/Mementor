@@ -10,7 +10,9 @@ Daisy pidió probar el PR #23 (`fix/recorrido-cada-entrada`, abierto el 2026-11-
 - **Pruebas nuevas** (`tests/RecorridoCadaEntrada.test.jsx`, 4): borra solo las llaves de recorridos; la cuenta de prueba lo ve otra vez en cada entrada; recargar no lo reabre; la cuenta real no lo reinicia. Se comprobó que la segunda falla si se quita el cambio.
 - **En navegador** (Chrome, `DEMO_MODE=on`, prueba temporal que no se versiona): entrar como estudiante de prueba abre el recorrido; «Saltar recorrido» lo cierra y al recargar sigue cerrado; al cerrar sesión y volver a entrar aparece otra vez («Paso 1 de 3»).
 - Frontend: lint limpio, Vitest 111/111 y build correcto. ADR 0011 actualizado (viene del PR).
-- **CI inestable**: en la primera corrida fallaron en GitHub la caricia de Pausa (escritorio) y `platform-crm` (móvil), y Parejas pasó al reintentar; en local la suite completa dio 52/52 + 1 omitida y al relanzar en GitHub pasaron. Se reforzaron las dos pruebas: la de Pausa espera a que el dibujo deje de moverse antes de medir la cabeza, y la del CRM reintenta abrir el menú móvil hasta que cambie la ruta.
+- **CI inestable**: en la primera corrida fallaron en GitHub la caricia de Pausa (escritorio) y `platform-crm` (móvil), y Parejas pasó al reintentar; en local la suite completa dio 52/52 + 1 omitida y al relanzar en GitHub pasaron. Se reforzaron:
+  - **CRM**: la lista va por nombre y de 20 en 20, así que la institución nueva podía quedar en la página 2. Ahora la prueba la busca con «Buscar institución» y reintenta abrir el menú móvil hasta que cambie la ruta.
+  - **Caricia de Pausa**: el componente mide la velocidad del puntero con la hora del evento (`evento.timeStamp`) y no con la hora en que se procesa; en equipos lentos los movimientos llegaban juntos y parecían rápidos. La prueba espera a que Pausa deje de moverse y repite el roce suave hasta que reacciona.
 
 ## Sesión 2026-11-27 · Asistentes de IA: otra pestaña y más color
 Daisy pidió (video) que «Usar» abra otra pestaña en vez de mostrar el formulario abajo, y que la página tenga más color porque casi todo quedaba en dos colores. Rama `feature/asistentes-pestana-color`.
