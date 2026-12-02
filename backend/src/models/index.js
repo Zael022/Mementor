@@ -26,6 +26,7 @@ import {
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
 } from './Community.js';
 import { Campus, CampusBuilding, Classroom } from './Campus.js';
+import { LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress } from './Library.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame,
@@ -166,6 +167,11 @@ ClassSession.belongsTo(Classroom, { foreignKey: 'classroomId', as: 'classroom' }
 AssessmentAttempt.hasMany(AttemptExit, { foreignKey: 'attemptId', as: 'exits' });
 AttemptExit.belongsTo(AssessmentAttempt, { foreignKey: 'attemptId', as: 'attempt' });
 AssessmentExitExemption.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
+// Parte G: biblioteca virtual y lecturas de cada curso.
+LibraryBook.hasMany(LibraryCourseReading, { foreignKey: 'bookId', as: 'readings' });
+LibraryCourseReading.belongsTo(LibraryBook, { foreignKey: 'bookId', as: 'book' });
+LibraryCourseReading.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+LibraryBook.belongsTo(User, { foreignKey: 'submittedBy', as: 'submitter' });
 
 export {
   PlatformCrmAccount, PlatformCrmContact,
@@ -184,4 +190,5 @@ export {
   LearningActivityDaily, LessonActivityDaily,
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
   Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
+  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress,
 };

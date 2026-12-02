@@ -70,6 +70,12 @@ export default function PanelActividad({ datos, compacto = false }) {
           <p className="cifra">{tiempo.weekMinutes} min <span className="tenue pequeno">en 7 días</span></p>
           <Comparacion actual={tiempo.weekMinutes} previo={tiempo.previousWeekMinutes} unidad="min" />
         </Tarjeta>
+        {datos.reading && (
+          <Tarjeta titulo="Lectura" explicacion="Tiempo con un libro del curso abierto y cambiando de página o desplazándose. Se muestra aparte: no cuenta en el tiempo activo ni en los avisos.">
+            <p className="cifra">{datos.reading.weekMinutes} min <span className="tenue pequeno">en 7 días</span></p>
+            <span className="tenue pequeno bloque">En total: {(datos.reading.totalMinutes / 60).toFixed(1).replace('.', ',')} h</span>
+          </Tarjeta>
+        )}
         <Tarjeta titulo="Constancia" explicacion="Días con alguna actividad de aprendizaje (lecciones, prácticas, entregas o preguntas al tutor).">
           <p className="cifra">Practicó {constancia.activeDaysWeek} {constancia.activeDaysWeek === 1 ? 'día' : 'días'} <span className="tenue pequeno">de 7</span></p>
           <Comparacion actual={constancia.activeDaysWeek} previo={constancia.activeDaysPreviousWeek} unidad="días" />

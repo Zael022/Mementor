@@ -1,7 +1,7 @@
 import { Op } from 'sequelize';
 import {
   AiMessage, AiThread, Assessment, AssessmentAttempt, Assignment, AssignmentSubmission, Course, CourseStreak, DailyPractice, DailyPracticeAnswer,
-  Enrollment, LearningActivityDaily, Lesson, LessonActivityDaily, LessonProgress, MemoryGame, QuickQuiz, QuizPlay, QuizPlayAnswer, TopicReview,
+  Enrollment, LearningActivityDaily, Lesson, LibraryReadingDaily, LessonActivityDaily, LessonProgress, MemoryGame, QuickQuiz, QuizPlay, QuizPlayAnswer, TopicReview,
   TopicReviewLog, User, UserPreference, sequelize,
 } from '../models/index.js';
 import { forbidden, invalid, notFound } from '../utils/AppError.js';
@@ -69,7 +69,7 @@ export async function calcular(course, studentIds, { zona = appTimeZone(), hoy =
   const enPrevia = (dia) => dia >= previoDesde && dia <= previoHasta;
   const inicioVentana = new Date(Date.parse(`${addDays(desde14, -1)}T00:00:00Z`));
 
-  const [tiempos, lecciones, completadas, practicas, quizzes, parejas, intentos, repasos, hilos, entregas, tareas, rachas, matriculas] = await Promise.all([
+  const [tiempos, lecciones, completadas, practicas, quizzes, parejas, intentos, repasos, hilos, entregas, tareas, rachas, matriculas, lectura] = await Promise.all([
     LearningActivityDaily.findAll({ where: { courseId: course.id, studentId: studentIds, day: { [Op.gte]: desde14 } }, raw: true }),
     LessonActivityDaily.findAll({ where: { courseId: course.id, studentId: studentIds, day: { [Op.gte]: desde14 } }, raw: true }),
     LessonProgress.findAll({ where: { studentId: studentIds }, include: [{ model: Lesson, as: 'lesson', attributes: ['id', 'title', 'courseId'], where: { courseId: course.id } }] }),
@@ -83,6 +83,8 @@ export async function calcular(course, studentIds, { zona = appTimeZone(), hoy =
     Assignment.findAll({ where: { courseId: course.id, status: 'published', dueAt: { [Op.lt]: clock.now() } }, attributes: ['id'], raw: true }),
     CourseStreak.findAll({ where: { courseId: course.id, studentId: studentIds }, raw: true }),
     Enrollment.findAll({ where: { courseId: course.id, studentId: studentIds }, attributes: ['studentId', 'createdAt'], raw: true }),
+    // Parte G: tiempo de lectura activa de las lecturas del curso (aparte: no suma al tiempo activo ni a las alertas).
+    LibraryReadingDaily.findAll({ where: { courseId: course.id, studentId: studentIds }, attributes: ['studentId', 'day', 'readingSeconds'], raw: true }),
   ]);
   // Preguntas al tutor: solo se cuentan los mensajes de la persona; el contenido no se lee ni se guarda aquí.
   const hiloDe = new Map(hilos.map((hilo) => [hilo.id, hilo.userId]));
@@ -185,6 +187,11 @@ export async function calcular(course, studentIds, { zona = appTimeZone(), hoy =
 
     resultado.set(id, {
       period: { from: desde7, to: hoy, previousFrom: previoDesde, previousTo: previoHasta },
+      reading: (() => {
+        const mias = lectura.filter((fila) => fila.studentId === id);
+        const suma = (filas) => Math.round(filas.reduce((total, fila) => total + fila.readingSeconds, 0) / 60);
+        return { weekMinutes: suma(mias.filter((fila) => enSemana(fila.day))), totalMinutes: suma(mias) };
+      })(),
       activeTime: { weekMinutes: minutos(enSemana), previousWeekMinutes: minutos(enPrevia), byDay: Object.entries(porDia).map(([day, segundos]) => ({ day, minutes: Math.round(segundos / 60) })) },
       practice: { week: practica.semana, previousWeek: practica.previa, improvement: mejoras },
       lessons: {
@@ -240,6 +247,7 @@ const pick = (item) => ({
   activeDaysWeek: item.consistency.activeDaysWeek, practiceWeek: item.practice.week.intentos, lessonsCompletedWeek: item.lessons.completedWeek,
   tutorQuestionsWeek: item.tutor.questionsWeek, onTime: item.assignments.onTime, late: item.assignments.late, missing: item.assignments.missing,
   lastActiveDay: item.consistency.lastActiveDay, alerts: item.alerts,
+  readingWeekMinutes: item.reading.weekMinutes, readingTotalMinutes: item.reading.totalMinutes,
 });
 
 // CSV del curso (solo el docente). Comillas dobles y protección contra fórmulas.
@@ -250,8 +258,8 @@ export async function courseCsv(user, courseId) {
     if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
     return `"${texto.replace(/"/g, '""')}"`;
   };
-  const encabezado = ['Estudiante', 'Minutos activos (7 días)', 'Minutos semana anterior', 'Días activos (7 días)', 'Prácticas (7 días)', 'Lecciones completadas (7 días)', 'Preguntas al tutor (7 días)', 'Entregas a tiempo', 'Entregas tarde', 'Tareas vencidas sin entregar', 'Último día activo', 'Alertas'];
-  const lineas = filas.map((fila) => [fila.student.displayName, fila.weekMinutes, fila.previousWeekMinutes, fila.activeDaysWeek, fila.practiceWeek, fila.lessonsCompletedWeek, fila.tutorQuestionsWeek, fila.onTime, fila.late, fila.missing, fila.lastActiveDay || '', fila.alerts.map((alerta) => alerta.text).join(' ')]);
+  const encabezado = ['Estudiante', 'Minutos activos (7 días)', 'Minutos semana anterior', 'Días activos (7 días)', 'Prácticas (7 días)', 'Lecciones completadas (7 días)', 'Preguntas al tutor (7 días)', 'Entregas a tiempo', 'Entregas tarde', 'Tareas vencidas sin entregar', 'Último día activo', 'Alertas', 'Minutos de lectura (7 días)', 'Minutos de lectura (total)'];
+  const lineas = filas.map((fila) => [fila.student.displayName, fila.weekMinutes, fila.previousWeekMinutes, fila.activeDaysWeek, fila.practiceWeek, fila.lessonsCompletedWeek, fila.tutorQuestionsWeek, fila.onTime, fila.late, fila.missing, fila.lastActiveDay || '', fila.alerts.map((alerta) => alerta.text).join(' '), fila.readingWeekMinutes, fila.readingTotalMinutes]);
   return `${String.fromCharCode(0xfeff)}${[encabezado, ...lineas].map((fila) => fila.map(celda).join(',')).join('\r\n')}\r\n`;
 }
 

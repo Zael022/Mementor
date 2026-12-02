@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (96 tablas, 1016 columnas, 214 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (100 tablas, 1066 columnas, 224 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -648,6 +648,84 @@ Aulas de una sede (y opcionalmente de un edificio) donde se dan clases presencia
 | `floor` | `varchar(30)` | Sí |  | Piso del aula. |
 | `capacity` | `int` | Sí |  | Capacidad del aula (personas). |
 | `directions` | `text` | Sí |  | Indicaciones escritas paso a paso. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `library_books`
+
+Libros de la biblioteca virtual (Parte G) con su licencia, fuente, revisión y contadores agregados.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `title` | `varchar(200)` | No |  | Título visible. |
+| `authors` | `varchar(300)` | No |  | Autoría del libro. |
+| `subject` | `varchar(80)` | Sí |  | Materia. |
+| `level` | `varchar(80)` | Sí |  | Nivel educativo. |
+| `language` | `varchar(40)` | No |  | Idioma. |
+| `year` | `smallint` | Sí |  | Año de publicación. |
+| `description` | `text` | Sí |  | Descripción. |
+| `format` | `enum('pdf','epub')` | No |  | Formato del archivo (PDF o EPUB). |
+| `file_stored_name` | `varchar(64)` | No |  | Nombre interno aleatorio del archivo. |
+| `file_name` | `varchar(255)` | No |  | Nombre original del archivo. |
+| `size_bytes` | `bigint` | No |  | Tamaño en bytes. |
+| `cover_stored_name` | `varchar(64)` | Sí |  | Nombre interno de la portada. |
+| `license` | `enum('public_domain','cc0','cc_by','cc_by_sa','cc_by_nc','cc_by_nc_sa','cc_by_nd','cc_by_nc_nd','open_textbook','institutional_own','institutional_license')` | No |  | Licencia declarada; sin licencia válida no se publica. |
+| `license_notes` | `varchar(500)` | Sí |  | Notas de la licencia (por ejemplo, la atribución). |
+| `source` | `varchar(500)` | Sí |  | Fuente del dato. |
+| `allow_download` | `tinyint(1)` | No |  | Si la licencia permite descargarlo; si no, solo lectura en línea. |
+| `status` | `enum('pending','published','rejected','archived')` | No |  | Estado del registro. |
+| `submitted_by` | `bigint unsigned` | Sí | FK → users.id | Quién lo subió. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Docente que revisó. |
+| `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
+| `review_note` | `varchar(500)` | Sí |  | Nota de la revisión. |
+| `read_count` | `int` | No |  | Lecturas (agregadas, sin saber quién). |
+| `download_count` | `int` | No |  | Descargas (agregadas). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `library_course_readings`
+
+Libros asignados como lecturas de un curso.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `book_id` | `bigint unsigned` | No | FK → library_books.id | Libro. |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `assigned_by` | `bigint unsigned` | Sí | FK → users.id | Quién la asignó. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `library_reading_progress`
+
+Última posición de lectura de cada persona (solo la ve ella).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `book_id` | `bigint unsigned` | No | FK → library_books.id | Libro. |
+| `position` | `varchar(300)` | No |  | Orden dentro de su grupo. |
+| `percent` | `decimal(5,2)` | Sí |  | Percent. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `library_reading_daily`
+
+Segundos de lectura activa por día y curso, sin el libro.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `course_id` | `bigint unsigned` | Sí | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `scope_key` | `varchar(30)` | No |  | Curso de la lectura o «personal». |
+| `day` | `date` | No |  | Day. |
+| `reading_seconds` | `int` | No |  | Segundos de lectura activa. |
+| `last_beat_id` | `varchar(40)` | Sí |  | Identificador del último latido (descarta repetidos). |
+| `last_beat_at` | `datetime` | Sí |  | Momento del último latido aceptado (para no contar más que el tiempo real). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
