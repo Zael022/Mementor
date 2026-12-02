@@ -14,7 +14,7 @@ export const CATEGORIAS = ['publications', 'dates', 'grades', 'classes'];
 export const FRECUENCIAS = ['immediate', 'daily', 'never'];
 export const CAMPO_PREFERENCIA = { publications: 'notifyPublications', dates: 'notifyDates', grades: 'notifyGrades', classes: 'notifyClasses' };
 const POR_DEFECTO = { publications: 'daily', dates: 'immediate', grades: 'immediate', classes: 'immediate' };
-export const NOMBRE_CATEGORIA = { publications: 'Publicaciones', dates: 'Cambios de fechas e instrucciones', grades: 'Calificaciones', classes: 'Clases en vivo' };
+export const NOMBRE_CATEGORIA = { publications: 'Publicaciones', dates: 'Cambios de fechas e instrucciones', grades: 'Calificaciones', classes: 'Clases en vivo y asistencia' };
 const MAX_INTENTOS = 5;
 const DIAS_TOKEN = 60;
 
@@ -34,6 +34,7 @@ const ACCION = {
   'session.cancelled': 'Clase cancelada',
   'grade.assignment': 'Nueva calificación',
   'grade.classwork': 'Nueva calificación',
+  'attendance.reviewed': 'Se revisó tu justificación de asistencia',
 };
 
 // Ruta del estudiante para cada elemento (se arma la dirección completa con appUrl al enviar).
@@ -119,6 +120,8 @@ export async function componerCorreo({ persona, filas, cursos, zona, resumen = f
     const enlace = `${base}${fila.linkPath}`;
     const deCurso = unCurso ? '' : ` (${cursos.get(fila.courseId)?.title || 'curso'})`;
     if (fila.category === 'grades') return `• Tienes una nueva calificación en «${fila.title}»${deCurso}. Ingresa para verla:\n  ${enlace}`;
+    // El resultado y el motivo de un rechazo se ven en MENTOR, nunca en el correo.
+    if (fila.event === 'attendance.reviewed') return `• Tu docente revisó tu justificación de asistencia${deCurso}. Ingresa para ver el resultado:\n  ${enlace}`;
     return `• ${ACCION[fila.event]}: ${fila.title}${deCurso} — ${fechaCorta(fila.createdAt, zona)}\n  ${enlace}`;
   });
   const categorias = [...new Set(filas.map((fila) => fila.category))];

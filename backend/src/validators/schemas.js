@@ -272,3 +272,31 @@ export const courseSearchSchema = z.object({
 
 // Baja de una categoría de avisos con el enlace del correo (Parte F).
 export const unsubscribeSchema = z.object({ token: z.string().trim().min(30).max(100) });
+
+// Asistencia y justificaciones (Parte I).
+const diaAsistencia = z.string().refine(isCalendarDate, 'Usa una fecha real en formato AAAA-MM-DD.');
+export const rollQuerySchema = z.object({
+  sessionId: z.coerce.number().int().positive().optional(),
+  date: diaAsistencia.optional(),
+}).refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.date), 'Elige una clase o una fecha (solo una).');
+export const rollSchema = z.object({
+  sessionId: id.optional(),
+  date: diaAsistencia.optional(),
+  entries: z.array(z.object({
+    studentId: id,
+    status: z.enum(['present', 'late', 'absent']),
+    lateMinutes: z.number().int().min(1).max(600).nullable().optional(),
+    note: z.string().trim().max(300).optional(),
+  })).min(1).max(500),
+}).refine((datos) => Boolean(datos.sessionId) !== Boolean(datos.date), 'Elige una clase o una fecha (solo una).');
+export const attendanceQuerySchema = z.object({
+  from: diaAsistencia.optional(),
+  to: diaAsistencia.optional(),
+  studentId: z.coerce.number().int().positive().optional(),
+  status: z.enum(['pending', 'accepted', 'rejected']).optional(),
+});
+export const justificationReviewSchema = z.object({
+  decision: z.enum(['accept', 'reject']),
+  reason: z.string().trim().max(500).optional(),
+});
+export const justificationDaysSchema = z.object({ justificationDays: z.number().int().min(1).max(30) });

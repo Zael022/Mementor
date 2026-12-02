@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (78 tablas, 803 columnas, 163 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (80 tablas, 834 columnas, 172 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -104,6 +104,7 @@ Instituciones educativas (aislamiento de datos) y sus topes de uso.
 | `status` | `enum('active','inactive')` | No |  | Estado del registro. |
 | `max_documents` | `int` | Sí |  | Máximo de documentos de la institución. |
 | `ai_daily_question_limit` | `int` | Sí |  | Límite diario de preguntas al tutor por estudiante. |
+| `justification_days` | `smallint` | No |  | Días hábiles para justificar una ausencia o tardía. |
 
 ### `user_preferences`
 
@@ -509,6 +510,50 @@ Asistencia a clases en vivo.
 | `session_id` | `bigint unsigned` | No | FK → class_sessions.id | Referencia a class_sessions.id (llave foránea). |
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `joined_at` | `datetime` | No |  | Fecha de ingreso a la clase. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `attendance_records`
+
+Pase de lista oficial por estudiante y clase (Parte I); la entrada al enlace solo sugiere.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `session_id` | `bigint unsigned` | Sí | FK → class_sessions.id | Referencia a class_sessions.id (llave foránea). |
+| `roll_key` | `varchar(24)` | No |  | Clase del registro: s:<id de la clase> o d:<fecha> sin clase programada. |
+| `class_date` | `date` | No |  | Fecha de la clase. |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `status` | `enum('present','late','absent')` | No |  | Estado del registro. |
+| `late_minutes` | `smallint` | Sí |  | Minutos de atraso (tardía). |
+| `note` | `varchar(300)` | Sí |  | Note. |
+| `recorded_by` | `bigint unsigned` | No | FK → users.id | Docente que pasó o editó la lista. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `attendance_justifications`
+
+Justificaciones de ausencias o tardías con comprobante (dato sensible) y su revisión (Parte I).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `record_id` | `bigint unsigned` | No | FK → attendance_records.id | Referencia a attendance_records.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `reason` | `varchar(500)` | No |  | Motivo indicado por la persona. |
+| `file_name` | `varchar(200)` | Sí |  | Nombre original del archivo. |
+| `stored_name` | `varchar(120)` | Sí |  | Nombre interno del archivo guardado. |
+| `mime_type` | `varchar(120)` | Sí |  | Tipo de archivo (MIME). |
+| `size_bytes` | `int` | Sí |  | Tamaño en bytes. |
+| `status` | `enum('pending','accepted','rejected')` | No |  | Estado del registro. |
+| `submitted_at` | `datetime` | No |  | Fecha de entrega. |
+| `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Docente que revisó. |
+| `rejection_reason` | `varchar(500)` | Sí |  | Motivo del rechazo (se ve en MENTOR, nunca en correos). |
+| `file_purged_at` | `datetime` | Sí |  | Fecha en que se borró el comprobante por retención o baja. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 

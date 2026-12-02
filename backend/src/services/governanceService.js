@@ -67,6 +67,10 @@ const LEARNING_EXPORT = {
   lessonComments: `SELECT body, created_at AS createdAt FROM lesson_comments WHERE author_id = :id ORDER BY id`,
   tutorConversations: `SELECT t.id AS threadId, t.title AS thread, m.role, m.content, m.created_at AS createdAt
       FROM ai_threads t JOIN ai_messages m ON m.thread_id = t.id WHERE t.user_id = :id ORDER BY m.id`,
+  rollCall: `SELECT c.title AS course, r.class_date AS classDate, r.status, r.late_minutes AS lateMinutes, r.note,
+      j.reason AS justification, j.status AS justificationStatus, j.submitted_at AS justificationSentAt, j.reviewed_at AS justificationReviewedAt, j.rejection_reason AS rejectionReason
+      FROM attendance_records r JOIN courses c ON c.id = r.course_id LEFT JOIN attendance_justifications j ON j.record_id = r.id
+      WHERE r.student_id = :id ORDER BY r.class_date, r.id`,
   emailNotices: `SELECT c.title AS course, n.category, n.event, n.title, n.status, n.created_at AS createdAt, n.sent_at AS sentAt
       FROM notification_outbox n JOIN courses c ON c.id = n.course_id WHERE n.user_id = :id ORDER BY n.id`,
   preferences: `SELECT theme, text_scale AS textScale, high_contrast AS highContrast, reduced_motion AS reducedMotion,
@@ -174,6 +178,10 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     await sequelize.query('DELETE FROM reminder_deliveries WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM notification_outbox WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM notification_unsubscribe_tokens WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    // Comprobantes de asistencia (pueden traer datos de salud): se borran el archivo y el motivo; el registro de asistencia queda.
+    const [comprobantes] = await sequelize.query('SELECT stored_name AS storedName FROM attendance_justifications WHERE student_id = :id AND stored_name IS NOT NULL', { replacements: { id: user.id }, transaction });
+    await sequelize.query("UPDATE attendance_justifications SET stored_name = NULL, file_name = NULL, reason = '(eliminado con la baja de la cuenta)', file_purged_at = :ahora WHERE student_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
+    transaction.afterCommit(() => Promise.all(comprobantes.map((fila) => removeStored('proofs', fila.storedName).catch(() => {}))));
     // Las partidas de Parejas son práctica personal: no forman parte del registro académico.
     await sequelize.query('DELETE FROM memory_games WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     await row.update({ status: 'completed', processedAt: new Date(), processedVia: via, retainedSummary: RETAINED_SUMMARY }, { transaction });

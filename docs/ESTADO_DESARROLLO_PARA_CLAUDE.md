@@ -1,6 +1,72 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte F: avisos por correo de cambios del docente; antes, Parte D: búsqueda del curso y publicaciones en el calendario.
+**Última actualización** — 2026-12-02. Parte I: asistencia, tardías y justificaciones; antes, las Partes F (avisos por correo) y D (búsqueda y calendario).
+
+## Sesión 2026-12-02 · Parte I: asistencia, tardías y justificaciones
+Con permiso total de Daisy (dormida), se usaron las opciones recomendadas del prompt. Rama `feature/parte-i-asistencia`.
+
+**Decisiones tomadas**
+- El plazo para justificar lo configura cada institución; por defecto son 5 días hábiles.
+- Tras un rechazo se permite **un** reenvío dentro del plazo.
+- **No** se puede justificar por adelantado: solo después de que se pasó lista.
+- La asistencia es informativa: el rubro opcional en la nota (I5) **no** se implementó, así que la nota, la racha y los bonos no cambian.
+- La administración ve los totales y el CSV, pero **no** los comprobantes.
+
+**Modelo**
+- Migración `20261202000300-asistencia-y-justificaciones`, comprobada en ambos sentidos (up/down/up).
+- `attendance_records`: un registro por estudiante y clase, con índice único `(course_id, roll_key, student_id)`. `roll_key` vale `s:<clase>` o, si no hay clase programada, `d:<fecha>`.
+- `attendance_justifications`: motivo, comprobante, estado (en revisión, aceptada o rechazada), fechas, quién revisó y motivo del rechazo.
+- `institutions.justification_days`: los días hábiles de plazo.
+- Los comprobantes se guardan en un área propia del almacén de archivos (`proofs`, `middlewares/upload.js` + `fileStore`). Así la reconciliación de materiales no los toca.
+
+**Reglas** (`services/attendanceService.js`)
+- El estado que cuenta lo decide la última justificación:
+  - en revisión o aceptada: deja de contar al instante;
+  - rechazada: vuelve a contar.
+- El porcentaje de asistencia es (clases − ausencias que cuentan) ÷ clases.
+- La sugerencia desde el enlace de la clase:
+  - nunca se guarda sola;
+  - cuenta como tardía si la persona entró más de 10 min después del inicio (`ATTENDANCE_LATE_TOLERANCE_MINUTES`).
+- Cada cambio de lista queda en `audit_logs` con el estado anterior.
+- El comprobante:
+  - se valida por firma (PDF, PNG o JPG, hasta 5 MB);
+  - se muestra en línea con `private, no-store`;
+  - solo lo abren el estudiante y el docente asignado.
+- Al revisar una justificación, el estudiante recibe un aviso por correo (Parte F, categoría «Clases en vivo y asistencia»). El correo no dice el resultado ni el motivo: eso se ve en MENTOR.
+
+**Pantallas**
+- **Docente** (`Pages/CursoAsistencia.jsx`, pestaña «Asistencia» del curso):
+  - «Pasar lista» por clase o por fecha, con tres botones grandes (radio), «Marcar todos presentes», minutos de atraso, nota corta, sugerencia marcada y fechas de cuándo se pasó o editó la lista;
+  - teclado: flechas arriba y abajo para cambiar de estudiante, izquierda y derecha para cambiar el estado, y P, T y A;
+  - «Justificaciones»: bandeja con filtros, el comprobante visible dentro de MENTOR, «Aceptar» y «Rechazar» con motivo obligatorio;
+  - «Resumen»: totales por estudiante, detalle de cada clase, filtro por fechas y CSV.
+  - El resumen también aparece en Calificaciones.
+- **Estudiante**: pestaña «Mi asistencia» con los totales y cada clase (fecha, estado, atraso, justificación, fechas y motivo del rechazo), más «Justificar» o «Enviar otro comprobante» con motivo y archivo. En «Calificaciones» se ve el resumen.
+
+**Gobernanza**
+- La asistencia entra en la copia de datos.
+- Con la baja de la cuenta se borran el motivo y el comprobante; el registro de asistencia queda.
+- Los comprobantes se borran 180 días después de revisarse (`ATTENDANCE_PROOF_KEEP_DAYS`).
+- Inventario de datos actualizado; riesgos nuevos R65 y R66; contrato de API en `docs/07`.
+
+**Pruebas**
+- Backend: `attendance.test.js`, 7 pruebas:
+  - plazo en días hábiles y totales;
+  - la sugerencia no se guarda sola;
+  - solo el docente pasa lista, un registro por clase y la corrección queda auditada;
+  - justificar, rechazar con motivo, el reenvío y la aceptación definitiva;
+  - comprobante falso y permisos del comprobante;
+  - fuera de plazo;
+  - bandeja, CSV y aislamiento por institución;
+  - plazo configurable.
+- Frontend: `Asistencia.test.jsx`, 5 pruebas.
+- e2e: `asistencia.spec.js` (escritorio, con revisión axe) cubre el flujo completo pedido.
+
+**Resultados del 2026-12-02**
+- Backend: lint y 290/290.
+- Frontend: lint, 131/131 y build.
+- Playwright: 55 pasaron y 1 omitida.
+- JS inicial: 97,9 KiB gzip.
 
 ## Sesión 2026-12-02 · Parte F: avisos por correo de cambios del docente
 Daisy durmiendo, con permiso total: se usaron las opciones recomendadas del prompt. Rama `feature/parte-f-avisos-correo`.

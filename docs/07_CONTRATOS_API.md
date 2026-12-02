@@ -184,3 +184,16 @@ Con el modo apagado, `/auth/login` rechaza las cuentas con `users.is_demo` y sus
 | PATCH / PUT | `/submissions/:id/grade`, `/class-work/:itemId/grades` | Docente asignado | `notify` (por defecto `true`): aviso solo a quien se calificó, sin la nota. En trabajo en clase solo se avisa a quien tiene una nota nueva o cambiada. |
 
 Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación y quiz publicados (una vez), grabación agregada, cambio de fecha o instrucciones de una tarea publicada, clase nueva, reprogramada o cancelada, y calificaciones. Cola `notification_outbox` con llave única por evento y persona, agrupación por persona y curso (`NOTIFY_GROUP_MINUTES`, 10 por defecto), resumen diario a las 18:00 locales, reintentos 2, 4, 8 y 16 min y estado `not_configured` sin SMTP.
+
+## Asistencia, tardías y justificaciones (2026-12-02, Parte I)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/courses/:courseId/attendance/roll?sessionId=` o `?date=AAAA-MM-DD` | Docente asignado | Lista con lo guardado (`record`) y la sugerencia desde el enlace de la clase (`suggestion`: entró hasta 10 min después del inicio = asistencia, después = tardía, no entró = ausencia). La sugerencia nunca se guarda sola. |
+| PUT | `/courses/:courseId/attendance/roll` | Docente asignado | `{ sessionId | date, entries: [{ studentId, status: present/late/absent, lateMinutes?, note? }] }`. Un registro por estudiante y clase; cada cambio se audita con el estado anterior. |
+| GET | `/courses/:courseId/attendance?from&to&studentId` | Estudiante (solo lo suyo), docente asignado, admin | Estudiante: `records` y `summary`. Personal: `students` (totales) y `records`. `effectiveStatus` aplica la última justificación. |
+| GET | `/courses/:courseId/attendance.csv` | Docente asignado, admin | CSV con BOM y protección contra fórmulas. |
+| POST | `/attendance/:recordId/justifications` | Estudiante dueño | Multipart: `reason` (5 a 500) y `file` (PDF, PNG o JPG ≤ 5 MB, firma verificada). Deja de contar al instante. Plazo: días hábiles de la institución (5 por defecto). Una sola justificación activa; un reenvío tras un rechazo. |
+| GET | `/courses/:courseId/justifications?status&studentId&from&to` | Docente asignado | Bandeja de revisión. |
+| POST | `/justifications/:id/review` | Docente asignado | `{ decision: accept/reject, reason }`. Rechazar exige motivo; aceptar es definitivo. Avisa al estudiante por correo sin el motivo (Parte F). |
+| GET | `/justifications/:id/proof` | Estudiante dueño o docente asignado | Se muestra en línea, `private, no-store`. |
+| GET / PATCH | `/institution/attendance-settings` | Lectura: miembros; cambio: admin de la institución | `{ justificationDays }` (1 a 30). |
