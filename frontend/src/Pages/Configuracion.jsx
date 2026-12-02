@@ -34,6 +34,19 @@ const AJUSTES_MASCOTAS = [
   { campo: 'showMascots', texto: 'Mostrar mascotas', ayuda: 'Orbi te acompaña en el mapa del curso y Pausa en los momentos tranquilos. La información importante siempre está también en texto.' },
   { campo: 'showBigCelebrations', texto: 'Celebraciones grandes', ayuda: 'Confeti y stickers al subir de rango o terminar un módulo. Apagadas, el logro se avisa con un mensaje sencillo.' },
 ];
+// Avisos por correo (Parte F): frecuencia por categoría.
+const FRECUENCIAS = [
+  { valor: 'immediate', texto: 'Al momento (se juntan los cambios cercanos)' },
+  { valor: 'daily', texto: 'En un resumen diario' },
+  { valor: 'never', texto: 'Nunca' },
+];
+const AVISOS = [
+  { campo: 'notifyPublications', texto: 'Publicaciones nuevas', porDefecto: 'daily', ayuda: 'Anuncios, materiales, lecciones, tareas, evaluaciones, quizzes y grabaciones.' },
+  { campo: 'notifyDates', texto: 'Cambios de fechas e instrucciones', porDefecto: 'immediate', ayuda: 'Cuando cambia la fecha de entrega o las instrucciones de una tarea ya publicada.' },
+  { campo: 'notifyGrades', texto: 'Calificaciones', porDefecto: 'immediate', ayuda: 'Una nota nueva o cambiada en una tarea o en el trabajo en clase.' },
+  { campo: 'notifyClasses', texto: 'Clases en vivo', porDefecto: 'immediate', ayuda: 'Clases nuevas, reprogramadas o canceladas.' },
+];
+
 const AJUSTES_PAUSA = [
   { campo: 'pausaWalks', base: true, texto: 'Pausa puede pasear por la pantalla', ayuda: 'Se cuelga de la barra de arriba y avanza muy despacio en tu inicio, tus cursos y Parejas. Apagado, se queda quieto en una esquina.' },
   { campo: 'pausaHiddenToday', base: false, texto: 'Esconder a Pausa por hoy', ayuda: 'Vuelve solo mañana. Nunca aparece en evaluaciones ni en el tutor.' },
@@ -187,6 +200,17 @@ export default function Configuracion() {
               Usar la de este equipo ({sugerida.replaceAll('_', ' ')})
             </button>
           )}
+        </section>
+      )}
+
+      {usuario.role === 'student' && (
+        <section className="tarjeta" id="avisos" aria-labelledby="titulo-avisos">
+          <h2 id="titulo-avisos">Avisos por correo</h2>
+          <p className="tenue">Te avisamos cuando tu docente publica, cambia una fecha o te califica. Las notas nunca van en el correo: solo el aviso de que hay una nueva.</p>
+          {AVISOS.map((aviso) => (
+            <Campo key={aviso.campo} etiqueta={aviso.texto} tipo="select" valor={preferencias[aviso.campo] || aviso.porDefecto}
+              alCambiar={(valor) => cambiar({ [aviso.campo]: valor })} opciones={FRECUENCIAS} ayuda={aviso.ayuda} />
+          ))}
         </section>
       )}
 

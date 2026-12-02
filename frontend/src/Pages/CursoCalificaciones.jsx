@@ -5,7 +5,9 @@ import Desplegable from '../Componentes/Desplegable.jsx';
 import EncabezadoCurso, { useBaseGestion } from '../Componentes/EncabezadoCurso.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
+import CasillaAviso from '../Componentes/CasillaAviso.jsx';
 import { useDatos } from '../hooks/useDatos.js';
+import { ResumenCurso } from './CursoAsistencia.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 
@@ -56,6 +58,7 @@ function FormularioPolitica({ cursoId, politica, alGuardar }) {
 function CalificarActividad({ actividad, estudiantes, alGuardar }) {
   const [notas, setNotas] = useState({});
   const [guardado, setGuardado] = useState(false);
+  const [avisar, setAvisar] = useState(true);
   const { enviando, error, ejecutar } = useEnvio();
 
   useEffect(() => {
@@ -75,7 +78,7 @@ function CalificarActividad({ actividad, estudiantes, alGuardar }) {
       points: nota.points === '' ? null : Number(nota.points),
       ...(nota.feedback ? { feedback: nota.feedback } : {}),
     }));
-    if (await ejecutar(() => api.put(`/class-work/${actividad.id}/grades`, { grades }))) {
+    if (await ejecutar(() => api.put(`/class-work/${actividad.id}/grades`, { grades, notify: avisar }))) {
       setGuardado(true);
       alGuardar();
     }
@@ -107,6 +110,7 @@ function CalificarActividad({ actividad, estudiantes, alGuardar }) {
         </tbody>
       </table>
       <p className="tenue pequeno">Deja vacío el campo de puntos para quitar una calificación.</p>
+      <CasillaAviso activo={avisar} alCambiar={setAvisar} texto="Avisar por correo a quienes tengan una nota nueva o cambiada" ayuda="El correo dice que hay una nueva calificación, sin la nota." />
       <button type="submit" className="boton" disabled={enviando} aria-busy={enviando}>{enviando ? 'Guardando…' : 'Guardar calificaciones'}</button>
       {guardado && <Aviso tipo="exito">Calificaciones guardadas.</Aviso>}
       <MensajeError error={error} />
@@ -216,6 +220,9 @@ export default function CursoCalificaciones() {
           {estudiantes.length > 0 && <CalificarActividad actividad={actividad} estudiantes={estudiantes} alGuardar={recargarTodo} />}
         </section>
       )}
+
+      {/* Parte I: totales de asistencia por estudiante (informativos, no cambian la nota). */}
+      <ResumenCurso cursoId={id} />
 
       <h2>Configuración de la nota</h2>
       <FormularioPolitica key={JSON.stringify(politica)} cursoId={id} politica={politica} alGuardar={notas.recargar} />

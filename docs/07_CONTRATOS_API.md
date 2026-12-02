@@ -168,3 +168,32 @@ Detalle en [ADR 0011](adr/0011-modo-de-prueba.md). Todo depende de `DEMO_MODE=on
 | POST | `/auth/demo` | `{ role: "student" \| "teacher" \| "institution_admin" \| "auditor" \| "platform_admin" }` | Igual que `/auth/login`: cookie de sesión, `{ user, csrfToken, pendingConsents }`. Con el modo apagado responde `404`; rol inválido, `422`; mismo límite de intentos que el inicio de sesión |
 
 Con el modo apagado, `/auth/login` rechaza las cuentas con `users.is_demo` y sus sesiones abiertas dejan de valer (`401`).
+
+## Búsqueda del curso y publicaciones en el calendario (2026-12-02, Parte D)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/courses/:courseId/search` | Matriculado / docente asignado / admin de la institución (`getCourseAccess`) | Parámetros (Zod): `q` (≤ 100), `types` (lista separada por comas: `announcement, material, lesson, assignment, session, recording, assessment, quiz, document`), `moduleId`, `topicId`, `from`/`to` (AAAA-MM-DD, día local de la persona), `sessionId` («lo de una clase»), `authorId`, `withFile`, `order` (`newest`, `oldest`, `relevance`), `page`, `limit` (≤ 50). Responde `data`, `meta` (paginación), `counts` (por tipo) y `options` (módulos, temas, autores, `courseStart`). El estudiante solo ve lo publicado; el docente también los borradores (`draft: true`, `publishedAt: null`). 60 consultas por minuto por cuenta. |
+| GET | `/me/calendar` | Miembro | Además de entregas y clases, devuelve `type: "published"` con `kind` (tipo de contenido), `itemId` y `at` = fecha de publicación (no cambia al editar). `courses[].startedAt` alimenta el botón «Inicio del curso». Rango máximo: 6 semanas (alcanza para la vista mensual). |
+
+## Avisos por correo de cambios del docente (2026-12-02, Parte F)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| PATCH | `/me/preferences` | Cuenta propia | Nuevos campos `notifyPublications`, `notifyDates`, `notifyGrades`, `notifyClasses`: `immediate`, `daily` o `never`. Por defecto: publicaciones en resumen diario; lo demás al momento. `emailReminders` (recordatorio diario de n8n) sigue igual. |
+| POST | `/notifications/unsubscribe` | Público con el enlace del correo | `{ token }` de un solo uso (se guarda solo su hash, vence a los 60 días); deja esa categoría en `never`. 30 intentos cada 15 min. |
+| PATCH | `/assignments/:id`, `/sessions/:id` | Docente asignado | `notify` (boolean, por defecto `true`): avisar a los estudiantes de un cambio de fecha, instrucciones, reprogramación o cancelación. Publicar siempre avisa una vez. |
+| PATCH / PUT | `/submissions/:id/grade`, `/class-work/:itemId/grades` | Docente asignado | `notify` (por defecto `true`): aviso solo a quien se calificó, sin la nota. En trabajo en clase solo se avisa a quien tiene una nota nueva o cambiada. |
+
+Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación y quiz publicados (una vez), grabación agregada, cambio de fecha o instrucciones de una tarea publicada, clase nueva, reprogramada o cancelada, y calificaciones. Cola `notification_outbox` con llave única por evento y persona, agrupación por persona y curso (`NOTIFY_GROUP_MINUTES`, 10 por defecto), resumen diario a las 18:00 locales, reintentos 2, 4, 8 y 16 min y estado `not_configured` sin SMTP.
+
+## Asistencia, tardías y justificaciones (2026-12-02, Parte I)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/courses/:courseId/attendance/roll?sessionId=` o `?date=AAAA-MM-DD` | Docente asignado | Lista con lo guardado (`record`) y la sugerencia desde el enlace de la clase (`suggestion`: entró hasta 10 min después del inicio = asistencia, después = tardía, no entró = ausencia). La sugerencia nunca se guarda sola. |
+| PUT | `/courses/:courseId/attendance/roll` | Docente asignado | `{ sessionId | date, entries: [{ studentId, status: present/late/absent, lateMinutes?, note? }] }`. Un registro por estudiante y clase; cada cambio se audita con el estado anterior. |
+| GET | `/courses/:courseId/attendance?from&to&studentId` | Estudiante (solo lo suyo), docente asignado, admin | Estudiante: `records` y `summary`. Personal: `students` (totales) y `records`. `effectiveStatus` aplica la última justificación. |
+| GET | `/courses/:courseId/attendance.csv` | Docente asignado, admin | CSV con BOM y protección contra fórmulas. |
+| POST | `/attendance/:recordId/justifications` | Estudiante dueño | Multipart: `reason` (5 a 500) y `file` (PDF, PNG o JPG ≤ 5 MB, firma verificada). Deja de contar al instante. Plazo: días hábiles de la institución (5 por defecto). Una sola justificación activa; un reenvío tras un rechazo. |
+| GET | `/courses/:courseId/justifications?status&studentId&from&to` | Docente asignado | Bandeja de revisión. |
+| POST | `/justifications/:id/review` | Docente asignado | `{ decision: accept/reject, reason }`. Rechazar exige motivo; aceptar es definitivo. Avisa al estudiante por correo sin el motivo (Parte F). |
+| GET | `/justifications/:id/proof` | Estudiante dueño o docente asignado | Se muestra en línea, `private, no-store`. |
+| GET / PATCH | `/institution/attendance-settings` | Lectura: miembros; cambio: admin de la institución | `{ justificationDays }` (1 a 30). |

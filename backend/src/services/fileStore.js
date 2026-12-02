@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { avatarDir, uploadDir } from '../middlewares/upload.js';
+import { avatarDir, proofDir, uploadDir } from '../middlewares/upload.js';
 import { GoogleCallError, googleRequest } from './googleCloud.js';
 import { notFound } from '../utils/AppError.js';
 
@@ -10,7 +10,7 @@ import { notFound } from '../utils/AppError.js';
 // gcs: el archivo recibido se copia a un bucket privado de Cloud Storage con ADC y se borra del disco temporal,
 // así un reinicio o redespliegue no pierde los originales.
 
-const AREAS = { materials: () => uploadDir(), avatars: () => avatarDir() };
+const AREAS = { materials: () => uploadDir(), avatars: () => avatarDir(), proofs: () => proofDir() };
 // Solo se manejan nombres generados por MENTOR al recibir la carga.
 const MANAGED_NAME = /^[0-9a-f]{32}\.[a-z0-9]{2,5}$/;
 

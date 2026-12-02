@@ -1,4 +1,6 @@
 import { sequelize } from '../config/database.js';
+import { purgeOldNotifications } from './notificationService.js';
+import { purgeProofs } from './attendanceService.js';
 import { retainCrmData } from './crmPrivacyService.js';
 import { reconcilePendingDeletions } from './governanceService.js';
 import { purgeExpiredCache } from './agents/responseCache.js';
@@ -82,5 +84,7 @@ export async function runRetention() {
     agentRuns: await purgeOldAgentRuns(),
     pendingDeletions: await reconcilePendingDeletions(),
     aiResponseCache: await purgeExpiredCache(),
+    emailNotices: await purgeOldNotifications(),
+    attendanceProofs: await purgeProofs(),
   };
 }

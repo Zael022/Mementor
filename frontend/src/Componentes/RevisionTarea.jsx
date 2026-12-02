@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CasillaAviso from './CasillaAviso.jsx';
 import Campo from './Campo.jsx';
 import { Cargando, MensajeError } from './Estados.jsx';
 import Markdown from './Markdown.jsx';
@@ -11,11 +12,12 @@ import { fechaHora } from '../utils/fechas.js';
 function Calificar({ entrega, maximo, alGuardar }) {
   const [nota, setNota] = useState(entrega.gradePoints ?? '');
   const [comentario, setComentario] = useState(entrega.feedback || '');
+  const [avisar, setAvisar] = useState(true);
   const { enviando, error, ejecutar } = useEnvio();
 
   async function guardar(evento) {
     evento.preventDefault();
-    const respuesta = await ejecutar(() => api.patch(`/submissions/${entrega.id}/grade`, { gradePoints: Number(nota), feedback: comentario || undefined }));
+    const respuesta = await ejecutar(() => api.patch(`/submissions/${entrega.id}/grade`, { gradePoints: Number(nota), feedback: comentario || undefined, notify: avisar }));
     if (respuesta) alGuardar();
   }
 
@@ -23,6 +25,7 @@ function Calificar({ entrega, maximo, alGuardar }) {
     <form className="fila-formulario" onSubmit={guardar}>
       <Campo etiqueta={`Nota (0 a ${maximo})`} tipo="number" min={0} max={maximo} valor={nota} alCambiar={setNota} required />
       <Campo etiqueta="Retroalimentación" valor={comentario} alCambiar={setComentario} maxLength={5000} />
+      <CasillaAviso activo={avisar} alCambiar={setAvisar} texto="Avisar al estudiante por correo" ayuda="El correo dice que hay una nueva calificación, sin la nota." />
       <button type="submit" className="boton secundario" disabled={enviando}>{entrega.gradePoints === null ? 'Calificar' : 'Actualizar nota'}</button>
       <MensajeError error={error} />
     </form>
