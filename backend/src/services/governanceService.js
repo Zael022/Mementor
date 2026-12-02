@@ -73,6 +73,11 @@ const LEARNING_EXPORT = {
       j.reason AS justification, j.status AS justificationStatus, j.submitted_at AS justificationSentAt, j.reviewed_at AS justificationReviewedAt, j.rejection_reason AS rejectionReason
       FROM attendance_records r JOIN courses c ON c.id = r.course_id LEFT JOIN attendance_justifications j ON j.record_id = r.id
       WHERE r.student_id = :id ORDER BY r.class_date, r.id`,
+  classFeedback: `SELECT c.title AS course, f.rating, f.categories, f.video_second AS videoSecond, f.part_text AS partText, f.comment, f.created_at AS createdAt
+      FROM class_feedback_authors a JOIN class_feedback f ON f.id = a.feedback_id JOIN courses c ON c.id = f.course_id WHERE a.student_id = :id ORDER BY f.id`,
+  forumPosts: `SELECT t.title AS topic, p.body, p.created_at AS createdAt, p.edited_at AS editedAt, p.deleted_at AS deletedAt, p.hidden_at AS hiddenAt
+      FROM forum_posts p JOIN forum_topics t ON t.id = p.topic_id WHERE p.author_id = :id ORDER BY p.id`,
+  forumNotices: `SELECT kind, until, note, created_at AS createdAt FROM forum_sanctions WHERE user_id = :id ORDER BY id`,
   emailNotices: `SELECT c.title AS course, n.category, n.event, n.title, n.status, n.created_at AS createdAt, n.sent_at AS sentAt
       FROM notification_outbox n JOIN courses c ON c.id = n.course_id WHERE n.user_id = :id ORDER BY n.id`,
   preferences: `SELECT theme, text_scale AS textScale, high_contrast AS highContrast, reduced_motion AS reducedMotion,
@@ -187,6 +192,12 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     const [comprobantes] = await sequelize.query('SELECT stored_name AS storedName FROM attendance_justifications WHERE student_id = :id AND stored_name IS NOT NULL', { replacements: { id: user.id }, transaction });
     await sequelize.query("UPDATE attendance_justifications SET stored_name = NULL, file_name = NULL, reason = '(eliminado con la baja de la cuenta)', file_purged_at = :ahora WHERE student_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
     transaction.afterCommit(() => Promise.all(comprobantes.map((fila) => removeStored('proofs', fila.storedName).catch(() => {}))));
+    // Parte C: los mensajes del foro dejan de mostrarse y se vacían; la retroalimentación queda anónima sin vínculo con la persona.
+    await sequelize.query("UPDATE forum_posts SET body = '', deleted_at = COALESCE(deleted_at, :ahora) WHERE author_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
+    await sequelize.query('DELETE FROM forum_reactions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await sequelize.query('DELETE FROM forum_moderators WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await sequelize.query('DELETE FROM forum_sanctions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await sequelize.query('DELETE FROM class_feedback_authors WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     // Las partidas de Parejas son práctica personal: no forman parte del registro académico.
     await sequelize.query('DELETE FROM memory_games WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     await row.update({ status: 'completed', processedAt: new Date(), processedVia: via, retainedSummary: RETAINED_SUMMARY }, { transaction });

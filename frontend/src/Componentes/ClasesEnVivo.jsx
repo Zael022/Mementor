@@ -4,6 +4,7 @@ import { useEstadoClase } from '../hooks/useEstadoClase.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { fechaHora, partesDeTiempo } from '../utils/fechas.js';
+import Retroalimentacion from './Retroalimentacion.jsx';
 
 // Cuenta regresiva que se actualiza cada segundo.
 export function CuentaRegresiva({ fecha }) {
@@ -75,6 +76,8 @@ export function TarjetaSesion({ sesion, alEntrar, destacada = false }) {
         {sesion.recordingUrl && <a className="boton secundario" href={sesion.recordingUrl} target="_blank" rel="noopener noreferrer">Ver grabación</a>}
       </div>
       <MensajeError error={error} />
+      {/* Parte C: al terminar, quien asistió (o tiene la grabación) puede dar retroalimentación. */}
+      {estado === 'ended' && sesion.courseId && (sesion.attended || sesion.recordingUrl) && <Retroalimentacion cursoId={sesion.courseId} sessionId={sesion.id} />}
     </article>
   );
 }

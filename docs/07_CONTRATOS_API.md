@@ -208,3 +208,27 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | GET | `/courses/:courseId/activity.csv` | Docente asignado | CSV con BOM y protección contra fórmulas. |
 | GET | `/institution/activity` | Admin de institución, auditoría | Solo agregados por curso publicado. |
 | PATCH | `/me/preferences` | Estudiante | `activityNoticeSeen: true` marca el aviso como visto (`activityNoticeSeen` en la respuesta). |
+
+## Retroalimentación de clases, foros y alertas (2026-12-02, Parte C, ADR 0014)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/courses/:courseId/feedback/mine?sessionId\|lessonId` | Estudiante | Su retroalimentación (`canEdit` durante 48 h), si puede darla y si el contenido está grabado. |
+| POST | `/courses/:courseId/feedback` | Estudiante que asistió o con acceso a la grabación o lección con video | `{ sessionId \| lessonId, rating?, categories[], videoSecond?, partText?, comment? }`. Una por clase (409). Filtro: 422 con el motivo. Responde `support` si el texto sugiere riesgo de autolesión. |
+| PUT / DELETE | `/feedback/:feedbackId` | Su autor, 48 h | No se borra con una alerta abierta (409). |
+| GET | `/courses/:courseId/feedback` | Docente asignado | Clases con retroalimentación (solo conteos). |
+| GET | `/courses/:courseId/feedback/detail?sessionId\|lessonId` | Docente asignado | Comentarios sin autor ni hora; `stats` (promedio, categorías y línea de tiempo en tramos de 30 s) solo con 3 respuestas o más. |
+| POST | `/feedback/:feedbackId/report` | Docente asignado | `{ category, reason? }` → alerta. |
+| GET | `/forums/rooms`, `/forums/status` | Estudiante, docente | Salas propias (`institucion`, `curso-<id>` para estudiantes); reglas, suspensión, avisos y si modera. |
+| POST | `/forums/rules/accept`, `/forums/notices/seen` | Estudiante, docente | — |
+| GET / POST | `/forums/rooms/:slug/topics` | Estudiante, docente de esa sala | `?q&page` (20 por página). Crear: `{ title, body }`. 409 sin reglas aceptadas, 403 si hay suspensión, 422 por el filtro, 429 con más de 5 publicaciones por minuto. |
+| GET | `/forums/topics/:topicId` | Personas de la sala (si no, 404) | Mensajes con nombre visible; ocultos y borrados sin texto. |
+| POST | `/forums/topics/:topicId/posts` | Igual | `{ body }`. |
+| PUT / DELETE | `/forums/posts/:postId` | Su autor | Editar y borrar lo propio. |
+| POST | `/forums/posts/:postId/reaction` | Personas de la sala | Alterna la reacción. |
+| POST | `/forums/posts/:postId/report` | Personas de la sala | `{ category, reason? }` → alerta. |
+| POST | `/forums/posts/:postId/hide` | Moderadores de esa sala | Oculta y crea una alerta con origen `moderation`. |
+| GET / POST / DELETE | `/institution/forum-moderators[/:id]` | Admin de institución | Designar por correo a un estudiante o docente activo. |
+| GET | `/institution/safety-alerts?status` | Admin de institución, auditoría | Solo metadatos y el protocolo. |
+| POST | `/institution/safety-alerts/:id/open` | Admin de institución | `{ reason (≥ 10), revealIdentity? }`. Mensaje, 3 antes y 3 después; autor solo si se pide y la categoría no es «otro». Auditado (`safety_alert.opened`). |
+| POST | `/institution/safety-alerts/:id/actions` | Admin de institución | `{ action: hide\|restore\|warn\|suspend\|close, note?, days? }`; cerrar exige nota. Auditado. |
+| PUT | `/institution/safety-protocol` | Admin de institución | `{ protocol }`. |

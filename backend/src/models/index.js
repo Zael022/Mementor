@@ -23,6 +23,9 @@ import { NotificationOutbox, NotificationUnsubscribeToken } from './Notification
 import { AttendanceJustification, AttendanceRecord } from './Attendance.js';
 import { LearningActivityDaily, LessonActivityDaily } from './Activity.js';
 import {
+  ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
+} from './Community.js';
+import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
   DailyPractice, DailyPracticeAnswer, CourseStreak, GradeBonusEvent, MemoryGame,
 } from './Gamification.js';
@@ -143,6 +146,15 @@ AttendanceRecord.belongsTo(ClassSession, { foreignKey: 'sessionId', as: 'session
 AttendanceJustification.belongsTo(User, { foreignKey: 'reviewedBy', as: 'reviewer' });
 AttendanceJustification.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
 
+// Retroalimentación y foros (Parte C).
+ForumTopic.belongsTo(ForumRoom, { foreignKey: 'roomId', as: 'room' });
+ForumTopic.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+ForumTopic.hasMany(ForumPost, { foreignKey: 'topicId', as: 'posts' });
+ForumPost.belongsTo(ForumTopic, { foreignKey: 'topicId', as: 'topic' });
+ForumPost.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+ForumPost.hasMany(ForumReaction, { foreignKey: 'postId', as: 'reactions' });
+ForumModerator.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
 export {
   PlatformCrmAccount, PlatformCrmContact,
   CrmCycle, CrmProspect, CrmApplication, CrmStageEvent, CrmFollowup, CrmDraft, CrmConsent, CrmPrivacyCase,
@@ -158,4 +170,5 @@ export {
   ConsentRecord, DataDeletionRequest, AgentRun, AiResponseCache, ExchangeRate, IntegrationRun, ReminderDelivery, Role,
   NotificationOutbox, NotificationUnsubscribeToken, AttendanceRecord, AttendanceJustification,
   LearningActivityDaily, LessonActivityDaily,
+  ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
 };

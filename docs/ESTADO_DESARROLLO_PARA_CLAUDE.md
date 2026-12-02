@@ -1,6 +1,37 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte B: indicadores de dedicación (ADR 0013); antes, las Partes I, F y D.
+**Última actualización** — 2026-12-02. Parte C: retroalimentación de clases, foros separados y alertas graves (ADR 0014); antes, las Partes B, I, F y D.
+
+## Sesión 2026-12-02 (noche) · Parte C: retroalimentación, foros y alertas
+Decisiones de Daisy: foros por institución y por curso, nombre visible dentro de la sala, moderadores designados por la dirección y sin IA por ahora. El acceso de la dirección es el «intermedio» recomendado. Rama `feature/parte-c-retro-foros`; el detalle está en el ADR 0014.
+
+- **Modelo**
+  - Migración `20261202000500-retroalimentacion-y-foros` (up/down/up comprobado).
+  - Tablas: `class_feedback` (sin autor), `class_feedback_authors` (protegida), `forum_rooms`, `forum_topics`, `forum_posts`, `forum_reactions`, `forum_moderators`, `forum_sanctions` y `safety_alerts`.
+  - Columnas `user_preferences.forum_rules_accepted_at` e `institutions.safety_protocol`.
+- **Servicios**
+  - `feedbackService`: quién puede opinar, una por clase, 48 h para editar o borrar, panel del docente sin autor y sin estadísticas con menos de 3 respuestas, reporte del docente y conservación.
+  - `forumService`: la sala sale del rol (404 si no es la propia), reglas, filtro, 5 publicaciones por minuto contadas en la base, reacciones, búsqueda, reportes y moderación.
+  - `safetyService`: bandeja sin contenido, apertura con motivo auditada (mensaje, 3 antes y 3 después, identidad solo si se pide), acciones auditadas, aviso urgente sin contenido y protocolo.
+  - `utils/communityFilter.js`: filtro determinista que bloquea datos personales, insultos y enlaces sospechosos, y solo marca señales graves.
+- **Pantallas**
+  - «Dar retroalimentación» en las clases terminadas (si asististe o hay grabación) y en las lecciones con video, con el minuto exacto.
+  - Pestaña «Retroalimentación» del curso, solo para el docente, con «Responder a la clase» (anuncio con título sugerido) y «Crear material de repaso».
+  - «Sala de estudiantes» o «Sala de docentes» (`/foros`), con reglas, temas, búsqueda, reacciones, editar y borrar lo propio, «Reportar» y «Ocultar (moderación)».
+  - «Alertas de convivencia» (`/admin/alertas`; `/auditoria/alertas` en solo lectura), con el protocolo y los moderadores.
+- **Gobernanza**: conservación (vínculo de autoría 90 días, retroalimentación 12 meses, alertas cerradas 24 meses), copia de datos y baja de la cuenta; inventario, riesgos R69–R71, `docs/07` y diccionario de datos (módulo `er-8-comunidad`).
+- **Pruebas**
+  - Backend `community.test.js` (10): separación de salas e instituciones, la dirección, la auditoría y platform_admin sin lectura libre, apertura auditada, anonimato ante el docente, sin estadísticas con menos de 3, filtro, límite por minuto, reporte, urgencias, moderación y conservación.
+  - Frontend `Comunidad.test.jsx` (7).
+  - e2e `comunidad.spec.js` (2): retroalimentación sin nombre y reporte con apertura auditada.
+- **Resultados del 2026-12-02**
+  - backend: lint y 305/305;
+  - frontend: lint, 145/145 y build;
+  - Playwright: 57 pasaron y 1 omitida. `crm.spec.js` (aprobar borrador tras cambio de ficha) falló una vez en la corrida completa y pasó sola: queda anotada como inestable;
+  - JS inicial: 98,5 KiB gzip.
+- **Pendiente**
+  - Un rol de orientación o psicología que reciba alertas.
+  - Revisar con orientación la lista de frases del filtro.
 
 ## Sesión 2026-12-02 (tarde) · Parte B: indicadores de dedicación
 Decisiones de Daisy: 2 minutos de inactividad, guardar los datos **mientras dure el curso**, aviso al entrar más «Mi actividad», y las dos alertas. Rama `feature/parte-b-dedicacion`. El detalle está en el ADR 0013.

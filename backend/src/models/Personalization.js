@@ -30,6 +30,8 @@ export const UserPreference = sequelize.define('UserPreference', {
   notifyClasses: { type: DataTypes.ENUM('immediate', 'daily', 'never'), allowNull: false, defaultValue: 'immediate' },
   // Parte B: cuándo vio el estudiante el aviso de qué se mide.
   activityNoticeSeenAt: { type: DataTypes.DATE, allowNull: true },
+  // Parte C: cuándo aceptó las reglas de convivencia de los foros.
+  forumRulesAcceptedAt: { type: DataTypes.DATE, allowNull: true },
 }, { tableName: 'user_preferences', underscored: true });
 
 // Estado de memoria de un tema para un estudiante (repaso espaciado).

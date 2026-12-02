@@ -18,6 +18,7 @@ import personalizationRoutes from './personalizationRoutes.js';
 import profileRoutes from './profileRoutes.js';
 import attendanceRoutes from './attendanceRoutes.js';
 import activityRoutes from './activityRoutes.js';
+import communityRoutes from './communityRoutes.js';
 
 // Reúne todas las rutas de la API.
 const router = Router();
@@ -33,6 +34,7 @@ router.use(gamificationRoutes);
 router.use(workspaceRoutes);
 router.use(attendanceRoutes);
 router.use(activityRoutes);
+router.use(communityRoutes);
 router.use(governanceRoutes);
 router.use(agentRoutes);
 router.use(integrationRoutes);
