@@ -12,7 +12,7 @@ export const User = sequelize.define('User', {
   role: {
     type: DataTypes.STRING(30),
     allowNull: false,
-    validate: { isIn: [['platform_admin', 'institution_admin', 'teacher', 'student', 'auditor']] },
+    validate: { isIn: [['platform_admin', 'institution_admin', 'teacher', 'student', 'auditor', 'learner']] },
   },
   status: { type: DataTypes.ENUM('invited', 'active', 'disabled'), allowNull: false, defaultValue: 'invited' },
   // Cuenta de prueba: solo entra con DEMO_MODE encendido.
@@ -28,7 +28,32 @@ export const User = sequelize.define('User', {
   avatarFile: { type: DataTypes.STRING(64), allowNull: true },
   avatarUpdatedAt: { type: DataTypes.DATE, allowNull: true },
   anonymizedAt: { type: DataTypes.DATE, allowNull: true },
+  // Parte J1: cuentas públicas. La fecha de nacimiento solo se usa para la regla de edad.
+  birthDate: { type: DataTypes.DATEONLY, allowNull: true },
+  emailVerifiedAt: { type: DataTypes.DATE, allowNull: true },
+  guardianStatus: { type: DataTypes.ENUM('not_required', 'pending', 'approved'), allowNull: true },
+  publicSignup: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
 }, { tableName: 'users', underscored: true });
+
+// Enlace de un solo uso para confirmar el correo de una cuenta pública.
+export const EmailVerification = sequelize.define('EmailVerification', {
+  id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+  userId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+  tokenHash: { type: DataTypes.CHAR(64), allowNull: false },
+  expiresAt: { type: DataTypes.DATE, allowNull: false },
+  usedAt: { type: DataTypes.DATE, allowNull: true },
+}, { tableName: 'email_verifications', underscored: true });
+
+// Consentimiento de la persona responsable de un menor de 13 a 17 años.
+export const GuardianConsent = sequelize.define('GuardianConsent', {
+  id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+  userId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+  guardianEmail: { type: DataTypes.STRING(190), allowNull: false },
+  tokenHash: { type: DataTypes.CHAR(64), allowNull: false },
+  expiresAt: { type: DataTypes.DATE, allowNull: false },
+  approvedAt: { type: DataTypes.DATE, allowNull: true },
+  policyVersion: { type: DataTypes.STRING(20), allowNull: false },
+}, { tableName: 'guardian_consents', underscored: true });
 
 // Catálogo de roles del sistema.
 export const Role = sequelize.define('Role', {

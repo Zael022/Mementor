@@ -46,6 +46,10 @@ const GENERAL = {
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
   ],
+  // Parte J1: quien aprende por cuenta propia todavía solo tiene su página principal.
+  learner: [
+    { to: '/aprendiz/inicio', texto: 'Página principal', icono: 'inicio' },
+  ],
   student: [
     { to: '/estudiante/inicio', texto: 'Página principal', icono: 'inicio' },
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
