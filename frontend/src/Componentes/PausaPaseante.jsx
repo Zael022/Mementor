@@ -258,7 +258,8 @@ export default function PausaPaseante() {
     const x = VISTA.x + ((evento.clientX - caja.left) / caja.width) * VISTA.ancho;
     const y = VISTA.y + ((evento.clientY - caja.top) / caja.height) * VISTA.alto;
     const enCabeza = Math.hypot(x - CABEZA.x, y - CABEZA.y) <= CABEZA.radio;
-    const ahora = performance.now();
+    // Hora en que ocurrió el movimiento (no en que se procesó): en equipos lentos los eventos llegan juntos.
+    const ahora = evento.timeStamp || performance.now();
     const previo = caricia.current;
     const velocidad = previo.tiempo ? Math.hypot(evento.clientX - previo.x, evento.clientY - previo.y) / Math.max(1, ahora - previo.tiempo) : 0;
     if (!enCabeza || velocidad > 0.8) {

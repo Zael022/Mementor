@@ -53,16 +53,28 @@ test.describe('Pausa paseante @movil', () => {
     await page.goto('/estudiante/inicio');
     const dibujo = page.locator('.pausa-paseante-boton svg');
     await dibujo.waitFor();
-    const caja = await dibujo.boundingBox();
+    // Se espera a que Pausa termine de acomodarse antes de medir su cabeza.
+    let caja = await dibujo.boundingBox();
+    await expect(async () => {
+      await page.waitForTimeout(250);
+      const ahora = await dibujo.boundingBox();
+      const quieto = Math.abs(ahora.x - caja.x) < 1 && Math.abs(ahora.y - caja.y) < 1;
+      caja = ahora;
+      expect(quieto).toBe(true);
+    }).toPass({ timeout: 10000 });
     // Centro de la cabeza en el dibujo (490, 118 del viewBox 362 36 276 209).
     const x = caja.x + caja.width * 0.464;
     const y = caja.y + caja.height * 0.392;
     await page.mouse.move(x, y);
-    for (let paso = 0; paso < 8; paso += 1) {
-      await page.waitForTimeout(110);
-      await page.mouse.move(x + (paso % 2 ? 3 : -3), y);
-    }
-    await expect(page.locator('.pausa-paseante-burbuja')).toHaveText(FRASES_PAUSA_CARICIA[0]);
+    // Movimiento suave sobre la cabeza hasta que Pausa reacciona (en equipos lentos tarda un poco más).
+    const burbuja = page.locator('.pausa-paseante-burbuja');
+    await expect(async () => {
+      for (let paso = 0; paso < 8; paso += 1) {
+        await page.waitForTimeout(110);
+        await page.mouse.move(x + (paso % 2 ? 3 : -3), y);
+      }
+      await expect(burbuja).toHaveText(FRASES_PAUSA_CARICIA[0], { timeout: 500 });
+    }).toPass({ timeout: 12000 });
     await expect(page.locator('.pausa-corazones')).toHaveCount(1);
   });
 
