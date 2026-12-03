@@ -8,7 +8,7 @@ import { Cargando } from './Estados.jsx';
 import LimiteErrores from './LimiteErrores.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { tituloDe } from '../utils/titulos.js';
-import { rutaConPausa } from '../utils/rutasPausa.js';
+import { ROLES_CON_PAUSA, rutaConPausa } from '../utils/rutasPausa.js';
 
 // Pausa paseante se carga aparte: no pesa en la carga inicial ni en las páginas donde no aparece.
 const PausaPaseante = lazy(() => import('./PausaPaseante.jsx'));
@@ -28,8 +28,8 @@ const ROLES = {
 export default function Layout() {
   const { usuario, preferencias } = useSesion();
   const { pathname } = useLocation();
-  // Solo estudiantes, en sus páginas generales, con las mascotas visibles y sin esconderla por hoy.
-  const conPausa = usuario.role === 'student' && rutaConPausa(pathname)
+  // Solo quien estudia (estudiante o aprendiz), en sus páginas generales, con las mascotas visibles y sin esconderla por hoy.
+  const conPausa = ROLES_CON_PAUSA.includes(usuario.role) && rutaConPausa(pathname)
     && preferencias?.showMascots !== false && !preferencias?.pausaHiddenToday;
   const principal = useRef(null);
   const primeraVisita = useRef(true);

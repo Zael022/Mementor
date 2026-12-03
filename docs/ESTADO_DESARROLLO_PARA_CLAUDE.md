@@ -1,6 +1,14 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-03. Rama `despliegue-nube` al día con `main`: tutor estable con DeepSeek (verificador de citas y `tutor@1.3.0`, solo código, sin cambios de base de datos); antes, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-03. Rama `despliegue-nube` al día con `main`: Pausa con paso de perezoso, paseo en tierra y más páginas, y el tutor estable con DeepSeek (solo código, sin cambios de base de datos); antes, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-03 · Pausa: paso de perezoso y paseo en tierra
+Pedido de Daisy (con video): Pausa solo se veía en la página principal y no se movía como un perezoso; además, que camine en tierra.
+- **Colgado**: avanza mano tras mano (una mano en arco hacia adelante, la otra fija en el borde y el cuerpo se jala), a 14 px/s.
+- **En tierra** (`Componentes/PausaTierra.jsx`): a veces baja al borde inferior y se arrastra en cuatro patas, en cruz, mirando hacia donde va; luego vuelve a la barra. Solo en pantallas anchas y nunca con «Menos movimiento».
+- **Páginas**: además de inicio, cursos, curso y Parejas, ahora Progreso, Mi actividad y Plan del estudiante, e inicio y curso del aprendiz. Sigue fuera de las pantallas de concentración.
+- **Error que lo dejaba casi quieto**: tomaba el contenido principal enfocado como algo a esquivar y reiniciaba su descanso cada 2 s. Corregido.
+- **Pruebas**: frontend 193/193 (reglas del paso y rutas); e2e `pausa.spec.js` con reloj controlado (baja al suelo, camina y vuelve) más catálogo, pagos, diagnóstico, búsqueda, registro, recorrido, juego, comunidad, dedicación y accesibilidad: 29/29; lint y build; primera carga 101,3 KiB gzip. Detalle en el anexo 2026-12-03 del ADR 0010.
 
 ## Sesión 2026-12-03 · Tutor estable con DeepSeek
 - **Causa**: DeepSeek respondía bien, pero el verificador de citas (`utils/claimCheck.js`) rechazaba las pistas por frases que no son datos: consejos de estudio («Fíjate en…», «Compara…»), frases del tutor sobre sí mismo o la evaluación abierta («no puedo darte la opción», «consulta a tu docente») y etiquetas con dos puntos (glosario «**Denominador cero**:»).
