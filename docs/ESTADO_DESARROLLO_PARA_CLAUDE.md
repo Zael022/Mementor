@@ -1,6 +1,26 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Parte J1: cuentas personales para el catálogo público (ADR 0018); antes, las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-02. Parte J2: catálogo público (ADR 0018); antes, J1 y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-02 (noche) · Parte J2: catálogo público
+Decisiones de Daisy:
+- cursos con precio: se muestran, pero se matriculan cuando lleguen los pagos (J3);
+- el docente propone la ficha y la administración la publica;
+- matrícula inmediata en cursos gratis, con cupo.
+
+- **Modelo**
+  - Migración `20261203000200-catalogo-publico` (up/down/up comprobado): `courses.audience`, `enrollments.source` y la tabla `catalog_listings`.
+- **Servicio** `catalogService`
+  - Catálogo y ficha públicos (sin sesión), con temario solo de títulos y docentes solo con su nombre.
+  - Matrícula del aprendiz con cuenta habilitada, cupo con bloqueo de fila y `PAYMENTS_SOON` para cursos con precio; salir del curso.
+  - Curso público o interno (solo la administración, nunca con matrículas activas); un curso público no acepta matrículas institucionales.
+  - Ficha: borrador → revisión → publicada o con cambios pedidos; si un docente edita una publicada, vuelve a revisión.
+  - Moderación de la plataforma con motivo auditado.
+  - `getCourseAccess` y `esAlumno`: el aprendiz entra solo a su curso público (lecciones, materiales y avance).
+  - Modo de prueba: nueva cuenta «Aprendiz personal».
+- **Pantallas**: «Catálogo» y ficha públicas, «Mis cursos» del aprendiz, su vista del curso y la lección, la pestaña «Catálogo público» del curso, «Catálogo público» de la administración y «Moderación del catálogo» de la plataforma.
+- **Pruebas**: backend 344/344; frontend 172/172; e2e `catalogo.spec.js` y `registro.spec.js` 3/3 con axe; lint y build; primera carga 100,8 KiB gzip.
+- **Pendiente**: J2b (tareas, evaluaciones, clases, tutor, lecturas, biblioteca y «Sala del catálogo» para el aprendiz), J3 pagos simulados, J4 búsqueda, J5 diagnóstico; adaptar J2 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (noche) · Parte J1: cuentas personales
 Decisiones de Daisy (ADR 0018, aprobado):

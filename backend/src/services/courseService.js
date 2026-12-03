@@ -4,7 +4,7 @@ import {
 } from '../models/index.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { pageMeta } from '../utils/http.js';
-import { getCourseAccess } from './accessService.js';
+import { esAlumno, getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { applyEnrollment } from './enrollmentMutationService.js';
 import { practiceAvailability } from './memoryGameService.js';
@@ -16,11 +16,19 @@ const toDto = (course) => ({
   title: course.title,
   description: course.description,
   status: course.status,
+  audience: course.audience,
   createdAt: course.createdAt,
 });
 
 // Lista solo los cursos que el usuario puede ver.
 export async function listCourses(user, pagination) {
+  // Parte J2: el aprendiz público ve solo sus cursos del catálogo, de cualquier institución.
+  if (user.role === 'learner') {
+    const links = await Enrollment.findAll({ where: { studentId: user.id, status: 'active', source: 'catalog' }, attributes: ['courseId'] });
+    const where = { id: { [Op.in]: links.map((link) => link.courseId) }, status: 'published', audience: 'public' };
+    const { rows, count } = await Course.findAndCountAll({ where, order: [['title', 'ASC']], limit: pagination.limit, offset: pagination.offset });
+    return { data: rows.map(toDto), meta: pageMeta(pagination, count) };
+  }
   if (!user.institutionId) return { data: [], meta: pageMeta(pagination, 0) };
   const where = { institutionId: user.institutionId };
 
@@ -56,7 +64,7 @@ export async function getCourseDetail(user, courseId) {
   const { course, canEdit } = await getCourseAccess(user, courseId);
   const lessonWhere = canEdit ? {} : { status: 'published' };
 
-  const isStudent = user.role === 'student';
+  const isStudent = esAlumno(user);
   const [modules, teachers, prerequisites, completed, rank, practice] = await Promise.all([
     Module.findAll({
       where: { courseId: course.id },

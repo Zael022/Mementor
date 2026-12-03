@@ -20,7 +20,10 @@ import Retroalimentacion from '../Componentes/Retroalimentacion.jsx';
 export default function Leccion() {
   const { id } = useParams();
   const { usuario } = useSesion();
-  const esEstudiante = usuario.role === 'student';
+  // Parte J2: el aprendiz público lee y completa lecciones; el tutor, la retroalimentación y los comentarios son del alumnado institucional.
+  const esAprendiz = usuario.role === 'learner';
+  const esEstudiante = usuario.role === 'student' || esAprendiz;
+  const baseAlumno = esAprendiz ? '/aprendiz' : '/estudiante';
   const baseGestion = useBaseGestion();
   const leccion = useDatos(`/lessons/${id}`);
   // Tiempo activo en la lección (Parte B): solo estudiantes, con la pestaña visible e interacción reciente.
@@ -31,9 +34,9 @@ export default function Leccion() {
   if (leccion.cargando && !leccion.datos) return <Cargando />;
   if (leccion.error) return <MensajeError error={leccion.error} />;
   const datos = leccion.datos;
-  const rutaLeccion = (otra) => (esEstudiante ? `/estudiante/lecciones/${otra.id}` : `${baseGestion}/lecciones/${otra.id}`);
+  const rutaLeccion = (otra) => (esEstudiante ? `${baseAlumno}/lecciones/${otra.id}` : `${baseGestion}/lecciones/${otra.id}`);
   // El estudiante vuelve al mapa del curso; quien gestiona, a sus contenidos.
-  const rutaCurso = esEstudiante ? `/estudiante/cursos/${datos.course.id}?seccion=trabajo&ver=lecciones` : `${baseGestion}/cursos/${datos.course.id}/contenidos`;
+  const rutaCurso = esAprendiz ? `/aprendiz/cursos/${datos.course.id}` : esEstudiante ? `/estudiante/cursos/${datos.course.id}?seccion=trabajo&ver=lecciones` : `${baseGestion}/cursos/${datos.course.id}/contenidos`;
 
   async function completar() {
     const respuesta = await ejecutar(() => api.post(`/lessons/${id}/complete`));
@@ -77,20 +80,20 @@ export default function Leccion() {
           {datos.completed
             ? <Aviso tipo="exito">Lección completada.</Aviso>
             : <button type="button" className="boton" disabled={enviando} onClick={completar}>Marcar como completada</button>}
-          {datos.completed && <Link className="boton" to={rutaCurso}>Ver mi avance en el mapa</Link>}
-          <Link className="boton secundario" to={`/estudiante/tutor/${datos.course.id}`}>Preguntar al tutor IA</Link>
+          {datos.completed && <Link className="boton" to={rutaCurso}>{esAprendiz ? 'Volver al curso' : 'Ver mi avance en el mapa'}</Link>}
+          {!esAprendiz && <Link className="boton secundario" to={`/estudiante/tutor/${datos.course.id}`}>Preguntar al tutor IA</Link>}
         </div>
       )}
       {logro?.leccion === id && <Celebracion rango={logro.rango} subida={logro.subida} modulo={logro.modulo} alCerrar={() => setLogro(null)} />}
 
-      {esEstudiante && datos.videoEmbedUrl && <Retroalimentacion cursoId={datos.course.id} lessonId={datos.id} />}
+      {esEstudiante && !esAprendiz && datos.videoEmbedUrl && <Retroalimentacion cursoId={datos.course.id} lessonId={datos.id} />}
 
       <nav className="navegacion-leccion" aria-label="Lecciones del curso">
         {datos.previous ? <Link to={rutaLeccion(datos.previous)}><small>Lección anterior</small>{datos.previous.title}</Link> : <span />}
         {datos.next ? <Link to={rutaLeccion(datos.next)}><small>Lección siguiente</small>{datos.next.title}</Link> : <span />}
       </nav>
 
-      <Comentarios leccionId={datos.id} />
+      {!esAprendiz && <Comentarios leccionId={datos.id} />}
     </div>
   );
 }

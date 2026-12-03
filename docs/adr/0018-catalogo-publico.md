@@ -114,3 +114,9 @@ Cada subparte va en su propio PR, con pruebas, documentación y adaptación a Po
 - **J3** pagos simulados (y el adaptador de ONVO apagado);
 - **J4** búsqueda y recomendaciones;
 - **J5** diagnóstico y adaptación.
+
+## Avance
+- **J1** (cuentas personales): entregada.
+- **J2** (catálogo y publicación): entregada con las decisiones de Daisy: el docente propone la ficha y la administración la publica; los cursos con precio se muestran pero se matriculan en J3; matrícula inmediata con cupo (la matrícula por admisión con el CRM queda para después). En el curso, el aprendiz lee lecciones y materiales y marca su avance.
+- **J2b** (pendiente): para el aprendiz, tareas, evaluaciones, clases en vivo, tutor, lecturas, la biblioteca de la institución y la «Sala del catálogo».
+

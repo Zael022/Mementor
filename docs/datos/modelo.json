@@ -2284,6 +2284,16 @@
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
      "fk": null
+    },
+    {
+     "name": "audience",
+     "type": "enum('internal','public')",
+     "null": false,
+     "key": "",
+     "default": "internal",
+     "extra": "",
+     "purpose": "Público del curso: interno (institución) o público (catálogo).",
+     "fk": null
     }
    ]
   },
@@ -2397,6 +2407,16 @@
      "default": "CURRENT_TIMESTAMP",
      "extra": "DEFAULT_GENERATED",
      "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    },
+    {
+     "name": "source",
+     "type": "enum('institution','catalog')",
+     "null": false,
+     "key": "",
+     "default": "institution",
+     "extra": "",
+     "purpose": "Origen de la matrícula: la institución o el catálogo público.",
      "fk": null
     }
    ]
@@ -3259,7 +3279,7 @@
      "key": "",
      "default": "virtual",
      "extra": "",
-     "purpose": "Modalidad de la clase: virtual, presencial o híbrida.",
+     "purpose": "Modalidad: virtual, presencial o híbrida.",
      "fk": null
     },
     {
@@ -3590,7 +3610,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Fecha de entrega.",
+     "purpose": "Fecha de envío a revisión.",
      "fk": null
     },
     {
@@ -3610,7 +3630,7 @@
      "key": "MUL",
      "default": null,
      "extra": "",
-     "purpose": "Docente que revisó.",
+     "purpose": "Quién la revisó.",
      "fk": "users.id"
     },
     {
@@ -4195,7 +4215,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Capacidad del aula (personas).",
+     "purpose": "Cupo máximo (vacío = sin límite).",
      "fk": null
     },
     {
@@ -4432,7 +4452,7 @@
      "key": "MUL",
      "default": null,
      "extra": "",
-     "purpose": "Quién lo subió.",
+     "purpose": "Quién la envió a revisión.",
      "fk": "users.id"
     },
     {
@@ -4442,7 +4462,7 @@
      "key": "MUL",
      "default": null,
      "extra": "",
-     "purpose": "Docente que revisó.",
+     "purpose": "Quién la revisó.",
      "fk": "users.id"
     },
     {
@@ -4734,6 +4754,333 @@
      "default": null,
      "extra": "",
      "purpose": "Momento del último latido aceptado (para no contar más que el tiempo real).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "catalog_listings",
+   "purpose": "Ficha pública de un curso en el catálogo (Parte J2): la propone el docente, la publica la administración y la plataforma puede ocultarla.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "status",
+     "type": "enum('draft','pending','published','rejected','hidden')",
+     "null": false,
+     "key": "MUL",
+     "default": "draft",
+     "extra": "",
+     "purpose": "Estado del registro.",
+     "fk": null
+    },
+    {
+     "name": "summary",
+     "type": "varchar(300)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Resumen corto.",
+     "fk": null
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Descripción.",
+     "fk": null
+    },
+    {
+     "name": "objectives",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Objetivos de aprendizaje.",
+     "fk": null
+    },
+    {
+     "name": "target_audience",
+     "type": "varchar(300)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "A quién va dirigido.",
+     "fk": null
+    },
+    {
+     "name": "requirements",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Requisitos previos.",
+     "fk": null
+    },
+    {
+     "name": "modality",
+     "type": "enum('virtual','in_person','hybrid')",
+     "null": false,
+     "key": "",
+     "default": "virtual",
+     "extra": "",
+     "purpose": "Modalidad: virtual, presencial o híbrida.",
+     "fk": null
+    },
+    {
+     "name": "campus_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Sede a la que pertenece.",
+     "fk": "campuses.id"
+    },
+    {
+     "name": "language",
+     "type": "varchar(10)",
+     "null": false,
+     "key": "",
+     "default": "es",
+     "extra": "",
+     "purpose": "Idioma.",
+     "fk": null
+    },
+    {
+     "name": "level",
+     "type": "enum('beginner','intermediate','advanced')",
+     "null": false,
+     "key": "",
+     "default": "beginner",
+     "extra": "",
+     "purpose": "Nivel educativo.",
+     "fk": null
+    },
+    {
+     "name": "self_paced",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "1",
+     "extra": "",
+     "purpose": "Indica si se lleva a ritmo propio, sin fechas.",
+     "fk": null
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de inicio.",
+     "fk": null
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "End date.",
+     "fk": null
+    },
+    {
+     "name": "duration_hours",
+     "type": "int",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Duración estimada en horas.",
+     "fk": null
+    },
+    {
+     "name": "capacity",
+     "type": "int",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Cupo máximo (vacío = sin límite).",
+     "fk": null
+    },
+    {
+     "name": "price_amount",
+     "type": "decimal(12,2)",
+     "null": false,
+     "key": "",
+     "default": "0.00",
+     "extra": "",
+     "purpose": "Precio (0 = gratis).",
+     "fk": null
+    },
+    {
+     "name": "currency",
+     "type": "enum('CRC','USD')",
+     "null": false,
+     "key": "",
+     "default": "CRC",
+     "extra": "",
+     "purpose": "Moneda (CRC o USD).",
+     "fk": null
+    },
+    {
+     "name": "refund_policy",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Política de reembolso.",
+     "fk": null
+    },
+    {
+     "name": "submitted_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la envió a revisión.",
+     "fk": "users.id"
+    },
+    {
+     "name": "submitted_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de envío a revisión.",
+     "fk": null
+    },
+    {
+     "name": "reviewed_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la revisó.",
+     "fk": "users.id"
+    },
+    {
+     "name": "reviewed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de revisión.",
+     "fk": null
+    },
+    {
+     "name": "review_note",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nota de la revisión.",
+     "fk": null
+    },
+    {
+     "name": "hidden_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la ocultó en la plataforma.",
+     "fk": "users.id"
+    },
+    {
+     "name": "hidden_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se ocultó.",
+     "fk": null
+    },
+    {
+     "name": "hidden_reason",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo de la moderación.",
+     "fk": null
+    },
+    {
+     "name": "published_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario).",
      "fk": null
     },
     {
@@ -5171,7 +5518,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Fecha de entrega.",
+     "purpose": "Fecha de envío a revisión.",
      "fk": null
     },
     {
@@ -5806,7 +6153,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Fecha de entrega.",
+     "purpose": "Fecha de envío a revisión.",
      "fk": null
     },
     {
@@ -10783,7 +11130,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Fecha en que se ocultó por moderación o por la dirección.",
+     "purpose": "Fecha en que se ocultó.",
      "fk": null
     },
     {
@@ -10917,7 +11264,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Grupo de la sala: estudiantes o docentes.",
+     "purpose": "Público del curso: interno (institución) o público (catálogo).",
      "fk": null
     },
     {
@@ -11111,7 +11458,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Fecha en que se ocultó por moderación o por la dirección.",
+     "purpose": "Fecha en que se ocultó.",
      "fk": null
     },
     {
@@ -11121,7 +11468,7 @@
      "key": "MUL",
      "default": null,
      "extra": "",
-     "purpose": "Quién lo ocultó.",
+     "purpose": "Quién la ocultó en la plataforma.",
      "fk": "users.id"
     },
     {
@@ -11245,7 +11592,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Grupo de la sala: estudiantes o docentes.",
+     "purpose": "Público del curso: interno (institución) o público (catálogo).",
      "fk": null
     },
     {
@@ -11902,6 +12249,48 @@
    "table": "campuses",
    "column": "institution_id",
    "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "catalog_listings",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:1"
+  },
+  {
+   "table": "catalog_listings",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "catalog_listings",
+   "column": "campus_id",
+   "ref": "campuses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "catalog_listings",
+   "column": "submitted_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "catalog_listings",
+   "column": "reviewed_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "catalog_listings",
+   "column": "hidden_by",
+   "ref": "users",
    "refcol": "id",
    "card": "1:N"
   },
@@ -13208,7 +13597,8 @@
    "library_books",
    "library_course_readings",
    "library_reading_progress",
-   "library_reading_daily"
+   "library_reading_daily",
+   "catalog_listings"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -13279,6 +13669,6 @@
    "safety_alerts"
   ]
  },
- "tables": 102,
- "columns": 1086
+ "tables": 103,
+ "columns": 1120
 }

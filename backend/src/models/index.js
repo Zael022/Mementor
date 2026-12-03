@@ -26,6 +26,7 @@ import {
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
 } from './Community.js';
 import { Campus, CampusBuilding, Classroom } from './Campus.js';
+import { CatalogListing } from './Catalog.js';
 import { LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress } from './Library.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
@@ -158,6 +159,10 @@ ForumPost.hasMany(ForumReaction, { foreignKey: 'postId', as: 'reactions' });
 ForumModerator.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 // Parte E: sedes, edificios, aulas y la clase presencial.
 Campus.hasMany(CampusBuilding, { foreignKey: 'campusId', as: 'buildings' });
+CatalogListing.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+CatalogListing.belongsTo(Institution, { foreignKey: 'institutionId', as: 'institution' });
+CatalogListing.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
+Course.hasOne(CatalogListing, { foreignKey: 'courseId', as: 'listing' });
 Campus.hasMany(Classroom, { foreignKey: 'campusId', as: 'classrooms' });
 CampusBuilding.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
 Classroom.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
@@ -190,5 +195,5 @@ export {
   LearningActivityDaily, LessonActivityDaily,
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
   Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
-  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent,
+  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent, CatalogListing,
 };

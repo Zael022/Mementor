@@ -4,6 +4,8 @@ import { recordAudit } from './auditService.js';
 
 // El usuario debe estar bloqueado y autorizado por quien coordina la transacción.
 export async function applyEnrollment(actor, course, student, mode, transaction) {
+  // Parte J2: un curso público solo recibe matrículas desde el catálogo; los internos nunca reciben aprendices públicos.
+  if (course.audience === 'public') throw conflict('PUBLIC_COURSE', 'Este curso es del catálogo público: las personas se matriculan desde el catálogo.');
   let row = await Enrollment.findOne({ where: { courseId: course.id, studentId: student.id }, transaction, lock: transaction.LOCK.UPDATE });
   let kind = 'nueva';
   if (row?.status === 'active') {

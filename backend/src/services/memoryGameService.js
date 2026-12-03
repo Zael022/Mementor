@@ -93,7 +93,7 @@ async function eligiblePairs(studentId, courseId, { moduleId, transaction } = {}
 
 // Cuántas parejas puede tener el tablero de cada módulo (0 si no alcanza el mínimo).
 export async function practiceAvailability(user, courseId) {
-  if (user.role !== 'student') return new Map();
+  if (user.role !== 'student') return new Map(); // las parejas de práctica son del alumnado institucional
   const pairs = await eligiblePairs(user.id, courseId);
   return new Map([...pairs].map(([module, list]) => [module, list.length >= MIN_PAIRS ? Math.min(list.length, MAX_PAIRS) : 0]));
 }
