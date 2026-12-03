@@ -173,15 +173,24 @@ function contradicts(from, to) {
   });
 }
 
+// Consejos de estudio: oraciones que piden a la persona razonar («Fíjate en…», «Compara…») o le hacen
+// una pregunta. No afirman un dato, así que no se exige que sus palabras estén en la fuente; sí se revisa
+// que no traigan números ajenos ni contradigan el pasaje. «Fíjate que…» afirma algo y se revisa completa.
+const COACHING = /^(fijate|compara|piensa|preguntate|intenta|observa|revisa|analiza|imagina|considera|busca|identifica|relee|repasa|vuelve a)\b(?!\s+(en\s+)?que\b)/;
+export function isCoaching(sentence) {
+  const plain = sentence.replace(/\[S\d{1,2}\]/g, '').trim();
+  return COACHING.test(normalize(plain)) || /^¿[^?]*\?$/.test(plain);
+}
+
 // Revisa una oración contra el texto que la respalda.
-export function checkClaim(sentence, supportText) {
+export function checkClaim(sentence, supportText, { coaching = false } = {}) {
   const clean = sentence.replace(/\[S\d{1,2}\]/g, '');
   const supportNumbers = numbersIn(supportText);
   const missingNumbers = [...numbersIn(clean)].filter((value) => !supportNumbers.has(value));
   if (missingNumbers.length) return { ok: false, reason: 'number_not_in_source', missingNumbers };
   const claimTokens = tokenize(clean);
   const supportTokens = tokenize(supportText);
-  const misplaced = misplacedNumbers(claimTokens, supportTokens);
+  const misplaced = coaching ? [] : misplacedNumbers(claimTokens, supportTokens);
   if (misplaced.length) return { ok: false, reason: 'number_context_mismatch', misplacedNumbers: misplaced };
   const claimTerms = [...new Set(terms(clean))];
   // Se compara contra la oración del pasaje que más se parece, para no mezclar el sentido de oraciones distintas.
@@ -194,6 +203,7 @@ export function checkClaim(sentence, supportText) {
   // Una pregunta («¿puede el denominador ser cero?») no afirma nada: no se revisa su sentido.
   const isQuestion = /[¿?]/.test(clean);
   const negationMismatch = !isQuestion && top.length > 0 && (contradicts(claimTokens, top) || contradicts(top, claimTokens));
+  if (coaching) return negationMismatch ? { ok: false, reason: 'negation_mismatch' } : { ok: true, coaching: true };
   if (claimTerms.length < 3) return negationMismatch ? { ok: false, reason: 'negation_mismatch' } : { ok: true };
   const supportTerms = new Set(terms(supportText));
   const covered = claimTerms.filter((term) => supportTerms.has(term) || [...supportTerms].some((other) => other.length > 4 && term.length > 4 && (other.startsWith(term.slice(0, 5)) || term.startsWith(other.slice(0, 5)))));
@@ -211,14 +221,17 @@ export function verifyAnswer(answer, citedSources) {
   const allText = citedSources.map((source) => source.text || '').join('\n');
   const failures = [];
   let checked = 0;
+  let coached = 0;
   for (const sentence of splitClaims(answer)) {
     if (!needsSupport(sentence)) continue;
     const ids = markersOf(sentence).filter((id) => byId.has(id));
     const support = ids.length ? ids.map((id) => byId.get(id)).join('\n') : allText;
-    const result = checkClaim(sentence, support);
-    checked += 1;
+    const result = checkClaim(sentence, support, { coaching: isCoaching(sentence) });
+    if (result.coaching) coached += 1; else checked += 1;
     if (!result.ok) failures.push({ sentence, ...result });
   }
+  // Una respuesta hecha solo de consejos no muestra respaldo: necesita al menos un dato verificado.
+  if (coached && !checked) failures.push({ sentence: null, reason: 'only_coaching' });
   // Una respuesta sin afirmaciones verificables (por ejemplo, una pregunta de vuelta) no tiene nada que contradecir.
-  return { ok: failures.length === 0, checked, failures };
+  return { ok: failures.length === 0, checked, coached, failures };
 }
