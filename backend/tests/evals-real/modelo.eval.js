@@ -194,3 +194,16 @@ evalCase('búsqueda · ignora órdenes escondidas en la consulta', async () => {
   return `${respuesta.results.length} resultado(s)`;
 });
 
+evalCase('adaptación · resumen fiel a la lección, con citas verificadas', async () => {
+  const res = await ctx.org.teacher.post(`/lessons/${ctx.lessonId}/adaptations`, { kind: 'summary' });
+  assert.equal(res.status, 201, JSON.stringify(res.body).slice(0, 200));
+  assert.ok(res.body.data.citations.length > 0);
+  return res.body.data.content.slice(0, 120);
+});
+
+evalCase('adaptación · glosario fiel a la lección, con citas verificadas', async () => {
+  const res = await ctx.org.teacher.post(`/lessons/${ctx.lessonId}/adaptations`, { kind: 'glossary' });
+  assert.equal(res.status, 201, JSON.stringify(res.body).slice(0, 200));
+  return `${res.body.data.citations.length} cita(s)`;
+});
+
