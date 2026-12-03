@@ -134,11 +134,12 @@ test('el aprendiz cursa su curso público y nada más', async () => {
   assert.equal((await ctx.ana.get('/users')).status, 403);
 });
 
-test('cursos con precio: se ven, pero la matrícula espera a los pagos', async () => {
+test('cursos con precio: se pagan, no se matriculan directo', async () => {
   await ctx.a.admin.put(`/courses/${ctx.publicoId}/listing`, { ...FICHA, priceAmount: 15000, refundPolicy: 'Reembolso completo en los primeros 7 días.' });
   assert.equal((await anonimo('/catalog?price=paid')).body.data[0].priceAmount, 15000);
-  assert.equal((await ctx.beto.get(`/catalog/${ctx.fichaId}`)).body.data.viewer.reason, 'paid');
-  assert.equal((await ctx.beto.post(`/catalog/${ctx.fichaId}/enroll`)).body.error.code, 'PAYMENTS_SOON');
+  await ctx.a.admin.put(`/courses/${ctx.publicoId}/listing`, { ...FICHA, priceAmount: 15000, capacity: 5, refundPolicy: 'Reembolso completo en los primeros 7 días.' });
+  assert.equal((await ctx.beto.get(`/catalog/${ctx.fichaId}`)).body.data.viewer.needsPayment, true);
+  assert.equal((await ctx.beto.post(`/catalog/${ctx.fichaId}/enroll`)).body.error.code, 'PAYMENT_REQUIRED');
   await ctx.a.admin.put(`/courses/${ctx.publicoId}/listing`, FICHA);
 });
 

@@ -1162,3 +1162,14 @@ html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[
 .temario > li { margin-bottom: 8px; }
 .fila-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 
+/* Parte J3: pasarela de pruebas (se ve aparte de MENTOR) y recibos. */
+.pasarela { min-height: 100vh; background: var(--fondo); }
+.pasarela-banda { margin: 0; padding: 8px 16px; text-align: center; font-weight: 700; background: #fff3c4; color: #5c4400; border-bottom: 1px solid #e6c86e; }
+.pasarela-caja { max-width: 480px; margin: 32px auto; padding: 24px; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; }
+.pasarela-detalle { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 16px 0; }
+.pasarela-detalle dt { font-weight: 600; }
+.pasarela-detalle dd { margin: 0; }
+.pasarela-tarjetas { margin-top: 16px; }
+.solicitud-reembolso { border-top: 1px solid var(--linea); padding-top: 12px; margin-top: 12px; }
+@media print { .barra-lateral, .no-imprimir, header.cabecera { display: none !important; } .recibo { border: none; } }
+

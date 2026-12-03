@@ -27,6 +27,7 @@ import {
 } from './Community.js';
 import { Campus, CampusBuilding, Classroom } from './Campus.js';
 import { CatalogListing } from './Catalog.js';
+import { Payment, PaymentEvent, RefundRequest } from './Payment.js';
 import { LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress } from './Library.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
@@ -163,6 +164,11 @@ CatalogListing.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 CatalogListing.belongsTo(Institution, { foreignKey: 'institutionId', as: 'institution' });
 CatalogListing.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
 Course.hasOne(CatalogListing, { foreignKey: 'courseId', as: 'listing' });
+Payment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+Payment.belongsTo(Institution, { foreignKey: 'institutionId', as: 'institution' });
+Payment.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+Payment.hasMany(RefundRequest, { foreignKey: 'paymentId', as: 'refundRequests' });
+RefundRequest.belongsTo(Payment, { foreignKey: 'paymentId', as: 'payment' });
 Campus.hasMany(Classroom, { foreignKey: 'campusId', as: 'classrooms' });
 CampusBuilding.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
 Classroom.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
@@ -195,5 +201,5 @@ export {
   LearningActivityDaily, LessonActivityDaily,
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
   Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
-  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent, CatalogListing,
+  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent, CatalogListing, Payment, PaymentEvent, RefundRequest,
 };
