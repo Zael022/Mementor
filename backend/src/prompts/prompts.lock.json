@@ -32,8 +32,8 @@
     "sha256": "45cdcfad060f9124007ae25b1802f9f3f7cb347a1d6f13e6148c9bb139ebe56b"
   },
   "lesson_summarizer": {
-    "version": "1.0.0",
-    "sha256": "fce8aff974c053ffa5c66087b7251705d99846497f9831f56c9c24ec164997df"
+    "version": "1.1.0",
+    "sha256": "c0a0aad7a7dcd5154c7c2d8d3fc3851f0b26029e076766ac6da13ec4b5afe0fc"
   },
   "admissions_writer": {
     "version": "1.0.0",
