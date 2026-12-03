@@ -162,8 +162,8 @@ export async function answerDaily(user, courseId, { questionId, optionId }) {
 }
 
 // Racha de cada estudiante (para la vista del docente).
-export async function streaksFor(courseId, studentIds) {
+export async function streaksFor(courseId, studentIds, { transaction } = {}) {
   const today = dayKey();
-  const rows = studentIds.length ? await CourseStreak.findAll({ where: { courseId, studentId: studentIds } }) : [];
+  const rows = studentIds.length ? await CourseStreak.findAll({ where: { courseId, studentId: studentIds }, transaction }) : [];
   return new Map(studentIds.map((studentId) => [studentId, streakView(rows.find((row) => row.studentId === studentId), today)]));
 }

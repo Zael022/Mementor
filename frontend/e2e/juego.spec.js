@@ -84,4 +84,24 @@ test.describe('Quiz rápido, racha y calificaciones @movil', () => {
     await page.goto(`/docente/cursos/${curso.cursoId}/matriculas`);
     await capturar(page, '11-personas-docente');
   });
+
+  test('administración configura la escala y conserva la nota al cerrar', async ({ page }) => {
+    await entrar(page, curso.admin);
+    await page.goto('/configuracion');
+    const politica = page.getByRole('region', { name: 'Calificaciones de la institución' });
+    await politica.getByLabel('Escala de la nota final').selectOption('100');
+    await politica.getByRole('button', { name: 'Guardar política' }).click();
+    await expect(politica.getByText('Política guardada.')).toBeVisible();
+    await page.goto(`/admin/cursos/${curso.cursoId}/calificaciones`);
+    await expect(page.getByText(/antes de redondear · Aprobado/)).toBeVisible();
+    await page.getByRole('button', { name: 'Cerrar notas', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Notas cerradas' })).toBeVisible();
+    await page.goto('/configuracion');
+    await politica.getByLabel('Escala de la nota final').selectOption('10');
+    await politica.getByRole('button', { name: 'Guardar política' }).click();
+    await expect(politica.getByText('Política guardada.')).toBeVisible();
+    await page.goto(`/admin/cursos/${curso.cursoId}/calificaciones`);
+    await expect(page.getByText(/Nota de 0 a 100/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Notas cerradas' })).toBeVisible();
+  });
 });

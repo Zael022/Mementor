@@ -13,4 +13,7 @@ export const Institution = sequelize.define('Institution', {
   justificationDays: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 5 },
   // Protocolo de la institución ante alertas urgentes (Parte C), por ejemplo el del oficial del MEP.
   safetyProtocol: { type: DataTypes.TEXT, allowNull: true },
+  gradeScale: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 10 },
+  gradeRounding: { type: DataTypes.STRING(12), allowNull: false, defaultValue: 'unit' },
+  gradePassingPct: { type: DataTypes.DECIMAL(5, 2), allowNull: false, defaultValue: 70 },
 }, { tableName: 'institutions', underscored: true });

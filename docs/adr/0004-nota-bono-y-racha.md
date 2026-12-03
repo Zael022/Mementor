@@ -16,4 +16,12 @@ Se pidió un juego de preguntas para el estudiante en el que cada quiz correcto 
 ## Consecuencias
 - La nota se calcula al consultarla, así que siempre refleja las calificaciones vigentes.
 - Si el docente cambia el valor del bono, el cambio aplica a lo que se gane desde ese momento.
-- Si la institución usa otra escala (por ejemplo, de 0 a 100), basta cambiar `GRADE_SCALE` y los valores del bono.
+- La escala y la regla de cálculo se configuran por institución como se indica en la actualización siguiente.
+
+## Actualización: política institucional y cierre de notas
+
+- La administración configura una escala de 0–10 o 0–100, un mínimo de aprobación expresado en porcentaje (70 % por defecto) y una regla de redondeo. La opción por defecto redondea al porcentaje entero más cercano (69,5 → 70; en escala de diez, 6,95 → 7,0). La opción alternativa redondea a la media unidad de la escala. Las mitades suben.
+- El servidor combina los resultados sin redondear los parciales, añade el bono dentro de su tope y aplica el redondeo a la nota final. El bono se configura y registra en escala 0–10 y se convierte al mostrar una escala 0–100. La aprobación compara la nota redondeada con el mínimo.
+- La nota calculada, la redondeada y el resultado se muestran juntos. Si su expansión decimal no termina, se muestran hasta diez cifras y puntos suspensivos.
+- Las evaluaciones nuevas mantienen su mínimo propio del 60 % salvo que el docente indique otro; no se cambian las existentes.
+- Al archivar un curso se guardan la política y las notas de cada matrícula activa en una transacción. La administración puede cerrar antes y recalcular después con motivo y auditoría. Los cursos archivados antes de esta migración conservan la regla anterior, incluso si se reabren, hasta que la administración solicite el recálculo con motivo. Sus notas históricas anteriores no pueden reconstruirse si sus datos originales ya cambiaron.

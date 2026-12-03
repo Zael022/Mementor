@@ -10,6 +10,7 @@ import { useDatos } from '../hooks/useDatos.js';
 import { ResumenCurso } from './CursoAsistencia.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { useSesion } from '../context/SesionContext.jsx';
 
 const coma = (valor, decimales = 1) => (valor === null || valor === undefined ? '—' : Number(valor).toFixed(decimales).replace('.', ','));
 
@@ -121,12 +122,15 @@ function CalificarActividad({ actividad, estudiantes, alGuardar }) {
 // Libro de calificaciones del docente: nota final, trabajo en clase y configuración de la nota.
 export default function CursoCalificaciones() {
   const { id } = useParams();
+  const { usuario } = useSesion();
   const base = useBaseGestion();
   const curso = useDatos(`/courses/${id}`);
   const notas = useDatos(`/courses/${id}/grades`);
   const actividades = useDatos(`/courses/${id}/class-work`);
   const [seleccionada, setSeleccionada] = useState(null);
   const [nueva, setNueva] = useState({ title: '', maxPoints: 100, workDate: '' });
+  const [motivoCierre, setMotivoCierre] = useState('');
+  const cierre = useEnvio();
   const { enviando, error, ejecutar } = useEnvio();
 
   if ((curso.cargando && !curso.datos) || (notas.cargando && !notas.datos)) return <Cargando texto="Cargando las calificaciones…" forma="lista" />;
@@ -155,14 +159,24 @@ export default function CursoCalificaciones() {
     }
   }
 
+  async function cerrarNotas(evento) {
+    evento.preventDefault();
+    const body = motivoCierre.trim() ? { reason: motivoCierre.trim() } : {};
+    if (await cierre.ejecutar(() => api.post(`/courses/${id}/grades/close`, body))) {
+      setMotivoCierre('');
+      notas.recargar();
+    }
+  }
+
   return (
     <>
       <EncabezadoCurso curso={curso.datos} />
 
       <h2>Libro de calificaciones</h2>
+      <a className="boton secundario" href={`/api/v1/courses/${id}/grades.csv`} download>Descargar calificaciones en CSV</a>
       <p className="tenue">
         Nota de 0 a {politica.scale}: evaluaciones {politica.assessmentsWeight} %, tareas {politica.assignmentsWeight} % y trabajo en clase {politica.classworkWeight} %,
-        más el bono (tope {coma(politica.bonusCap, 2)}). Las tareas se califican en la pestaña <Link to={`${base}/cursos/${id}/tareas`}>Tareas</Link>.
+        más el bono (tope {coma(politica.bonusCap * politica.scale / 10, 2)}). Las tareas se califican en la pestaña <Link to={`${base}/cursos/${id}/tareas`}>Tareas</Link>.
       </p>
       {estudiantes.length === 0 ? (
         <EstadoVacio ilustracion="grafica" titulo="No hay estudiantes matriculados" detalle="Matricula estudiantes en la pestaña Personas para ver sus notas." />
@@ -189,12 +203,22 @@ export default function CursoCalificaciones() {
                   <td>{fila.classworkPct === null ? '—' : `${coma(fila.classworkPct)} %`}</td>
                   <td title={`Ganado ${coma(fila.bonusEarned, 2)}`}>+{coma(fila.bonusApplied, 2)}</td>
                   <td>{fila.streak.current} {fila.streak.current === 1 ? 'día' : 'días'}</td>
-                  <td><strong>{coma(fila.final, 2)}</strong></td>
+                  <td><strong>{coma(fila.final, 2)}</strong>{fila.finalUnrounded != null && <span> ({(fila.finalUnroundedDetail ?? coma(fila.finalUnrounded, 2)).replace('.', ',')} antes de redondear · {fila.passed ? 'Aprobado' : 'Reprobado'})</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {usuario.role === 'institution_admin' && (
+        <form className="tarjeta" onSubmit={cerrarNotas}>
+          <h3>{notas.datos.closed ? 'Notas cerradas' : 'Cerrar notas del curso'}</h3>
+          <p>{notas.datos.closed ? 'La nota guardada no cambia al modificar la política. Para recalcularla, escribe el motivo.' : 'Al cerrar se guarda la nota de cada persona y la regla utilizada.'}</p>
+          {(notas.datos.closed || curso.datos.status === 'archived' || curso.datos.gradeLegacyLocked) && <Campo etiqueta="Motivo del recálculo" valor={motivoCierre} alCambiar={setMotivoCierre} minLength={5} maxLength={500} required />}
+          <button className="boton secundario" type="submit" disabled={cierre.enviando}>{notas.datos.closed ? 'Recalcular notas cerradas' : 'Cerrar notas'}</button>
+          <MensajeError error={cierre.error} />
+        </form>
       )}
 
       <h2>Trabajo en clase</h2>

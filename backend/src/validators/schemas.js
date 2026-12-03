@@ -18,6 +18,12 @@ export const activateSchema = z.object({
 });
 
 export const institutionSchema = z.object({ name: text(150, 2), slug: text(100).optional() });
+export const institutionGradePolicySchema = z.object({
+  scale: z.union([z.literal(10), z.literal(100)]),
+  rounding: z.enum(['unit', 'half']),
+  passingPct: z.number().min(0).max(100).multipleOf(0.01),
+}).strict();
+export const closeGradesSchema = z.object({ reason: z.string().trim().min(5).max(500).optional() }).strict();
 export const inviteUserSchema = z.object({
   email,
   displayName: text(120, 2),

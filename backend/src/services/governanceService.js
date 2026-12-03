@@ -43,6 +43,8 @@ const LEARNING_EXPORT = {
       FROM assignment_submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.student_id = :id ORDER BY s.id`,
   classWorkGrades: `SELECT i.title AS item, g.points, g.feedback, g.created_at AS gradedAt
       FROM class_work_grades g JOIN class_work_items i ON i.id = g.item_id WHERE g.student_id = :id ORDER BY g.id`,
+  closedCourseGrades: `SELECT c.title AS course, s.grade_json AS grade, s.created_at AS closedAt
+      FROM course_grade_snapshots s JOIN courses c ON c.id = s.course_id WHERE s.student_id = :id ORDER BY s.course_id`,
   attendance: `SELECT session_id AS sessionId, joined_at AS joinedAt FROM session_attendance WHERE student_id = :id ORDER BY id`,
   lessonProgress: `SELECT l.title AS lesson, p.status, p.completed_at AS completedAt
       FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id WHERE p.student_id = :id ORDER BY p.id`,

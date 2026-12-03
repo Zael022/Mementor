@@ -1,5 +1,22 @@
 # Estado de desarrollo — mantener actualizado
 
+## Avance parcial · redondeo y preferencias
+**Continuación posterior:** el cálculo y la política ya están conectados a las notas; se agregaron cierre con instantáneas, recálculo auditado y cierre automático al archivar. Los cursos archivados antes de la migración conservan la regla anterior. Esta parte sigue en revisión; las preferencias de catálogo y la auditoría solicitada permanecen pendientes. No se aplicaron las migraciones a la base de desarrollo.
+
+Resultados posteriores: 24/24 pruebas dirigidas backend y migraciones up/down/up en MySQL de pruebas; 175/175 frontend y compilación; Playwright de calificaciones 6/6 en escritorio y móvil con base `_e2e` creada y eliminada para la ejecución. El frontend usa dobles locales en las pruebas de navegador. El modelo de datos se regeneró desde la base de pruebas. Las suites completas de backend y E2E permanecen pendientes.
+- El primer avance incluyó una función aislada de redondeo; se consolidó después en `backend/src/utils/gradeCalculation.js` para mantener un único cálculo.
+- Revisión previa: las notas del curso se calculan al consultarlas; `courses.status` admite `draft`, `published` y `archived`, pero no existe un cierre académico ni una instantánea histórica de notas. Antes de activar la nueva política se debe diseñar el cierre, su conservación y auditoría, para no alterar resultados históricos accidentalmente.
+- Verificación ejecutada: `node --test tests/gradeRounding.test.js` (3/3) y `npm run lint` del backend (sin errores). No se ejecutaron la suite completa, migraciones, build ni E2E en este avance.
+- Pendiente: integrar la política de notas y su configuración, historial y auditoría; implementar preferencias y recomendaciones; efectuar la auditoría de seguridad solicitada. No se ha hecho push ni PR.
+
+### Continuación
+- Node actualizado a 24.15.0. Se agregó `gradeCalculation.js`, que combina porcentajes, pesos y bono mediante fracciones enteras y redondea al final.
+- En la etapa inicial pasaron 6/6 pruebas aisladas y `npm run lint` del backend; los resultados posteriores se indican abajo.
+- El catálogo actual no tiene categorías ni atributos estructurados de accesibilidad; las recomendaciones deben basarse solo en los campos reales que existan, o agregar esos datos con su correspondiente gestión.
+- El cálculo experimental ahora admite puntos sobre un máximo y simplifica las fracciones para evitar que crezcan al combinar muchas notas. Verificado: 8/8 pruebas aisladas y lint del backend. Sigue sin conectarse al cálculo oficial.
+- Se agregó la migración `20261204000100-politica-nota-institucion` y endpoints de configuración institucional, con validación, acceso exclusivo a administración y auditoría transaccional. No se conecta aún al cálculo oficial ni a la interfaz. En la base de pruebas aislada pasaron 2/2 pruebas, incluida una reversión y reaplicación de la migración con una institución existente. No se aplicó la migración a la base de desarrollo.
+- En la continuación se ejecutaron las pruebas dirigidas de calificación y política: 23/23 en MySQL de pruebas; lint backend y frontend sin errores. Frontend: 175/175 y compilación correcta tras instalar las dependencias fijadas. Una repetición de pruebas backend falló porque dos procesos compartieron y limpiaron la misma base de pruebas; se corrigió la ejecución y gamificación pasó 12/12 al repetirla sola. No se completó la suite integral del backend: se interrumpió para continuar la implementación.
+
 **Última actualización** — 2026-12-02. Parte J2b: herramientas del curso para el aprendiz (ADR 0018); antes, J2, J1 y las Partes G, H, E, C, B, I, F y D.
 
 ## Sesión 2026-12-02 (noche) · Parte J2b: el curso completo para el aprendiz

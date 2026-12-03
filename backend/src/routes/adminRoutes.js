@@ -2,12 +2,15 @@ import { Router } from 'express';
 import * as admin from '../controllers/adminController.js';
 import { requireRole } from '../middlewares/auth.js';
 import { validateBody } from '../middlewares/common.js';
-import { institutionSchema, inviteAdminSchema, inviteUserSchema, updateUserSchema } from '../validators/schemas.js';
+import { institutionGradePolicySchema, institutionSchema, inviteAdminSchema, inviteUserSchema, updateUserSchema } from '../validators/schemas.js';
 
 // Organiza las rutas de administración.
 const router = Router();
 const platform = requireRole('platform_admin');
 const institution = requireRole('institution_admin');
+
+router.get('/institution/grade-settings', institution, admin.getGradePolicy);
+router.put('/institution/grade-settings', institution, validateBody(institutionGradePolicySchema), admin.saveGradePolicy);
 
 router.get('/institutions', platform, admin.listInstitutions);
 router.post('/institutions', platform, validateBody(institutionSchema), admin.createInstitution);

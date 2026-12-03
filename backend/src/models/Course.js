@@ -9,6 +9,7 @@ export const Course = sequelize.define('Course', {
   title: { type: DataTypes.STRING(180), allowNull: false },
   description: { type: DataTypes.TEXT, allowNull: true },
   status: { type: DataTypes.ENUM('draft', 'published', 'archived'), allowNull: false, defaultValue: 'draft' },
+  gradeLegacyLocked: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   // Parte J2: los cursos públicos (catálogo) están separados de los internos.
   audience: { type: DataTypes.ENUM('internal', 'public'), allowNull: false, defaultValue: 'internal' },
   createdBy: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },

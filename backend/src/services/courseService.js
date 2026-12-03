@@ -9,6 +9,7 @@ import { recordAudit } from './auditService.js';
 import { applyEnrollment } from './enrollmentMutationService.js';
 import { practiceAvailability } from './memoryGameService.js';
 import { getStudentCourseRank } from './progressRankService.js';
+import { closeCourseGrades } from './gradeService.js';
 
 const toDto = (course) => ({
   id: course.id,
@@ -16,6 +17,7 @@ const toDto = (course) => ({
   title: course.title,
   description: course.description,
   status: course.status,
+  gradeLegacyLocked: course.gradeLegacyLocked,
   audience: course.audience,
   createdAt: course.createdAt,
 });
@@ -124,13 +126,18 @@ export async function getCourseDetail(user, courseId) {
 
 // Actualiza los datos o el estado del curso.
 export async function updateCourse(user, courseId, changes) {
-  const { course } = await getCourseAccess(user, courseId, { write: true });
-  const wasStatus = course.status;
-  await course.update(changes);
-  if (changes.status && changes.status !== wasStatus) {
-    await recordAudit({ actor: user, action: `course.${changes.status}`, resourceType: 'course', resourceId: course.id });
-  }
-  return toDto(course);
+  return sequelize.transaction(async (transaction) => {
+    const { course } = await getCourseAccess(user, courseId, { write: true, transaction });
+    const wasStatus = course.status;
+    if (changes.status === 'archived' && wasStatus !== 'archived') {
+      await closeCourseGrades(user, course.id, null, { transaction, automatic: true });
+    }
+    await course.update(changes, { transaction });
+    if (changes.status && changes.status !== wasStatus) {
+      await recordAudit({ actor: user, action: `course.${changes.status}`, resourceType: 'course', resourceId: course.id, transaction });
+    }
+    return toDto(course);
+  });
 }
 
 async function findInstitutionUser(user, userId, role) {

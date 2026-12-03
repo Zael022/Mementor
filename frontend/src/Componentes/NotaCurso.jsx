@@ -27,6 +27,8 @@ export default function NotaCurso({ nota, politica }) {
         <p className="tenue">Nota actual (de 0 a {politica.scale})</p>
         <p className="nota-grande">{nota.final === null ? '—' : <Contador valor={nota.final} decimales={2} />}</p>
         {nota.final === null && <p className="tenue pequeno">Aparecerá cuando tengas algo calificado.</p>}
+        {nota.finalUnrounded != null && <p>Nota calculada: {(nota.finalUnroundedDetail ?? coma(nota.finalUnrounded)).replace('.', ',')} → {coma(nota.final)} (redondeada). {nota.passed ? 'Aprobado' : 'Reprobado'}.</p>}
+        {nota.finalUnrounded != null && <p className="tenue pequeno">Mínimo para aprobar: {coma(politica.gradePassingPct * politica.scale / 100)} de {politica.scale}.</p>}
         {nota.base !== null && <p className="tenue pequeno">{coma(nota.base)} de calificaciones + {coma(nota.bonusApplied)} de bono</p>}
       </div>
       <ul className="partes-nota">
@@ -39,7 +41,7 @@ export default function NotaCurso({ nota, politica }) {
         <ul className="meta">
           <li>Quizzes perfectos: {nota.perfectQuizzes} (+{coma(nota.quizBonus)})</li>
           <li>Días de racha: {nota.streakDaysEarned} (+{coma(nota.streakBonus)})</li>
-          <li>Tope del curso: {coma(politica.bonusCap)}</li>
+          <li>Tope del curso: {coma(politica.bonusCap * politica.scale / 10)}</li>
         </ul>
         {topeAlcanzado && <p className="aviso">Llegaste al tope del bono de este curso: ganaste {coma(nota.bonusEarned)}, pero cuentan {coma(nota.bonusApplied)}.</p>}
       </div>

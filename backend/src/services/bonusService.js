@@ -38,9 +38,9 @@ export async function awardBonus({ courseId, studentId, kind, reference, transac
 }
 
 // Suma el bono ganado por cada estudiante, separado por tipo.
-export async function bonusTotals(courseId, studentIds) {
+export async function bonusTotals(courseId, studentIds, { transaction } = {}) {
   const rows = studentIds.length
-    ? await GradeBonusEvent.findAll({ where: { courseId, studentId: studentIds }, attributes: ['studentId', 'kind', 'amount'] })
+    ? await GradeBonusEvent.findAll({ where: { courseId, studentId: studentIds }, attributes: ['studentId', 'kind', 'amount'], transaction })
     : [];
   const totals = new Map(studentIds.map((studentId) => [studentId, { quiz: 0, streak: 0, quizCount: 0, streakDays: 0 }]));
   for (const row of rows) {

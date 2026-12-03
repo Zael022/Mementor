@@ -3,7 +3,7 @@ import * as game from '../controllers/gamificationController.js';
 import { requireAuth, requireRole } from '../middlewares/auth.js';
 import { limiter, validateBody } from '../middlewares/common.js';
 import {
-  classWorkGradesSchema, classWorkItemSchema, dailyAnswerSchema, gradePolicySchema, memoryGameSchema, memoryMatchSchema, memoryRevealSchema,
+  classWorkGradesSchema, classWorkItemSchema, closeGradesSchema, dailyAnswerSchema, gradePolicySchema, memoryGameSchema, memoryMatchSchema, memoryRevealSchema,
   quickAnswerSchema, quickQuestionSchema, quickQuizSchema, updateQuickQuizSchema,
 } from '../validators/schemas.js';
 
@@ -41,7 +41,9 @@ router.post('/memory-games/:gameId/match', student, memoryLimiter, validateBody(
 
 router.get('/courses/:courseId/my-grade', requireRole('student', 'learner'), game.myGrade);
 router.get('/courses/:courseId/grades', staff, game.courseGrades);
+router.get('/courses/:courseId/grades.csv', staff, game.exportGrades);
 router.put('/courses/:courseId/grade-policy', staff, validateBody(gradePolicySchema), game.savePolicy);
+router.post('/courses/:courseId/grades/close', requireRole('institution_admin'), validateBody(closeGradesSchema), game.closeGrades);
 
 router.post('/courses/:courseId/class-work', staff, validateBody(classWorkItemSchema), game.createClassWork);
 router.get('/courses/:courseId/class-work', requireAuth, game.listClassWork);

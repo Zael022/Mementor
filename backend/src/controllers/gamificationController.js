@@ -79,8 +79,21 @@ export async function courseGrades(req, res) {
   res.json({ data: await gradeService.getCourseGrades(req.user, readId(req.params.courseId)) });
 }
 
+export async function exportGrades(req, res) {
+  const id = readId(req.params.courseId);
+  const csv = await gradeService.exportCourseGrades(req.user, id);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="calificaciones-curso-${id}.csv"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.send(csv);
+}
+
 export async function savePolicy(req, res) {
   res.json({ data: await gradeService.savePolicy(req.user, readId(req.params.courseId), req.body) });
+}
+
+export async function closeGrades(req, res) {
+  res.json({ data: await gradeService.closeCourseGrades(req.user, readId(req.params.courseId), req.body.reason) });
 }
 
 // --- Trabajo en clase ---

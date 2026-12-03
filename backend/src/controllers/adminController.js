@@ -2,6 +2,15 @@ import * as institutionService from '../services/institutionService.js';
 import * as userService from '../services/userService.js';
 import { listAudit } from '../services/auditService.js';
 import { readId, readPagination } from '../utils/http.js';
+import * as institutionGradePolicy from '../services/institutionGradePolicyService.js';
+
+export async function getGradePolicy(req, res) {
+  res.json({ data: await institutionGradePolicy.getInstitutionGradePolicy(req.user) });
+}
+
+export async function saveGradePolicy(req, res) {
+  res.json({ data: await institutionGradePolicy.saveInstitutionGradePolicy(req.user, req.body) });
+}
 
 // --- Instituciones (administrador de plataforma) ---
 export async function listInstitutions(req, res) {

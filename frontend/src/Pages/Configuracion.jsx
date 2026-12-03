@@ -1,6 +1,7 @@
 import { Fragment, useId, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PrivacidadDatos from '../Componentes/PrivacidadDatos.jsx';
+import PoliticaNotas from '../Componentes/PoliticaNotas.jsx';
 import Campo from '../Componentes/Campo.jsx';
 import Icono from '../Componentes/Iconos.jsx';
 import { CambiarContrasena, CambiarCorreo, DatosPersonales, FotoPerfil } from '../Componentes/EditorPerfil.jsx';
@@ -215,6 +216,7 @@ export default function Configuracion() {
         </section>
       )}
 
+      {usuario.role === 'institution_admin' && <PoliticaNotas />}
       <PrivacidadDatos />
 
       <section className="tarjeta">

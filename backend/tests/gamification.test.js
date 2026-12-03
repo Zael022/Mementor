@@ -18,7 +18,8 @@ const enDia = (dias, ms = 0) => { clock.now = () => new Date(BASE + dias * DIA +
 async function inviteAndActivate(session, path, body) {
   const invited = await session.post(path, body);
   assert.equal(invited.status, 201, JSON.stringify(invited.body));
-  assert.equal((await activate(invited.body.data.invitationToken)).status, 200);
+  const activated = await activate(invited.body.data.invitationToken);
+  assert.equal(activated.status, 200, JSON.stringify(activated.body));
   return loginAs(body.email);
 }
 
@@ -29,6 +30,7 @@ before(async () => {
   const a = await platform.post('/institutions', { name: 'Juego A de prueba' });
   const b = await platform.post('/institutions', { name: 'Juego B de prueba' });
   const adminA = await inviteAndActivate(platform, `/institutions/${a.body.data.id}/admins`, { email: 'admin.juego.a@prueba.test', displayName: 'Admin A' });
+  ctx.adminA = adminA;
   const adminB = await inviteAndActivate(platform, `/institutions/${b.body.data.id}/admins`, { email: 'admin.juego.b@prueba.test', displayName: 'Admin B' });
   ctx.teacher = await inviteAndActivate(adminA, '/users', { email: 'docente.juego@prueba.test', displayName: 'Docente Juego', role: 'teacher' });
   ctx.student = await inviteAndActivate(adminA, '/users', { email: 'ana.juego@prueba.test', displayName: 'Ana', role: 'student' });
@@ -280,8 +282,10 @@ test('el docente califica trabajo en clase y tareas, define pesos y tope, y la n
   const nota = mia.body.data.grade;
   assert.deepEqual(
     [nota.assessmentsPct, nota.assignmentsPct, nota.classworkPct, nota.base, nota.bonusEarned, nota.bonusApplied, nota.final],
-    [100, 50, 75, 7.75, 0.37, 0.3, 8.05],
+    [100, 50, 75, 7.75, 0.37, 0.3, 8.1],
   );
+  assert.equal(nota.finalUnrounded, 8.05);
+  assert.equal(nota.passed, true);
   assert.equal(nota.perfectQuizzes, 1);
   assert.equal(nota.streakDaysEarned, 3);
 
@@ -293,6 +297,47 @@ test('el docente califica trabajo en clase y tareas, define pesos y tope, y la n
   // Beto no tiene nada calificado todavía: sin nota final, no un 0 inventado.
   assert.equal(beto.final, null);
   assert.equal(tabla.body.data.policy.saved, true);
+});
+
+test('el cierre conserva la nota ante cambios de política y exige motivo para recalcular', async () => {
+  assert.equal((await ctx.teacher.post(`/courses/${ctx.courseId}/grades/close`)).status, 403);
+  const before = (await ctx.student.get(`/courses/${ctx.courseId}/my-grade`)).body.data;
+  const close = await ctx.adminA.post(`/courses/${ctx.courseId}/grades/close`);
+  assert.equal(close.status, 200, JSON.stringify(close.body));
+  const changed = await ctx.adminA.put('/institution/grade-settings', { scale: 100, rounding: 'unit', passingPct: 70 });
+  assert.equal(changed.status, 200);
+  const frozen = (await ctx.student.get(`/courses/${ctx.courseId}/my-grade`)).body.data;
+  assert.equal(frozen.closed, true);
+  assert.equal(frozen.grade.final, before.grade.final);
+  assert.equal(frozen.policy.scale, before.policy.scale);
+  assert.equal((await ctx.adminA.post(`/courses/${ctx.courseId}/grades/close`)).status, 422);
+  const recalc = await ctx.adminA.post(`/courses/${ctx.courseId}/grades/close`, { reason: 'Corrección de política institucional' });
+  assert.equal(recalc.status, 200, JSON.stringify(recalc.body));
+  const after = (await ctx.student.get(`/courses/${ctx.courseId}/my-grade`)).body.data;
+  assert.equal(after.policy.scale, 100);
+  assert.equal(after.grade.final, 81);
+  const csv = await ctx.teacher.get(`/courses/${ctx.courseId}/grades.csv`);
+  assert.equal(csv.status, 200);
+  assert.match(csv.text, /"80\.5","81","100","Aprobado"/);
+  const logs = await ctx.adminA.get('/audit-logs');
+  assert.equal(logs.body.data.some((row) => row.action === 'grade.recalculated_closed'), true);
+});
+
+test('archivar y reabrir conserva las notas cerradas automáticamente', async () => {
+  const item = await ctx.teacher.post(`/courses/${ctx.emptyCourseId}/class-work`, { title: 'Actividad final', maxPoints: 100 });
+  assert.equal(item.status, 201);
+  assert.equal((await ctx.teacher.put(`/class-work/${item.body.data.id}/grades`, { grades: [{ studentId: ctx.student.user.id, points: 69.5 }] })).status, 200);
+  const before = (await ctx.student.get(`/courses/${ctx.emptyCourseId}/my-grade`)).body.data;
+  assert.equal(before.grade.final, 70);
+  assert.equal(before.grade.passed, true);
+  const archive = await ctx.teacher.patch(`/courses/${ctx.emptyCourseId}`, { status: 'archived' });
+  assert.equal(archive.status, 200, JSON.stringify(archive.body));
+  await ctx.adminA.put('/institution/grade-settings', { scale: 10, rounding: 'half', passingPct: 80 });
+  assert.equal((await ctx.teacher.patch(`/courses/${ctx.emptyCourseId}`, { status: 'published' })).status, 200);
+  const after = (await ctx.student.get(`/courses/${ctx.emptyCourseId}/my-grade`)).body.data;
+  assert.equal(after.closed, true);
+  assert.equal(after.grade.final, before.grade.final);
+  assert.equal(after.policy.scale, before.policy.scale);
 });
 
 test('vistas tipo aula: personas sin correos para el alumno, calendario, pendientes y perfil', async () => {
