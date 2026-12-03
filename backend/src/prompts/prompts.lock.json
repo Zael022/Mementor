@@ -42,5 +42,9 @@
   "catalog_search": {
     "version": "1.0.0",
     "sha256": "769bee0ea49d141fd3cb4640c06e7256feb8705028b980255c9afd131f14ceed"
+  },
+  "lesson_adaptation": {
+    "version": "1.0.0",
+    "sha256": "642da7585150416f5af3d95ab70e21aa82556cb630dde531df8fd65f5fd0e171"
   }
 }
