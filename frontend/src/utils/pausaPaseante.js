@@ -120,3 +120,68 @@ export function elegirDestino({ desde, minimo, maximo, ancho, zonas = [], distan
   const lista = alejados.length ? alejados : candidatos;
   return lista[Math.floor(azar() * lista.length)];
 }
+
+// ---------- Paso de perezoso (mano tras mano) ----------
+// Medidas del dibujo sin rama: hombros y largo del brazo hasta la mano que se agarra del borde.
+export const HOMBRO_IZQUIERDO = '456 128';
+export const HOMBRO_DERECHO = '524 128';
+export const LARGO_BRAZO = 67;
+const MEDIO_PASO = 18; // unidades del dibujo que cada mano queda por delante o por detrás del cuerpo
+const ALZADO = 13; // cuánto se despega la mano del borde mientras avanza
+
+// Cómo queda un brazo cuando su mano está «desplazamiento» unidades a un lado del hombro y «alzado» por encima
+// del borde: gira sobre el hombro y sube lo que el giro le hace bajar, para que la mano siga en el borde.
+export function brazoEn(desplazamiento, alzado = 0) {
+  const angulo = Math.asin(Math.max(-0.9, Math.min(0.9, desplazamiento / LARGO_BRAZO)));
+  return { rotation: (angulo * 180) / Math.PI, y: -(LARGO_BRAZO * (1 - Math.cos(angulo))) - alzado };
+}
+
+// Plan de un viaje de «distancia» unidades (con signo). En cada medio paso una mano se suelta, avanza en arco
+// y se vuelve a agarrar delante; la otra queda fija en el borde mientras el cuerpo se jala hacia adelante.
+// El primer y el último medio paso son la mitad, para salir y llegar con las manos a la par.
+// Cada medio paso dice cuánto avanza el cuerpo, qué mano se mueve y dónde termina cada mano respecto del cuerpo.
+export function pasosDePerezoso(distancia) {
+  const sentido = Math.sign(distancia);
+  const total = Math.abs(distancia);
+  if (!total) return [];
+  const tramos = Math.max(1, Math.round(total / (2 * MEDIO_PASO)));
+  const a = total / (2 * tramos); // medio paso real: así el viaje termina justo en el destino
+  const pasos = [];
+  // Manos respecto del cuerpo, en el sentido del viaje: positiva = por delante.
+  const mano = { delantera: 0, trasera: 0 };
+  // Empieza la mano del lado hacia donde va.
+  let mueve = 'delantera';
+  for (let i = 0; i <= tramos; i += 1) {
+    const ultimo = i === tramos;
+    const cuerpo = i === 0 || ultimo ? a : 2 * a;
+    const fija = mueve === 'delantera' ? 'trasera' : 'delantera';
+    const desde = { ...mano };
+    mano[fija] -= cuerpo; // la mano agarrada no se mueve en la pantalla: el cuerpo pasa por debajo
+    mano[mueve] = ultimo ? 0 : a;
+    const lado = (nombre) => ((nombre === 'delantera') === (sentido > 0) ? 'derecha' : 'izquierda');
+    pasos.push({
+      cuerpo: cuerpo * sentido,
+      mueve: lado(mueve),
+      // En tierra el dibujo se voltea hacia donde va: ahí sirven las manos «delantera» y «trasera».
+      muevePar: mueve,
+      delantera: [desde.delantera, mano.delantera],
+      trasera: [desde.trasera, mano.trasera],
+      // Desplazamientos en unidades del dibujo (positivos hacia la derecha), al empezar y al terminar el medio paso.
+      izquierda: [desde, { ...mano }].map((m) => (lado('delantera') === 'izquierda' ? m.delantera : m.trasera) * sentido),
+      derecha: [desde, { ...mano }].map((m) => (lado('delantera') === 'derecha' ? m.delantera : m.trasera) * sentido),
+    });
+    mueve = fija;
+  }
+  return pasos;
+}
+export { ALZADO as ALZADO_MANO };
+
+// Una pata en tierra cuelga de su hombro o cadera: para adelantar el pie «desplazamiento» unidades gira hacia
+// adelante y baja lo que el giro la sube, para seguir pisando el suelo; «alzado» la despega del suelo.
+export function extremidadEn(desplazamiento, alzado, largo) {
+  const angulo = Math.asin(Math.max(-0.9, Math.min(0.9, desplazamiento / largo)));
+  return { rotation: -(angulo * 180) / Math.PI, y: largo * (1 - Math.cos(angulo)) - alzado };
+}
+
+// Suavizado de cada medio paso: el cuerpo arranca y llega despacio.
+export const suave = (p) => (1 - Math.cos(Math.PI * p)) / 2;

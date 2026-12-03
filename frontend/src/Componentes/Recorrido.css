@@ -403,6 +403,11 @@
 .pausa-paseante-burbuja.izquierda { right: calc(100% + 6px); }
 .pausa-paseante-burbuja.derecha { left: calc(100% + 6px); }
 .pausa-paseante-burbuja.visible { opacity: 1; visibility: visible; }
+/* En tierra: camina sobre el borde inferior de la ventana; la frase sale por encima y el dibujo mira hacia donde va. */
+.pausa-paseante-capa[data-modo="tierra"] .pausa-paseante { top: auto; bottom: 0; }
+.pausa-paseante-capa[data-modo="tierra"] .pausa-paseante-boton { margin: 0; border-radius: 45%; }
+.pausa-paseante-capa[data-modo="tierra"] .pausa-paseante-burbuja { top: auto; bottom: 70%; }
+.pausa-tierra.volteado { transform: scaleX(-1); }
 .pausa-corazones { position: absolute; left: 50%; top: 4%; display: flex; gap: 4px; transform: translateX(-50%); pointer-events: none; }
 .pausa-corazones svg { fill: var(--lima); stroke: var(--tinta); stroke-width: 1.6; }
 @media (prefers-reduced-motion: no-preference) {
