@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Op, QueryTypes } from 'sequelize';
 import { removeStored } from './fileStore.js';
 import {
-  EmailVerification, GuardianConsent,
+  EmailVerification, GuardianConsent, Payment, RefundRequest,
   ConsentRecord, DataDeletionRequest, EmailChange, PasswordReset, User, UserSession, sequelize,
 } from '../models/index.js';
 import { POLICY_VERSIONS, pendingConsents } from './consentService.js';
@@ -114,6 +114,11 @@ export async function exportMyData(user) {
     consents: (await myConsents(user)).history,
     admissions: await exportLinkedCrm(user),
     deletionRequests: await DataDeletionRequest.findAll({ where: { userId: user.id }, attributes: ['id', 'status', 'createdAt', 'processedAt'] }),
+    // Parte J3: pagos y recibos (sin datos de tarjeta; MENTOR nunca los recibe).
+    payments: (await Payment.findAll({ where: { userId: user.id }, order: [['id', 'ASC']] })).map((pago) => ({
+      id: pago.publicId, courseId: pago.courseId, amount: Number(pago.amount), currency: pago.currency, status: pago.status,
+      receiptNumber: pago.receiptNumber, paidAt: pago.paidAt, refundedAt: pago.refundedAt, createdAt: pago.createdAt,
+    })),
     learning,
   };
 }
@@ -189,6 +194,9 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     // Parte J1: enlaces de confirmación; el registro de la autorización del responsable pierde el correo.
     await EmailVerification.destroy({ where: { userId: user.id }, transaction });
     await GuardianConsent.update({ guardianEmail: 'eliminado@anonimo.invalid' }, { where: { userId: user.id }, transaction });
+    // Los pagos se conservan por obligación contable, pero sin el correo de quien pagó.
+    await Payment.update({ payerEmail: null }, { where: { userId: user.id }, transaction });
+    await RefundRequest.update({ reason: 'Eliminado por la baja de la cuenta.' }, { where: { userId: user.id }, transaction });
     // Conversaciones con el tutor (sus mensajes y citas se borran en cascada) y preferencias personales.
     await sequelize.query('DELETE FROM ai_threads WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM user_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });

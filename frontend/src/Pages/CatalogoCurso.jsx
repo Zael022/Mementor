@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import MarcoPublico from '../Componentes/MarcoPublico.jsx';
@@ -14,6 +15,7 @@ export default function CatalogoCurso() {
   const navegar = useNavigate();
   const curso = useDatos(`/catalog/${id}`);
   const { enviando, error, ejecutar } = useEnvio();
+  const [enviadoResponsable, setEnviadoResponsable] = useState(false);
 
   if (curso.cargando && !curso.datos) return <MarcoPublico titulo="Curso"><Cargando /></MarcoPublico>;
   if (curso.error) return <MarcoPublico titulo="Curso"><MensajeError error={curso.error} /><Link to="/catalogo">← Volver al catálogo</Link></MarcoPublico>;
@@ -23,6 +25,19 @@ export default function CatalogoCurso() {
 
   async function matricular() {
     if (await ejecutar(() => api.post(`/catalog/${id}/enroll`))) navegar(`/aprendiz/cursos/${datos.courseId}`);
+  }
+
+  // Parte J3: con precio se abre la página de pago; si es menor de edad, el enlace va a su persona responsable.
+  async function pagar() {
+    const respuesta = await ejecutar(() => api.post(`/catalog/${id}/checkout`));
+    if (!respuesta) return;
+    if (respuesta.data.sentToGuardian) setEnviadoResponsable(true);
+    else {
+      // La pasarela de pruebas vive en este mismo sitio; un proveedor real estaría en otro dominio.
+      const destino = new URL(respuesta.data.checkoutUrl, window.location.origin);
+      if (destino.origin === window.location.origin) navegar(destino.pathname);
+      else window.location.assign(destino.href);
+    }
   }
 
   return (
@@ -43,7 +58,17 @@ export default function CatalogoCurso() {
 
           <MensajeError error={error} />
           {viewer.enrolled && <Link className="boton" to={`/aprendiz/cursos/${datos.courseId}`}>Ir al curso</Link>}
-          {viewer.canEnroll && <button type="button" className="boton" onClick={matricular} disabled={enviando} aria-busy={enviando}>{enviando ? 'Matriculando…' : 'Matricularme'}</button>}
+          {viewer.canEnroll && !viewer.needsPayment && <button type="button" className="boton" onClick={matricular} disabled={enviando} aria-busy={enviando}>{enviando ? 'Matriculando…' : 'Matricularme'}</button>}
+          {viewer.canEnroll && viewer.needsPayment && (enviadoResponsable
+            ? <Aviso tipo="exito">Enviamos el enlace de pago a tu persona responsable. Cuando pague, quedarás matriculado.</Aviso>
+            : (
+              <>
+                <button type="button" className="boton" onClick={pagar} disabled={enviando} aria-busy={enviando}>
+                  {viewer.payer === 'guardian' ? 'Pedir el pago a mi persona responsable' : `Pagar ${textoPrecio(datos.priceAmount, datos.currency)}`}
+                </button>
+                <p className="tenue pequeno">{viewer.payer === 'guardian' ? 'Como eres menor de edad, le enviaremos el enlace de pago por correo.' : 'Pagas en una página aparte. La matrícula se activa cuando se confirma el pago.'}</p>
+              </>
+            ))}
           {!viewer.enrolled && !viewer.canEnroll && (
             <>
               <Aviso>{MOTIVOS[viewer.reason]}</Aviso>
