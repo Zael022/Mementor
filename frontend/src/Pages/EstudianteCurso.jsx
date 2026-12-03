@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import AvisoDiagnostico from '../Componentes/AvisoDiagnostico.jsx';
 import Anuncios from '../Componentes/Anuncios.jsx';
 import BotonRecorrido from '../Componentes/BotonRecorrido.jsx';
 import BuscadorCurso from '../Componentes/BuscadorCurso.jsx';
@@ -144,6 +145,7 @@ export default function EstudianteCurso() {
         </div>
       </section>
 
+      <AvisoDiagnostico cursoId={datos.id} base="/estudiante" />
       <BuscadorCurso cursoId={datos.id} rol="student" />
 
       <nav className="pestanas" aria-label="Secciones de la clase" data-recorrido="pestanas">

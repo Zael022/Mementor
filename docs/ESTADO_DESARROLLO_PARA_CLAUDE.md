@@ -1,6 +1,18 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-03. Parte J4: búsqueda inteligente y recomendaciones (ADR 0018); antes, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-03. Parte J5a: diagnóstico inicial (ADR 0018); antes, J4 y el cambio a DeepSeek, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-03 · Parte J5a: diagnóstico inicial
+Decisiones de Daisy:
+- diagnóstico para todas las personas que cursan, si el docente lo activa;
+- versiones con IA visibles solo tras la aprobación del docente (J5b);
+- preguntas elegidas o escritas por el docente.
+
+- **Migración** `20261203000600-diagnostico` (up/down/up comprobado): `course_diagnostics`, `diagnostic_questions`, `diagnostic_options` y `diagnostic_responses`.
+- **Backend** `diagnosticService`: configuración, preguntas escritas o copiadas de evaluaciones (el módulo sale del tema), calificación determinista por módulo sin nota, plan sugerido (`construirPlan`) integrado con el plan de estudio, saltar, borrar, resultados agregados (por persona solo conocimientos previos), copia de datos y baja.
+- **Pantallas**: aviso en el curso (estudiante y aprendiz) con «Empezar» y «Ahora no»; página del diagnóstico con plan sugerido, «Crear mi plan de estudio con esto» (alumnado institucional), repetir y borrar; pestaña «Diagnóstico» del docente con preguntas y resultados.
+- **Pruebas**: backend 373/373 (`diagnostic.test.js`); frontend 187/187; e2e `diagnostico.spec.js` con axe; lint y build; primera carga 101,3 KiB gzip.
+- **Pendiente**: J5b versiones adaptadas con IA; tutor estable en pistas de evaluaciones abiertas.
 
 ## Sesión 2026-12-03 · Parte J4: búsqueda inteligente y recomendaciones
 Decisiones de Daisy:
@@ -18,7 +30,8 @@ Decisiones de Daisy:
 - **Pantallas**: búsqueda del catálogo con lo que entendió la IA, explicaciones y filtros sugeridos; «Me interesa» y «Te puede interesar» en el inicio del aprendiz.
 - **Pruebas**: backend 366/366 (`catalogSearch.test.js`); frontend 184/184; e2e `catalogo`, `pagos` y `registro` 4/4; lint y build; primera carga 101,1 KiB gzip.
 - **Evals con modelo real**: Daisy guardó los secretos de Groq (`AI_PROVIDER=openai`, `AI_BASE_URL` de Groq, `openai/gpt-oss-120b`); el flujo ahora pasa `AI_BASE_URL`. Ajustes: la prueba del tutor acepta 201, `lesson_summarizer@1.1.0` (sin cifras ajenas) y `tutor@1.1.0` (marcas de fuente también en la ruta JSON). Resultado variable, 11 de 15: la búsqueda pasa (cuando Groq responde); el tutor a veces no cita bien y la verificación oculta la respuesta, y el generador a veces da `no_evidence`. Decisión de Daisy: unir la J4 y tratar el tutor con Groq como tarea aparte (el control queda en rojo hasta resolverlo).
-- **Pendiente**: tutor y generador estables con Groq; J5 diagnóstico y adaptación; embeddings de Vertex para ordenar mejor (opcional).
+- **Cambio a DeepSeek** (decisión de Daisy): `deepseek-flash` por la API compatible con OpenAI; primera corrida 13 de 15 (falló una respuesta vacía por el modo de pensamiento, que ahora se desactiva, y una pista del tutor sin cita, que se oculta).
+- **Pendiente**: tutor estable en las pistas de evaluaciones abiertas; J5 diagnóstico y adaptación; embeddings de Vertex para ordenar mejor (opcional).
 
 ## Sesión 2026-12-03 · Parte J3: pagos simulados
 Decisiones de Daisy:

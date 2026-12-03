@@ -32,6 +32,8 @@ const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
 const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
 const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
 const AdminVentas = lazy(() => import('../Pages/AdminVentas.jsx'));
+const DiagnosticoCurso = lazy(() => import('../Pages/DiagnosticoCurso.jsx'));
+const CursoDiagnostico = lazy(() => import('../Pages/CursoDiagnostico.jsx'));
 const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
 const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
@@ -105,6 +107,7 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/dedicacion`} element={<CursoDedicacion />} />
       <Route path={`${base}/cursos/:id/retroalimentacion`} element={<CursoRetroalimentacion />} />
       <Route path={`${base}/cursos/:id/catalogo`} element={<CursoCatalogo />} />
+      <Route path={`${base}/cursos/:id/diagnostico`} element={<CursoDiagnostico />} />
     </>
   );
 }
@@ -216,6 +219,7 @@ export default function Rutas() {
           <Route element={<RutaProtegida roles={['learner']} />}>
             <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
+            <Route path="/aprendiz/cursos/:id/diagnostico" element={<DiagnosticoCurso />} />
             <Route path="/aprendiz/pagos" element={<AprendizPagos />} />
             <Route path="/aprendiz/pagos/:id/recibo" element={<ReciboPago />} />
             <Route path="/aprendiz/lecciones/:id" element={<Leccion />} />
@@ -231,6 +235,7 @@ export default function Rutas() {
             <Route path="/estudiante/inicio" element={<EstudianteInicio />} />
             <Route path="/estudiante/cursos" element={<EstudianteCursos />} />
             <Route path="/estudiante/cursos/:id" element={<EstudianteCurso />} />
+            <Route path="/estudiante/cursos/:id/diagnostico" element={<DiagnosticoCurso />} />
             <Route path="/estudiante/cursos/:id/quizzes/:quizId" element={<JugarQuiz />} />
             <Route path="/estudiante/cursos/:id/racha" element={<PracticaDiaria />} />
             <Route path="/estudiante/cursos/:id/parejas/:moduleId" element={<ParejasModulo />} />
