@@ -38,5 +38,9 @@
   "admissions_writer": {
     "version": "1.0.0",
     "sha256": "45058c990770154e595f0331e40d91ac8bd078c54a2a237a735022e20538e89a"
+  },
+  "catalog_search": {
+    "version": "1.0.0",
+    "sha256": "769bee0ea49d141fd3cb4640c06e7256feb8705028b980255c9afd131f14ceed"
   }
 }

@@ -110,6 +110,7 @@ export async function exportMyData(user) {
       phone: row.phone, bio: row.bio, role: row.role, createdAt: row.createdAt,
       // Parte J1: datos de una cuenta pública.
       ...(row.publicSignup ? { birthDate: row.birthDate, emailVerifiedAt: row.emailVerifiedAt, guardianStatus: row.guardianStatus } : {}),
+      ...(row.learningInterests ? { learningInterests: JSON.parse(row.learningInterests) } : {}),
     },
     consents: (await myConsents(user)).history,
     admissions: await exportLinkedCrm(user),
@@ -184,7 +185,7 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
       email: `eliminado-${user.id}@anonimo.invalid`,
       displayName: 'Usuario eliminado',
       firstName: null, lastName: null, phone: null, bio: null, avatarFile: null, avatarUpdatedAt: null,
-      passwordHash: null, invitationTokenHash: null, invitationExpiresAt: null, birthDate: null,
+      passwordHash: null, invitationTokenHash: null, invitationExpiresAt: null, birthDate: null, learningInterests: null,
       status: 'disabled', anonymizedAt: new Date(),
     }, { transaction });
     await anonymizeLinkedCrm(user, transaction);

@@ -1,6 +1,23 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-03. Parte J3: pagos simulados del catálogo (ADR 0018); antes, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-03. Parte J4: búsqueda inteligente y recomendaciones (ADR 0018); antes, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-03 · Parte J4: búsqueda inteligente y recomendaciones
+Decisiones de Daisy:
+- la búsqueda con IA, solo con cuenta personal (la de texto, para todos);
+- intereses opcionales para las recomendaciones.
+
+- **Migración** `20261203000500-busqueda-catalogo` (up/down/up comprobado): `users.learning_interests`, `catalog_ai_searches`, `catalog_search_cache` y `catalog_search_misses`.
+- **Backend** `catalogSearchService`
+  - Prompt versionado `catalog_search@1.0.0` (entender y explicar), en el lock de prompts.
+  - Entender la consulta (JSON validado), buscar en la base sin tildes con puntaje por campo y filtros (los elegidos mandan), explicar los 6 primeros.
+  - `explicacionValida`: descarta números, afirmaciones (certificados, empleo, precio, duración) y nombres propios que no estén en la ficha; si no, «Coincide con: …».
+  - Caché de 24 h con la huella del catálogo; 20 búsquedas con IA al día; aviso honesto si no hay IA, falla o se llegó al límite.
+  - Términos sin resultados agregados (plataforma); intereses y recomendaciones con su porqué; conservación de uso y caché.
+- **Reversa de la migración J1**: ahora avisa antes de tocar nada si hay cuentas personales (antes podía quedar a medias). El entorno del navegador recrea su base desde cero.
+- **Pantallas**: búsqueda del catálogo con lo que entendió la IA, explicaciones y filtros sugeridos; «Me interesa» y «Te puede interesar» en el inicio del aprendiz.
+- **Pruebas**: backend 366/366 (`catalogSearch.test.js`); frontend 184/184; e2e `catalogo`, `pagos` y `registro` 4/4; lint y build; primera carga 101,1 KiB gzip.
+- **Pendiente**: J5 diagnóstico y adaptación; embeddings de Vertex para ordenar mejor (opcional); adaptar J4 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-03 · Parte J3: pagos simulados
 Decisiones de Daisy:

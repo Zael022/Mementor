@@ -1,4 +1,5 @@
 import * as catalog from '../services/catalogService.js';
+import * as busqueda from '../services/catalogSearchService.js';
 
 // Parte J2: catálogo público, fichas de cursos y moderación.
 export const list = async (req, res) => res.json(await catalog.publicList(req.validQuery));
@@ -13,3 +14,11 @@ export const reviewListing = async (req, res) => res.json({ data: await catalog.
 export const institutionListings = async (req, res) => res.json({ data: await catalog.institutionListings(req.user, req.validQuery) });
 export const platformListings = async (req, res) => res.json({ data: await catalog.platformListings(req.validQuery) });
 export const moderate = async (req, res) => res.json({ data: await catalog.moderate(req.user, req.params.listingId, req.body) });
+
+// Parte J4: búsqueda inteligente, intereses y recomendaciones.
+export const search = async (req, res) => res.json({ data: await busqueda.search(req.user || null, req.validQuery) });
+export const getInterests = async (req, res) => res.json({ data: await busqueda.getInterests(req.user) });
+export const setInterests = async (req, res) => res.json({ data: await busqueda.setInterests(req.user, req.body.interests) });
+export const recommendations = async (req, res) => res.json({ data: await busqueda.recommendations(req.user) });
+export const searchMisses = async (req, res) => res.json({ data: await busqueda.searchMisses() });
+
