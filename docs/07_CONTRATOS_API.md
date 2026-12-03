@@ -331,3 +331,14 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | GET | `/catalog/recommendations` | Aprendiz | `{ results[] con reason («Porque te interesa…», «Porque tomaste…»), needsInterests }`. Sin IA. |
 | GET | `/platform/catalog-search-misses` | Plataforma | Los 50 términos más buscados sin resultados (agregados, sin persona). |
 
+## Diagnóstico inicial (2026-12-03, Parte J5a, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET / PUT | `/courses/:courseId/diagnostic/config` | Docente del curso o administración | `{ enabled, intro }`. El GET trae preguntas (con la clave), módulos y el banco de preguntas de las evaluaciones del curso. |
+| POST | `/courses/:courseId/diagnostic/questions` | Docente o administración | `{ stem, moduleId?, options[2..6] }` con exactamente una correcta. |
+| POST | `/courses/:courseId/diagnostic/questions/import` | Docente o administración | `{ questionId, moduleId? }`: copia una pregunta de una evaluación del curso (el módulo sale de su tema). |
+| DELETE | `/diagnostic-questions/:questionId` | Docente o administración | |
+| GET | `/courses/:courseId/diagnostic/results` | Docente o administración | Agregados (formatos, ritmo, horas, pedidos de apoyo, promedio por módulo) y, por persona, solo el acierto general y por módulo. |
+| GET / POST / DELETE | `/courses/:courseId/diagnostic` | Quien cursa (estudiante o aprendiz) | El GET no trae la clave. El POST `{ answers[], hoursPerWeek?, pace?, formats[], goals?, accessibilityNeeds? }` califica por módulo (sin nota) y devuelve el plan sugerido (`steps`, `startModuleTitle`, `estimatedWeeks`, `studyPlan`). 409 `DIAGNOSTIC_OFF` si está desactivado. |
+| POST | `/courses/:courseId/diagnostic/skip` | Quien cursa | Lo salta. |
+

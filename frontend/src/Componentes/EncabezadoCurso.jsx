@@ -24,6 +24,7 @@ const PESTANAS = [
   ['asistencia', 'Asistencia'],
   ['fuentes', 'Fuentes del tutor'],
   ['analitica', 'Analítica'],
+  ['diagnostico', 'Diagnóstico'],
   ['catalogo', 'Catálogo público'],
 ];
 

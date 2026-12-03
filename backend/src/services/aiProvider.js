@@ -77,7 +77,11 @@ export function buildRequest(config, { system, messages, maxTokens }) {
   const limitField = config.url === DEFAULT_URLS.openai ? 'max_completion_tokens' : 'max_tokens';
   return {
     headers: { authorization: `Bearer ${config.apiKey}`, 'content-type': 'application/json' },
-    body: { model: config.model, [limitField]: maxTokens, messages: [{ role: 'system', content: system }, ...toProviderMessages('openai', messages)] },
+    body: {
+      model: config.model, [limitField]: maxTokens, messages: [{ role: 'system', content: system }, ...toProviderMessages('openai', messages)],
+      // DeepSeek: sin «modo de pensamiento», que puede gastar todo el límite de tokens y dejar la respuesta vacía.
+      ...(/api\.deepseek\.com/.test(config.url) ? { thinking: { type: 'disabled' } } : {}),
+    },
     readText: (json) => json.choices?.[0]?.message?.content || '',
     readUsage: (json) => ({ inputTokens: json.usage?.prompt_tokens, outputTokens: json.usage?.completion_tokens, cacheReadTokens: json.usage?.prompt_tokens_details?.cached_tokens }),
   };

@@ -487,3 +487,19 @@ export const catalogSearchSchema = z.object({
 });
 export const interestsSchema = z.object({ interests: z.array(z.string().trim().min(2).max(40)).max(10) }).strict();
 
+// Diagnóstico inicial (Parte J5a).
+export const diagnosticConfigSchema = z.object({ enabled: z.boolean(), intro: z.string().trim().max(600).nullable().optional() }).strict();
+export const diagnosticQuestionSchema = z.object({
+  stem: text(1000, 5), moduleId: id.nullable().optional(),
+  options: z.array(z.object({ body: text(500, 1), isCorrect: z.boolean() }).strict()).min(2).max(6),
+}).strict();
+export const diagnosticImportSchema = z.object({ questionId: id, moduleId: id.nullable().optional() }).strict();
+export const diagnosticSubmitSchema = z.object({
+  answers: z.array(z.object({ questionId: id, optionId: id }).strict()).max(50).default([]),
+  hoursPerWeek: z.number().int().min(1).max(60).nullable().optional(),
+  pace: z.enum(['relaxed', 'steady', 'intensive']).nullable().optional(),
+  formats: z.array(z.enum(['text', 'video', 'examples', 'summary', 'audio'])).max(5).default([]),
+  goals: z.string().trim().max(500).nullable().optional(),
+  accessibilityNeeds: z.string().trim().max(500).nullable().optional(),
+}).strict();
+

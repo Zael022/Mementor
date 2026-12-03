@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Op, QueryTypes } from 'sequelize';
 import { removeStored } from './fileStore.js';
 import {
-  EmailVerification, GuardianConsent, Payment, RefundRequest,
+  EmailVerification, GuardianConsent, Payment, RefundRequest, DiagnosticResponse,
   ConsentRecord, DataDeletionRequest, EmailChange, PasswordReset, User, UserSession, sequelize,
 } from '../models/index.js';
 import { POLICY_VERSIONS, pendingConsents } from './consentService.js';
@@ -116,6 +116,11 @@ export async function exportMyData(user) {
     consents: (await myConsents(user)).history,
     admissions: await exportLinkedCrm(user),
     deletionRequests: await DataDeletionRequest.findAll({ where: { userId: user.id }, attributes: ['id', 'status', 'createdAt', 'processedAt'] }),
+    // Parte J5a: diagnósticos de la persona (preferencias, necesidades y plan).
+    diagnostics: (await DiagnosticResponse.findAll({ where: { userId: user.id }, order: [['id', 'ASC']] })).map((fila) => ({
+      courseId: fila.courseId, skipped: fila.skipped, hoursPerWeek: fila.hoursPerWeek, pace: fila.pace, formats: fila.formatsJson, goals: fila.goals,
+      accessibilityNeeds: fila.accessibilityNeeds, moduleScores: fila.moduleScoresJson, plan: fila.planJson, completedAt: fila.completedAt,
+    })),
     // Parte J3: pagos y recibos (sin datos de tarjeta; MENTOR nunca los recibe).
     payments: (await Payment.findAll({ where: { userId: user.id }, order: [['id', 'ASC']] })).map((pago) => ({
       id: pago.publicId, courseId: pago.courseId, amount: Number(pago.amount), currency: pago.currency, status: pago.status,
@@ -198,6 +203,7 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     await GuardianConsent.update({ guardianEmail: 'eliminado@anonimo.invalid' }, { where: { userId: user.id }, transaction });
     // Los pagos se conservan por obligación contable, pero sin el correo de quien pagó.
     await Payment.update({ payerEmail: null }, { where: { userId: user.id }, transaction });
+    await DiagnosticResponse.destroy({ where: { userId: user.id }, transaction });
     await RefundRequest.update({ reason: 'Eliminado por la baja de la cuenta.' }, { where: { userId: user.id }, transaction });
     // Conversaciones con el tutor (sus mensajes y citas se borran en cascada) y preferencias personales.
     await runSql('DELETE FROM ai_threads WHERE user_id = :id', { replacements: { id: user.id }, transaction });

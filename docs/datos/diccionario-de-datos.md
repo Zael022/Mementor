@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (109 tablas, 1173 columnas, 241 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (113 tablas, 1210 columnas, 249 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -896,6 +896,71 @@ Términos buscados sin resultados, agregados y sin persona (Parte J4).
 | `term` | `varchar(100)` | No | UQ | Término buscado, normalizado. |
 | `count` | `int` | No |  | Cantidad de veces. |
 | `last_seen_at` | `datetime` | No |  | Última vez que ocurrió. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `course_diagnostics`
+
+Diagnóstico inicial de un curso: si está activo y su mensaje (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `enabled` | `tinyint(1)` | No |  | Enabled. |
+| `intro` | `varchar(600)` | Sí |  | Mensaje de bienvenida. |
+| `updated_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id (llave foránea). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `diagnostic_questions`
+
+Preguntas de conocimientos previos del diagnóstico, escritas o copiadas de una evaluación (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `module_id` | `bigint unsigned` | Sí | FK → modules.id | Referencia a modules.id (llave foránea). |
+| `source_question_id` | `bigint unsigned` | Sí | FK → questions.id | Pregunta de evaluación de la que se copió. |
+| `stem` | `varchar(1000)` | No |  | Enunciado de la pregunta. |
+| `position` | `int` | No |  | Orden dentro de su grupo. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `diagnostic_options`
+
+Opciones de las preguntas del diagnóstico; la correcta nunca sale hacia quien responde (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `question_id` | `bigint unsigned` | No | FK → diagnostic_questions.id | Referencia a diagnostic_questions.id (llave foránea). |
+| `body` | `varchar(500)` | No |  | Texto del contenido. |
+| `is_correct` | `tinyint(1)` | No |  | Indica si la opción o respuesta es correcta. |
+| `position` | `int` | No |  | Orden dentro de su grupo. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `diagnostic_responses`
+
+Diagnóstico de cada persona: conocimientos previos por módulo (sin nota), preferencias, necesidades y plan sugerido (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `skipped` | `tinyint(1)` | No |  | Indica si la persona saltó el diagnóstico. |
+| `answers_json` | `text` | Sí |  | Respuestas elegidas (pregunta y opción). |
+| `module_scores_json` | `text` | Sí |  | Porcentaje de acierto por módulo (no afecta la nota). |
+| `hours_per_week` | `int` | Sí |  | Horas por semana que la persona puede dedicar. |
+| `pace` | `enum('relaxed','steady','intensive')` | Sí |  | Ritmo preferido: tranquilo, constante o intensivo. |
+| `formats_json` | `text` | Sí |  | Formatos preferidos (solo ordenan; todos siguen disponibles). |
+| `goals` | `varchar(500)` | Sí |  | Meta declarada (opcional). |
+| `accessibility_needs` | `varchar(500)` | Sí |  | Apoyo de accesibilidad pedido (opcional; el docente solo ve el conteo). |
+| `plan_json` | `text` | Sí |  | Plan sugerido en lenguaje claro. |
+| `completed_at` | `datetime` | Sí |  | Fecha en que se completó. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
