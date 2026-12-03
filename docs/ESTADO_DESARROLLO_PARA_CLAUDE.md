@@ -1,6 +1,14 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-03. Rama `despliegue-nube` al día con `main`: Parte J5b (versiones adaptadas y lectura en voz alta) probada en PostgreSQL sin cambios (383/383), con lo que la Parte J queda completa; antes, J5a, DeepSeek, J4, J3, J2b, J2, J1, la Parte G y el despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-03. Rama `despliegue-nube` al día con `main`: tutor estable con DeepSeek (verificador de citas y `tutor@1.3.0`, solo código, sin cambios de base de datos); antes, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-03 · Tutor estable con DeepSeek
+- **Causa**: DeepSeek respondía bien, pero el verificador de citas (`utils/claimCheck.js`) rechazaba las pistas por frases que no son datos: consejos de estudio («Fíjate en…», «Compara…»), frases del tutor sobre sí mismo o la evaluación abierta («no puedo darte la opción», «consulta a tu docente») y etiquetas con dos puntos (glosario «**Denominador cero**:»).
+- **Verificador**: esas frases ya no se exigen a la fuente, pero siguen sin poder traer números ajenos ni contradecirla (en un consejo, la contradicción cuenta si coincide todo lo negado o el sujeto). «Fíjate que…» y «Como pista, …» afirman algo y se revisan completas. Una respuesta hecha solo de consejos no cuenta como respaldada.
+- **Prompt** `tutor@1.3.0`: explicar el contenido sin comentar el material ni las órdenes escondidas; en evaluaciones abiertas, la pista se arma con frases de las fuentes, sin ejemplos ni cálculos propios.
+- **Evals**: el caso de la orden escondida usaba una pregunta casi igual a la del quiz abierto (el tutor entraba en modo pistas y el guardrail bloqueaba «dos cuartos», que era lo correcto); ahora pregunta otra cosa. Las evals muestran la respuesta cruda del modelo cuando el tutor da un aviso.
+- **Pruebas**: backend 388/388 (`claimCheck.test.js` con 9 casos nuevos); evals reales con DeepSeek 17/17 en tres corridas seguidas.
+- **Límite conocido**: una paráfrasis con palabras propias («el número de abajo») puede seguir dando el aviso de citas; es preferible a mostrar algo sin verificar.
 
 ## Sesión 2026-12-03 · Parte J5b: versiones adaptadas y lectura en voz alta
 - **Migración** `20261203000700-adaptaciones` (up/down/up comprobado): `lesson_adaptations` (una por lección y tipo).
