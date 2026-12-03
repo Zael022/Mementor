@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Op } from 'sequelize';
 import {
-  Course, CourseTeacher, Enrollment, NotificationOutbox, NotificationUnsubscribeToken, User, UserPreference,
+  Course, CourseTeacher, Enrollment, NotificationOutbox, NotificationUnsubscribeToken, User, UserPreference, sequelize,
 } from '../models/index.js';
 import { invalid } from '../utils/AppError.js';
 import { appTimeZone, clock, dayKey } from '../utils/clock.js';
@@ -236,12 +236,14 @@ export async function processNotificationOutbox({ now = clock.now(), maxEmails =
 // Baja de una categoría con el enlace del correo: un solo uso y con vencimiento.
 export async function unsubscribe(token) {
   if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{30,100}$/.test(token)) throw invalid('El enlace de baja no es válido.');
-  const fila = await NotificationUnsubscribeToken.findOne({ where: { tokenHash: hash(token) } });
-  if (!fila || fila.usedAt || fila.expiresAt < clock.now()) throw invalid('El enlace de baja ya se usó o venció. Puedes cambiar tus avisos en Configuración.');
-  const [preferencia] = await UserPreference.findOrCreate({ where: { userId: fila.userId }, defaults: { userId: fila.userId } });
-  await preferencia.update({ [CAMPO_PREFERENCIA[fila.category]]: 'never' });
-  await fila.update({ usedAt: clock.now() });
-  return { category: fila.category, categoryName: NOMBRE_CATEGORIA[fila.category] };
+  return sequelize.transaction(async (transaction) => {
+    const fila = await NotificationUnsubscribeToken.findOne({ where: { tokenHash: hash(token) }, transaction, lock: transaction.LOCK.UPDATE });
+    if (!fila || fila.usedAt || fila.expiresAt <= clock.now()) throw invalid('El enlace de baja ya se usó o venció. Puedes cambiar tus avisos en Configuración.');
+    const [preferencia] = await UserPreference.findOrCreate({ where: { userId: fila.userId }, defaults: { userId: fila.userId }, transaction });
+    await preferencia.update({ [CAMPO_PREFERENCIA[fila.category]]: 'never' }, { transaction });
+    await fila.update({ usedAt: clock.now() }, { transaction });
+    return { category: fila.category, categoryName: NOMBRE_CATEGORIA[fila.category] };
+  });
 }
 
 // Retención: los avisos ya resueltos se borran a los 90 días y los enlaces de baja al vencer.
