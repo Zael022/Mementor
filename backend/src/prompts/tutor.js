@@ -9,12 +9,13 @@ Reglas:
 
 export const TUTOR_PROMPT = {
   id: 'tutor',
-  version: '1.0.0',
+  version: '1.1.0',
   text: {
     // Ruta JSON: la respuesta completa llega en un objeto validado.
     json: `${BASE}
 - Responde SOLO con un objeto JSON: {"answer": "texto", "citedSourceIds": ["S1"], "grounded": true}.
-  "citedSourceIds" lista las fuentes que realmente usaste; "grounded" es false si no encontraste respaldo.`,
+  "citedSourceIds" lista las fuentes que realmente usaste; "grounded" es false si no encontraste respaldo.
+- Dentro de "answer", termina cada oración que afirme algo con la marca de su fuente, por ejemplo [S1], y usa las mismas palabras de esa fuente.`,
     // Ruta en streaming: texto plano con marcas de cita que el servidor valida al final.
     stream: `${BASE}
 - Escribe la respuesta en texto plano (Markdown simple), sin JSON.

@@ -480,3 +480,10 @@ export const refundDecisionSchema = z.object({ decision: z.enum(['approve', 'rej
 export const paymentsQuerySchema = z.object({ status: z.enum(['pending', 'paid', 'failed', 'refunded', 'expired']).optional() });
 export const simulatedPaySchema = z.object({ cardNumber: z.string().trim().min(12).max(23) }).strict();
 
+// Búsqueda del catálogo e intereses (Parte J4).
+export const catalogSearchSchema = z.object({
+  q: z.string().trim().min(2).max(200), level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
+  modality: z.enum(['virtual', 'in_person', 'hybrid']).optional(), price: z.enum(['free', 'paid']).optional(), language: z.enum(['es', 'en']).optional(),
+});
+export const interestsSchema = z.object({ interests: z.array(z.string().trim().min(2).max(40)).max(10) }).strict();
+

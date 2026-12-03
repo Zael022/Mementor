@@ -1173,3 +1173,7 @@ html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[
 .solicitud-reembolso { border-top: 1px solid var(--linea); padding-top: 12px; margin-top: 12px; }
 @media print { .barra-lateral, .no-imprimir, header.cabecera { display: none !important; } .recibo { border: none; } }
 
+/* Parte J4: búsqueda del catálogo. */
+.explicacion-busqueda { background: var(--fondo); border-inline-start: 3px solid var(--linea); padding: 6px 10px; font-size: 0.92rem; }
+.estado-busqueda { margin-bottom: 16px; }
+
