@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (113 tablas, 1210 columnas, 249 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (114 tablas, 1226 columnas, 252 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -244,7 +244,7 @@ Bitácora de cada ejecución de un agente de IA (sin contenido).
 | `error_code` | `varchar(40)` | Sí |  | Código del error, si hubo. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
-| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
+| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usado. |
 | `model_tier` | `varchar(20)` | Sí |  | Nivel de modelo elegido por el router (rapido o avanzado). |
 | `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
 | `guard_outcome` | `varchar(40)` | Sí |  | Resultado de los guardrails de salida (pass, alert_… o blocked_…). |
@@ -964,6 +964,29 @@ Diagnóstico de cada persona: conocimientos previos por módulo (sin nota), pref
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+### `lesson_adaptations`
+
+Versiones complementarias de una lección generadas con IA solo con su texto, con citas; visibles tras la aprobación del docente (Parte J5b).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `lesson_id` | `bigint unsigned` | No | FK → lessons.id | Referencia a lessons.id (llave foránea). |
+| `kind` | `enum('summary','outline','examples','glossary','simpler')` | No |  | Tipo de registro. |
+| `content` | `text` | No |  | Texto del mensaje o contenido. |
+| `citations_json` | `text` | No |  | Citas a los párrafos de la lección que respaldan la versión. |
+| `status` | `enum('draft','approved','hidden')` | No |  | Estado del registro. |
+| `source_hash` | `varchar(64)` | No |  | Huella del texto de la lección al generar (si cambia, la versión se oculta). |
+| `prompt_version` | `varchar(80)` | No |  | Versión del prompt usado. |
+| `model` | `varchar(120)` | Sí |  | Modelo de IA utilizado. |
+| `generated_by` | `bigint unsigned` | Sí | FK → users.id | Quién la generó. |
+| `generated_at` | `datetime` | No |  | Fecha de generación. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Quién la revisó. |
+| `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
+| `views` | `int` | No |  | Vistas en agregado (sin persona). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
 ## Evaluación y calificaciones
 
 ### `assessments`
@@ -1473,7 +1496,7 @@ Mensajes de una conversación con el tutor.
 | `thread_id` | `bigint unsigned` | No | FK → ai_threads.id | Referencia a ai_threads.id (llave foránea). |
 | `role` | `enum('user','assistant')` | No |  | Código del rol (FK a roles). |
 | `content` | `text` | No |  | Texto del mensaje o contenido. |
-| `citations_json` | `json` | Sí |  | Citas verificadas de la respuesta (JSON). |
+| `citations_json` | `json` | Sí |  | Citas a los párrafos de la lección que respaldan la versión. |
 | `grounded` | `tinyint(1)` | Sí |  | Indica si la respuesta se basó en evidencia. |
 | `model` | `varchar(120)` | Sí |  | Modelo de IA utilizado. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
@@ -1515,7 +1538,7 @@ Consumo técnico del tutor (cuota, tokens, latencia).
 | `output_tokens` | `int` | Sí |  | Tokens de salida informados por el proveedor. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
-| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
+| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usado. |
 | `model_tier` | `varchar(20)` | Sí |  | Nivel de modelo elegido por el router (rapido o avanzado). |
 | `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
 | `guard_outcome` | `varchar(40)` | Sí |  | Resultado de los guardrails de salida (pass, alert_… o blocked_…). |
@@ -1549,7 +1572,7 @@ Respuestas reutilizables de agentes con entrada no personal (hoy, resúmenes de 
 | `cache_key` | `char(64)` | No | UQ | Huella de institución, agente, versión del prompt, modelo y entrada. |
 | `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
 | `agent` | `varchar(40)` | No |  | Clave del agente de IA ejecutado. |
-| `prompt_version` | `varchar(80)` | No |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
+| `prompt_version` | `varchar(80)` | No |  | Versión del prompt usado. |
 | `model` | `varchar(120)` | No |  | Modelo de IA utilizado. |
 | `source_ref` | `varchar(60)` | No |  | Fuente de la que salió la respuesta (por ejemplo lesson:12). |
 | `output_json` | `json` | No |  | Respuesta validada que se reutiliza. |

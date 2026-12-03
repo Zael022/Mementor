@@ -342,3 +342,12 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | GET / POST / DELETE | `/courses/:courseId/diagnostic` | Quien cursa (estudiante o aprendiz) | El GET no trae la clave. El POST `{ answers[], hoursPerWeek?, pace?, formats[], goals?, accessibilityNeeds? }` califica por módulo (sin nota) y devuelve el plan sugerido (`steps`, `startModuleTitle`, `estimatedWeeks`, `studyPlan`). 409 `DIAGNOSTIC_OFF` si está desactivado. |
 | POST | `/courses/:courseId/diagnostic/skip` | Quien cursa | Lo salta. |
 
+## Versiones adaptadas de lecciones (2026-12-03, Parte J5b, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/lessons/:lessonId/adaptations` | Quien ve la lección | El equipo docente ve todas (con `stale` y `views`); quien cursa, solo las aprobadas y vigentes, ordenadas por sus formatos preferidos. |
+| POST | `/lessons/:lessonId/adaptations` | Docente o administración | `{ kind: summary\|outline\|examples\|glossary\|simpler }`. Genera un borrador solo con el texto de la lección y citas `[S#]` verificadas. 422 `NO_EVIDENCE` si la lección es muy corta, 422 `AI_OUTPUT_BLOCKED` si no supera la verificación, 503 sin IA configurada, 429 al pasar el límite diario. |
+| PATCH | `/adaptations/:adaptationId` | Docente o administración | `{ status: approved\|hidden, content? }`. 409 `STALE` si la lección cambió después de generarla. |
+| DELETE | `/adaptations/:adaptationId` | Docente o administración | |
+| POST | `/adaptations/:adaptationId/view` | Quien cursa | Cuenta una vista en agregado (sin guardar quién). |
+

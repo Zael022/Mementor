@@ -28,3 +28,13 @@ export const DiagnosticResponse = sequelize.define('DiagnosticResponse', {
   accessibilityNeeds: { type: DataTypes.STRING(500), allowNull: true }, planJson: { type: DataTypes.TEXT, allowNull: true },
   completedAt: { type: DataTypes.DATE, allowNull: true },
 }, { tableName: 'diagnostic_responses', underscored: true });
+
+// Parte J5b: versión complementaria de una lección generada con IA a partir del material del docente.
+export const LessonAdaptation = sequelize.define('LessonAdaptation', {
+  id, lessonId: ref(), kind: { type: DataTypes.ENUM('summary', 'outline', 'examples', 'glossary', 'simpler'), allowNull: false },
+  content: { type: DataTypes.TEXT, allowNull: false }, citationsJson: { type: DataTypes.TEXT, allowNull: false },
+  status: { type: DataTypes.ENUM('draft', 'approved', 'hidden'), allowNull: false, defaultValue: 'draft' },
+  sourceHash: { type: DataTypes.STRING(64), allowNull: false }, promptVersion: { type: DataTypes.STRING(80), allowNull: false },
+  model: { type: DataTypes.STRING(120), allowNull: true }, generatedBy: ref(true), generatedAt: { type: DataTypes.DATE, allowNull: false },
+  reviewedBy: ref(true), reviewedAt: { type: DataTypes.DATE, allowNull: true }, views: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+}, { tableName: 'lesson_adaptations', underscored: true });

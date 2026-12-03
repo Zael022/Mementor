@@ -1556,7 +1556,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Versión del prompt usada (por ejemplo tutor@1.0.0).",
+     "purpose": "Versión del prompt usado.",
      "fk": null
     },
     {
@@ -6076,6 +6076,173 @@
    ]
   },
   {
+   "module": "Cursos y contenido",
+   "table": "lesson_adaptations",
+   "purpose": "Versiones complementarias de una lección generadas con IA solo con su texto, con citas; visibles tras la aprobación del docente (Parte J5b).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "lesson_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a lessons.id (llave foránea).",
+     "fk": "lessons.id"
+    },
+    {
+     "name": "kind",
+     "type": "enum('summary','outline','examples','glossary','simpler')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo de registro.",
+     "fk": null
+    },
+    {
+     "name": "content",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Texto del mensaje o contenido.",
+     "fk": null
+    },
+    {
+     "name": "citations_json",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Citas a los párrafos de la lección que respaldan la versión.",
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "enum('draft','approved','hidden')",
+     "null": false,
+     "key": "",
+     "default": "draft",
+     "extra": "",
+     "purpose": "Estado del registro.",
+     "fk": null
+    },
+    {
+     "name": "source_hash",
+     "type": "varchar(64)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Huella del texto de la lección al generar (si cambia, la versión se oculta).",
+     "fk": null
+    },
+    {
+     "name": "prompt_version",
+     "type": "varchar(80)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Versión del prompt usado.",
+     "fk": null
+    },
+    {
+     "name": "model",
+     "type": "varchar(120)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Modelo de IA utilizado.",
+     "fk": null
+    },
+    {
+     "name": "generated_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la generó.",
+     "fk": "users.id"
+    },
+    {
+     "name": "generated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de generación.",
+     "fk": null
+    },
+    {
+     "name": "reviewed_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién la revisó.",
+     "fk": "users.id"
+    },
+    {
+     "name": "reviewed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de revisión.",
+     "fk": null
+    },
+    {
+     "name": "views",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Vistas en agregado (sin persona).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
    "module": "Evaluación y calificaciones",
    "table": "assessments",
    "purpose": "Evaluaciones con corrección automática.",
@@ -9230,7 +9397,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Citas verificadas de la respuesta (JSON).",
+     "purpose": "Citas a los párrafos de la lección que respaldan la versión.",
      "fk": null
     },
     {
@@ -9524,7 +9691,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Versión del prompt usada (por ejemplo tutor@1.0.0).",
+     "purpose": "Versión del prompt usado.",
      "fk": null
     },
     {
@@ -9738,7 +9905,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Versión del prompt usada (por ejemplo tutor@1.0.0).",
+     "purpose": "Versión del prompt usado.",
      "fk": null
     },
     {
@@ -14056,6 +14223,27 @@
    "card": "1:N"
   },
   {
+   "table": "lesson_adaptations",
+   "column": "lesson_id",
+   "ref": "lessons",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_adaptations",
+   "column": "generated_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "lesson_adaptations",
+   "column": "reviewed_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "lesson_comments",
    "column": "course_id",
    "ref": "courses",
@@ -14697,7 +14885,8 @@
    "course_diagnostics",
    "diagnostic_questions",
    "diagnostic_options",
-   "diagnostic_responses"
+   "diagnostic_responses",
+   "lesson_adaptations"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -14768,6 +14957,6 @@
    "safety_alerts"
   ]
  },
- "tables": 113,
- "columns": 1210
+ "tables": 114,
+ "columns": 1226
 }
