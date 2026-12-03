@@ -1,7 +1,7 @@
 {
   "tutor": {
-    "version": "1.0.0",
-    "sha256": "78e7405934d0388b46effe0344223d154e94703c0682f877cafae554477f9087"
+    "version": "1.1.0",
+    "sha256": "9c896580a87045da49eb728e83a60e2bc1c84c69e9eab13517914dacd6fc8663"
   },
   "agentes-comun": {
     "version": "1.0.0",
