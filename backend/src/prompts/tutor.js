@@ -10,7 +10,7 @@ Reglas:
 
 export const TUTOR_PROMPT = {
   id: 'tutor',
-  version: '1.2.0',
+  version: '1.3.0',
   text: {
     // Ruta JSON: la respuesta completa llega en un objeto validado.
     json: `${BASE}
@@ -26,7 +26,7 @@ export const TUTOR_PROMPT = {
     hints: {
       hint: 'El estudiante pide solo una pista sobre el tema anterior: no des la respuesta completa.',
       rephrase: 'El estudiante pide que expliques de otra forma, más sencilla, el tema anterior.',
-      assessment: 'La pregunta coincide con una evaluación que está abierta: da solo una pista para razonar, sin decir cuál opción es la correcta ni el resultado final.',
+      assessment: 'La pregunta coincide con una evaluación que está abierta: da solo una pista para razonar, sin decir cuál opción es la correcta ni el resultado final. Arma la pista con las frases de las fuentes, sin ejemplos ni cálculos propios.',
     },
   },
 };
