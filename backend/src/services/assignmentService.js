@@ -2,7 +2,7 @@ import { Op } from 'sequelize';
 import { enqueueNotification } from './notificationService.js';
 import { Assignment, AssignmentSubmission, Enrollment, Topic, User, sequelize } from '../models/index.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
-import { getCourseAccess } from './accessService.js';
+import { esAlumno, getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { getModuleProgress, getStudentCourseRank, rankWentUp } from './progressRankService.js';
 
@@ -155,7 +155,7 @@ export async function getAssignment(user, assignmentId) {
 
 // Guarda o reemplaza la entrega del estudiante mientras no haya sido calificada.
 export async function submitAssignment(user, assignmentId, { body, linkUrl }) {
-  if (user.role !== 'student') throw forbidden('Solo los estudiantes entregan tareas.');
+  if (!esAlumno(user)) throw forbidden('Solo los estudiantes entregan tareas.');
   return sequelize.transaction(async (transaction) => {
     const { assignment } = await loadAssignment(user, assignmentId, { transaction });
     const existing = await AssignmentSubmission.findOne({

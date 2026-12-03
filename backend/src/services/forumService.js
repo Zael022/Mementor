@@ -1,30 +1,34 @@
 import { Op, UniqueConstraintError } from 'sequelize';
 import {
-  Course, Enrollment, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, User, UserPreference, sequelize,
+  Course, Enrollment, ForumModerator, Institution, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, User, UserPreference, sequelize,
 } from '../models/index.js';
 import { AppError, conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { clock } from '../utils/clock.js';
 import { APOYO, revisarTexto } from '../utils/communityFilter.js';
 import { recordAudit } from './auditService.js';
+import { getCourseAccess, institucionesDelAprendiz } from './accessService.js';
 import { createAlert } from './safetyService.js';
 
 // Foros separados (Parte C): «Sala de estudiantes» (de la institución y de cada curso) y «Sala de docentes».
 // La sala se deduce del rol en el backend: un estudiante nunca puede dirigirse a la sala de docentes ni al revés.
 // La dirección, la auditoría y platform_admin no leen los foros: solo ven alertas (safetyService).
 
-const AUDIENCIA = { student: 'students', teacher: 'teachers' };
+// Parte J2b: el aprendiz público tiene sus propias salas: la «Sala del catálogo» de cada institución
+// donde cursa algo y la de su curso público. Nunca entra a las salas del alumnado institucional.
+const AUDIENCIA = { student: 'students', teacher: 'teachers', learner: 'learners' };
 const POR_PAGINA = 20;
 const POR_MINUTO = Number(process.env.FORUM_POSTS_PER_MINUTE ?? 5);
 
 function audienciaDe(user) {
   const audiencia = AUDIENCIA[user.role];
-  if (!audiencia || !user.institutionId) throw forbidden('Los foros son solo para estudiantes y docentes.');
+  if (!audiencia || (!user.institutionId && audiencia !== 'learners')) throw forbidden('Los foros son solo para estudiantes y docentes.');
   return audiencia;
 }
 
 // Sala a partir de su identificador público: «institucion» o «curso-<id>» (solo estudiantes).
 async function salaDesdeSlug(user, slug) {
   const audiencia = audienciaDe(user);
+  if (audiencia === 'learners') return salaDelAprendiz(user, slug);
   if (slug === 'institucion') return obtenerSala({ institutionId: user.institutionId, courseId: null, audience: audiencia });
   const coincidencia = /^curso-(\d+)$/.exec(String(slug));
   if (!coincidencia || audiencia !== 'students') throw notFound('Sala no encontrada.');
@@ -38,6 +42,20 @@ async function exigirMatricula(user, courseId) {
   const matricula = curso && curso.institutionId === user.institutionId && curso.status === 'published'
     ? await Enrollment.findOne({ where: { courseId, studentId: user.id, status: 'active' } }) : null;
   if (!matricula) throw notFound('Sala no encontrada.');
+}
+
+// Salas del aprendiz: «catalogo-<institución>» si cursa algo de esa institución, o «curso-<id>» de su curso público.
+async function salaDelAprendiz(user, slug) {
+  const catalogo = /^catalogo-(\d+)$/.exec(String(slug));
+  if (catalogo) {
+    const institutionId = Number(catalogo[1]);
+    if (!(await institucionesDelAprendiz(user)).includes(institutionId)) throw notFound('Sala no encontrada.');
+    return obtenerSala({ institutionId, courseId: null, audience: 'learners' });
+  }
+  const curso = /^curso-(\d+)$/.exec(String(slug));
+  if (!curso) throw notFound('Sala no encontrada.');
+  const { course } = await getCourseAccess(user, Number(curso[1])).catch(() => { throw notFound('Sala no encontrada.'); });
+  return obtenerSala({ institutionId: course.institutionId, courseId: course.id, audience: 'learners' });
 }
 
 // Las salas se crean la primera vez que alguien entra.
@@ -56,12 +74,16 @@ async function obtenerSala({ institutionId, courseId, audience }) {
 // Verifica que la persona pertenece a la sala (institución, rol y, si es de curso, matrícula activa).
 async function exigirSala(user, roomId) {
   const sala = roomId ? await ForumRoom.findByPk(roomId) : null;
+  if (user.role === 'learner') {
+    if (!sala || sala.audience !== 'learners') throw notFound('No encontrado.');
+    return salaDelAprendiz(user, sala.courseId ? `curso-${sala.courseId}` : `catalogo-${sala.institutionId}`);
+  }
   if (!sala || sala.institutionId !== user.institutionId || sala.audience !== audienciaDe(user)) throw notFound('No encontrado.');
   if (sala.courseId) await exigirMatricula(user, sala.courseId);
   return sala;
 }
 
-const slugDe = (sala) => (sala.courseId ? `curso-${sala.courseId}` : 'institucion');
+const slugDe = (sala) => (sala.courseId ? `curso-${sala.courseId}` : sala.audience === 'learners' ? `catalogo-${sala.institutionId}` : 'institucion');
 
 async function esModerador(user, audiencia) {
   return Boolean(await ForumModerator.count({ where: { institutionId: user.institutionId, userId: user.id, audience: audiencia } }));
@@ -91,7 +113,8 @@ async function exigirPublicar(user, textos, { nuevo = true } = {}) {
 }
 
 function lugarSala(sala, curso) {
-  return `${sala.audience === 'teachers' ? 'Sala de docentes' : 'Sala de estudiantes'} · ${curso ? curso.title : 'Institución'}`;
+  const nombre = { teachers: 'Sala de docentes', students: 'Sala de estudiantes', learners: 'Sala del catálogo' }[sala.audience];
+  return `${nombre} · ${curso ? curso.title : 'Institución'}`;
 }
 
 async function lugarDeSala(sala) {
@@ -113,6 +136,19 @@ async function marcar(sala, post, senales, transaction) {
 // Salas a las que pertenece la persona.
 export async function listRooms(user) {
   const audiencia = audienciaDe(user);
+  if (audiencia === 'learners') {
+    const ids = await institucionesDelAprendiz(user);
+    const instituciones = await Institution.findAll({ where: { id: ids }, attributes: ['id', 'name'], order: [['name', 'ASC']] });
+    const matriculas = await Enrollment.findAll({ where: { studentId: user.id, status: 'active', source: 'catalog' }, attributes: ['courseId'] });
+    const cursos = await Course.findAll({ where: { id: matriculas.map((fila) => fila.courseId), audience: 'public', status: 'published' }, attributes: ['id', 'title'], order: [['title', 'ASC']] });
+    return {
+      audience: audiencia,
+      rooms: [
+        ...instituciones.map((inst) => ({ slug: `catalogo-${inst.id}`, title: `Sala del catálogo · ${inst.name}`, scope: 'institution', courseId: null })),
+        ...cursos.map((curso) => ({ slug: `curso-${curso.id}`, title: curso.title, scope: 'course', courseId: curso.id })),
+      ],
+    };
+  }
   const salas = [{ slug: 'institucion', title: audiencia === 'teachers' ? 'Sala de docentes' : 'Sala de estudiantes', scope: 'institution', courseId: null }];
   if (audiencia === 'students') {
     const matriculas = await Enrollment.findAll({ where: { studentId: user.id, status: 'active' }, attributes: ['courseId'] });

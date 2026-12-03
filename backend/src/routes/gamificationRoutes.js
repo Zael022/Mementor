@@ -39,7 +39,7 @@ router.get('/memory-games/:gameId', student, game.getMemoryGame);
 router.post('/memory-games/:gameId/reveal', student, memoryLimiter, validateBody(memoryRevealSchema), game.revealMemoryCard);
 router.post('/memory-games/:gameId/match', student, memoryLimiter, validateBody(memoryMatchSchema), game.matchMemoryCards);
 
-router.get('/courses/:courseId/my-grade', student, game.myGrade);
+router.get('/courses/:courseId/my-grade', requireRole('student', 'learner'), game.myGrade);
 router.get('/courses/:courseId/grades', staff, game.courseGrades);
 router.put('/courses/:courseId/grade-policy', staff, validateBody(gradePolicySchema), game.savePolicy);
 

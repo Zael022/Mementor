@@ -12,3 +12,7 @@ export function rutaDeCurso(rol, id) {
   if (rol === 'learner') return `/aprendiz/cursos/${id}`;
   return `${rol === 'teacher' ? '/docente' : '/admin'}/cursos/${id}/anuncios`;
 }
+
+// Parte J2b: prefijo de las páginas de quien cursa (el aprendiz público usa /aprendiz, el alumnado /estudiante).
+export const baseAlumno = (rol) => (rol === 'learner' ? '/aprendiz' : '/estudiante');
+

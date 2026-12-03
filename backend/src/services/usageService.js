@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { AgentRun, AiUsageEvent, Institution, User, sequelize } from '../models/index.js';
+import { AgentRun, AiUsageEvent, Course, Institution, User, sequelize } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { pageMeta } from '../utils/http.js';
 import { readAiConfig } from './aiProvider.js';
@@ -14,9 +14,11 @@ const institutionDefault = () => Number(process.env.AI_DAILY_LIMIT_PER_INSTITUTI
 
 // Reserva una consulta dentro de una transacción con bloqueo: dos pedidos simultáneos no superan el límite.
 export async function reserveQuestion(user, courseId, { streamed = false, promptVersion = null, modelTier = null } = {}) {
+  // Parte J2b: el aprendiz público gasta de la institución que ofrece el curso, con el mismo límite por persona.
+  const institutionId = user.institutionId ?? (await Course.findByPk(courseId, { attributes: ['institutionId'] }))?.institutionId;
   return sequelize.transaction(async (transaction) => {
     // Orden fijo de bloqueo (institución y luego usuario) para evitar bloqueos cruzados.
-    const institution = await Institution.findByPk(user.institutionId, { lock: transaction.LOCK.UPDATE, transaction });
+    const institution = await Institution.findByPk(institutionId, { lock: transaction.LOCK.UPDATE, transaction });
     await User.findByPk(user.id, { lock: transaction.LOCK.UPDATE, transaction });
     const since = new Date(Date.now() - DAY_MS);
     const mine = await AiUsageEvent.count({ where: { userId: user.id, outcome: COUNTED, createdAt: { [Op.gte]: since } }, transaction });
@@ -24,11 +26,11 @@ export async function reserveQuestion(user, courseId, { streamed = false, prompt
       throw new AppError(429, 'RATE_LIMITED', 'Alcanzaste el límite diario de consultas al tutor.');
     }
     const institutionLimit = institution?.aiDailyQuestionLimit ?? institutionDefault();
-    const shared = await AiUsageEvent.count({ where: { institutionId: user.institutionId, outcome: COUNTED, createdAt: { [Op.gte]: since } }, transaction });
+    const shared = await AiUsageEvent.count({ where: { institutionId, outcome: COUNTED, createdAt: { [Op.gte]: since } }, transaction });
     if (shared >= institutionLimit) {
       throw new AppError(429, 'INSTITUTION_QUOTA', 'Tu institución alcanzó su tope diario de consultas al tutor. Intenta mañana o avisa a la administración.');
     }
-    return AiUsageEvent.create({ institutionId: user.institutionId, userId: user.id, courseId, streamed, promptVersion, modelTier }, { transaction });
+    return AiUsageEvent.create({ institutionId, userId: user.id, courseId, streamed, promptVersion, modelTier }, { transaction });
   });
 }
 

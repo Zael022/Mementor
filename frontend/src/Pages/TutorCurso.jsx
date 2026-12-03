@@ -4,13 +4,14 @@ import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import Mascota from '../Componentes/Mascota.jsx';
 import MensajeTutor from '../Componentes/MensajeTutor.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
+import { baseAlumno } from '../utils/cursos.js';
 import { useChatTutor } from '../hooks/useChatTutor.js';
 import { useDatos } from '../hooks/useDatos.js';
 import { MENSAJE_TUTOR_PENSANDO } from '../utils/mensajesMascota.js';
 
 // El historial conserva sus referencias mientras llega texto al borrador.
-const HistorialTutor = memo(function HistorialTutor({ mensajes, esEstudiante }) {
-  return mensajes.map((mensaje) => <MensajeTutor key={mensaje.id} mensaje={mensaje} esEstudiante={esEstudiante} />);
+const HistorialTutor = memo(function HistorialTutor({ mensajes, esEstudiante, base }) {
+  return mensajes.map((mensaje) => <MensajeTutor key={mensaje.id} mensaje={mensaje} esEstudiante={esEstudiante} base={base} />);
 });
 
 // Página del tutor; la clave por curso reinicia el chat y descarta respuestas del curso anterior.
@@ -22,7 +23,8 @@ export default function TutorCurso() {
 // Chat con el tutor IA, limitado al material autorizado del curso.
 function ChatTutor({ courseId }) {
   const { usuario } = useSesion();
-  const esEstudiante = usuario.role === 'student';
+  const esEstudiante = usuario.role === 'student' || usuario.role === 'learner';
+  const base = baseAlumno(usuario.role);
   const curso = useDatos(`/courses/${courseId}`);
   const estado = useDatos('/tutor/status');
   const hilos = useDatos(`/courses/${courseId}/tutor/threads`);
@@ -35,7 +37,7 @@ function ChatTutor({ courseId }) {
 
   if (curso.cargando && !curso.datos) return <Cargando />;
   if (curso.error) return <MensajeError error={curso.error} />;
-  const volver = esEstudiante ? `/estudiante/cursos/${courseId}` : `/docente/cursos/${courseId}/contenidos`;
+  const volver = esEstudiante ? `${base}/cursos/${courseId}` : `/docente/cursos/${courseId}/contenidos`;
   const configurado = estado.datos?.configured;
   const hayRespuesta = chat.mensajes.some((mensaje) => mensaje.role === 'assistant' && mensaje.kind !== 'notice' && mensaje.estado !== 'interrumpido');
 
@@ -68,8 +70,8 @@ function ChatTutor({ courseId }) {
       <section className="tarjeta chat" aria-label="Conversación con el tutor">
         {chat.cargandoHistorial && <Cargando texto="Cargando conversación…" />}
         {!chat.cargandoHistorial && chat.mensajes.length === 0 && <p className="tenue">Aún no hay mensajes en esta conversación.</p>}
-        <HistorialTutor mensajes={chat.mensajes} esEstudiante={esEstudiante} />
-        {chat.borrador && <MensajeTutor mensaje={chat.borrador} esEstudiante={esEstudiante} />}
+        <HistorialTutor mensajes={chat.mensajes} esEstudiante={esEstudiante} base={base} />
+        {chat.borrador && <MensajeTutor mensaje={chat.borrador} esEstudiante={esEstudiante} base={base} />}
         {/* Orbi piensa mientras el tutor busca en el material; el texto sigue visible aunque se oculten las mascotas. */}
         {chat.enviando && !chat.borrador?.content && (
           <div className="tutor-pensando" role="status">

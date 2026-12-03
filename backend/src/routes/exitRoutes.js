@@ -9,7 +9,7 @@ import {
 // Parte H. El estudiante solo informa eventos de sus propios intentos; el docente configura y revisa.
 const router = Router();
 const docente = requireRole('teacher');
-const estudiante = requireRole('student');
+const estudiante = requireRole('student', 'learner'); // Parte J2b: también el aprendiz en su curso público
 const eventos = limiter({ name: 'salidas-examen', windowMinutes: 1, max: 30, key: (req) => req.user?.id ?? req.ip });
 
 router.put('/assessments/:assessmentId/exit-control', docente, validateBody(exitConfigSchema), exits.updateConfig);
