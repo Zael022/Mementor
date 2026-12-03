@@ -1,6 +1,18 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-03. Parte J4: búsqueda inteligente y recomendaciones (ADR 0018); antes, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-03. Parte J5a: diagnóstico inicial (ADR 0018); antes, J4 y el cambio a DeepSeek, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-03 · Parte J5a: diagnóstico inicial
+Decisiones de Daisy:
+- diagnóstico para todas las personas que cursan, si el docente lo activa;
+- versiones con IA visibles solo tras la aprobación del docente (J5b);
+- preguntas elegidas o escritas por el docente.
+
+- **Migración** `20261203000600-diagnostico` (up/down/up comprobado): `course_diagnostics`, `diagnostic_questions`, `diagnostic_options` y `diagnostic_responses`.
+- **Backend** `diagnosticService`: configuración, preguntas escritas o copiadas de evaluaciones (el módulo sale del tema), calificación determinista por módulo sin nota, plan sugerido (`construirPlan`) integrado con el plan de estudio, saltar, borrar, resultados agregados (por persona solo conocimientos previos), copia de datos y baja.
+- **Pantallas**: aviso en el curso (estudiante y aprendiz) con «Empezar» y «Ahora no»; página del diagnóstico con plan sugerido, «Crear mi plan de estudio con esto» (alumnado institucional), repetir y borrar; pestaña «Diagnóstico» del docente con preguntas y resultados.
+- **Pruebas**: backend 373/373 (`diagnostic.test.js`); frontend 187/187; e2e `diagnostico.spec.js` con axe; lint y build; primera carga 101,3 KiB gzip.
+- **Pendiente**: J5b versiones adaptadas con IA; tutor estable en pistas de evaluaciones abiertas.
 
 ## Sesión 2026-12-03 · Parte J4: búsqueda inteligente y recomendaciones
 Decisiones de Daisy:

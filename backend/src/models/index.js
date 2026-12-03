@@ -28,6 +28,7 @@ import {
 import { Campus, CampusBuilding, Classroom } from './Campus.js';
 import { CatalogAiSearch, CatalogListing, CatalogSearchCache, CatalogSearchMiss } from './Catalog.js';
 import { Payment, PaymentEvent, RefundRequest } from './Payment.js';
+import { CourseDiagnostic, DiagnosticOption, DiagnosticQuestion, DiagnosticResponse } from './Diagnostic.js';
 import { LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress } from './Library.js';
 import {
   CourseGradePolicy, ClassWorkItem, ClassWorkGrade, QuickQuiz, QuickQuizQuestion, QuickQuizOption, QuizPlay, QuizPlayAnswer,
@@ -169,6 +170,8 @@ Payment.belongsTo(Institution, { foreignKey: 'institutionId', as: 'institution' 
 Payment.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 Payment.hasMany(RefundRequest, { foreignKey: 'paymentId', as: 'refundRequests' });
 RefundRequest.belongsTo(Payment, { foreignKey: 'paymentId', as: 'payment' });
+DiagnosticQuestion.hasMany(DiagnosticOption, { foreignKey: 'questionId', as: 'options' });
+DiagnosticResponse.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 Campus.hasMany(Classroom, { foreignKey: 'campusId', as: 'classrooms' });
 CampusBuilding.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
 Classroom.belongsTo(Campus, { foreignKey: 'campusId', as: 'campus' });
@@ -202,4 +205,5 @@ export {
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
   Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
   LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent, CatalogListing, Payment, PaymentEvent, RefundRequest, CatalogAiSearch, CatalogSearchCache, CatalogSearchMiss,
+  CourseDiagnostic, DiagnosticQuestion, DiagnosticOption, DiagnosticResponse,
 };

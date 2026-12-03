@@ -5678,6 +5678,404 @@
    ]
   },
   {
+   "module": "Cursos y contenido",
+   "table": "course_diagnostics",
+   "purpose": "Diagnóstico inicial de un curso: si está activo y su mensaje (Parte J5a).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "enabled",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Enabled.",
+     "fk": null
+    },
+    {
+     "name": "intro",
+     "type": "varchar(600)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Mensaje de bienvenida.",
+     "fk": null
+    },
+    {
+     "name": "updated_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "diagnostic_questions",
+   "purpose": "Preguntas de conocimientos previos del diagnóstico, escritas o copiadas de una evaluación (Parte J5a).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "module_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a modules.id (llave foránea).",
+     "fk": "modules.id"
+    },
+    {
+     "name": "source_question_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Pregunta de evaluación de la que se copió.",
+     "fk": "questions.id"
+    },
+    {
+     "name": "stem",
+     "type": "varchar(1000)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Enunciado de la pregunta.",
+     "fk": null
+    },
+    {
+     "name": "position",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "1",
+     "extra": "",
+     "purpose": "Orden dentro de su grupo.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "diagnostic_options",
+   "purpose": "Opciones de las preguntas del diagnóstico; la correcta nunca sale hacia quien responde (Parte J5a).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "question_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a diagnostic_questions.id (llave foránea).",
+     "fk": "diagnostic_questions.id"
+    },
+    {
+     "name": "body",
+     "type": "varchar(500)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Texto del contenido.",
+     "fk": null
+    },
+    {
+     "name": "is_correct",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Indica si la opción o respuesta es correcta.",
+     "fk": null
+    },
+    {
+     "name": "position",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "1",
+     "extra": "",
+     "purpose": "Orden dentro de su grupo.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "diagnostic_responses",
+   "purpose": "Diagnóstico de cada persona: conocimientos previos por módulo (sin nota), preferencias, necesidades y plan sugerido (Parte J5a).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "skipped",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Indica si la persona saltó el diagnóstico.",
+     "fk": null
+    },
+    {
+     "name": "answers_json",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Respuestas elegidas (pregunta y opción).",
+     "fk": null
+    },
+    {
+     "name": "module_scores_json",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Porcentaje de acierto por módulo (no afecta la nota).",
+     "fk": null
+    },
+    {
+     "name": "hours_per_week",
+     "type": "int",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Horas por semana que la persona puede dedicar.",
+     "fk": null
+    },
+    {
+     "name": "pace",
+     "type": "enum('relaxed','steady','intensive')",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Ritmo preferido: tranquilo, constante o intensivo.",
+     "fk": null
+    },
+    {
+     "name": "formats_json",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Formatos preferidos (solo ordenan; todos siguen disponibles).",
+     "fk": null
+    },
+    {
+     "name": "goals",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Meta declarada (opcional).",
+     "fk": null
+    },
+    {
+     "name": "accessibility_needs",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Apoyo de accesibilidad pedido (opcional; el docente solo ve el conteo).",
+     "fk": null
+    },
+    {
+     "name": "plan_json",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Plan sugerido en lenguaje claro.",
+     "fk": null
+    },
+    {
+     "name": "completed_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha en que se completó.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
    "module": "Evaluación y calificaciones",
    "table": "assessments",
    "purpose": "Evaluaciones con corrección automática.",
@@ -13000,6 +13398,20 @@
    "card": "1:N"
   },
   {
+   "table": "course_diagnostics",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:1"
+  },
+  {
+   "table": "course_diagnostics",
+   "column": "updated_by",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "course_drive_links",
    "column": "institution_id",
    "ref": "institutions",
@@ -13311,6 +13723,48 @@
    "table": "data_deletion_requests",
    "column": "institution_id",
    "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "diagnostic_options",
+   "column": "question_id",
+   "ref": "diagnostic_questions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "diagnostic_questions",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "diagnostic_questions",
+   "column": "module_id",
+   "ref": "modules",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "diagnostic_questions",
+   "column": "source_question_id",
+   "ref": "questions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "diagnostic_responses",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "diagnostic_responses",
+   "column": "user_id",
+   "ref": "users",
    "refcol": "id",
    "card": "1:N"
   },
@@ -14239,7 +14693,11 @@
    "refund_requests",
    "catalog_ai_searches",
    "catalog_search_cache",
-   "catalog_search_misses"
+   "catalog_search_misses",
+   "course_diagnostics",
+   "diagnostic_questions",
+   "diagnostic_options",
+   "diagnostic_responses"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -14310,6 +14768,6 @@
    "safety_alerts"
   ]
  },
- "tables": 109,
- "columns": 1173
+ "tables": 113,
+ "columns": 1210
 }
