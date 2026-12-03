@@ -1,6 +1,13 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-03. Parte J5a: diagnóstico inicial (ADR 0018); antes, J4 y el cambio a DeepSeek, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-03. Parte J5b: versiones adaptadas y lectura en voz alta (ADR 0018), con lo que la Parte J queda completa; antes, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-03 · Parte J5b: versiones adaptadas y lectura en voz alta
+- **Migración** `20261203000700-adaptaciones` (up/down/up comprobado): `lesson_adaptations` (una por lección y tipo).
+- **Backend** `adaptationService` y prompt `lesson_adaptation@1.0.0`: el docente genera resumen, esquema, ejemplos, glosario o versión sencilla solo con el texto de la lección (fragmentos S1..Sn); cada frase se verifica contra su cita y, si no pasa, no se guarda. Queda en borrador hasta que el docente la aprueba; si la lección cambia, se marca desactualizada y deja de mostrarse. Límite diario por persona (`ADAPTATION_DAILY_LIMIT_PER_USER`, 20). Vistas solo en agregado.
+- **Pantallas**: en la lección, «Escuchar» (voz del navegador, sin enviar datos) y, para quien cursa, pestañas con las versiones aprobadas ordenadas por sus formatos preferidos del diagnóstico, con la etiqueta «Generado con IA a partir del material del docente» y las citas como «(párrafo N)»; para el docente, el panel para generar, aprobar, ocultar y borrar.
+- **Pruebas**: backend 379/379 (`adaptations.test.js`); frontend `Versiones.test.jsx` 4/4; e2e comunidad, diagnóstico y tutor 9/9; lint y build; primera carga 101,3 KiB gzip. Evals reales con 2 casos nuevos de adaptación.
+- **Pendiente**: tutor estable en pistas de evaluaciones abiertas con DeepSeek.
 
 ## Sesión 2026-12-03 · Parte J5a: diagnóstico inicial
 Decisiones de Daisy:

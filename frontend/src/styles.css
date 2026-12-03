@@ -1183,3 +1183,9 @@ html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[
 .fila-opcion > input[type="radio"] { width: 20px; height: 20px; }
 .aviso-diagnostico { border-inline-start: 4px solid var(--linea); }
 
+/* Parte J5b: versiones adaptadas de una lección. */
+.version-leccion { margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 12px; }
+.lista-versiones { list-style: none; padding: 0; display: grid; gap: 12px; }
+.version-gestion { border: 1px solid var(--linea); border-radius: 8px; padding: 12px; }
+.citas-version { font-size: 0.9rem; margin-top: 8px; }
+

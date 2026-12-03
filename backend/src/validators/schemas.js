@@ -503,3 +503,7 @@ export const diagnosticSubmitSchema = z.object({
   accessibilityNeeds: z.string().trim().max(500).nullable().optional(),
 }).strict();
 
+// Versiones adaptadas de una lección (Parte J5b).
+export const adaptationGenerateSchema = z.object({ kind: z.enum(['summary', 'outline', 'examples', 'glossary', 'simpler']) }).strict();
+export const adaptationReviewSchema = z.object({ status: z.enum(['draft', 'approved', 'hidden']) }).strict();
+
