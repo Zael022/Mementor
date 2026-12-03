@@ -114,3 +114,15 @@ test('una respuesta hecha solo de consejos no cuenta como respaldada', () => {
   assert.equal(result.ok, false);
   assert.equal(result.failures.at(-1).reason, 'only_coaching');
 });
+
+test('las frases del tutor sobre la evaluación abierta no se piden a la fuente, pero «Como pista, …» sí se revisa', () => {
+  const ok = verifyAnswer('No puedo darte la opción correcta porque corresponde a una evaluación abierta. Como pista, recuerda que dos fracciones son equivalentes cuando representan la misma cantidad [S1]; puedes razonar comparando la parte que toma cada fracción respecto del entero.', fuentePista);
+  assert.equal(ok.ok, true, JSON.stringify(ok.failures));
+  const inventado = verifyAnswer('Como pista, el sabor de cada pizza depende del horno y de la masa italiana [S1].', fuentePista);
+  assert.equal(inventado.ok, false);
+});
+
+test('un consejo que divide el entero en más partes no choca con «no se puede dividir en cero partes»', () => {
+  const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Piensa en cómo se puede dividir el mismo entero en más partes iguales tomando más de ellas [S1].', fuentePista);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+});

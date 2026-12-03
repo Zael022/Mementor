@@ -164,22 +164,29 @@ function polarity(sentences) {
 // Una negación contradice al otro texto si lo que niega aparece allí afirmado. Lo primero que se niega
 // (casi siempre el verbo o el valor) tiene que estar afirmado, y además otra parte de lo negado o el sujeto.
 // Así «no se puede dividir un entero» no choca con «las fracciones son partes de un entero».
-function contradicts(from, to) {
+// En un consejo de estudio (strict) tiene que coincidir todo lo negado o el sujeto: «dividir el entero en más
+// partes» no choca con «no se puede dividir un entero en cero partes».
+function contradicts(from, to, { strict = false } = {}) {
   const { affirmed } = polarity(to);
   return polarity(from).negated.some(({ scope, subject }) => {
     if (!affirmed.has(scope[0])) return false;
     const found = scope.filter((item) => affirmed.has(item)).length;
-    return found >= Math.min(2, scope.length) || (subject !== null && affirmed.has(subject));
+    const enough = strict ? found === scope.length : found >= Math.min(2, scope.length);
+    return enough || (subject !== null && affirmed.has(subject));
   });
 }
 
 // Consejos de estudio: oraciones que piden a la persona razonar («Fíjate en…», «Compara…») o le hacen
 // una pregunta. No afirman un dato, así que no se exige que sus palabras estén en la fuente; sí se revisa
 // que no traigan números ajenos ni contradigan el pasaje. «Fíjate que…» afirma algo y se revisa completa.
-const COACHING = /^(fijate|compara|piensa|preguntate|intenta|observa|revisa|analiza|imagina|considera|busca|identifica|relee|repasa|vuelve a)\b(?!\s+(en\s+)?que\b)/;
+// «que» sin tilde introduce una afirmación («fíjate que…»); «qué» con tilde, una pregunta («revisa qué significa…»).
+const COACHING = /^(f[ií]jate|compara|piensa|preg[uú]ntate|intenta|observa|revisa|analiza|imagina|considera|busca|identifica|relee|repasa|vuelve a|puedes (razonar|comparar|pensar|revisar|fijarte|preguntarte|repasar|observar|analizar))(?![\wáéíóúñ])(?!\s+(en\s+)?que(?![\wáéíóúñ]))/;
+// Frases en las que el tutor habla de sí mismo o de la evaluación, sin dar un dato del curso.
+const META = /\b(no (te )?puedo (dar|decir|indicar)|te doy una pista|evaluaci[oó]n (que est[aá] )?abierta|consulta (a tu|al) docente)/;
 export function isCoaching(sentence) {
   const plain = sentence.replace(/\[S\d{1,2}\]/g, '').trim();
-  return COACHING.test(normalize(plain)) || /^¿[^?]*\?$/.test(plain);
+  const lower = plain.toLowerCase().replace(/^(y|adem[aá]s|luego|despu[eé]s|ahora|tambi[eé]n|como pista),?\s+/, '');
+  return COACHING.test(lower) || META.test(lower) || /^¿[^?]*\?$/.test(plain);
 }
 
 // Revisa una oración contra el texto que la respalda.
@@ -202,7 +209,7 @@ export function checkClaim(sentence, supportText, { coaching = false } = {}) {
   const top = closest.filter((item) => item.shared > 0 && item.shared >= closest[0].shared - 1).map((item) => item.tokens);
   // Una pregunta («¿puede el denominador ser cero?») no afirma nada: no se revisa su sentido.
   const isQuestion = /[¿?]/.test(clean);
-  const negationMismatch = !isQuestion && top.length > 0 && (contradicts(claimTokens, top) || contradicts(top, claimTokens));
+  const negationMismatch = !isQuestion && top.length > 0 && (contradicts(claimTokens, top) || contradicts(top, claimTokens, { strict: coaching }));
   if (coaching) return negationMismatch ? { ok: false, reason: 'negation_mismatch' } : { ok: true, coaching: true };
   if (claimTerms.length < 3) return negationMismatch ? { ok: false, reason: 'negation_mismatch' } : { ok: true };
   const supportTerms = new Set(terms(supportText));
