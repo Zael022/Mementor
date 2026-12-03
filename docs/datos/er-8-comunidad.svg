@@ -59,8 +59,42 @@
 <text text-anchor="start" x="647.5" y="-1039.2" font-family="Figtree" font-size="11.00">updated_at</text>
 <text text-anchor="start" x="723.5" y="-1039.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
 </g>
-<!-- lessons -->
+<!-- courses -->
 <g id="node10" class="node">
+<title>courses</title>
+<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M909.5,-1039C909.5,-1039 879.5,-1039 879.5,-1039 873.5,-1039 867.5,-1033 867.5,-1027 867.5,-1027 867.5,-1015 867.5,-1015 867.5,-1009 873.5,-1003 879.5,-1003 879.5,-1003 909.5,-1003 909.5,-1003 915.5,-1003 921.5,-1009 921.5,-1015 921.5,-1015 921.5,-1027 921.5,-1027 921.5,-1033 915.5,-1039 909.5,-1039"/>
+<text text-anchor="middle" x="894.5" y="-1018.2" font-family="Figtree" font-size="11.00" fill="#5b6280">courses</text>
+</g>
+<!-- class_feedback&#45;&gt;courses -->
+<g id="edge2" class="edge">
+<title>class_feedback&#45;&gt;courses</title>
+<path fill="none" stroke="#8a91b4" d="M808.49,-1089.28C828.33,-1073.35 847.77,-1057.74 863.03,-1045.48"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="802.03,-1094.48 791.42,-1097.23 798.13,-1097.61 794.23,-1100.74 794.23,-1100.74 794.23,-1100.74 798.13,-1097.61 797.05,-1104.25 802.03,-1094.48 802.03,-1094.48"/>
+<ellipse fill="none" stroke="#8a91b4" cx="805.15" cy="-1091.97" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="867.15,-1035.75 873.41,-1043.55 871.85,-1044.8 865.59,-1037.01 867.15,-1035.75"/>
+<polyline fill="none" stroke="#8a91b4" points="871.06,-1039.03 867.16,-1042.16 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="863.25,-1038.89 869.51,-1046.68 867.95,-1047.93 861.69,-1040.14 863.25,-1038.89"/>
+<polyline fill="none" stroke="#8a91b4" points="867.16,-1042.16 863.26,-1045.29 "/>
+</g>
+<!-- institutions -->
+<g id="node11" class="node">
+<title>institutions</title>
+<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M910.5,-806C910.5,-806 878.5,-806 878.5,-806 872.5,-806 866.5,-800 866.5,-794 866.5,-794 866.5,-782 866.5,-782 866.5,-776 872.5,-770 878.5,-770 878.5,-770 910.5,-770 910.5,-770 916.5,-770 922.5,-776 922.5,-782 922.5,-782 922.5,-794 922.5,-794 922.5,-800 916.5,-806 910.5,-806"/>
+<text text-anchor="middle" x="894.5" y="-785.2" font-family="Figtree" font-size="11.00" fill="#5b6280">institutions</text>
+</g>
+<!-- class_feedback&#45;&gt;institutions -->
+<g id="edge1" class="edge">
+<title>class_feedback&#45;&gt;institutions</title>
+<path fill="none" stroke="#8a91b4" d="M795.91,-1016.77C834.12,-937.92 866.8,-856.8 882.92,-815.52"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="792.38,-1023.97 783.94,-1030.96 790.18,-1028.45 787.98,-1032.94 787.98,-1032.94 787.98,-1032.94 790.18,-1028.45 792.02,-1034.92 792.38,-1023.97 792.38,-1023.97"/>
+<ellipse fill="none" stroke="#8a91b4" cx="794.14" cy="-1020.37" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="881.54,-805.26 890.86,-808.89 890.14,-810.75 880.82,-807.13 881.54,-805.26"/>
+<polyline fill="none" stroke="#8a91b4" points="886.56,-806.14 884.75,-810.8 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="879.73,-809.92 889.05,-813.55 888.33,-815.41 879,-811.79 879.73,-809.92"/>
+<polyline fill="none" stroke="#8a91b4" points="884.75,-810.8 882.94,-815.46 "/>
+</g>
+<!-- lessons -->
+<g id="node12" class="node">
 <title>lessons</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M909.5,-1216C909.5,-1216 879.5,-1216 879.5,-1216 873.5,-1216 867.5,-1210 867.5,-1204 867.5,-1204 867.5,-1192 867.5,-1192 867.5,-1186 873.5,-1180 879.5,-1180 879.5,-1180 909.5,-1180 909.5,-1180 915.5,-1180 921.5,-1186 921.5,-1192 921.5,-1192 921.5,-1204 921.5,-1204 921.5,-1210 915.5,-1216 909.5,-1216"/>
 <text text-anchor="middle" x="894.5" y="-1195.2" font-family="Figtree" font-size="11.00" fill="#5b6280">lessons</text>
@@ -77,7 +111,7 @@
 <polyline fill="none" stroke="#8a91b4" points="862.54,-1192.92 857.6,-1192.11 "/>
 </g>
 <!-- class_sessions -->
-<g id="node11" class="node">
+<g id="node14" class="node">
 <title>class_sessions</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M918,-1155C918,-1155 871,-1155 871,-1155 865,-1155 859,-1149 859,-1143 859,-1143 859,-1131 859,-1131 859,-1125 865,-1119 871,-1119 871,-1119 918,-1119 918,-1119 924,-1119 930,-1125 930,-1131 930,-1131 930,-1143 930,-1143 930,-1149 924,-1155 918,-1155"/>
 <text text-anchor="middle" x="894.5" y="-1134.2" font-family="Figtree" font-size="11.00" fill="#5b6280">class_sessions</text>
@@ -92,40 +126,6 @@
 <polyline fill="none" stroke="#8a91b4" points="858.8,-1142.88 853.87,-1143.71 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="852.05,-1138.95 853.72,-1148.81 851.75,-1149.14 850.08,-1139.28 852.05,-1138.95"/>
 <polyline fill="none" stroke="#8a91b4" points="853.87,-1143.71 848.94,-1144.55 "/>
-</g>
-<!-- institutions -->
-<g id="node12" class="node">
-<title>institutions</title>
-<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M910.5,-806C910.5,-806 878.5,-806 878.5,-806 872.5,-806 866.5,-800 866.5,-794 866.5,-794 866.5,-782 866.5,-782 866.5,-776 872.5,-770 878.5,-770 878.5,-770 910.5,-770 910.5,-770 916.5,-770 922.5,-776 922.5,-782 922.5,-782 922.5,-794 922.5,-794 922.5,-800 916.5,-806 910.5,-806"/>
-<text text-anchor="middle" x="894.5" y="-785.2" font-family="Figtree" font-size="11.00" fill="#5b6280">institutions</text>
-</g>
-<!-- class_feedback&#45;&gt;institutions -->
-<g id="edge1" class="edge">
-<title>class_feedback&#45;&gt;institutions</title>
-<path fill="none" stroke="#8a91b4" d="M795.91,-1016.77C834.12,-937.92 866.8,-856.8 882.92,-815.52"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="792.38,-1023.97 783.94,-1030.96 790.18,-1028.45 787.98,-1032.94 787.98,-1032.94 787.98,-1032.94 790.18,-1028.45 792.02,-1034.92 792.38,-1023.97 792.38,-1023.97"/>
-<ellipse fill="none" stroke="#8a91b4" cx="794.14" cy="-1020.37" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="881.54,-805.26 890.86,-808.89 890.14,-810.75 880.82,-807.13 881.54,-805.26"/>
-<polyline fill="none" stroke="#8a91b4" points="886.56,-806.14 884.75,-810.8 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="879.73,-809.92 889.05,-813.55 888.33,-815.41 879,-811.79 879.73,-809.92"/>
-<polyline fill="none" stroke="#8a91b4" points="884.75,-810.8 882.94,-815.46 "/>
-</g>
-<!-- courses -->
-<g id="node13" class="node">
-<title>courses</title>
-<path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M909.5,-1039C909.5,-1039 879.5,-1039 879.5,-1039 873.5,-1039 867.5,-1033 867.5,-1027 867.5,-1027 867.5,-1015 867.5,-1015 867.5,-1009 873.5,-1003 879.5,-1003 879.5,-1003 909.5,-1003 909.5,-1003 915.5,-1003 921.5,-1009 921.5,-1015 921.5,-1015 921.5,-1027 921.5,-1027 921.5,-1033 915.5,-1039 909.5,-1039"/>
-<text text-anchor="middle" x="894.5" y="-1018.2" font-family="Figtree" font-size="11.00" fill="#5b6280">courses</text>
-</g>
-<!-- class_feedback&#45;&gt;courses -->
-<g id="edge2" class="edge">
-<title>class_feedback&#45;&gt;courses</title>
-<path fill="none" stroke="#8a91b4" d="M808.49,-1089.28C828.33,-1073.35 847.77,-1057.74 863.03,-1045.48"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="802.03,-1094.48 791.42,-1097.23 798.13,-1097.61 794.23,-1100.74 794.23,-1100.74 794.23,-1100.74 798.13,-1097.61 797.05,-1104.25 802.03,-1094.48 802.03,-1094.48"/>
-<ellipse fill="none" stroke="#8a91b4" cx="805.15" cy="-1091.97" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="867.15,-1035.75 873.41,-1043.55 871.85,-1044.8 865.59,-1037.01 867.15,-1035.75"/>
-<polyline fill="none" stroke="#8a91b4" points="871.06,-1039.03 867.16,-1042.16 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="863.25,-1038.89 869.51,-1046.68 867.95,-1047.93 861.69,-1040.14 863.25,-1038.89"/>
-<polyline fill="none" stroke="#8a91b4" points="867.16,-1042.16 863.26,-1045.29 "/>
 </g>
 <!-- class_feedback_authors -->
 <g id="node2" class="node">
@@ -165,7 +165,7 @@
 <polyline fill="none" stroke="#8a91b4" points="619.75,-1168 614.75,-1168 "/>
 </g>
 <!-- users -->
-<g id="node14" class="node">
+<g id="node13" class="node">
 <title>users</title>
 <path fill="none" stroke="#d7dcf2" stroke-dasharray="5,2" d="M724.5,-653C724.5,-653 694.5,-653 694.5,-653 688.5,-653 682.5,-647 682.5,-641 682.5,-641 682.5,-629 682.5,-629 682.5,-623 688.5,-617 694.5,-617 694.5,-617 724.5,-617 724.5,-617 730.5,-617 736.5,-623 736.5,-629 736.5,-629 736.5,-641 736.5,-641 736.5,-647 730.5,-653 724.5,-653"/>
 <text text-anchor="middle" x="709.5" y="-632.2" font-family="Figtree" font-size="11.00" fill="#5b6280">users</text>
@@ -209,17 +209,6 @@
 <text text-anchor="start" x="657.5" y="-870.2" font-family="Figtree" font-size="11.00">updated_at</text>
 <text text-anchor="start" x="727.5" y="-870.2" font-family="Figtree" font-size="11.00" fill="#5b6280">datetime</text>
 </g>
-<!-- forum_rooms&#45;&gt;institutions -->
-<g id="edge16" class="edge">
-<title>forum_rooms&#45;&gt;institutions</title>
-<path fill="none" stroke="#8a91b4" d="M801.39,-862.49C823.67,-844.47 846,-826.41 863.1,-812.59"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="794.82,-867.8 784.22,-870.59 790.94,-870.95 787.05,-874.09 787.05,-874.09 787.05,-874.09 790.94,-870.95 789.88,-877.59 794.82,-867.8 794.82,-867.8"/>
-<ellipse fill="none" stroke="#8a91b4" cx="797.93" cy="-865.29" rx="4" ry="4"/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="867.12,-802.9 873.41,-810.68 871.85,-811.94 865.57,-804.16 867.12,-802.9"/>
-<polyline fill="none" stroke="#8a91b4" points="871.04,-806.16 867.16,-809.31 "/>
-<polygon fill="#8a91b4" stroke="#8a91b4" points="863.23,-806.05 869.52,-813.82 867.97,-815.08 861.68,-807.3 863.23,-806.05"/>
-<polyline fill="none" stroke="#8a91b4" points="867.16,-809.31 863.27,-812.45 "/>
-</g>
 <!-- forum_rooms&#45;&gt;courses -->
 <g id="edge17" class="edge">
 <title>forum_rooms&#45;&gt;courses</title>
@@ -230,6 +219,17 @@
 <polyline fill="none" stroke="#8a91b4" points="867.27,-1008.82 862.73,-1006.71 "/>
 <polygon fill="#8a91b4" stroke="#8a91b4" points="863.93,-1001.75 859.72,-1010.82 857.91,-1009.98 862.12,-1000.91 863.93,-1001.75"/>
 <polyline fill="none" stroke="#8a91b4" points="862.73,-1006.71 858.2,-1004.6 "/>
+</g>
+<!-- forum_rooms&#45;&gt;institutions -->
+<g id="edge16" class="edge">
+<title>forum_rooms&#45;&gt;institutions</title>
+<path fill="none" stroke="#8a91b4" d="M801.39,-862.49C823.67,-844.47 846,-826.41 863.1,-812.59"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="794.82,-867.8 784.22,-870.59 790.94,-870.95 787.05,-874.09 787.05,-874.09 787.05,-874.09 790.94,-870.95 789.88,-877.59 794.82,-867.8 794.82,-867.8"/>
+<ellipse fill="none" stroke="#8a91b4" cx="797.93" cy="-865.29" rx="4" ry="4"/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="867.12,-802.9 873.41,-810.68 871.85,-811.94 865.57,-804.16 867.12,-802.9"/>
+<polyline fill="none" stroke="#8a91b4" points="871.04,-806.16 867.16,-809.31 "/>
+<polygon fill="#8a91b4" stroke="#8a91b4" points="863.23,-806.05 869.52,-813.82 867.97,-815.08 861.68,-807.3 863.23,-806.05"/>
+<polyline fill="none" stroke="#8a91b4" points="867.16,-809.31 863.27,-812.45 "/>
 </g>
 <!-- forum_topics -->
 <g id="node4" class="node">
