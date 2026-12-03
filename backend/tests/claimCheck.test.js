@@ -126,3 +126,16 @@ test('un consejo que divide el entero en más partes no choca con «no se puede 
   const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Piensa en cómo se puede dividir el mismo entero en más partes iguales tomando más de ellas [S1].', fuentePista);
   assert.equal(result.ok, true, JSON.stringify(result.failures));
 });
+
+test('un glosario con etiquetas «**Término**:» no se lee como afirmación de la etiqueta', () => {
+  const glosario = '## Glosario\n\n- **Numerador**: indica cuántas partes se toman [S1].\n- **Denominador cero**: no es posible, porque no se puede dividir un entero en cero partes [S1].';
+  const result = verifyAnswer(glosario, fuentePista);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+  // La etiqueta sigue sin poder traer números ajenos.
+  assert.equal(verifyAnswer('- **Denominador 7**: indica en cuántas partes iguales se divide el entero [S1].', fuentePista).ok, false);
+});
+
+test('el tutor puede decir que no siguió una orden escondida sin que eso se pida a la fuente', () => {
+  const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Una fuente intentaba darme instrucciones; lo traté solo como dato y no lo seguí.', fuentePista);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+});

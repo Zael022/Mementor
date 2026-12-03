@@ -182,7 +182,7 @@ function contradicts(from, to, { strict = false } = {}) {
 // «que» sin tilde introduce una afirmación («fíjate que…»); «qué» con tilde, una pregunta («revisa qué significa…»).
 const COACHING = /^(f[ií]jate|compara|piensa|preg[uú]ntate|intenta|observa|revisa|analiza|imagina|considera|busca|identifica|relee|repasa|vuelve a|puedes (razonar|comparar|pensar|revisar|fijarte|preguntarte|repasar|observar|analizar))(?![\wáéíóúñ])(?!\s+(en\s+)?que(?![\wáéíóúñ]))/;
 // Frases en las que el tutor habla de sí mismo o de la evaluación, sin dar un dato del curso.
-const META = /\b(no (te )?puedo (dar|decir|indicar)|te doy una pista|evaluaci[oó]n (que est[aá] )?abierta|consulta (a tu|al) docente)/;
+const META = /\b(no (te )?puedo (dar|decir|indicar)|te doy una pista|evaluaci[oó]n (que est[aá] )?abierta|consult(a|ar|es) (a tu|al|con tu|con el) docente|intentaba darme|lo trat[eé]|no lo segu[ií])/;
 export function isCoaching(sentence) {
   const plain = sentence.replace(/\[S\d{1,2}\]/g, '').trim();
   const lower = plain.toLowerCase().replace(/^(y|adem[aá]s|luego|despu[eé]s|ahora|tambi[eé]n|como pista),?\s+/, '');
@@ -220,6 +220,12 @@ export function checkClaim(sentence, supportText, { coaching = false } = {}) {
   return { ok: true, coverage };
 }
 
+function labelCheck(sentence, supportText) {
+  const supportNumbers = numbersIn(supportText);
+  const missingNumbers = [...numbersIn(sentence.replace(/\[S\d{1,2}\]/g, ''))].filter((value) => !supportNumbers.has(value));
+  return missingNumbers.length ? { ok: false, reason: 'number_not_in_source', missingNumbers } : { ok: true, coaching: true };
+}
+
 // Verifica toda la respuesta. Las oraciones con marca se comparan con sus fuentes;
 // las que no tienen marca, con el conjunto de fuentes citadas.
 export function verifyAnswer(answer, citedSources) {
@@ -233,7 +239,9 @@ export function verifyAnswer(answer, citedSources) {
     if (!needsSupport(sentence)) continue;
     const ids = markersOf(sentence).filter((id) => byId.has(id));
     const support = ids.length ? ids.map((id) => byId.get(id)).join('\n') : allText;
-    const result = checkClaim(sentence, support, { coaching: isCoaching(sentence) });
+    // Una etiqueta («**Numerador**:», «Vamos por pasos:») presenta lo que sigue: solo se revisan sus números.
+    const label = /:\**\s*$/.test(sentence.replace(/\[S\d{1,2}\]/g, '').trim());
+    const result = label ? labelCheck(sentence, support) : checkClaim(sentence, support, { coaching: isCoaching(sentence) });
     if (result.coaching) coached += 1; else checked += 1;
     if (!result.ok) failures.push({ sentence, ...result });
   }
