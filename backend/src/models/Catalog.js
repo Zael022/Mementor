@@ -34,3 +34,24 @@ export const CatalogListing = sequelize.define('CatalogListing', {
   hiddenReason: { type: DataTypes.STRING(500), allowNull: true },
   publishedAt: { type: DataTypes.DATE, allowNull: true },
 }, { tableName: 'catalog_listings', underscored: true });
+
+// Parte J4: uso de la búsqueda con IA (sin el texto buscado), caché de 24 h y términos sin resultados (agregados).
+export const CatalogAiSearch = sequelize.define('CatalogAiSearch', {
+  id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+  userId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false },
+  cacheHit: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+}, { tableName: 'catalog_ai_searches', underscored: true, updatedAt: false });
+
+export const CatalogSearchCache = sequelize.define('CatalogSearchCache', {
+  id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+  cacheKey: { type: DataTypes.STRING(64), allowNull: false, unique: true },
+  resultJson: { type: DataTypes.TEXT, allowNull: false },
+  expiresAt: { type: DataTypes.DATE, allowNull: false },
+}, { tableName: 'catalog_search_cache', underscored: true, updatedAt: false });
+
+export const CatalogSearchMiss = sequelize.define('CatalogSearchMiss', {
+  id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+  term: { type: DataTypes.STRING(100), allowNull: false, unique: true },
+  count: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
+  lastSeenAt: { type: DataTypes.DATE, allowNull: false },
+}, { tableName: 'catalog_search_misses', underscored: true });

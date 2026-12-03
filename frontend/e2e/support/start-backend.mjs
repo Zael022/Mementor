@@ -37,7 +37,9 @@ if (!dbName.endsWith('_e2e')) throw new Error(`La base de pruebas en navegador d
 
 // En Windows npx es un .cmd y necesita la consola para ejecutarse.
 const run = (args) => execFileSync('npx', ['sequelize-cli', ...args], { cwd: backend, env, stdio: 'inherit', shell: process.platform === 'win32' });
-run(['db:migrate:undo:all']);
+// La base se borra y se crea de nuevo: revertir migraciones con datos de cuentas personales no siempre es posible.
+run(['db:drop']);
+run(['db:create']);
 run(['db:migrate']);
 execFileSync(process.execPath, ['src/scripts/createPlatformAdmin.js'], {
   cwd: backend, env, input: 'operador@e2e.test\nOperador E2E\nOperadorE2E2026\nOperadorE2E2026\n', stdio: ['pipe', 'inherit', 'inherit'],

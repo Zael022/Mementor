@@ -323,3 +323,11 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | POST | `/refund-requests/:requestId/decide` | Administración de la institución que vende | `{ decision: approve \| reject, note? }`; rechazar exige nota; aprobar reembolsa y retira del curso. |
 | GET / POST | `/test-gateway/sessions/:reference`, `/pay` | Público, solo con `PAYMENT_PROVIDER=simulado` | Página de la pasarela de pruebas. `{ cardNumber }`: `4242 4242 4242 4242` aprobada, `4000 0000 0000 0002` rechazada; otras, 422. El número no se guarda. |
 
+## Búsqueda inteligente y recomendaciones (2026-12-03, Parte J4, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/catalog/search` | Público (30 por minuto) | `?q` (2 a 200) `&level&modality&price&language`. Devuelve `{ query, results[] (con explanation y explanationSource: ai \| match), ai: { used, status: available \| login \| not_configured \| unavailable \| limit, cached, keywords, suggestedFilters }, hint }`. Con cuenta personal usa la IA (nivel rápido, 20 al día, caché 24 h); sin ella, solo texto. Los filtros elegidos mandan sobre los sugeridos. |
+| GET / PUT | `/me/interests` | Aprendiz | `{ interests: string[] }` (hasta 10, de 2 a 40 caracteres). Opcional. |
+| GET | `/catalog/recommendations` | Aprendiz | `{ results[] con reason («Porque te interesa…», «Porque tomaste…»), needsInterests }`. Sin IA. |
+| GET | `/platform/catalog-search-misses` | Plataforma | Los 50 términos más buscados sin resultados (agregados, sin persona). |
+

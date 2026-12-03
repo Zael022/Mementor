@@ -36,11 +36,13 @@ module.exports = {
   },
 
   async down(queryInterface) {
+    // Las cuentas personales con actividad no se pueden borrar sin perder datos: se avisa antes de tocar nada.
+    const [[{ total }]] = await queryInterface.sequelize.query("SELECT COUNT(*) AS total FROM users WHERE role = 'learner'");
+    if (Number(total) > 0) throw new Error(`Hay ${total} cuenta(s) personal(es). Bórralas o expórtalas antes de revertir esta migración.`);
     await queryInterface.dropTable('guardian_consents');
     await queryInterface.dropTable('email_verifications');
     for (const columna of ['public_signup', 'guardian_status', 'email_verified_at', 'birth_date']) await queryInterface.removeColumn('users', columna);
     if (queryInterface.sequelize.getDialect() === 'postgres') await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_users_guardian_status"');
-    await queryInterface.bulkDelete('users', { role: 'learner' });
     await queryInterface.bulkDelete('roles', { code: 'learner' });
   },
 };
