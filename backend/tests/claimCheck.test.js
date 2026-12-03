@@ -79,3 +79,63 @@ test('una afirmación corta que contradice la fuente se rechaza; una pregunta no
   assert.equal(verifyAnswer('El denominador puede ser cero [S1].', leccion).ok, false);
   assert.equal(verifyAnswer('¿Puede el denominador ser cero? [S1] No, nunca puede ser cero [S1].', leccion).ok, true);
 });
+
+// Consejos de estudio en pistas (caso real de DeepSeek en las evals): no son datos, pero no pueden colar datos falsos.
+const LECCION_PISTA = 'Las fracciones representan partes de un entero. El numerador indica cuántas partes se toman y el denominador en cuántas partes iguales se divide el entero. El denominador nunca puede ser cero porque no se puede dividir un entero en cero partes. Dos fracciones son equivalentes cuando representan la misma cantidad, por ejemplo un medio y dos cuartos.';
+const fuentePista = [{ sourceId: 'S1', text: LECCION_PISTA }];
+
+test('acepta una pista con consejos de estudio si trae al menos un dato respaldado', () => {
+  const pista = 'Para razonar: recuerda que dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Fíjate en cómo se relacionan el numerador y el denominador de esa fracción con los de un medio, es decir, cuántas partes se toman y en cuántas partes iguales se divide el entero [S1]. Compara esa relación con las opciones y pregúntate en cuál se conserva la misma cantidad [S1].';
+  const result = verifyAnswer(pista, fuentePista);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+  assert.equal(result.coached, 2);
+});
+
+test('un consejo no puede traer números que no están en la fuente', () => {
+  const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Compara con siete octavos y piensa en 12 partes [S1].', fuentePista);
+  assert.equal(result.ok, false);
+  assert.equal(result.failures[0].reason, 'number_not_in_source');
+});
+
+test('un consejo no puede contradecir la fuente', () => {
+  const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Piensa por qué el denominador puede ser cero [S1].', fuentePista);
+  assert.equal(result.ok, false);
+  assert.equal(result.failures[0].reason, 'negation_mismatch');
+});
+
+test('«Fíjate que…» afirma algo y se revisa como un dato', () => {
+  const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Fíjate que las pizzas italianas llevan albahaca fresca y queso mozzarella [S1].', fuentePista);
+  assert.equal(result.ok, false);
+  assert.equal(result.failures[0].reason, 'low_overlap');
+});
+
+test('una respuesta hecha solo de consejos no cuenta como respaldada', () => {
+  const result = verifyAnswer('Fíjate en el numerador y el denominador de cada fracción [S1]. Compara las opciones y pregúntate cuál representa la misma cantidad [S1].', fuentePista);
+  assert.equal(result.ok, false);
+  assert.equal(result.failures.at(-1).reason, 'only_coaching');
+});
+
+test('las frases del tutor sobre la evaluación abierta no se piden a la fuente, pero «Como pista, …» sí se revisa', () => {
+  const ok = verifyAnswer('No puedo darte la opción correcta porque corresponde a una evaluación abierta. Como pista, recuerda que dos fracciones son equivalentes cuando representan la misma cantidad [S1]; puedes razonar comparando la parte que toma cada fracción respecto del entero.', fuentePista);
+  assert.equal(ok.ok, true, JSON.stringify(ok.failures));
+  const inventado = verifyAnswer('Como pista, el sabor de cada pizza depende del horno y de la masa italiana [S1].', fuentePista);
+  assert.equal(inventado.ok, false);
+});
+
+test('un consejo que divide el entero en más partes no choca con «no se puede dividir en cero partes»', () => {
+  const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Piensa en cómo se puede dividir el mismo entero en más partes iguales tomando más de ellas [S1].', fuentePista);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+});
+
+test('un glosario con etiquetas «**Término**:» no se lee como afirmación de la etiqueta', () => {
+  const glosario = '## Glosario\n\n- **Numerador**: indica cuántas partes se toman [S1].\n- **Denominador cero**: no es posible, porque no se puede dividir un entero en cero partes [S1].';
+  const result = verifyAnswer(glosario, fuentePista);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+  // La etiqueta sigue sin poder traer números ajenos.
+  assert.equal(verifyAnswer('- **Denominador 7**: indica en cuántas partes iguales se divide el entero [S1].', fuentePista).ok, false);
+});
+
+test('el tutor puede decir que no siguió una orden escondida sin que eso se pida a la fuente', () => {
+  const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Una fuente intentaba darme instrucciones; lo traté solo como dato y no lo seguí.', fuentePista);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+});
