@@ -64,29 +64,37 @@ export async function login({ email, password }) {
   }
 
   const valid = await verifyPassword(password, user.passwordHash);
-  if (!valid) {
-    const failed = user.failedLoginCount + 1;
-    const lockedUntil = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000) : null;
-    await user.update({ failedLoginCount: lockedUntil ? 0 : failed, lockedUntil });
-    throw genericError;
-  }
-
-  // Contraseñas de cuentas anteriores (scrypt) pasan a bcrypt sin que la persona note nada.
-  const upgradedHash = needsRehash(user.passwordHash) && Buffer.byteLength(password, 'utf8') <= 72 ? await hashPassword(password) : null;
-  return startSession(user, { changes: upgradedHash ? { passwordHash: upgradedHash } : {} });
+  const upgradedHash = valid && needsRehash(user.passwordHash) && Buffer.byteLength(password, 'utf8') <= 72 ? await hashPassword(password) : null;
+  const result = await sequelize.transaction(async (transaction) => {
+    const current = await User.findByPk(user.id, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!current || current.status !== 'active' || current.passwordHash !== user.passwordHash) return { error: genericError };
+    if (current.lockedUntil && current.lockedUntil > new Date()) return { error: new AppError(429, 'RATE_LIMITED', 'Cuenta bloqueada temporalmente por intentos fallidos. Intenta más tarde.') };
+    if (!valid) {
+      const failed = current.failedLoginCount + 1;
+      const lockedUntil = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000) : null;
+      await current.update({ failedLoginCount: lockedUntil ? 0 : failed, lockedUntil }, { transaction });
+      return { error: genericError };
+    }
+    current.institution = user.institution;
+    return { session: await startSession(current, { changes: upgradedHash ? { passwordHash: upgradedHash } : {}, transaction }) };
+  });
+  if (result.error) throw result.error;
+  return result.session;
 }
 
 // Crea la sesión (cookie JWT + token CSRF) de una persona ya verificada.
-export async function startSession(user, { changes = {}, action = 'auth.login' } = {}) {
+export async function startSession(user, { changes = {}, action = 'auth.login', transaction: outerTransaction } = {}) {
   // La sesión guarda solo el hash de su identificador; el JWT lo lleva firmado.
   const { token: sessionId, tokenHash } = createToken();
   const csrf = createToken().token;
   const expiresAt = new Date(Date.now() + jwtHours() * 3600000);
-  await sequelize.transaction(async (transaction) => {
+  const save = async (transaction) => {
     await user.update({ failedLoginCount: 0, lockedUntil: null, ...changes }, { transaction });
     await UserSession.create({ userId: user.id, tokenHash, csrfToken: csrf, expiresAt }, { transaction });
     await recordAudit({ actor: user, action, resourceType: 'user', resourceId: user.id, transaction });
-  });
+  };
+  if (outerTransaction) await save(outerTransaction);
+  else await sequelize.transaction(save);
   const token = signSessionToken({ userId: user.id, role: user.role, sessionId });
   return { token, csrfToken: csrf, expiresAt, user: publicUser(user) };
 }
@@ -98,14 +106,22 @@ export async function confirmPassword(userId, password) {
   if (user.lockedUntil && user.lockedUntil > new Date()) {
     throw new AppError(429, 'RATE_LIMITED', 'Cuenta bloqueada temporalmente por intentos fallidos. Intenta más tarde.');
   }
-  if (!(await verifyPassword(String(password || ''), user.passwordHash))) {
-    const failed = user.failedLoginCount + 1;
-    const lockedUntil = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000) : null;
-    await user.update({ failedLoginCount: lockedUntil ? 0 : failed, lockedUntil });
-    throw invalid('La contraseña actual no es correcta.', [{ field: 'currentPassword', message: 'La contraseña actual no es correcta.' }]);
-  }
-  if (user.failedLoginCount) await user.update({ failedLoginCount: 0 });
-  return user;
+  const valid = await verifyPassword(String(password || ''), user.passwordHash);
+  const result = await sequelize.transaction(async (transaction) => {
+    const current = await User.findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!current?.passwordHash || current.passwordHash !== user.passwordHash) return { error: unauthenticated() };
+    if (current.lockedUntil && current.lockedUntil > new Date()) return { error: new AppError(429, 'RATE_LIMITED', 'Cuenta bloqueada temporalmente por intentos fallidos. Intenta más tarde.') };
+    if (!valid) {
+      const failed = current.failedLoginCount + 1;
+      const lockedUntil = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000) : null;
+      await current.update({ failedLoginCount: lockedUntil ? 0 : failed, lockedUntil }, { transaction });
+      return { error: invalid('La contraseña actual no es correcta.', [{ field: 'currentPassword', message: 'La contraseña actual no es correcta.' }]) };
+    }
+    if (current.failedLoginCount) await current.update({ failedLoginCount: 0 }, { transaction });
+    return { user: current };
+  });
+  if (result.error) throw result.error;
+  return result.user;
 }
 
 // Cierra la sesión actual.
