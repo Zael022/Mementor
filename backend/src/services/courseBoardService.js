@@ -216,7 +216,7 @@ const commentDto = (row, user, canEdit) => ({
   id: row.id,
   parentId: row.parentId,
   body: row.body,
-  author: { id: row.author.id, displayName: row.author.displayName, isStaff: row.author.role !== 'student' },
+  author: { id: row.author.id, displayName: row.author.displayName, isStaff: ['teacher', 'institution_admin'].includes(row.author.role) },
   canDelete: canEdit || row.authorId === user.id,
   createdAt: row.createdAt,
 });

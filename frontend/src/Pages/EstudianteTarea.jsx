@@ -9,11 +9,15 @@ import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { recordarAvance } from '../utils/avanceMapa.js';
+import { useSesion } from '../context/SesionContext.jsx';
+import { baseAlumno } from '../utils/cursos.js';
 import { fechaHora } from '../utils/fechas.js';
 
 // Permite leer una tarea, entregarla y ver la nota del docente.
 export default function EstudianteTarea() {
   const { id } = useParams();
+  const { usuario } = useSesion();
+  const base = baseAlumno(usuario.role); // Parte J2b: también para el aprendiz público
   const tarea = useDatos(`/assignments/${id}`);
   const [texto, setTexto] = useState('');
   const [enlace, setEnlace] = useState('');
@@ -51,7 +55,7 @@ export default function EstudianteTarea() {
 
   return (
     <div className="lectura">
-      <Link to={`/estudiante/cursos/${datos.courseId}?seccion=trabajo&ver=lecciones`} className="volver">← Volver al mapa del curso</Link>
+      <Link to={base === '/aprendiz' ? `/aprendiz/cursos/${datos.courseId}` : `/estudiante/cursos/${datos.courseId}?seccion=trabajo&ver=lecciones`} className="volver">← Volver al curso</Link>
       <article className="tarjeta">
         <h1>{datos.title}</h1>
         <p className="tenue">{datos.dueAt ? `Entrega: ${fechaHora(datos.dueAt)}` : 'Sin fecha límite'} · {datos.maxPoints} puntos</p>

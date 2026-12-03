@@ -8,7 +8,7 @@ import { assessmentSchema, questionSchema, submitSchema, threadSchema, tutorMess
 const router = Router();
 const staff = requireRole('institution_admin', 'teacher');
 const student = requireRole('student');
-const participant = requireRole('student', 'teacher');
+const participant = requireRole('student', 'teacher', 'learner');
 const tutorLimiter = limiter({ name: 'tutor', windowMinutes: 1, max: 10 });
 
 router.post('/courses/:courseId/assessments', staff, validateBody(assessmentSchema), learning.createAssessment);
@@ -19,8 +19,10 @@ router.delete('/questions/:questionId', staff, learning.deleteQuestion);
 router.post('/assessments/:assessmentId/publish', staff, learning.publishAssessment);
 router.post('/assessments/:assessmentId/close', staff, learning.closeAssessment);
 
-router.post('/assessments/:assessmentId/attempts', student, learning.startAttempt);
-router.post('/attempts/:attemptId/submit', student, validateBody(submitSchema), learning.submitAttempt);
+// Parte J2b: el aprendiz público resuelve las evaluaciones de su curso.
+const alumno = requireRole('student', 'learner');
+router.post('/assessments/:assessmentId/attempts', alumno, learning.startAttempt);
+router.post('/attempts/:attemptId/submit', alumno, validateBody(submitSchema), learning.submitAttempt);
 router.get('/attempts/:attemptId/result', requireAuth, learning.attemptResult);
 
 router.get('/me/attempts', student, learning.myAttempts);

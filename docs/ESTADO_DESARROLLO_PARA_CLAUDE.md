@@ -1,6 +1,22 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: Parte J2 (catálogo público) adaptada a PostgreSQL (búsqueda sin distinguir mayúsculas con `likeOp`); antes, J1, la Parte G y el despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: Parte J2b (el curso completo para el aprendiz) probada en PostgreSQL; antes, J2, J1, la Parte G y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-02 (noche) · Parte J2b: el curso completo para el aprendiz
+Decisiones de Daisy:
+- el tutor IA también para el aprendiz, con el mismo límite (gasta de la institución que ofrece el curso);
+- comentarios de las lecciones, solo entre las personas del curso.
+
+- **Migración** `20261203000300-sala-del-catalogo` (up/down/up comprobado): `forum_rooms.audience` admite `learners`.
+- **Backend**
+  - `esAlumno` en tareas, evaluaciones, clases, nota propia; rutas de entrega, intentos, control de salidas, tutor y nota abiertas a `learner`.
+  - `institucionesDelAprendiz`: biblioteca (solo publicados) y «Sala del catálogo» de las instituciones de sus cursos; al salir del curso se pierden.
+  - Foros: salas `catalogo-<institución>` y `curso-<id>` con audiencia `learners`; los reportes llegan a la dirección de esa institución.
+  - Tutor: el consumo se registra en la institución del curso.
+  - Comentarios: `isStaff` solo para docentes y administración.
+- **Pantallas**: la vista del curso del aprendiz suma clases, tareas, evaluaciones, lecturas, materiales, tutor y sala del curso; la lección muestra tutor y comentarios; tarea, evaluación, resultado, tutor y citas funcionan bajo `/aprendiz`; «Sala del catálogo» y «Biblioteca» en su barra lateral.
+- **Pruebas**: backend 352/352 (nueva `catalogLearner.test.js`); frontend 175/175; e2e relacionados 14/14; lint y build; primera carga 100,9 KiB gzip.
+- **Pendiente**: J3 pagos simulados, J4 búsqueda, J5 diagnóstico; adaptar J2b a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (noche) · Parte J2: catálogo público
 Decisiones de Daisy:

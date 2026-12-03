@@ -24,7 +24,7 @@ export const ClassFeedbackAuthor = sequelize.define('ClassFeedbackAuthor', {
 // Salas separadas: estudiantes (de la institución o de un curso) y docentes (de la institución).
 export const ForumRoom = sequelize.define('ForumRoom', {
   id: id(), institutionId: ref(), courseId: ref(true),
-  audience: { type: DataTypes.ENUM('students', 'teachers'), allowNull: false },
+  audience: { type: DataTypes.ENUM('students', 'teachers', 'learners'), allowNull: false },
   roomKey: { type: DataTypes.STRING(40), allowNull: false, unique: true },
 }, { tableName: 'forum_rooms', underscored: true });
 

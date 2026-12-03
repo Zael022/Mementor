@@ -5,6 +5,7 @@ import EstudianteEvaluacion from '../src/Pages/EstudianteEvaluacion.jsx';
 import { api } from '../src/services/api.js';
 
 vi.mock('../src/services/api.js', async (importOriginal) => ({ ...await importOriginal(), api: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
+vi.mock('../src/context/SesionContext.jsx', () => ({ useSesion: () => ({ usuario: { role: 'student' } }) }));
 
 const REGLAS = {
   mode: 'penalize_finish', toleranceSeconds: 3, fullscreen: true, penaltyCapPct: 50, limit: 4,

@@ -4,6 +4,8 @@ import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { useControlSalidas } from '../hooks/useControlSalidas.js';
+import { useSesion } from '../context/SesionContext.jsx';
+import { baseAlumno } from '../utils/cursos.js';
 import { api } from '../services/api.js';
 
 // Reglas del control de salidas en lenguaje claro (Parte H): se aceptan antes de empezar.
@@ -44,6 +46,8 @@ function DialogoSalida({ aviso, estado, alCerrar, pantallaCompleta }) {
 // Permite resolver un cuestionario y enviarlo para su corrección.
 export default function EstudianteEvaluacion() {
   const { id } = useParams();
+  const { usuario } = useSesion();
+  const base = baseAlumno(usuario.role); // Parte J2b: también para el aprendiz público
   const navegar = useNavigate();
   const evaluacion = useDatos(`/assessments/${id}`);
   const [intentoId, setIntentoId] = useState(null);
@@ -60,7 +64,7 @@ export default function EstudianteEvaluacion() {
   const { estado, aviso, cerrarAviso } = useControlSalidas({
     intentoId, activo: controlActivo, pantallaCompleta: reglas.fullscreen,
     obtenerRespuestas: () => listaRef.current(),
-    alFinalizar: () => navegar(`/estudiante/resultados/${intentoId}`),
+    alFinalizar: () => navegar(`${base}/resultados/${intentoId}`),
   });
 
   // Durante el examen no aparecen mascotas ni avisos que quiten el foco.
@@ -91,7 +95,7 @@ export default function EstudianteEvaluacion() {
     const nuevo = respuesta.data.attemptId;
     // Al continuar un intento se recuperan las respuestas guardadas.
     const guardado = await api.get(`/attempts/${nuevo}/state`).catch(() => null);
-    if (guardado?.data.status === 'submitted') { navegar(`/estudiante/resultados/${nuevo}`); return; }
+    if (guardado?.data.status === 'submitted') { navegar(`${base}/resultados/${nuevo}`); return; }
     setRespuestas(Object.fromEntries((guardado?.data.draftAnswers ?? []).map((item) => [item.questionId, item.selectedOptionId])));
     primera.current = true;
     setIntentoId(nuevo);
@@ -102,13 +106,13 @@ export default function EstudianteEvaluacion() {
     const respuesta = await ejecutar(() => api.post(`/attempts/${intentoId}/submit`, { answers: lista() }));
     if (respuesta) {
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-      navegar(`/estudiante/resultados/${intentoId}`);
+      navegar(`${base}/resultados/${intentoId}`);
     }
   }
 
   return (
     <>
-      {!intentoId && <Link to={`/estudiante/cursos/${datos.courseId}`} className="volver">← Volver al curso</Link>}
+      {!intentoId && <Link to={`${base}/cursos/${datos.courseId}`} className="volver">← Volver al curso</Link>}
       <h1>{datos.title}</h1>
       <p className="tenue">{datos.questions.length} pregunta(s) · nota mínima {datos.passingScore} % · te quedan {restantes} intento(s)</p>
       <MensajeError error={error} />
