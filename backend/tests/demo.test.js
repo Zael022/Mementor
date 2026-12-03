@@ -38,7 +38,7 @@ test('con DEMO_MODE encendido se crea una cuenta por rol, sin duplicar al repeti
     const usuario = usuarios.find((item) => item.email === cuenta.email);
     assert.equal(usuario.role, cuenta.role);
     assert.equal(usuario.status, 'active');
-    assert.equal(usuario.institutionId === null, cuenta.role === 'platform_admin');
+    assert.equal(usuario.institutionId === null, ['platform_admin', 'learner'].includes(cuenta.role));
   }
   const info = await request(app).get(`${API}/auth/demo`);
   assert.equal(info.body.data.enabled, true);

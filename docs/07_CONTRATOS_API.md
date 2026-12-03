@@ -288,3 +288,18 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | POST | `/auth/guardian/resend` | La propia persona con autorización pendiente | `{ guardianEmail }`: reemplaza el correo y envía un enlace nuevo. |
 | — | `GET /auth/me` y el inicio de sesión | — | Para `learner`, `user.account = { emailVerified, guardianStatus }`. |
 
+## Catálogo público (2026-12-02, Parte J2, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/catalog` | Público (120 por minuto e IP) | `?q&level&language&modality&price=free\|paid&page`. Solo fichas publicadas de cursos públicos publicados. Tarjetas con institución, precio y `seatsLeft`. |
+| GET | `/catalog/:listingId` | Público | Ficha, temario (solo títulos), docentes (solo nombre), sede si es presencial y `viewer: { enrolled, canEnroll, reason }` (`login`, `role`, `guardian`, `paid`, `full`, `enrolled`). |
+| POST | `/catalog/:listingId/enroll` | Aprendiz (`learner`) con cuenta habilitada | 201. 409 `PAYMENTS_SOON` (con precio, hasta J3), `COURSE_FULL`, `ALREADY_ENROLLED`. |
+| DELETE | `/catalog/enrollments/:courseId` | Aprendiz | Sale del curso (se conserva el historial). |
+| PUT | `/courses/:courseId/audience` | Administración | `{ audience: internal \| public }`. 409 `HAS_ENROLLMENTS` si tiene matrículas activas. |
+| GET / PUT | `/courses/:courseId/listing` | Docente del curso o administración | Ficha. Si un docente cambia una publicada, vuelve a `pending`. |
+| POST | `/courses/:courseId/listing/submit` | Docente o administración | Borrador o rechazada → en revisión. |
+| POST | `/courses/:courseId/listing/review` | Administración | `{ decision: publish \| reject \| unpublish, note? }`; rechazar exige nota; publicar exige el curso publicado. |
+| GET | `/institution/catalog-listings` | Administración | `?status`. |
+| GET / POST | `/platform/catalog-listings`, `/:listingId/moderate` | Plataforma | `{ action: hide \| restore, reason }`; ocultar exige motivo. No da acceso a los datos académicos. |
+| — | Cursos para el aprendiz | — | `GET /courses`, `GET /courses/:id`, lecciones, materiales y `POST /lessons/:id/complete` funcionan para el aprendiz en su curso público. |
+

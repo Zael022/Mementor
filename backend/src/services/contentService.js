@@ -2,7 +2,7 @@ import { Module, Topic, TopicPrerequisite, Lesson, LessonProgress, Material, seq
 import { enqueueNotification } from './notificationService.js';
 import { forbidden, invalid, notFound } from '../utils/AppError.js';
 import { toEmbedUrl } from '../utils/links.js';
-import { getCourseAccess } from './accessService.js';
+import { esAlumno, getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { removeStoredFiles } from './fileCleanup.js';
 import { retireLessonSources, syncLessonSource } from './knowledgeService.js';
@@ -146,7 +146,7 @@ export async function getLesson(user, lessonId) {
   const { record: lesson, canEdit, course } = await loadWithAccess(Lesson, lessonId, user, { label: 'Lección' });
   if (!canEdit && lesson.status !== 'published') throw notFound('Lección no encontrada.');
   const topic = await Topic.findByPk(lesson.topicId, { attributes: ['id', 'title'] });
-  const completed = user.role === 'student'
+  const completed = esAlumno(user)
     ? Boolean(await LessonProgress.findOne({ where: { studentId: user.id, lessonId: lesson.id } }))
     : undefined;
   const neighbors = await findNeighbors(lesson, canEdit);
@@ -186,7 +186,7 @@ export async function deleteLesson(user, lessonId) {
 
 // Marca una lección publicada como completada por el estudiante.
 export async function completeLesson(user, lessonId) {
-  if (user.role !== 'student') throw forbidden('Solo los estudiantes registran avance.');
+  if (!esAlumno(user)) throw forbidden('Solo quien cursa registra avance.');
   const { record: lesson } = await loadWithAccess(Lesson, lessonId, user, { label: 'Lección' });
   if (lesson.status !== 'published') throw notFound('Lección no encontrada.');
   // El rango de antes y el de después permiten celebrar una subida sin guardar el último rango visto.

@@ -24,6 +24,7 @@ const PESTANAS = [
   ['asistencia', 'Asistencia'],
   ['fuentes', 'Fuentes del tutor'],
   ['analitica', 'Analítica'],
+  ['catalogo', 'Catálogo público'],
 ];
 
 // Banner con el color de la clase y las pestañas de gestión.

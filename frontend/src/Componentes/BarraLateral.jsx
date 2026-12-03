@@ -9,6 +9,7 @@ const GENERAL = {
   platform_admin: [
     { to: '/plataforma/instituciones', texto: 'Instituciones', icono: 'instituciones' },
     { to: '/plataforma/crm-instituciones', texto: 'Seguimiento institucional', icono: 'instituciones' },
+    { to: '/plataforma/catalogo', texto: 'Moderación del catálogo', icono: 'cursos' },
     { to: '/admin/auditoria', texto: 'Auditoría', icono: 'bitacora' },
     { to: '/admin/gobernanza', texto: 'Gobernanza', icono: 'gobernanza' },
   ],
@@ -16,6 +17,7 @@ const GENERAL = {
     { to: '/admisiones', texto: 'Admisiones', icono: 'personas' },
     { to: '/admin/usuarios', texto: 'Usuarios', icono: 'personas' },
     { to: '/admin/cursos', texto: 'Cursos', icono: 'cursos' },
+    { to: '/admin/catalogo', texto: 'Catálogo público', icono: 'cursos' },
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
@@ -46,9 +48,10 @@ const GENERAL = {
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
   ],
-  // Parte J1: quien aprende por cuenta propia todavía solo tiene su página principal.
+  // Partes J1 y J2: quien aprende por su cuenta tiene su página principal y el catálogo.
   learner: [
     { to: '/aprendiz/inicio', texto: 'Página principal', icono: 'inicio' },
+    { to: '/catalogo', texto: 'Catálogo de cursos', icono: 'cursos' },
   ],
   student: [
     { to: '/estudiante/inicio', texto: 'Página principal', icono: 'inicio' },
@@ -68,7 +71,7 @@ const GENERAL = {
 export default function BarraLateral() {
   const { usuario } = useSesion();
   const { pathname } = useLocation();
-  const conClases = usuario.role === 'teacher' || usuario.role === 'student';
+  const conClases = ['teacher', 'student', 'learner'].includes(usuario.role);
   const cursos = useDatos(conClases ? '/courses?limit=100' : null);
 
   return (

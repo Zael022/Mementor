@@ -1145,3 +1145,20 @@ html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[
 .salidas-intento { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
 .salidas-intento li { padding: 8px 12px; border: 1px solid var(--linea); border-radius: 8px; }
 .salidas-intento li.anulada { text-decoration: line-through; color: var(--tenue); }
+
+/* Parte J2: catálogo público. */
+.marco-publico { min-height: 100vh; }
+.marco-publico-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px clamp(16px, 4vw, 32px); border-bottom: 1px solid var(--linea); background: var(--panel); }
+.marco-publico-cabecera nav { display: flex; gap: 12px; align-items: center; }
+.marco-publico-contenido { max-width: 1100px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 32px) 48px; }
+.filtros-catalogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; margin: 16px 0 24px; }
+.rejilla-catalogo, .lista-cursos-aprendiz, .lista-tarjetas { list-style: none; padding: 0; display: grid; gap: 16px; }
+.rejilla-catalogo { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tarjeta-catalogo h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.etiquetas-catalogo { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0; }
+.etiquetas-catalogo > * { background: var(--fondo); border: 1px solid var(--linea); border-radius: 999px; padding: 2px 10px; font-size: 0.85rem; }
+.precio-catalogo { font-weight: 700; font-size: 1.2rem; }
+.ficha-curso { display: grid; gap: 16px; }
+.temario > li { margin-bottom: 8px; }
+.fila-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
