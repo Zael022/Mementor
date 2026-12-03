@@ -17,7 +17,8 @@ Decisiones de Daisy:
 - **Reversa de la migración J1**: ahora avisa antes de tocar nada si hay cuentas personales (antes podía quedar a medias). El entorno del navegador recrea su base desde cero.
 - **Pantallas**: búsqueda del catálogo con lo que entendió la IA, explicaciones y filtros sugeridos; «Me interesa» y «Te puede interesar» en el inicio del aprendiz.
 - **Pruebas**: backend 366/366 (`catalogSearch.test.js`); frontend 184/184; e2e `catalogo`, `pagos` y `registro` 4/4; lint y build; primera carga 101,1 KiB gzip.
-- **Pendiente**: J5 diagnóstico y adaptación; embeddings de Vertex para ordenar mejor (opcional); adaptar J4 a PostgreSQL en `despliegue-nube`.
+- **Evals con modelo real**: Daisy guardó los secretos de Groq (`AI_PROVIDER=openai`, `AI_BASE_URL` de Groq, `openai/gpt-oss-120b`); el flujo ahora pasa `AI_BASE_URL`. Ajustes: la prueba del tutor acepta 201, `lesson_summarizer@1.1.0` (sin cifras ajenas) y `tutor@1.1.0` (marcas de fuente también en la ruta JSON). Resultado variable, 11 de 15: la búsqueda pasa (cuando Groq responde); el tutor a veces no cita bien y la verificación oculta la respuesta, y el generador a veces da `no_evidence`. Decisión de Daisy: unir la J4 y tratar el tutor con Groq como tarea aparte (el control queda en rojo hasta resolverlo).
+- **Pendiente**: tutor y generador estables con Groq; J5 diagnóstico y adaptación; embeddings de Vertex para ordenar mejor (opcional).
 
 ## Sesión 2026-12-03 · Parte J3: pagos simulados
 Decisiones de Daisy:
