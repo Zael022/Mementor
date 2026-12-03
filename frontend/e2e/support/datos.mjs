@@ -19,7 +19,7 @@ export async function sesion(email, password = CLAVE) {
   // Como haría la persona en el diálogo: acepta los documentos pendientes (cuenta creada por consola).
   const pendientes = body.data.pendingConsents || [];
   if (pendientes.length) await llamar('POST', '/me/consents', { documents: pendientes.map((item) => item.document) });
-  return { usuario: body.data.user, post: (r, d = {}) => llamar('POST', r, d), patch: (r, d) => llamar('PATCH', r, d), get: (r) => llamar('GET', r) };
+  return { usuario: body.data.user, post: (r, d = {}) => llamar('POST', r, d), patch: (r, d) => llamar('PATCH', r, d), put: (r, d) => llamar('PUT', r, d), get: (r) => llamar('GET', r) };
 }
 
 async function activar(token) {

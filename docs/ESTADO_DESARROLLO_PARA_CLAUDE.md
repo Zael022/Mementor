@@ -1,6 +1,23 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-02. Rama `despliegue-nube` al día con `main`: Parte J2b (el curso completo para el aprendiz) probada en PostgreSQL; antes, J2, J1, la Parte G y el despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-03. Rama `despliegue-nube` al día con `main`: Parte J3 (pagos simulados) probada en PostgreSQL sin cambios (362/362); antes, J2b, J2, J1, la Parte G y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-03 · Parte J3: pagos simulados
+Decisiones de Daisy:
+- reembolso: la persona lo pide y la administración decide;
+- de 13 a 17 años paga la persona responsable.
+
+- **Migración** `20261203000400-pagos` (up/down/up comprobado): `payments`, `payment_events` (llave única por evento) y `refund_requests`.
+- **Backend**
+  - `payments/providers.js`: `PAYMENT_PROVIDER=simulado` por defecto; ONVO apagado; secreto del webhook (`PAYMENT_WEBHOOK_SECRET` o derivado de `JWT_SECRET` en modo simulado).
+  - `payments/simulatedGateway.js`: página propia, tarjetas de prueba (aprobada y rechazada), webhook firmado con reintentos; no guarda tarjetas.
+  - `paymentService`: inicio del pago con reserva de cupo, enlace al responsable para menores, webhook verificado e idempotente, matrícula al pagar, reembolso automático si el curso se llenó, recibos, solicitudes y decisión de reembolsos, ventas con totales y vencimiento de pendientes (también en la conservación diaria).
+  - Catálogo: los cursos con precio se pagan (`PAYMENT_REQUIRED` en la matrícula directa).
+  - Copia de datos con pagos; la baja borra el correo de quien pagó y el motivo del reembolso.
+- **Pantallas**: botón de pago en la ficha, «Pasarela de pruebas» (aparte de MENTOR, con la banda «MODO DE PRUEBAS»), «Mis pagos» con reembolso, recibo imprimible y «Ventas del catálogo».
+- **Pruebas**: backend 358/358 (`payments.test.js`); frontend 180/180; e2e `pagos.spec.js`, `catalogo.spec.js` y `registro.spec.js` 4/4 (ayudante `crear-aprendiz.mjs` solo para la base _e2e); lint y build; primera carga 101,1 KiB gzip.
+- **Antes de cobrar de verdad**: factura electrónica de Hacienda, contrato con cada institución, política de reembolsos pública y revisión legal de la venta a menores.
+- **Pendiente**: J4 búsqueda, J5 diagnóstico; adaptar J3 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (noche) · Parte J2b: el curso completo para el aprendiz
 Decisiones de Daisy:

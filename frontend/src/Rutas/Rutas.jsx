@@ -28,6 +28,10 @@ const AprendizCurso = lazy(() => import('../Pages/AprendizCurso.jsx'));
 const CursoCatalogo = lazy(() => import('../Pages/CursoCatalogo.jsx'));
 const AdminCatalogo = lazy(() => import('../Pages/AdminCatalogo.jsx'));
 const PlataformaCatalogo = lazy(() => import('../Pages/PlataformaCatalogo.jsx'));
+const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
+const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
+const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
+const AdminVentas = lazy(() => import('../Pages/AdminVentas.jsx'));
 const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
 const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
@@ -120,6 +124,8 @@ export default function Rutas() {
       {/* Parte J2: catálogo público, visible sin iniciar sesión. */}
       <Route path="/catalogo" element={<Suspense fallback={<Cargando />}><Catalogo /></Suspense>} />
       <Route path="/catalogo/:id" element={<Suspense fallback={<Cargando />}><CatalogoCurso /></Suspense>} />
+      {/* Parte J3: página de la pasarela de pruebas, aparte de la app (también para la persona responsable, sin cuenta). */}
+      <Route path="/pasarela-de-pruebas/:referencia" element={<Suspense fallback={<Cargando />}><PasarelaPruebas /></Suspense>} />
       <Route path="/confirmar-correo" element={<Suspense fallback={<Cargando />}><ConfirmarCorreo /></Suspense>} />
       <Route path="/baja-avisos" element={<Suspense fallback={<Cargando />}><BajaAvisos /></Suspense>} />
       {/* Documentos legales: públicos, se leen sin iniciar sesión. */}
@@ -197,6 +203,7 @@ export default function Rutas() {
             <Route path="/admin/drive" element={<AdminDrive />} />
             <Route path="/admin/consumo" element={<AdminConsumo />} />
             <Route path="/admin/catalogo" element={<AdminCatalogo />} />
+            <Route path="/admin/ventas" element={<AdminVentas />} />
             {rutasDeGestion('/admin')}
           </Route>
 
@@ -209,6 +216,8 @@ export default function Rutas() {
           <Route element={<RutaProtegida roles={['learner']} />}>
             <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
+            <Route path="/aprendiz/pagos" element={<AprendizPagos />} />
+            <Route path="/aprendiz/pagos/:id/recibo" element={<ReciboPago />} />
             <Route path="/aprendiz/lecciones/:id" element={<Leccion />} />
             {/* Parte J2b: las mismas herramientas del alumnado, dentro de su curso público. */}
             <Route path="/aprendiz/tareas/:id" element={<EstudianteTarea />} />

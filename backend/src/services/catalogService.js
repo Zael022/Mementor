@@ -87,8 +87,9 @@ async function situacion(user, ficha, libres) {
   const matricula = await Enrollment.findOne({ where: { courseId: ficha.courseId, studentId: user.id, status: 'active', source: 'catalog' }, attributes: ['id'] });
   if (matricula) return { enrolled: true, canEnroll: false, reason: 'enrolled' };
   if (user.guardianStatus === 'pending') return { enrolled: false, canEnroll: false, reason: 'guardian' };
-  if (precio(ficha) > 0) return { enrolled: false, canEnroll: false, reason: 'paid' };
   if (libres === 0) return { enrolled: false, canEnroll: false, reason: 'full' };
+  // Parte J3: con precio se paga; de 13 a 17 años paga la persona responsable.
+  if (precio(ficha) > 0) return { enrolled: false, canEnroll: true, reason: null, needsPayment: true, payer: user.guardianStatus === 'approved' ? 'guardian' : 'self' };
   return { enrolled: false, canEnroll: true, reason: null };
 }
 
@@ -118,7 +119,7 @@ export async function publicDetail(user, listingId) {
   };
 }
 
-// Matrícula inmediata en un curso gratis, con cupo. Los cursos con precio esperan a los pagos (J3).
+// Matrícula inmediata en un curso gratis, con cupo. Los cursos con precio se matriculan al pagar (J3).
 export async function enroll(user, listingId) {
   if (user.role !== 'learner') throw forbidden('Los cursos del catálogo se toman con una cuenta personal.');
   exigirCuentaHabilitada(user);
@@ -126,7 +127,7 @@ export async function enroll(user, listingId) {
     // Se bloquea la ficha para que dos matrículas simultáneas no pasen el cupo.
     const ficha = await CatalogListing.findOne({ where: { ...visiblePublico.where, id: listingId }, include: visiblePublico.include, transaction, lock: { level: transaction.LOCK.UPDATE, of: CatalogListing } });
     if (!ficha) throw notFound('Curso no encontrado en el catálogo.');
-    if (precio(ficha) > 0) throw conflict('PAYMENTS_SOON', 'La matrícula de cursos con precio estará disponible pronto.');
+    if (precio(ficha) > 0) throw conflict('PAYMENT_REQUIRED', 'Este curso tiene precio: matricúlate pagando desde su página.');
     const existente = await Enrollment.findOne({ where: { courseId: ficha.courseId, studentId: user.id }, transaction });
     if (existente?.status === 'active') throw conflict('ALREADY_ENROLLED', 'Ya estás matriculado en este curso.');
     const usados = (await ocupados([Number(ficha.courseId)], transaction)).get(Number(ficha.courseId)) || 0;

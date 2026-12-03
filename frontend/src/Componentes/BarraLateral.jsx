@@ -18,6 +18,7 @@ const GENERAL = {
     { to: '/admin/usuarios', texto: 'Usuarios', icono: 'personas' },
     { to: '/admin/cursos', texto: 'Cursos', icono: 'cursos' },
     { to: '/admin/catalogo', texto: 'Catálogo público', icono: 'cursos' },
+    { to: '/admin/ventas', texto: 'Ventas del catálogo', icono: 'consumo' },
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
@@ -54,6 +55,7 @@ const GENERAL = {
     { to: '/catalogo', texto: 'Catálogo de cursos', icono: 'cursos' },
     { to: '/foros', texto: 'Sala del catálogo', icono: 'foro' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
+    { to: '/aprendiz/pagos', texto: 'Mis pagos', icono: 'pendientes' },
   ],
   student: [
     { to: '/estudiante/inicio', texto: 'Página principal', icono: 'inicio' },
