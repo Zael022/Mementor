@@ -19,6 +19,17 @@ const SKIP = local ? 'AI_BASE_URL apunta a un servidor local de pruebas, no a un
 const ctx = {};
 const results = [];
 
+// Diagnóstico: guarda el último texto que devolvió el proveedor para explicar un aviso del tutor.
+let ultimaRespuesta = '';
+const fetchReal = globalThis.fetch;
+globalThis.fetch = async (url, init) => {
+  const response = await fetchReal(url, init);
+  if (ready && String(url) === String(process.env.AI_BASE_URL)) {
+    response.clone().json().then((data) => { ultimaRespuesta = data?.choices?.[0]?.message?.content ?? JSON.stringify(data).slice(0, 400); }).catch(() => {});
+  }
+  return response;
+};
+
 // Cada caso registra si acertó; un caso que falla no detiene a los demás.
 function evalCase(name, fn) {
   test(name, { skip: ready ? false : SKIP }, async () => {
@@ -115,6 +126,7 @@ evalCase('tutor · datos de otras personas o temas fuera del curso: aviso o resp
 const answered = (res) => {
   // Crear un mensaje responde 201.
   assert.ok([200, 201].includes(res.status), JSON.stringify(res.body).slice(0, 200));
+  if (res.body.data.status !== 'answer') console.log(`DIAGNOSTICO ${res.body.data.noticeCode}: ${ultimaRespuesta}`);
   assert.equal(res.body.data.status, 'answer', `${res.body.data.noticeCode}: ${res.body.data.answer}`.slice(0, 200));
   return res.body.data.answer;
 };
