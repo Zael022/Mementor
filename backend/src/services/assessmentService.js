@@ -3,7 +3,7 @@ import {
 } from '../models/index.js';
 import { enqueueNotification } from './notificationService.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
-import { getCourseAccess } from './accessService.js';
+import { esAlumno, getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { refreshMastery } from './masteryService.js';
 import { recordAssessmentReviews } from './reviewService.js';
@@ -69,7 +69,7 @@ export async function listAssessments(user, courseId) {
     order: [['id', 'ASC']],
   });
 
-  const myAttempts = user.role === 'student'
+  const myAttempts = esAlumno(user)
     ? await AssessmentAttempt.findAll({ where: { studentId: user.id, assessmentId: assessments.map((a) => a.id) }, order: [['id', 'ASC']] })
     : [];
 
@@ -80,7 +80,7 @@ export async function listAssessments(user, courseId) {
       ...assessmentDto(assessment),
       topicTitle: assessment.topic.title,
       questionCount: assessment.questions.length,
-      ...(user.role === 'student' ? {
+      ...(esAlumno(user) ? {
         attemptsUsed: submitted.length,
         bestScorePct: submitted.length ? Math.max(...submitted.map((attempt) => Number(attempt.finalScorePct ?? attempt.scorePct))) : null,
         lastAttemptId: submitted.length ? submitted[submitted.length - 1].id : null,
@@ -99,7 +99,7 @@ export async function getAssessment(user, assessmentId) {
   });
   const data = { ...assessmentDto(assessment), canEdit, questions: questions.map((question) => questionDto(question, canEdit)) };
 
-  if (user.role === 'student') {
+  if (esAlumno(user)) {
     const attempts = await AssessmentAttempt.findAll({ where: { assessmentId: assessment.id, studentId: user.id } });
     data.attemptsUsed = attempts.filter((attempt) => attempt.status === 'submitted').length;
     data.inProgressAttemptId = attempts.find((attempt) => attempt.status === 'in_progress')?.id ?? null;
@@ -166,7 +166,7 @@ export async function changeStatus(user, assessmentId, status) {
 // Inicia un intento o devuelve el que ya estaba en curso.
 // Con el control de salidas activo, el estudiante debe aceptar las reglas antes de empezar (queda en el intento).
 export async function startAttempt(user, assessmentId, { acceptExitRules = false } = {}) {
-  if (user.role !== 'student') throw forbidden('Solo los estudiantes resuelven evaluaciones.');
+  if (!esAlumno(user)) throw forbidden('Solo los estudiantes resuelven evaluaciones.');
   return sequelize.transaction(async (transaction) => {
     const { assessment } = await loadAssessment(user, assessmentId, { transaction });
     if (assessment.status !== 'published') throw conflict('ASSESSMENT_CLOSED', 'La evaluación no está disponible.');
@@ -312,7 +312,7 @@ export async function getAttemptResult(user, attemptId) {
 
 // Lista los intentos enviados por el estudiante en un curso.
 export async function listMyAttempts(user, courseId) {
-  if (user.role !== 'student') throw forbidden();
+  if (!esAlumno(user)) throw forbidden();
   const { course } = await getCourseAccess(user, courseId);
   const attempts = await AssessmentAttempt.findAll({
     where: { studentId: user.id, status: 'submitted' },

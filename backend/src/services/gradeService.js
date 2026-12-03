@@ -3,7 +3,7 @@ import {
 } from '../models/index.js';
 import { forbidden, invalid } from '../utils/AppError.js';
 import { clock } from '../utils/clock.js';
-import { getCourseAccess } from './accessService.js';
+import { esAlumno, getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { bonusTotals, readPolicy } from './bonusService.js';
 import { streaksFor } from './streakService.js';
@@ -127,7 +127,7 @@ const policyDto = (policy) => ({
 
 // Nota del estudiante en un curso, con su desglose.
 export async function getMyGrade(user, courseId) {
-  if (user.role !== 'student') throw forbidden();
+  if (!esAlumno(user)) throw forbidden();
   const { course } = await getCourseAccess(user, courseId);
   const { policy, grades } = await gradesFor(course.id, [user.id]);
   return { policy: policyDto(policy), grade: grades.get(user.id) };

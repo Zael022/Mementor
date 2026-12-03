@@ -9,11 +9,15 @@ import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { fechaHora } from '../utils/fechas.js';
 import EstadoForo from '../Componentes/EstadoForo.jsx';
+import { useSesion } from '../context/SesionContext.jsx';
 
 export default function Foros() {
-  const { sala = 'institucion' } = useParams();
+  const { sala: salaRuta } = useParams();
+  const { usuario } = useSesion();
   const navegar = useNavigate();
   const salas = useDatos('/forums/rooms');
+  // Parte J2b: el aprendiz público no tiene «sala de la institución»; entra a su primera Sala del catálogo.
+  const sala = salaRuta ?? (usuario.role === 'learner' ? salas.datos?.rooms[0]?.slug : 'institucion');
   const estado = useDatos('/forums/status');
   const [texto, setTexto] = useState('');
   const [buscar, setBuscar] = useState('');
@@ -21,7 +25,7 @@ export default function Foros() {
   const [paginacion, setPaginacion] = useState({ sala, pagina: 1 });
   const pagina = paginacion.sala === sala ? paginacion.pagina : 1;
   const setPagina = (valor) => setPaginacion({ sala, pagina: valor });
-  const temas = useDatos(`/forums/rooms/${sala}/topics?page=${pagina}${buscar ? `&q=${encodeURIComponent(buscar)}` : ''}`);
+  const temas = useDatos(sala ? `/forums/rooms/${sala}/topics?page=${pagina}${buscar ? `&q=${encodeURIComponent(buscar)}` : ''}` : null);
   const [titulo, setTitulo] = useState('');
   const [cuerpo, setCuerpo] = useState('');
   const [apoyo, setApoyo] = useState('');
@@ -30,6 +34,10 @@ export default function Foros() {
   if (salas.cargando && !salas.datos) return <Cargando />;
   if (salas.error) return <MensajeError error={salas.error} />;
   const docentes = salas.datos.audience === 'teachers';
+  const catalogo = salas.datos.audience === 'learners';
+  if (catalogo && !salas.datos.rooms.length) {
+    return <EstadoVacio ilustracion="chat" titulo="Todavía no tienes salas" detalle="La Sala del catálogo se abre cuando te matriculas en un curso abierto." />;
+  }
   const puedePublicar = estado.datos?.rulesAccepted && !estado.datos?.suspendedUntil;
 
   async function crear(evento) {
@@ -46,12 +54,14 @@ export default function Foros() {
   return (
     <>
       <header className="encabezado-pagina">
-        <h1>{docentes ? 'Sala de docentes' : 'Sala de estudiantes'}</h1>
-        <p className="tenue">{docentes ? 'Solo docentes de tu institución.' : 'Solo estudiantes: el personal docente y la dirección no leen esta sala.'} La dirección solo revisa un mensaje si alguien lo reporta o hay una alerta grave.</p>
+        <h1>{docentes ? 'Sala de docentes' : catalogo ? 'Sala del catálogo' : 'Sala de estudiantes'}</h1>
+        <p className="tenue">{docentes ? 'Solo docentes de tu institución.' : catalogo
+          ? 'Solo personas que llevan cursos abiertos de esta institución, aparte del alumnado del colegio.'
+          : 'Solo estudiantes: el personal docente y la dirección no leen esta sala.'} La dirección solo revisa un mensaje si alguien lo reporta o hay una alerta grave.</p>
       </header>
       {salas.datos.rooms.length > 1 && (
         <nav className="pestanas" aria-label="Salas">
-          {salas.datos.rooms.map((item) => <NavLink key={item.slug} to={`/foros/${item.slug}`} end>{item.scope === 'institution' ? 'Toda la institución' : item.title}</NavLink>)}
+          {salas.datos.rooms.map((item) => <NavLink key={item.slug} to={`/foros/${item.slug}`} end>{item.scope === 'institution' && !catalogo ? 'Toda la institución' : item.title}</NavLink>)}
         </nav>
       )}
       <EstadoForo estado={estado} />

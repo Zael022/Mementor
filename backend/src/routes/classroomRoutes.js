@@ -40,7 +40,7 @@ router.post('/courses/:courseId/assignments', staff, validateBody(assignmentSche
 router.get('/assignments/:assignmentId', requireAuth, classroom.getAssignment);
 router.patch('/assignments/:assignmentId', staff, validateBody(updateAssignmentSchema), classroom.updateAssignment);
 router.delete('/assignments/:assignmentId', staff, classroom.deleteAssignment);
-router.post('/assignments/:assignmentId/submission', student, validateBody(submissionSchema), classroom.submitAssignment);
+router.post('/assignments/:assignmentId/submission', requireRole('student', 'learner'), validateBody(submissionSchema), classroom.submitAssignment);
 router.patch('/submissions/:submissionId/grade', staff, validateBody(gradeSchema), classroom.gradeSubmission);
 
 router.get('/me/home', student, classroom.studentHome);

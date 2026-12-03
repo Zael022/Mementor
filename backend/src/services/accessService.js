@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import { Course, CourseTeacher, Enrollment } from '../models/index.js';
 import { forbidden, notFound } from '../utils/AppError.js';
 
@@ -39,3 +40,16 @@ export async function getCourseAccess(user, courseId, { write = false, transacti
 
   throw forbidden();
 }
+
+// Parte J2b: instituciones donde el aprendiz tiene una matrícula del catálogo activa (en un curso público publicado).
+// Solo esas le abren su biblioteca y su «Sala del catálogo». Al terminar o salir del curso, se pierde el acceso.
+export async function institucionesDelAprendiz(user) {
+  if (user?.role !== 'learner') return [];
+  const matriculas = await Enrollment.findAll({ where: { studentId: user.id, status: 'active', source: 'catalog' }, attributes: ['courseId'] });
+  if (!matriculas.length) return [];
+  const cursos = await Course.findAll({
+    where: { id: { [Op.in]: matriculas.map((fila) => fila.courseId) }, audience: 'public', status: 'published' }, attributes: ['institutionId'],
+  });
+  return [...new Set(cursos.map((curso) => Number(curso.institutionId)))];
+}
+

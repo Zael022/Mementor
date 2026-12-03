@@ -1,7 +1,7 @@
 import { ClassSession, SessionAttendance, Enrollment, Topic, User } from '../models/index.js';
 import { enqueueNotification } from './notificationService.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
-import { getCourseAccess } from './accessService.js';
+import { esAlumno, getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { INCLUIR_AULA, exigirAulaDelCurso, ubicacionDto } from './campusService.js';
 
@@ -142,7 +142,7 @@ export async function deleteSession(user, sessionId) {
 export async function joinSession(user, sessionId) {
   const { session, canEdit } = await loadSession(user, sessionId);
   if (canEdit) return { meetingUrl: session.meetingUrl, attendanceRecorded: false };
-  if (user.role !== 'student') throw forbidden();
+  if (!esAlumno(user)) throw forbidden();
   if (session.modality === 'in_person') throw conflict('SESSION_IN_PERSON', 'Esta clase es presencial: no tiene enlace.');
   if (!isOpen(session)) {
     throw conflict('SESSION_NOT_OPEN', session.status === 'cancelled'

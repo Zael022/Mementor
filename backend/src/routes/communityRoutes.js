@@ -13,7 +13,7 @@ const router = Router();
 const publicar = limiter({ name: 'foro-publicar', windowMinutes: 1, max: Number(process.env.FORUM_POSTS_PER_MINUTE ?? 5), key: (req) => req.user?.id ?? req.ip });
 const reportar = limiter({ name: 'reportes', windowMinutes: 10, max: 10, key: (req) => req.user?.id ?? req.ip });
 const opinar = limiter({ name: 'retroalimentacion', windowMinutes: 1, max: 6, key: (req) => req.user?.id ?? req.ip });
-const estudiantesYDocentes = requireRole('student', 'teacher');
+const estudiantesYDocentes = requireRole('student', 'teacher', 'learner'); // Parte J2b: el aprendiz, solo en sus salas
 
 router.get('/courses/:courseId/feedback/mine', requireRole('student'), validateQuery(feedbackTargetQuerySchema), community.myFeedback);
 router.post('/courses/:courseId/feedback', requireRole('student'), opinar, validateBody(feedbackSchema), community.createFeedback);

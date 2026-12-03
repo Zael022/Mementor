@@ -303,3 +303,12 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | GET / POST | `/platform/catalog-listings`, `/:listingId/moderate` | Plataforma | `{ action: hide \| restore, reason }`; ocultar exige motivo. No da acceso a los datos académicos. |
 | — | Cursos para el aprendiz | — | `GET /courses`, `GET /courses/:id`, lecciones, materiales y `POST /lessons/:id/complete` funcionan para el aprendiz en su curso público. |
 
+## Herramientas del curso para el aprendiz (2026-12-02, Parte J2b, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| — | Tareas, evaluaciones (con el control de salidas), resultados, clases en vivo, nota propia, materiales y lecturas | Aprendiz en su curso público | Las mismas rutas del alumnado; el acceso sale de `getCourseAccess` (matrícula del catálogo activa). |
+| — | Comentarios de la lección | Aprendiz en su curso público | Solo entre quienes cursan ese curso público; `author.isStaff` es verdadero solo para docentes y administración. |
+| POST | `/courses/:courseId/tutor/threads` y mensajes | Aprendiz en su curso público | El consumo se registra en la institución que ofrece el curso, con el mismo límite diario por persona. |
+| GET | `/library/books` y lectura | Aprendiz con un curso del catálogo activo | Solo libros publicados de esas instituciones; sin curso, 403. |
+| GET | `/forums/rooms` | Aprendiz | `catalogo-<institución>` («Sala del catálogo») y `curso-<id>`. Nunca `institucion` ni las salas del alumnado. Los reportes llegan a la dirección de la institución del curso. |
+

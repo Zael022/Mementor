@@ -20,7 +20,7 @@ import Retroalimentacion from '../Componentes/Retroalimentacion.jsx';
 export default function Leccion() {
   const { id } = useParams();
   const { usuario } = useSesion();
-  // Parte J2: el aprendiz público lee y completa lecciones; el tutor, la retroalimentación y los comentarios son del alumnado institucional.
+  // Partes J2 y J2b: el aprendiz público lee, completa, comenta (solo con su curso) y pregunta al tutor; la retroalimentación de clases es del alumnado institucional.
   const esAprendiz = usuario.role === 'learner';
   const esEstudiante = usuario.role === 'student' || esAprendiz;
   const baseAlumno = esAprendiz ? '/aprendiz' : '/estudiante';
@@ -81,7 +81,7 @@ export default function Leccion() {
             ? <Aviso tipo="exito">Lección completada.</Aviso>
             : <button type="button" className="boton" disabled={enviando} onClick={completar}>Marcar como completada</button>}
           {datos.completed && <Link className="boton" to={rutaCurso}>{esAprendiz ? 'Volver al curso' : 'Ver mi avance en el mapa'}</Link>}
-          {!esAprendiz && <Link className="boton secundario" to={`/estudiante/tutor/${datos.course.id}`}>Preguntar al tutor IA</Link>}
+          <Link className="boton secundario" to={`${baseAlumno}/tutor/${datos.course.id}`}>Preguntar al tutor IA</Link>
         </div>
       )}
       {logro?.leccion === id && <Celebracion rango={logro.rango} subida={logro.subida} modulo={logro.modulo} alCerrar={() => setLogro(null)} />}
@@ -93,7 +93,7 @@ export default function Leccion() {
         {datos.next ? <Link to={rutaLeccion(datos.next)}><small>Lección siguiente</small>{datos.next.title}</Link> : <span />}
       </nav>
 
-      {!esAprendiz && <Comentarios leccionId={datos.id} />}
+      <Comentarios leccionId={datos.id} />
     </div>
   );
 }
