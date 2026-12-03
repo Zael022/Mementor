@@ -22,6 +22,12 @@ const RestablecerClave = lazy(() => import('../Pages/RestablecerClave.jsx'));
 const Registro = lazy(() => import('../Pages/Registro.jsx'));
 const ConfirmarCuenta = lazy(() => import('../Pages/ConfirmarCuenta.jsx'));
 const AutorizarResponsable = lazy(() => import('../Pages/AutorizarResponsable.jsx'));
+const Catalogo = lazy(() => import('../Pages/Catalogo.jsx'));
+const CatalogoCurso = lazy(() => import('../Pages/CatalogoCurso.jsx'));
+const AprendizCurso = lazy(() => import('../Pages/AprendizCurso.jsx'));
+const CursoCatalogo = lazy(() => import('../Pages/CursoCatalogo.jsx'));
+const AdminCatalogo = lazy(() => import('../Pages/AdminCatalogo.jsx'));
+const PlataformaCatalogo = lazy(() => import('../Pages/PlataformaCatalogo.jsx'));
 const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
 const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
@@ -94,6 +100,7 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/asistencia`} element={<CursoAsistencia />} />
       <Route path={`${base}/cursos/:id/dedicacion`} element={<CursoDedicacion />} />
       <Route path={`${base}/cursos/:id/retroalimentacion`} element={<CursoRetroalimentacion />} />
+      <Route path={`${base}/cursos/:id/catalogo`} element={<CursoCatalogo />} />
     </>
   );
 }
@@ -110,6 +117,9 @@ export default function Rutas() {
       <Route path="/registro" element={<Suspense fallback={<Cargando />}><Registro /></Suspense>} />
       <Route path="/confirmar-cuenta" element={<Suspense fallback={<Cargando />}><ConfirmarCuenta /></Suspense>} />
       <Route path="/autorizar-responsable" element={<Suspense fallback={<Cargando />}><AutorizarResponsable /></Suspense>} />
+      {/* Parte J2: catálogo público, visible sin iniciar sesión. */}
+      <Route path="/catalogo" element={<Suspense fallback={<Cargando />}><Catalogo /></Suspense>} />
+      <Route path="/catalogo/:id" element={<Suspense fallback={<Cargando />}><CatalogoCurso /></Suspense>} />
       <Route path="/confirmar-correo" element={<Suspense fallback={<Cargando />}><ConfirmarCorreo /></Suspense>} />
       <Route path="/baja-avisos" element={<Suspense fallback={<Cargando />}><BajaAvisos /></Suspense>} />
       {/* Documentos legales: públicos, se leen sin iniciar sesión. */}
@@ -163,6 +173,7 @@ export default function Rutas() {
             <Route path="/plataforma/instituciones" element={<PlataformaInstituciones />} />
             <Route path="/plataforma/crm-instituciones" element={<PlataformaCrm />} />
             <Route path="/plataforma/crm-instituciones/:id" element={<PlataformaCrm />} />
+            <Route path="/plataforma/catalogo" element={<PlataformaCatalogo />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['institution_admin', 'platform_admin']} />}>
@@ -182,6 +193,7 @@ export default function Rutas() {
             <Route path="/admin/usuarios" element={<AdminUsuarios />} />
             <Route path="/admin/drive" element={<AdminDrive />} />
             <Route path="/admin/consumo" element={<AdminConsumo />} />
+            <Route path="/admin/catalogo" element={<AdminCatalogo />} />
             {rutasDeGestion('/admin')}
           </Route>
 
@@ -193,6 +205,8 @@ export default function Rutas() {
 
           <Route element={<RutaProtegida roles={['learner']} />}>
             <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
+            <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
+            <Route path="/aprendiz/lecciones/:id" element={<Leccion />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['student']} />}>

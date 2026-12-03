@@ -83,15 +83,18 @@ describe('Confirmar cuenta', () => {
 });
 
 describe('Inicio de aprendizaje personal', () => {
-  it('estado vacío real, sin cursos de ejemplo', () => {
+  it('estado vacío real, sin cursos de ejemplo', async () => {
+    api.get.mockResolvedValue({ data: [] });
     sesion.usuario = { role: 'learner', displayName: 'Ana', account: { emailVerified: true, guardianStatus: 'not_required' } };
     render(<MemoryRouter><AprendizInicio /></MemoryRouter>);
-    expect(screen.getByText('Aún no hay cursos abiertos')).toBeTruthy();
+    expect(await screen.findByText('Todavía no estás en ningún curso')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ver el catálogo' }).getAttribute('href')).toBe('/catalogo');
     expect(screen.queryByText(/persona responsable/)).toBeNull();
   });
 
   it('con autorización pendiente permite reenviar la solicitud', async () => {
     api.post.mockResolvedValue({ data: { sent: true } });
+    api.get.mockResolvedValue({ data: [] });
     sesion.usuario = { role: 'learner', displayName: 'Ana', account: { emailVerified: true, guardianStatus: 'pending' } };
     render(<MemoryRouter><AprendizInicio /></MemoryRouter>);
     llenar('Correo de tu persona responsable', 'familia@prueba.test');

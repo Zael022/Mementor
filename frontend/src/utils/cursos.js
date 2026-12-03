@@ -9,5 +9,6 @@ export function colorDeCurso(id) {
 // Ruta del aula según el rol: el estudiante entra a su vista y el personal a la gestión.
 export function rutaDeCurso(rol, id) {
   if (rol === 'student') return `/estudiante/cursos/${id}`;
+  if (rol === 'learner') return `/aprendiz/cursos/${id}`;
   return `${rol === 'teacher' ? '/docente' : '/admin'}/cursos/${id}/anuncios`;
 }

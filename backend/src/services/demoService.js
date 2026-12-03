@@ -17,6 +17,8 @@ export const DEMO_ACCOUNTS = Object.freeze([
   { role: 'institution_admin', label: 'Admin. de institución', email: `admin.institucion@${DEMO_DOMAIN}`, displayName: 'Administración de prueba' },
   { role: 'auditor', label: 'Auditoría', email: `auditoria@${DEMO_DOMAIN}`, displayName: 'Auditoría de prueba' },
   { role: 'platform_admin', label: 'Admin. de plataforma', email: `admin.plataforma@${DEMO_DOMAIN}`, displayName: 'Plataforma de prueba' },
+  // Parte J2: cuenta personal del catálogo, ya confirmada y sin institución.
+  { role: 'learner', label: 'Aprendiz personal', email: `aprendiz@${DEMO_DOMAIN}`, displayName: 'Aprendiz de prueba' },
 ]);
 
 // Crea o repara las cuentas de prueba (se puede correr muchas veces sin duplicar nada).
@@ -30,7 +32,8 @@ export async function ensureDemoAccounts() {
   const companeros = DEMO_CLASSMATES.map(({ email, displayName }) => ({ role: 'student', email, displayName, companero: true }));
   const cuentas = [];
   for (const cuenta of [...DEMO_ACCOUNTS, ...companeros]) {
-    const institutionId = cuenta.role === 'platform_admin' ? null : institution.id;
+    const institutionId = ['platform_admin', 'learner'].includes(cuenta.role) ? null : institution.id;
+    const personal = cuenta.role === 'learner' ? { emailVerifiedAt: new Date(), guardianStatus: 'not_required', birthDate: '1990-01-01' } : {};
     let user = await User.findOne({ where: { email: cuenta.email } });
     // Nunca se toma una cuenta real que casualmente use el mismo correo.
     if (user && !user.isDemo) throw new AppError(409, 'DEMO_EMAIL_TAKEN', `El correo ${cuenta.email} ya pertenece a una cuenta real.`);
@@ -38,12 +41,12 @@ export async function ensureDemoAccounts() {
       if (!user) {
         user = await User.create({
           email: cuenta.email, displayName: cuenta.displayName, role: cuenta.role, institutionId,
-          status: 'active', isDemo: true, passwordHash: await hashPassword(password),
+          status: 'active', isDemo: true, passwordHash: await hashPassword(password), ...personal,
         }, { transaction });
         await recordAudit({ actor: user, action: 'demo.account_created', resourceType: 'user', resourceId: user.id, transaction });
       } else {
         // Repara rol, institución y estado; la contraseña solo se cambia si DEMO_PASSWORD cambió.
-        const changes = { role: cuenta.role, institutionId, status: 'active', lockedUntil: null, failedLoginCount: 0 };
+        const changes = { role: cuenta.role, institutionId, status: 'active', lockedUntil: null, failedLoginCount: 0, ...personal };
         if (!user.passwordHash || !(await verifyPassword(password, user.passwordHash))) changes.passwordHash = await hashPassword(password);
         await user.update(changes, { transaction });
       }

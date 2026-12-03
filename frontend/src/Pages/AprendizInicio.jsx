@@ -1,19 +1,23 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
-import { Aviso, MensajeError } from '../Componentes/Estados.jsx';
+import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
+import { useDatos } from '../hooks/useDatos.js';
+import { colorDeCurso } from '../utils/cursos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 
 // Parte J1: página principal de quien aprende por cuenta propia.
-// Todavía no hay catálogo público: se muestra un estado vacío real, sin cursos de ejemplo.
+// Muestra sus cursos del catálogo (Parte J2); sin matrículas, un estado vacío real que lleva al catálogo.
 export default function AprendizInicio() {
   const { usuario } = useSesion();
   const pendiente = usuario.account?.guardianStatus === 'pending';
   const [correoResponsable, setCorreoResponsable] = useState('');
   const [reenviado, setReenviado] = useState(false);
   const { enviando, error, ejecutar } = useEnvio();
+  const cursos = useDatos('/courses?limit=50');
 
   async function reenviar(evento) {
     evento.preventDefault();
@@ -38,8 +42,27 @@ export default function AprendizInicio() {
           )}
         </section>
       )}
-      <EstadoVacio titulo="Aún no hay cursos abiertos" ilustracion="libro"
-        detalle="Cuando las instituciones publiquen cursos para el público, aparecerán aquí para que te inscribas." />
+      <h2>Mis cursos</h2>
+      {cursos.cargando && !cursos.datos && <Cargando />}
+      <MensajeError error={cursos.error} />
+      {cursos.datos?.length === 0 && (
+        <EstadoVacio titulo="Todavía no estás en ningún curso" ilustracion="libro"
+          detalle="Busca en el catálogo un curso abierto y matricúlate.">
+          <Link className="boton" to="/catalogo">Ver el catálogo</Link>
+        </EstadoVacio>
+      )}
+      {cursos.datos?.length > 0 && (
+        <>
+          <ul className="lista-cursos-aprendiz">
+            {cursos.datos.map((curso) => (
+              <li key={curso.id} className="tarjeta" style={{ borderInlineStart: `6px solid ${colorDeCurso(curso.id)}` }}>
+                <Link to={`/aprendiz/cursos/${curso.id}`}>{curso.title}</Link>
+              </li>
+            ))}
+          </ul>
+          <p><Link className="enlace-tactil" to="/catalogo">Buscar más cursos en el catálogo</Link></p>
+        </>
+      )}
     </>
   );
 }

@@ -127,7 +127,11 @@ test('las preferencias se respetan: nunca, resumen diario y baja con un clic', a
   await ctx.beto.patch('/me/preferences', { notifyPublications: 'never' });
   await ctx.a.student.patch('/me/preferences', { notifyPublications: 'daily', timeZone: 'America/Costa_Rica' });
   await ctx.a.teacher.post(`/courses/${ctx.courseId}/announcements`, { title: 'Aviso diario', body: 'Texto.' });
-  const antesDelCorte = new Date(corteDiario(new Date(), 'America/Costa_Rica').getTime() - 60000);
+  // El corte usado siempre queda en el futuro: después de las 18:00 de Costa Rica se toma el de mañana
+  // (los avisos recién creados no están disponibles antes de su hora de creación).
+  let corteHoy = corteDiario(new Date(), 'America/Costa_Rica');
+  if (corteHoy.getTime() - Date.now() < 5 * 60000) corteHoy = corteDiario(new Date(Date.now() + 86400000), 'America/Costa_Rica');
+  const antesDelCorte = new Date(corteHoy.getTime() - 60000);
   const filas = await NotificationOutbox.findAll({ where: { event: 'announcement.published' } });
   for (const fila of filas) { fila.changed('createdAt', true); fila.set('createdAt', new Date(antesDelCorte.getTime() - 60000), { raw: true }); await fila.save({ silent: true }); }
   const primero = await processNotificationOutbox({ now: antesDelCorte });

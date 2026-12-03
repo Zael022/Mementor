@@ -7,7 +7,7 @@ const id = z.number().int().positive();
 const email = z.string().trim().toLowerCase().email('Correo no válido.').max(190);
 
 export const loginSchema = z.object({ email, password: z.string().min(1).max(200) });
-export const demoLoginSchema = z.object({ role: z.enum(['student', 'teacher', 'institution_admin', 'auditor', 'platform_admin']) });
+export const demoLoginSchema = z.object({ role: z.enum(['student', 'teacher', 'institution_admin', 'auditor', 'platform_admin', 'learner']) });
 // La activación exige aceptar de forma explícita los términos y la política de privacidad.
 const mustAccept = (message) => z.literal(true, { error: message });
 export const activateSchema = z.object({
@@ -447,3 +447,30 @@ export const publicRegisterSchema = z.object({
 export const tokenSchema = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/, 'Enlace no válido.') }).strict();
 export const resendVerificationSchema = z.object({ email }).strict();
 export const guardianResendSchema = z.object({ guardianEmail: email }).strict();
+
+// Catálogo público (Parte J2).
+const fechaCorta = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida.');
+export const catalogQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(), level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
+  language: z.string().trim().max(10).optional(), modality: z.enum(['virtual', 'in_person', 'hybrid']).optional(),
+  price: z.enum(['free', 'paid']).optional(), page: z.coerce.number().int().min(1).max(1000).default(1),
+});
+export const audienceSchema = z.object({ audience: z.enum(['internal', 'public']) }).strict();
+export const listingSchema = z.object({
+  summary: text(300, 10), description: text(8000, 20), objectives: text(4000, 10), targetAudience: text(300, 5),
+  requirements: z.string().trim().max(2000).nullable().optional(),
+  modality: z.enum(['virtual', 'in_person', 'hybrid']), campusId: id.nullable().optional(),
+  language: z.string().trim().min(2).max(10), level: z.enum(['beginner', 'intermediate', 'advanced']),
+  selfPaced: z.boolean(), startDate: fechaCorta.nullable().optional(), endDate: fechaCorta.nullable().optional(),
+  durationHours: z.number().int().min(1).max(2000).nullable().optional(), capacity: z.number().int().min(1).max(100000).nullable().optional(),
+  priceAmount: z.number().min(0).max(100000000), currency: z.enum(['CRC', 'USD']),
+  refundPolicy: z.string().trim().max(2000).nullable().optional(),
+}).strict().superRefine((datos, ctx) => {
+  if (!datos.selfPaced && !datos.startDate) ctx.addIssue({ code: 'custom', path: ['startDate'], message: 'Indica la fecha de inicio o marca «a tu ritmo».' });
+  if (datos.startDate && datos.endDate && datos.endDate < datos.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'La fecha de fin es anterior al inicio.' });
+  if (datos.priceAmount > 0 && !datos.refundPolicy) ctx.addIssue({ code: 'custom', path: ['refundPolicy'], message: 'Un curso con precio necesita su política de reembolso.' });
+});
+export const listingReviewSchema = z.object({ decision: z.enum(['publish', 'reject', 'unpublish']), note: z.string().trim().max(500).optional() }).strict();
+export const listingModerationSchema = z.object({ action: z.enum(['hide', 'restore']), reason: z.string().trim().max(500).optional() }).strict();
+export const listingStatusQuerySchema = z.object({ status: z.enum(['draft', 'pending', 'published', 'rejected', 'hidden']).optional() });
+
