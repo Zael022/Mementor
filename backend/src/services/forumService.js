@@ -86,6 +86,8 @@ async function exigirSala(user, roomId) {
 const slugDe = (sala) => (sala.courseId ? `curso-${sala.courseId}` : sala.audience === 'learners' ? `catalogo-${sala.institutionId}` : 'institucion');
 
 async function esModerador(user, audiencia) {
+  // Las salas del catálogo no tienen moderación interna: los reportes van a la dirección de la institución.
+  if (audiencia === 'learners') return false;
   return Boolean(await ForumModerator.count({ where: { institutionId: user.institutionId, userId: user.id, audience: audiencia } }));
 }
 
