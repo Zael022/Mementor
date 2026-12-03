@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Integración con main y verificación
+
+Se integró localmente `main` hasta `70a6bc1`, conservando calificaciones, preferencias, pagos simulados, búsqueda y diagnóstico. En MySQL aislado las migraciones aplicaron correctamente y se regeneró el modelo: 117 tablas, 1246 columnas y 257 relaciones. Backend: 399/399 pruebas y lint; frontend: 191/191 pruebas, lint y compilación. Los 71 casos de navegador quedaron cubiertos entre ejecuciones: 70 aprobados y uno omitido en móvil por requerir puntero. La ejecución continua quedó interrumpida por una caída de Vite y la causa sigue sin determinarse. Se corrigió `APP_URL` en el arranque E2E para que la pasarela simulada use el servidor de pruebas; el recorrido de pago y reembolso pasó al repetirlo. Se registró además un aviso intermitente `ERR_ERL_UNDEFINED_IP_ADDRESS` que requiere investigación. Las pruebas usaron dobles locales, no proveedores reales; la base temporal se eliminó.
+
+La auditoría en línea actualizó una dependencia indirecta crítica; quedan siete avisos moderados de backend y cuatro de frontend (ninguno en frontend al excluir dependencias de desarrollo). El informe anterior a la integración es histórico y señala sus límites. Los Word y PDF de `main` todavía deben incorporar las nuevas notas y preferencias y revisarse visualmente; ver `docs/entregables/ACTUALIZACION_CRM.md`.
+
 ## Avance parcial · redondeo y preferencias
 **Continuación posterior:** el cálculo y la política ya están conectados a las notas; se agregaron cierre con instantáneas, recálculo auditado y cierre automático al archivar. Los cursos archivados antes de la migración conservan la regla anterior. La auditoría solicitada y la verificación integral permanecen pendientes. No se aplicaron las migraciones a la base de desarrollo.
 
@@ -24,6 +30,62 @@ Resultados anteriores: 24/24 pruebas dirigidas backend y migraciones up/down/up 
 - En la continuación se ejecutaron las pruebas dirigidas de calificación y política: 23/23 en MySQL de pruebas; lint backend y frontend sin errores. Frontend: 175/175 y compilación correcta tras instalar las dependencias fijadas. Una repetición de pruebas backend falló porque dos procesos compartieron y limpiaron la misma base de pruebas; se corrigió la ejecución y gamificación pasó 12/12 al repetirla sola. No se completó la suite integral del backend: se interrumpió para continuar la implementación.
 
 **Última actualización** — 2026-12-02. Parte J2b: herramientas del curso para el aprendiz (ADR 0018); antes, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-03. Parte J5b: versiones adaptadas y lectura en voz alta (ADR 0018), con lo que la Parte J queda completa; antes, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1 y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-03 · Parte J5b: versiones adaptadas y lectura en voz alta
+- **Migración** `20261203000700-adaptaciones` (up/down/up comprobado): `lesson_adaptations` (una por lección y tipo).
+- **Backend** `adaptationService` y prompt `lesson_adaptation@1.0.0`: el docente genera resumen, esquema, ejemplos, glosario o versión sencilla solo con el texto de la lección (fragmentos S1..Sn); cada frase se verifica contra su cita y, si no pasa, no se guarda. Queda en borrador hasta que el docente la aprueba; si la lección cambia, se marca desactualizada y deja de mostrarse. Límite diario por persona (`ADAPTATION_DAILY_LIMIT_PER_USER`, 20). Vistas solo en agregado.
+- **Pantallas**: en la lección, «Escuchar» (voz del navegador, sin enviar datos) y, para quien cursa, pestañas con las versiones aprobadas ordenadas por sus formatos preferidos del diagnóstico, con la etiqueta «Generado con IA a partir del material del docente» y las citas como «(párrafo N)»; para el docente, el panel para generar, aprobar, ocultar y borrar.
+- **Pruebas**: backend 379/379 (`adaptations.test.js`); frontend `Versiones.test.jsx` 4/4; e2e comunidad, diagnóstico y tutor 9/9; lint y build; primera carga 101,3 KiB gzip. Evals reales con 2 casos nuevos de adaptación.
+- **Pendiente**: tutor estable en pistas de evaluaciones abiertas con DeepSeek.
+
+## Sesión 2026-12-03 · Parte J5a: diagnóstico inicial
+Decisiones de Daisy:
+- diagnóstico para todas las personas que cursan, si el docente lo activa;
+- versiones con IA visibles solo tras la aprobación del docente (J5b);
+- preguntas elegidas o escritas por el docente.
+
+- **Migración** `20261203000600-diagnostico` (up/down/up comprobado): `course_diagnostics`, `diagnostic_questions`, `diagnostic_options` y `diagnostic_responses`.
+- **Backend** `diagnosticService`: configuración, preguntas escritas o copiadas de evaluaciones (el módulo sale del tema), calificación determinista por módulo sin nota, plan sugerido (`construirPlan`) integrado con el plan de estudio, saltar, borrar, resultados agregados (por persona solo conocimientos previos), copia de datos y baja.
+- **Pantallas**: aviso en el curso (estudiante y aprendiz) con «Empezar» y «Ahora no»; página del diagnóstico con plan sugerido, «Crear mi plan de estudio con esto» (alumnado institucional), repetir y borrar; pestaña «Diagnóstico» del docente con preguntas y resultados.
+- **Pruebas**: backend 373/373 (`diagnostic.test.js`); frontend 187/187; e2e `diagnostico.spec.js` con axe; lint y build; primera carga 101,3 KiB gzip.
+- **Pendiente**: J5b versiones adaptadas con IA; tutor estable en pistas de evaluaciones abiertas.
+
+## Sesión 2026-12-03 · Parte J4: búsqueda inteligente y recomendaciones
+Decisiones de Daisy:
+- la búsqueda con IA, solo con cuenta personal (la de texto, para todos);
+- intereses opcionales para las recomendaciones.
+
+- **Migración** `20261203000500-busqueda-catalogo` (up/down/up comprobado): `users.learning_interests`, `catalog_ai_searches`, `catalog_search_cache` y `catalog_search_misses`.
+- **Backend** `catalogSearchService`
+  - Prompt versionado `catalog_search@1.0.0` (entender y explicar), en el lock de prompts.
+  - Entender la consulta (JSON validado), buscar en la base sin tildes con puntaje por campo y filtros (los elegidos mandan), explicar los 6 primeros.
+  - `explicacionValida`: descarta números, afirmaciones (certificados, empleo, precio, duración) y nombres propios que no estén en la ficha; si no, «Coincide con: …».
+  - Caché de 24 h con la huella del catálogo; 20 búsquedas con IA al día; aviso honesto si no hay IA, falla o se llegó al límite.
+  - Términos sin resultados agregados (plataforma); intereses y recomendaciones con su porqué; conservación de uso y caché.
+- **Reversa de la migración J1**: ahora avisa antes de tocar nada si hay cuentas personales (antes podía quedar a medias). El entorno del navegador recrea su base desde cero.
+- **Pantallas**: búsqueda del catálogo con lo que entendió la IA, explicaciones y filtros sugeridos; «Me interesa» y «Te puede interesar» en el inicio del aprendiz.
+- **Pruebas**: backend 366/366 (`catalogSearch.test.js`); frontend 184/184; e2e `catalogo`, `pagos` y `registro` 4/4; lint y build; primera carga 101,1 KiB gzip.
+- **Evals con modelo real**: Daisy guardó los secretos de Groq (`AI_PROVIDER=openai`, `AI_BASE_URL` de Groq, `openai/gpt-oss-120b`); el flujo ahora pasa `AI_BASE_URL`. Ajustes: la prueba del tutor acepta 201, `lesson_summarizer@1.1.0` (sin cifras ajenas) y `tutor@1.1.0` (marcas de fuente también en la ruta JSON). Resultado variable, 11 de 15: la búsqueda pasa (cuando Groq responde); el tutor a veces no cita bien y la verificación oculta la respuesta, y el generador a veces da `no_evidence`. Decisión de Daisy: unir la J4 y tratar el tutor con Groq como tarea aparte (el control queda en rojo hasta resolverlo).
+- **Cambio a DeepSeek** (decisión de Daisy): `deepseek-flash` por la API compatible con OpenAI; primera corrida 13 de 15 (falló una respuesta vacía por el modo de pensamiento, que ahora se desactiva, y una pista del tutor sin cita, que se oculta).
+- **Pendiente**: tutor estable en las pistas de evaluaciones abiertas; J5 diagnóstico y adaptación; embeddings de Vertex para ordenar mejor (opcional).
+
+## Sesión 2026-12-03 · Parte J3: pagos simulados
+Decisiones de Daisy:
+- reembolso: la persona lo pide y la administración decide;
+- de 13 a 17 años paga la persona responsable.
+
+- **Migración** `20261203000400-pagos` (up/down/up comprobado): `payments`, `payment_events` (llave única por evento) y `refund_requests`.
+- **Backend**
+  - `payments/providers.js`: `PAYMENT_PROVIDER=simulado` por defecto; ONVO apagado; secreto del webhook (`PAYMENT_WEBHOOK_SECRET` o derivado de `JWT_SECRET` en modo simulado).
+  - `payments/simulatedGateway.js`: página propia, tarjetas de prueba (aprobada y rechazada), webhook firmado con reintentos; no guarda tarjetas.
+  - `paymentService`: inicio del pago con reserva de cupo, enlace al responsable para menores, webhook verificado e idempotente, matrícula al pagar, reembolso automático si el curso se llenó, recibos, solicitudes y decisión de reembolsos, ventas con totales y vencimiento de pendientes (también en la conservación diaria).
+  - Catálogo: los cursos con precio se pagan (`PAYMENT_REQUIRED` en la matrícula directa).
+  - Copia de datos con pagos; la baja borra el correo de quien pagó y el motivo del reembolso.
+- **Pantallas**: botón de pago en la ficha, «Pasarela de pruebas» (aparte de MENTOR, con la banda «MODO DE PRUEBAS»), «Mis pagos» con reembolso, recibo imprimible y «Ventas del catálogo».
+- **Pruebas**: backend 358/358 (`payments.test.js`); frontend 180/180; e2e `pagos.spec.js`, `catalogo.spec.js` y `registro.spec.js` 4/4 (ayudante `crear-aprendiz.mjs` solo para la base _e2e); lint y build; primera carga 101,1 KiB gzip.
+- **Antes de cobrar de verdad**: factura electrónica de Hacienda, contrato con cada institución, política de reembolsos pública y revisión legal de la venta a menores.
+- **Pendiente**: J4 búsqueda, J5 diagnóstico; adaptar J3 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (noche) · Parte J2b: el curso completo para el aprendiz
 Decisiones de Daisy:

@@ -172,7 +172,7 @@
           "key": "",
           "default": null,
           "extra": "",
-          "purpose": "Versión del prompt usada (por ejemplo tutor@1.0.0).",
+          "purpose": "Versión del prompt usado.",
           "fk": null
         },
         {
@@ -192,7 +192,7 @@
           "key": "",
           "default": "0",
           "extra": "",
-          "purpose": "Si la respuesta vino de la caché de MENTOR.",
+          "purpose": "Indica si se sirvió desde la caché (no cuenta para el límite).",
           "fk": null
         },
         {
@@ -356,7 +356,7 @@
           "key": "",
           "default": null,
           "extra": "",
-          "purpose": "Citas verificadas de la respuesta (JSON).",
+          "purpose": "Citas a los párrafos de la lección que respaldan la versión.",
           "fk": null
         },
         {
@@ -473,7 +473,7 @@
           "key": "",
           "default": null,
           "extra": "",
-          "purpose": "Versión del prompt usada (por ejemplo tutor@1.0.0).",
+          "purpose": "Versión del prompt usado.",
           "fk": null
         },
         {
@@ -767,7 +767,7 @@
           "key": "",
           "default": null,
           "extra": "",
-          "purpose": "Versión del prompt usada (por ejemplo tutor@1.0.0).",
+          "purpose": "Versión del prompt usado.",
           "fk": null
         },
         {
@@ -787,7 +787,7 @@
           "key": "",
           "default": "0",
           "extra": "",
-          "purpose": "Si la respuesta vino de la caché de MENTOR.",
+          "purpose": "Indica si se sirvió desde la caché (no cuenta para el límite).",
           "fk": null
         },
         {
@@ -2632,6 +2632,53 @@
     },
     {
       "module": "Cursos y contenido",
+      "table": "catalog_ai_searches",
+      "purpose": "Uso de la búsqueda con IA por persona, sin el texto buscado; solo para el límite diario (Parte J4).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a users.id (llave foránea).",
+          "fk": "users.id"
+        },
+        {
+          "name": "cache_hit",
+          "type": "tinyint(1)",
+          "null": false,
+          "key": "",
+          "default": "0",
+          "extra": "",
+          "purpose": "Indica si se sirvió desde la caché (no cuenta para el límite).",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
       "table": "catalog_listings",
       "purpose": "Ficha pública de un curso en el catálogo (Parte J2): la propone el docente, la publica la administración y la plataforma puede ocultarla.",
       "columns": [
@@ -3010,6 +3057,130 @@
           "default": "CURRENT_TIMESTAMP",
           "extra": "DEFAULT_GENERATED",
           "purpose": "updated at",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "catalog_search_cache",
+      "purpose": "Resultados de la búsqueda con IA guardados 24 h, sin persona (Parte J4).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "cache_key",
+          "type": "varchar(64)",
+          "null": false,
+          "key": "UNI",
+          "default": null,
+          "extra": "",
+          "purpose": "Huella de institución, agente, versión del prompt, modelo y entrada.",
+          "fk": null
+        },
+        {
+          "name": "result_json",
+          "type": "text",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Resultado guardado en caché.",
+          "fk": null
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha de vencimiento.",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "catalog_search_misses",
+      "purpose": "Términos buscados sin resultados, agregados y sin persona (Parte J4).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "term",
+          "type": "varchar(100)",
+          "null": false,
+          "key": "UNI",
+          "default": null,
+          "extra": "",
+          "purpose": "Término buscado, normalizado.",
+          "fk": null
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "null": false,
+          "key": "",
+          "default": "1",
+          "extra": "",
+          "purpose": "Cantidad de veces.",
+          "fk": null
+        },
+        {
+          "name": "last_seen_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Última vez que ocurrió.",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de la última modificación.",
           "fk": null
         }
       ]
@@ -3738,6 +3909,83 @@
           "key": "",
           "default": "CURRENT_TIMESTAMP",
           "extra": "DEFAULT_GENERATED",
+          "purpose": "Fecha y hora de la última modificación.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "course_diagnostics",
+      "purpose": "Diagnóstico inicial de un curso: si está activo y su mensaje (Parte J5a).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "course_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "UNI",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a courses.id (llave foránea).",
+          "fk": "courses.id"
+        },
+        {
+          "name": "enabled",
+          "type": "tinyint(1)",
+          "null": false,
+          "key": "",
+          "default": "0",
+          "extra": "",
+          "purpose": "Enabled.",
+          "fk": null
+        },
+        {
+          "name": "intro",
+          "type": "varchar(600)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Mensaje de bienvenida.",
+          "fk": null
+        },
+        {
+          "name": "updated_by",
+          "type": "bigint unsigned",
+          "null": true,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a users.id (llave foránea).",
+          "fk": "users.id"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
           "purpose": "Fecha y hora de la última modificación.",
           "fk": null
         }
@@ -5937,6 +6185,327 @@
       ]
     },
     {
+      "module": "Cursos y contenido",
+      "table": "diagnostic_options",
+      "purpose": "Opciones de las preguntas del diagnóstico; la correcta nunca sale hacia quien responde (Parte J5a).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "question_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a diagnostic_questions.id (llave foránea).",
+          "fk": "diagnostic_questions.id"
+        },
+        {
+          "name": "body",
+          "type": "varchar(500)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Texto del contenido.",
+          "fk": null
+        },
+        {
+          "name": "is_correct",
+          "type": "tinyint(1)",
+          "null": false,
+          "key": "",
+          "default": "0",
+          "extra": "",
+          "purpose": "Indica si la opción o respuesta es correcta.",
+          "fk": null
+        },
+        {
+          "name": "position",
+          "type": "int",
+          "null": false,
+          "key": "",
+          "default": "1",
+          "extra": "",
+          "purpose": "Orden dentro de su grupo.",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de la última modificación.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "diagnostic_questions",
+      "purpose": "Preguntas de conocimientos previos del diagnóstico, escritas o copiadas de una evaluación (Parte J5a).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "course_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a courses.id (llave foránea).",
+          "fk": "courses.id"
+        },
+        {
+          "name": "module_id",
+          "type": "bigint unsigned",
+          "null": true,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a modules.id (llave foránea).",
+          "fk": "modules.id"
+        },
+        {
+          "name": "source_question_id",
+          "type": "bigint unsigned",
+          "null": true,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Pregunta de evaluación de la que se copió.",
+          "fk": "questions.id"
+        },
+        {
+          "name": "stem",
+          "type": "varchar(1000)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Enunciado de la pregunta.",
+          "fk": null
+        },
+        {
+          "name": "position",
+          "type": "int",
+          "null": false,
+          "key": "",
+          "default": "1",
+          "extra": "",
+          "purpose": "Orden dentro de su grupo.",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de la última modificación.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "diagnostic_responses",
+      "purpose": "Diagnóstico de cada persona: conocimientos previos por módulo (sin nota), preferencias, necesidades y plan sugerido (Parte J5a).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "course_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a courses.id (llave foránea).",
+          "fk": "courses.id"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a users.id (llave foránea).",
+          "fk": "users.id"
+        },
+        {
+          "name": "skipped",
+          "type": "tinyint(1)",
+          "null": false,
+          "key": "",
+          "default": "0",
+          "extra": "",
+          "purpose": "Indica si la persona saltó el diagnóstico.",
+          "fk": null
+        },
+        {
+          "name": "answers_json",
+          "type": "text",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Respuestas elegidas (pregunta y opción).",
+          "fk": null
+        },
+        {
+          "name": "module_scores_json",
+          "type": "text",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Porcentaje de acierto por módulo (no afecta la nota).",
+          "fk": null
+        },
+        {
+          "name": "hours_per_week",
+          "type": "int",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Horas por semana que la persona puede dedicar.",
+          "fk": null
+        },
+        {
+          "name": "pace",
+          "type": "enum('relaxed','steady','intensive')",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Ritmo preferido: tranquilo, constante o intensivo.",
+          "fk": null
+        },
+        {
+          "name": "formats_json",
+          "type": "text",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Formatos preferidos (solo ordenan; todos siguen disponibles).",
+          "fk": null
+        },
+        {
+          "name": "goals",
+          "type": "varchar(500)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Meta declarada (opcional).",
+          "fk": null
+        },
+        {
+          "name": "accessibility_needs",
+          "type": "varchar(500)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Apoyo de accesibilidad pedido (opcional; el docente solo ve el conteo).",
+          "fk": null
+        },
+        {
+          "name": "plan_json",
+          "type": "text",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Plan sugerido en lenguaje claro.",
+          "fk": null
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha en que se completó.",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de la última modificación.",
+          "fk": null
+        }
+      ]
+    },
+    {
       "module": "Seguridad e identidad",
       "table": "email_changes",
       "purpose": "Cambios de correo pendientes de confirmar desde la nueva dirección (solo el hash del token).",
@@ -6828,7 +7397,7 @@
           "key": "",
           "default": null,
           "extra": "",
-          "purpose": "Monto o cantidad registrada.",
+          "purpose": "Monto.",
           "fk": null
         },
         {
@@ -7792,6 +8361,173 @@
           "default": "0",
           "extra": "",
           "purpose": "Segundos activos (pestaña visible e interacción en los últimos 2 minutos).",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de la última modificación.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "lesson_adaptations",
+      "purpose": "Versiones complementarias de una lección generadas con IA solo con su texto, con citas; visibles tras la aprobación del docente (Parte J5b).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "lesson_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a lessons.id (llave foránea).",
+          "fk": "lessons.id"
+        },
+        {
+          "name": "kind",
+          "type": "enum('summary','outline','examples','glossary','simpler')",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Tipo de registro.",
+          "fk": null
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Texto del mensaje o contenido.",
+          "fk": null
+        },
+        {
+          "name": "citations_json",
+          "type": "text",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Citas a los párrafos de la lección que respaldan la versión.",
+          "fk": null
+        },
+        {
+          "name": "status",
+          "type": "enum('draft','approved','hidden')",
+          "null": false,
+          "key": "",
+          "default": "draft",
+          "extra": "",
+          "purpose": "Estado del registro.",
+          "fk": null
+        },
+        {
+          "name": "source_hash",
+          "type": "varchar(64)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Huella del texto de la lección al generar (si cambia, la versión se oculta).",
+          "fk": null
+        },
+        {
+          "name": "prompt_version",
+          "type": "varchar(80)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Versión del prompt usado.",
+          "fk": null
+        },
+        {
+          "name": "model",
+          "type": "varchar(120)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Modelo de IA utilizado.",
+          "fk": null
+        },
+        {
+          "name": "generated_by",
+          "type": "bigint unsigned",
+          "null": true,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Quién la generó.",
+          "fk": "users.id"
+        },
+        {
+          "name": "generated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha de generación.",
+          "fk": null
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint unsigned",
+          "null": true,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Quién la revisó.",
+          "fk": "users.id"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "datetime",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha de revisión.",
+          "fk": null
+        },
+        {
+          "name": "views",
+          "type": "int",
+          "null": false,
+          "key": "",
+          "default": "0",
+          "extra": "",
+          "purpose": "Vistas en agregado (sin persona).",
           "fk": null
         },
         {
@@ -9338,6 +10074,290 @@
       ]
     },
     {
+      "module": "Cursos y contenido",
+      "table": "payment_events",
+      "purpose": "Eventos del proveedor de pagos, cada uno procesado una sola vez (Parte J3).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "payment_id",
+          "type": "bigint unsigned",
+          "null": true,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a payments.id (llave foránea).",
+          "fk": "payments.id"
+        },
+        {
+          "name": "provider",
+          "type": "varchar(20)",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Proveedor de IA.",
+          "fk": null
+        },
+        {
+          "name": "event_id",
+          "type": "varchar(80)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Identificador del evento del proveedor (único).",
+          "fk": null
+        },
+        {
+          "name": "type",
+          "type": "varchar(40)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Tipo.",
+          "fk": null
+        },
+        {
+          "name": "outcome",
+          "type": "varchar(40)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Resultado de la operación.",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "payments",
+      "purpose": "Pagos de cursos del catálogo (Parte J3); sin datos de tarjeta.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "public_id",
+          "type": "varchar(32)",
+          "null": false,
+          "key": "UNI",
+          "default": null,
+          "extra": "",
+          "purpose": "Identificador público del pago (va en los enlaces).",
+          "fk": null
+        },
+        {
+          "name": "listing_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a catalog_listings.id (llave foránea).",
+          "fk": "catalog_listings.id"
+        },
+        {
+          "name": "course_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a courses.id (llave foránea).",
+          "fk": "courses.id"
+        },
+        {
+          "name": "institution_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a institutions.id (llave foránea).",
+          "fk": "institutions.id"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a users.id (llave foránea).",
+          "fk": "users.id"
+        },
+        {
+          "name": "payer_email",
+          "type": "varchar(254)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Correo de la persona responsable que paga (solo menores).",
+          "fk": null
+        },
+        {
+          "name": "amount",
+          "type": "decimal(12,2)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Monto.",
+          "fk": null
+        },
+        {
+          "name": "currency",
+          "type": "enum('CRC','USD')",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Moneda (CRC o USD).",
+          "fk": null
+        },
+        {
+          "name": "status",
+          "type": "enum('pending','paid','failed','refunded','expired')",
+          "null": false,
+          "key": "",
+          "default": "pending",
+          "extra": "",
+          "purpose": "Estado del registro.",
+          "fk": null
+        },
+        {
+          "name": "provider",
+          "type": "varchar(20)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Proveedor de IA.",
+          "fk": null
+        },
+        {
+          "name": "provider_ref",
+          "type": "varchar(80)",
+          "null": false,
+          "key": "UNI",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia de la sesión en el proveedor.",
+          "fk": null
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha de vencimiento.",
+          "fk": null
+        },
+        {
+          "name": "paid_at",
+          "type": "datetime",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha del pago aprobado.",
+          "fk": null
+        },
+        {
+          "name": "failure_reason",
+          "type": "varchar(120)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Motivo del rechazo.",
+          "fk": null
+        },
+        {
+          "name": "refunded_at",
+          "type": "datetime",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha del reembolso.",
+          "fk": null
+        },
+        {
+          "name": "refund_reason",
+          "type": "varchar(500)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Motivo del reembolso.",
+          "fk": null
+        },
+        {
+          "name": "receipt_number",
+          "type": "varchar(30)",
+          "null": true,
+          "key": "UNI",
+          "default": null,
+          "extra": "",
+          "purpose": "Número del recibo interno (no es factura electrónica).",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de la última modificación.",
+          "fk": null
+        }
+      ]
+    },
+    {
       "module": "CRM de admisiones y plataforma",
       "table": "platform_crm_accounts",
       "purpose": "Ficha comercial de cada institución cliente para el equipo de la plataforma.",
@@ -10213,6 +11233,113 @@
           "default": null,
           "extra": "",
           "purpose": "Momento en que se reinicia el contador.",
+          "fk": null
+        }
+      ]
+    },
+    {
+      "module": "Cursos y contenido",
+      "table": "refund_requests",
+      "purpose": "Solicitudes de reembolso que decide la administración (Parte J3).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "auto_increment",
+          "purpose": "Identificador único (llave primaria).",
+          "fk": null
+        },
+        {
+          "name": "payment_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a payments.id (llave foránea).",
+          "fk": "payments.id"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a users.id (llave foránea).",
+          "fk": "users.id"
+        },
+        {
+          "name": "reason",
+          "type": "varchar(1000)",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Motivo indicado por la persona.",
+          "fk": null
+        },
+        {
+          "name": "status",
+          "type": "enum('pending','approved','rejected')",
+          "null": false,
+          "key": "",
+          "default": "pending",
+          "extra": "",
+          "purpose": "Estado del registro.",
+          "fk": null
+        },
+        {
+          "name": "decided_by",
+          "type": "bigint unsigned",
+          "null": true,
+          "key": "MUL",
+          "default": null,
+          "extra": "",
+          "purpose": "Quién decidió.",
+          "fk": "users.id"
+        },
+        {
+          "name": "decided_at",
+          "type": "datetime",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha de la decisión.",
+          "fk": null
+        },
+        {
+          "name": "decision_note",
+          "type": "varchar(500)",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Nota de la decisión.",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de creación.",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Fecha y hora de la última modificación.",
           "fk": null
         }
       ]
@@ -12139,6 +13266,16 @@
           "extra": "",
           "purpose": "Indica si la cuenta se creó con el registro público.",
           "fk": null
+        },
+        {
+          "name": "learning_interests",
+          "type": "text",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "Temas que la persona declara que le interesan (opcional, lista JSON).",
+          "fk": null
         }
       ]
     }
@@ -12474,6 +13611,13 @@
       "card": "1:N"
     },
     {
+      "table": "catalog_ai_searches",
+      "column": "user_id",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
       "table": "catalog_listings",
       "column": "campus_id",
       "ref": "campuses",
@@ -12644,6 +13788,20 @@
     {
       "table": "consent_records",
       "column": "user_id",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "course_diagnostics",
+      "column": "course_id",
+      "ref": "courses",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "course_diagnostics",
+      "column": "updated_by",
       "ref": "users",
       "refcol": "id",
       "card": "1:N"
@@ -12992,6 +14150,48 @@
       "card": "1:N"
     },
     {
+      "table": "diagnostic_options",
+      "column": "question_id",
+      "ref": "diagnostic_questions",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "diagnostic_questions",
+      "column": "course_id",
+      "ref": "courses",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "diagnostic_questions",
+      "column": "module_id",
+      "ref": "modules",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "diagnostic_questions",
+      "column": "source_question_id",
+      "ref": "questions",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "diagnostic_responses",
+      "column": "course_id",
+      "ref": "courses",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "diagnostic_responses",
+      "column": "user_id",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
       "table": "email_changes",
       "column": "user_id",
       "ref": "users",
@@ -13279,6 +14479,27 @@
       "card": "1:N"
     },
     {
+      "table": "lesson_adaptations",
+      "column": "generated_by",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "lesson_adaptations",
+      "column": "lesson_id",
+      "ref": "lessons",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "lesson_adaptations",
+      "column": "reviewed_by",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
       "table": "lesson_comments",
       "column": "author_id",
       "ref": "users",
@@ -13496,6 +14717,41 @@
       "card": "1:N"
     },
     {
+      "table": "payment_events",
+      "column": "payment_id",
+      "ref": "payments",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "payments",
+      "column": "course_id",
+      "ref": "courses",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "payments",
+      "column": "institution_id",
+      "ref": "institutions",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "payments",
+      "column": "listing_id",
+      "ref": "catalog_listings",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "payments",
+      "column": "user_id",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
       "table": "platform_crm_accounts",
       "column": "institution_id",
       "ref": "institutions",
@@ -13603,6 +14859,27 @@
     {
       "table": "quiz_plays",
       "column": "student_id",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "refund_requests",
+      "column": "decided_by",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "refund_requests",
+      "column": "payment_id",
+      "ref": "payments",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
+      "table": "refund_requests",
+      "column": "user_id",
       "ref": "users",
       "refcol": "id",
       "card": "1:N"
@@ -13837,14 +15114,22 @@
       "attendance_records",
       "campus_buildings",
       "campuses",
+      "catalog_ai_searches",
       "catalog_listings",
+      "catalog_search_cache",
+      "catalog_search_misses",
       "class_sessions",
       "classrooms",
+      "course_diagnostics",
       "course_teachers",
       "courses",
+      "diagnostic_options",
+      "diagnostic_questions",
+      "diagnostic_responses",
       "enrollments",
       "learning_activity_daily",
       "lesson_activity_daily",
+      "lesson_adaptations",
       "lesson_comments",
       "lesson_progress",
       "lessons",
@@ -13854,6 +15139,9 @@
       "library_reading_progress",
       "materials",
       "modules",
+      "payment_events",
+      "payments",
+      "refund_requests",
       "session_attendance",
       "topic_prerequisites",
       "topics"
@@ -13932,6 +15220,6 @@
       "platform_crm_contacts"
     ]
   },
-  "tables": 106,
-  "columns": 1140
+  "tables": 117,
+  "columns": 1246
 }

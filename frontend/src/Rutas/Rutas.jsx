@@ -28,6 +28,12 @@ const AprendizCurso = lazy(() => import('../Pages/AprendizCurso.jsx'));
 const CursoCatalogo = lazy(() => import('../Pages/CursoCatalogo.jsx'));
 const AdminCatalogo = lazy(() => import('../Pages/AdminCatalogo.jsx'));
 const PlataformaCatalogo = lazy(() => import('../Pages/PlataformaCatalogo.jsx'));
+const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
+const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
+const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
+const AdminVentas = lazy(() => import('../Pages/AdminVentas.jsx'));
+const DiagnosticoCurso = lazy(() => import('../Pages/DiagnosticoCurso.jsx'));
+const CursoDiagnostico = lazy(() => import('../Pages/CursoDiagnostico.jsx'));
 const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
 const PreferenciasCatalogo = lazy(() => import('../Pages/PreferenciasCatalogo.jsx'));
 const CursosParaTi = lazy(() => import('../Pages/CursosParaTi.jsx'));
@@ -103,6 +109,7 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/dedicacion`} element={<CursoDedicacion />} />
       <Route path={`${base}/cursos/:id/retroalimentacion`} element={<CursoRetroalimentacion />} />
       <Route path={`${base}/cursos/:id/catalogo`} element={<CursoCatalogo />} />
+      <Route path={`${base}/cursos/:id/diagnostico`} element={<CursoDiagnostico />} />
     </>
   );
 }
@@ -122,6 +129,8 @@ export default function Rutas() {
       {/* Parte J2: catálogo público, visible sin iniciar sesión. */}
       <Route path="/catalogo" element={<Suspense fallback={<Cargando />}><Catalogo /></Suspense>} />
       <Route path="/catalogo/:id" element={<Suspense fallback={<Cargando />}><CatalogoCurso /></Suspense>} />
+      {/* Parte J3: página de la pasarela de pruebas, aparte de la app (también para la persona responsable, sin cuenta). */}
+      <Route path="/pasarela-de-pruebas/:referencia" element={<Suspense fallback={<Cargando />}><PasarelaPruebas /></Suspense>} />
       <Route path="/confirmar-correo" element={<Suspense fallback={<Cargando />}><ConfirmarCorreo /></Suspense>} />
       <Route path="/baja-avisos" element={<Suspense fallback={<Cargando />}><BajaAvisos /></Suspense>} />
       {/* Documentos legales: públicos, se leen sin iniciar sesión. */}
@@ -199,6 +208,7 @@ export default function Rutas() {
             <Route path="/admin/drive" element={<AdminDrive />} />
             <Route path="/admin/consumo" element={<AdminConsumo />} />
             <Route path="/admin/catalogo" element={<AdminCatalogo />} />
+            <Route path="/admin/ventas" element={<AdminVentas />} />
             {rutasDeGestion('/admin')}
           </Route>
 
@@ -213,6 +223,9 @@ export default function Rutas() {
             <Route path="/aprendiz/preferencias" element={<PreferenciasCatalogo />} />
             <Route path="/aprendiz/cursos-para-ti" element={<CursosParaTi />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
+            <Route path="/aprendiz/cursos/:id/diagnostico" element={<DiagnosticoCurso />} />
+            <Route path="/aprendiz/pagos" element={<AprendizPagos />} />
+            <Route path="/aprendiz/pagos/:id/recibo" element={<ReciboPago />} />
             <Route path="/aprendiz/lecciones/:id" element={<Leccion />} />
             {/* Parte J2b: las mismas herramientas del alumnado, dentro de su curso público. */}
             <Route path="/aprendiz/tareas/:id" element={<EstudianteTarea />} />
@@ -226,6 +239,7 @@ export default function Rutas() {
             <Route path="/estudiante/inicio" element={<EstudianteInicio />} />
             <Route path="/estudiante/cursos" element={<EstudianteCursos />} />
             <Route path="/estudiante/cursos/:id" element={<EstudianteCurso />} />
+            <Route path="/estudiante/cursos/:id/diagnostico" element={<DiagnosticoCurso />} />
             <Route path="/estudiante/cursos/:id/quizzes/:quizId" element={<JugarQuiz />} />
             <Route path="/estudiante/cursos/:id/racha" element={<PracticaDiaria />} />
             <Route path="/estudiante/cursos/:id/parejas/:moduleId" element={<ParejasModulo />} />

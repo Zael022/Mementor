@@ -21,6 +21,7 @@ const env = {
   TEST_DB_USER: process.env.TEST_DB_USER || process.env.DB_USER,
   TEST_DB_PASSWORD: process.env.TEST_DB_PASSWORD || process.env.DB_PASSWORD,
   FRONTEND_ORIGIN: `http://127.0.0.1:${process.env.E2E_WEB_PORT || '5174'}`,
+  APP_URL: `http://127.0.0.1:${process.env.E2E_WEB_PORT || '5174'}`,
   RAG_PROVIDER: 'local',
   AI_PROVIDER: 'anthropic',
   AI_API_KEY: 'clave-del-doble-local',
@@ -37,7 +38,9 @@ if (!dbName.endsWith('_e2e')) throw new Error(`La base de pruebas en navegador d
 
 // En Windows npx es un .cmd y necesita la consola para ejecutarse.
 const run = (args) => execFileSync('npx', ['sequelize-cli', ...args], { cwd: backend, env, stdio: 'inherit', shell: process.platform === 'win32' });
-run(['db:migrate:undo:all']);
+// La base se borra y se crea de nuevo: revertir migraciones con datos de cuentas personales no siempre es posible.
+run(['db:drop']);
+run(['db:create']);
 run(['db:migrate']);
 execFileSync(process.execPath, ['src/scripts/createPlatformAdmin.js'], {
   cwd: backend, env, input: 'operador@e2e.test\nOperador E2E\nOperadorE2E2026\nOperadorE2E2026\n', stdio: ['pipe', 'inherit', 'inherit'],

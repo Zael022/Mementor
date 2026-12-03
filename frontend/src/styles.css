@@ -1163,3 +1163,30 @@ html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[
 .temario > li { margin-bottom: 8px; }
 .fila-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 
+/* Parte J3: pasarela de pruebas (se ve aparte de MENTOR) y recibos. */
+.pasarela { min-height: 100vh; background: var(--fondo); }
+.pasarela-banda { margin: 0; padding: 8px 16px; text-align: center; font-weight: 700; background: #fff3c4; color: #5c4400; border-bottom: 1px solid #e6c86e; }
+.pasarela-caja { max-width: 480px; margin: 32px auto; padding: 24px; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; }
+.pasarela-detalle { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 16px 0; }
+.pasarela-detalle dt { font-weight: 600; }
+.pasarela-detalle dd { margin: 0; }
+.pasarela-tarjetas { margin-top: 16px; }
+.solicitud-reembolso { border-top: 1px solid var(--linea); padding-top: 12px; margin-top: 12px; }
+@media print { .barra-lateral, .no-imprimir, header.cabecera { display: none !important; } .recibo { border: none; } }
+
+/* Parte J4: búsqueda del catálogo. */
+.explicacion-busqueda { background: var(--fondo); border-inline-start: 3px solid var(--linea); padding: 6px 10px; font-size: 0.92rem; }
+.estado-busqueda { margin-bottom: 16px; }
+
+/* Parte J5a: diagnóstico. */
+.pregunta-diagnostico { border: 1px solid var(--linea); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.fila-opcion { display: flex; gap: 10px; align-items: center; }
+.fila-opcion > input[type="radio"] { width: 20px; height: 20px; }
+.aviso-diagnostico { border-inline-start: 4px solid var(--linea); }
+
+/* Parte J5b: versiones adaptadas de una lección. */
+.version-leccion { margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 12px; }
+.lista-versiones { list-style: none; padding: 0; display: grid; gap: 12px; }
+.version-gestion { border: 1px solid var(--linea); border-radius: 8px; padding: 12px; }
+.citas-version { font-size: 0.9rem; margin-top: 8px; }
+

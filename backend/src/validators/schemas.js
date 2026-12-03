@@ -505,3 +505,36 @@ export const listingReviewSchema = z.object({ decision: z.enum(['publish', 'reje
 export const listingModerationSchema = z.object({ action: z.enum(['hide', 'restore']), reason: z.string().trim().max(500).optional() }).strict();
 export const listingStatusQuerySchema = z.object({ status: z.enum(['draft', 'pending', 'published', 'rejected', 'hidden']).optional() });
 
+// Pagos (Parte J3).
+export const refundRequestSchema = z.object({ reason: text(1000, 10) }).strict();
+export const refundDecisionSchema = z.object({ decision: z.enum(['approve', 'reject']), note: z.string().trim().max(500).optional() }).strict();
+export const paymentsQuerySchema = z.object({ status: z.enum(['pending', 'paid', 'failed', 'refunded', 'expired']).optional() });
+export const simulatedPaySchema = z.object({ cardNumber: z.string().trim().min(12).max(23) }).strict();
+
+// Búsqueda del catálogo e intereses (Parte J4).
+export const catalogSearchSchema = z.object({
+  q: z.string().trim().min(2).max(200), level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
+  modality: z.enum(['virtual', 'in_person', 'hybrid']).optional(), price: z.enum(['free', 'paid']).optional(), language: z.enum(['es', 'en']).optional(),
+});
+export const interestsSchema = z.object({ interests: z.array(z.string().trim().min(2).max(40)).max(10) }).strict();
+
+// Diagnóstico inicial (Parte J5a).
+export const diagnosticConfigSchema = z.object({ enabled: z.boolean(), intro: z.string().trim().max(600).nullable().optional() }).strict();
+export const diagnosticQuestionSchema = z.object({
+  stem: text(1000, 5), moduleId: id.nullable().optional(),
+  options: z.array(z.object({ body: text(500, 1), isCorrect: z.boolean() }).strict()).min(2).max(6),
+}).strict();
+export const diagnosticImportSchema = z.object({ questionId: id, moduleId: id.nullable().optional() }).strict();
+export const diagnosticSubmitSchema = z.object({
+  answers: z.array(z.object({ questionId: id, optionId: id }).strict()).max(50).default([]),
+  hoursPerWeek: z.number().int().min(1).max(60).nullable().optional(),
+  pace: z.enum(['relaxed', 'steady', 'intensive']).nullable().optional(),
+  formats: z.array(z.enum(['text', 'video', 'examples', 'summary', 'audio'])).max(5).default([]),
+  goals: z.string().trim().max(500).nullable().optional(),
+  accessibilityNeeds: z.string().trim().max(500).nullable().optional(),
+}).strict();
+
+// Versiones adaptadas de una lección (Parte J5b).
+export const adaptationGenerateSchema = z.object({ kind: z.enum(['summary', 'outline', 'examples', 'glossary', 'simpler']) }).strict();
+export const adaptationReviewSchema = z.object({ status: z.enum(['draft', 'approved', 'hidden']) }).strict();
+

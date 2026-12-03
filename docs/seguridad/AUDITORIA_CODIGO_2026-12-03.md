@@ -1,5 +1,13 @@
 # Auditoría de código de MENTOR IA — 3 de diciembre de 2026
 
+> **Alcance histórico:** la tabla siguiente describe la rama anterior a la integración con `main` `70a6bc1`. Esa versión de `main` incorpora pagos simulados, búsqueda con IA y diagnósticos; por tanto, las afirmaciones de ausencia de pagos y los puntos 4 y 6 no describen el código integrado. No usar esta tabla como auditoría completa de la versión integrada.
+
+## Comprobación posterior de dependencias y pagos simulados
+
+La consulta en línea de npm detectó inicialmente una vulnerabilidad crítica en `cross-spawn`, transitiva en ambos proyectos. Se aplicó `npm audit fix` sin `--force`, que actualizó esa dependencia; la consulta posterior indicó cero críticas y cero altas, con siete avisos moderados en backend y cuatro en frontend. Con `--omit=dev` se mantuvieron los siete avisos del backend y no se reportaron avisos en frontend. Los moderados restantes involucran `glob`/`minimatch` y, en backend, `uuid` mediante Sequelize; las soluciones propuestas incluyen cambios mayores o incompatibles y deben evaluarse antes de aplicarlas. Las cifras corresponden al momento de la consulta y pueden cambiar.
+
+La versión integrada contiene una pasarela **simulada**, sin cobro real, y un adaptador real desactivado. Una lectura inicial encontró comprobación HMAC con ventana temporal, registro de eventos y bloqueo transaccional del pago. Pasaron seis pruebas locales de `payments.test.js`: rechazo y aprobación simulados, firma e idempotencia, responsable de menor, cupos, reembolso y caducidad. Esto no sustituye una revisión integral de importes, moneda, idempotencia concurrente y configuración de despliegue. Mantener desactivados los cobros reales hasta realizar pruebas y revisión independientes.
+
 Alcance: revisión estática y pruebas locales con datos temporales de las ramas de notas y preferencias, sobre el árbol de trabajo indicado en Git. No se realizaron ataques contra servicios reales ni peticiones a proveedores externos. `OK` significa que se verificó el control descrito, no que se haya demostrado la ausencia de todos los fallos. `NO LO SÉ` indica que la evidencia revisada no basta para cerrar el punto. Las referencias son rutas y líneas aproximadas del repositorio.
 
 ## Contexto

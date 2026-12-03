@@ -24,7 +24,8 @@ app.use(requestId);
 app.use(requestLog);
 app.use(helmet());
 app.use(cors(corsOptions(allowedOrigins)));
-app.use(express.json({ limit: '256kb' }));
+// Los webhooks de pago se verifican sobre el texto exacto recibido (Parte J3).
+app.use(express.json({ limit: '256kb', verify: (req, res, buffer) => { if (req.originalUrl.startsWith('/api/v1/payments/webhooks/')) req.rawBody = buffer.toString('utf8'); } }));
 app.use(cookieParser());
 app.use(loadSession);
 app.use(csrfProtection(allowedOrigins));

@@ -33,6 +33,8 @@ export const User = sequelize.define('User', {
   emailVerifiedAt: { type: DataTypes.DATE, allowNull: true },
   guardianStatus: { type: DataTypes.ENUM('not_required', 'pending', 'approved'), allowNull: true },
   publicSignup: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  // Parte J4: temas que la persona declara («Me interesa»), como lista JSON. Opcional.
+  learningInterests: { type: DataTypes.TEXT, allowNull: true },
 }, { tableName: 'users', underscored: true });
 
 // Enlace de un solo uso para confirmar el correo de una cuenta pública.

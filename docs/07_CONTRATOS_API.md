@@ -312,3 +312,42 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | GET | `/library/books` y lectura | Aprendiz con un curso del catálogo activo | Solo libros publicados de esas instituciones; sin curso, 403. |
 | GET | `/forums/rooms` | Aprendiz | `catalogo-<institución>` («Sala del catálogo») y `curso-<id>`. Nunca `institucion` ni las salas del alumnado. Los reportes llegan a la dirección de la institución del curso. |
 
+## Pagos del catálogo (2026-12-03, Parte J3, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| POST | `/catalog/:listingId/checkout` | Aprendiz con cuenta habilitada (20 por hora) | 201 `{ payment, checkoutUrl }`; de 13 a 17 años `{ payment, sentToGuardian: true }` y el enlace va al correo del responsable (vence en 72 h). Reutiliza un pago pendiente vigente. 409 `COURSE_FULL` (cuenta matrículas y reservas vigentes), `ALREADY_ENROLLED`, `FREE_COURSE`. |
+| POST | `/payments/webhooks/:provider` | Proveedor | Cabecera `x-mentor-signature: t=<segundos>,v1=<hex>` (HMAC-SHA256 de `t.cuerpo`, ventana de 5 min). Eventos `payment.succeeded` y `payment.failed` con `data.reference`. Un evento repetido devuelve `{ duplicate: true }`. Si el curso se llenó, reembolsa. |
+| GET | `/payments/mine`, `/payments/:paymentId`, `/payments/:paymentId/receipt` | La persona dueña | Estados `pending`, `paid`, `failed`, `refunded`, `expired`. El recibo no es factura electrónica. |
+| POST | `/payments/:paymentId/refund-request` | La persona dueña | `{ reason }` (10 a 1000). Una solicitud pendiente a la vez. |
+| GET | `/institution/sales` | Administración | `?status`. Totales por moneda, pagos y solicitudes. |
+| POST | `/refund-requests/:requestId/decide` | Administración de la institución que vende | `{ decision: approve \| reject, note? }`; rechazar exige nota; aprobar reembolsa y retira del curso. |
+| GET / POST | `/test-gateway/sessions/:reference`, `/pay` | Público, solo con `PAYMENT_PROVIDER=simulado` | Página de la pasarela de pruebas. `{ cardNumber }`: `4242 4242 4242 4242` aprobada, `4000 0000 0000 0002` rechazada; otras, 422. El número no se guarda. |
+
+## Búsqueda inteligente y recomendaciones (2026-12-03, Parte J4, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/catalog/search` | Público (30 por minuto) | `?q` (2 a 200) `&level&modality&price&language`. Devuelve `{ query, results[] (con explanation y explanationSource: ai \| match), ai: { used, status: available \| login \| not_configured \| unavailable \| limit, cached, keywords, suggestedFilters }, hint }`. Con cuenta personal usa la IA (nivel rápido, 20 al día, caché 24 h); sin ella, solo texto. Los filtros elegidos mandan sobre los sugeridos. |
+| GET / PUT | `/me/interests` | Aprendiz | `{ interests: string[] }` (hasta 10, de 2 a 40 caracteres). Opcional. |
+| GET | `/catalog/recommendations` | Aprendiz | `{ results[] con reason («Porque te interesa…», «Porque tomaste…»), needsInterests }`. Sin IA. |
+| GET | `/platform/catalog-search-misses` | Plataforma | Los 50 términos más buscados sin resultados (agregados, sin persona). |
+
+## Diagnóstico inicial (2026-12-03, Parte J5a, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET / PUT | `/courses/:courseId/diagnostic/config` | Docente del curso o administración | `{ enabled, intro }`. El GET trae preguntas (con la clave), módulos y el banco de preguntas de las evaluaciones del curso. |
+| POST | `/courses/:courseId/diagnostic/questions` | Docente o administración | `{ stem, moduleId?, options[2..6] }` con exactamente una correcta. |
+| POST | `/courses/:courseId/diagnostic/questions/import` | Docente o administración | `{ questionId, moduleId? }`: copia una pregunta de una evaluación del curso (el módulo sale de su tema). |
+| DELETE | `/diagnostic-questions/:questionId` | Docente o administración | |
+| GET | `/courses/:courseId/diagnostic/results` | Docente o administración | Agregados (formatos, ritmo, horas, pedidos de apoyo, promedio por módulo) y, por persona, solo el acierto general y por módulo. |
+| GET / POST / DELETE | `/courses/:courseId/diagnostic` | Quien cursa (estudiante o aprendiz) | El GET no trae la clave. El POST `{ answers[], hoursPerWeek?, pace?, formats[], goals?, accessibilityNeeds? }` califica por módulo (sin nota) y devuelve el plan sugerido (`steps`, `startModuleTitle`, `estimatedWeeks`, `studyPlan`). 409 `DIAGNOSTIC_OFF` si está desactivado. |
+| POST | `/courses/:courseId/diagnostic/skip` | Quien cursa | Lo salta. |
+
+## Versiones adaptadas de lecciones (2026-12-03, Parte J5b, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/lessons/:lessonId/adaptations` | Quien ve la lección | El equipo docente ve todas (con `stale` y `views`); quien cursa, solo las aprobadas y vigentes, ordenadas por sus formatos preferidos. |
+| POST | `/lessons/:lessonId/adaptations` | Docente o administración | `{ kind: summary\|outline\|examples\|glossary\|simpler }`. Genera un borrador solo con el texto de la lección y citas `[S#]` verificadas. 422 `NO_EVIDENCE` si la lección es muy corta, 422 `AI_OUTPUT_BLOCKED` si no supera la verificación, 503 sin IA configurada, 429 al pasar el límite diario. |
+| PATCH | `/adaptations/:adaptationId` | Docente o administración | `{ status: approved\|hidden, content? }`. 409 `STALE` si la lección cambió después de generarla. |
+| DELETE | `/adaptations/:adaptationId` | Docente o administración | |
+| POST | `/adaptations/:adaptationId/view` | Quien cursa | Cuenta una vista en agregado (sin guardar quién). |
+

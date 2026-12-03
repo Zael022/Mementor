@@ -81,6 +81,8 @@ jobs:
           AI_PROVIDER: ${{ secrets.AI_PROVIDER }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_MODEL: ${{ secrets.AI_MODEL }}
+          # Opcional: endpoint compatible (por ejemplo Groq). Vacío = el del proveedor.
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
           AI_MODEL_RAPIDO: ${{ secrets.AI_MODEL_RAPIDO }}
           AI_MODEL_AVANZADO: ${{ secrets.AI_MODEL_AVANZADO }}
           AI_PRICE_INPUT_USD_PER_MTOK: ${{ vars.AI_PRICE_INPUT_USD_PER_MTOK }}

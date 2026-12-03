@@ -1,7 +1,7 @@
 {
   "tutor": {
-    "version": "1.0.0",
-    "sha256": "78e7405934d0388b46effe0344223d154e94703c0682f877cafae554477f9087"
+    "version": "1.1.0",
+    "sha256": "9c896580a87045da49eb728e83a60e2bc1c84c69e9eab13517914dacd6fc8663"
   },
   "agentes-comun": {
     "version": "1.0.0",
@@ -32,11 +32,19 @@
     "sha256": "45cdcfad060f9124007ae25b1802f9f3f7cb347a1d6f13e6148c9bb139ebe56b"
   },
   "lesson_summarizer": {
-    "version": "1.0.0",
-    "sha256": "fce8aff974c053ffa5c66087b7251705d99846497f9831f56c9c24ec164997df"
+    "version": "1.1.0",
+    "sha256": "c0a0aad7a7dcd5154c7c2d8d3fc3851f0b26029e076766ac6da13ec4b5afe0fc"
   },
   "admissions_writer": {
     "version": "1.0.0",
     "sha256": "45058c990770154e595f0331e40d91ac8bd078c54a2a237a735022e20538e89a"
+  },
+  "catalog_search": {
+    "version": "1.0.0",
+    "sha256": "769bee0ea49d141fd3cb4640c06e7256feb8705028b980255c9afd131f14ceed"
+  },
+  "lesson_adaptation": {
+    "version": "1.0.0",
+    "sha256": "642da7585150416f5af3d95ab70e21aa82556cb630dde531df8fd65f5fd0e171"
   }
 }

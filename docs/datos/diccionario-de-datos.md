@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado por `backend/src/scripts/exportDataModel.js` desde una base aislada migrada: 106 tablas, 1140 columnas, 237 llaves foráneas. No contiene datos de personas.
+Generado por `backend/src/scripts/exportDataModel.js` desde una base aislada migrada: 117 tablas, 1246 columnas, 257 llaves foráneas. No contiene datos de personas.
 
 ## Gobernanza y bitácoras
 
@@ -26,9 +26,9 @@ Bitácora de cada ejecución de un agente de IA (sin contenido).
 | `error_code` | `varchar(40)` | Sí |  | Código del error, si hubo. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
-| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
+| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usado. |
 | `model_tier` | `varchar(20)` | Sí |  | Nivel de modelo elegido por el router (rapido o avanzado). |
-| `cache_hit` | `tinyint(1)` | No |  | Si la respuesta vino de la caché de MENTOR. |
+| `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
 | `guard_outcome` | `varchar(40)` | Sí |  | Resultado de los guardrails de salida (pass, alert_… o blocked_…). |
 | `cache_read_tokens` | `int` | Sí |  | Tokens leídos de la caché del proveedor. |
 | `cache_write_tokens` | `int` | Sí |  | Tokens escritos en la caché del proveedor. |
@@ -210,7 +210,7 @@ Mensajes de una conversación con el tutor.
 | `thread_id` | `bigint unsigned` | No | FK → ai_threads.id | Referencia a ai_threads.id (llave foránea). |
 | `role` | `enum('user','assistant')` | No |  | Código del rol (FK a roles). |
 | `content` | `text` | No |  | Texto del mensaje o contenido. |
-| `citations_json` | `json` | Sí |  | Citas verificadas de la respuesta (JSON). |
+| `citations_json` | `json` | Sí |  | Citas a los párrafos de la lección que respaldan la versión. |
 | `grounded` | `tinyint(1)` | Sí |  | Indica si la respuesta se basó en evidencia. |
 | `model` | `varchar(120)` | Sí |  | Modelo de IA utilizado. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
@@ -228,7 +228,7 @@ Respuestas reutilizables de agentes con entrada no personal (hoy, resúmenes de 
 | `cache_key` | `char(64)` | No | UNI | Huella de institución, agente, versión del prompt, modelo y entrada. |
 | `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
 | `agent` | `varchar(40)` | No |  | Clave del agente de IA ejecutado. |
-| `prompt_version` | `varchar(80)` | No |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
+| `prompt_version` | `varchar(80)` | No |  | Versión del prompt usado. |
 | `model` | `varchar(120)` | No |  | Modelo de IA utilizado. |
 | `source_ref` | `varchar(60)` | No | MUL | Fuente de la que salió la respuesta (por ejemplo lesson:12). |
 | `output_json` | `json` | No |  | Respuesta validada que se reutiliza. |
@@ -270,9 +270,9 @@ Consumo técnico del tutor (cuota, tokens, latencia).
 | `output_tokens` | `int` | Sí |  | Tokens de salida informados por el proveedor. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
-| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
+| `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usado. |
 | `model_tier` | `varchar(20)` | Sí |  | Nivel de modelo elegido por el router (rapido o avanzado). |
-| `cache_hit` | `tinyint(1)` | No |  | Si la respuesta vino de la caché de MENTOR. |
+| `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
 | `guard_outcome` | `varchar(40)` | Sí |  | Resultado de los guardrails de salida (pass, alert_… o blocked_…). |
 | `cache_read_tokens` | `int` | Sí |  | Tokens leídos de la caché del proveedor. |
 | `cache_write_tokens` | `int` | Sí |  | Tokens escritos en la caché del proveedor. |
@@ -506,6 +506,17 @@ Sedes físicas de la institución (Parte E): dirección, coordenadas, horario e 
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+### `catalog_ai_searches`
+
+Uso de la búsqueda con IA por persona, sin el texto buscado; solo para el límite diario (Parte J4).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+
 ### `catalog_listings`
 
 Ficha pública de un curso en el catálogo (Parte J2): la propone el docente, la publica la administración y la plataforma puede ocultarla.
@@ -542,6 +553,31 @@ Ficha pública de un curso en el catálogo (Parte J2): la propone el docente, la
 | `hidden_at` | `datetime` | Sí |  | Fecha en que se ocultó. |
 | `hidden_reason` | `varchar(500)` | Sí |  | Motivo de la moderación. |
 | `published_at` | `datetime` | Sí |  | Fecha en que se publicó por primera vez (no cambia al editar; alimenta la búsqueda y el calendario). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `catalog_search_cache`
+
+Resultados de la búsqueda con IA guardados 24 h, sin persona (Parte J4).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `cache_key` | `varchar(64)` | No | UNI | Huella de institución, agente, versión del prompt, modelo y entrada. |
+| `result_json` | `text` | No |  | Resultado guardado en caché. |
+| `expires_at` | `datetime` | No | MUL | Fecha de vencimiento. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+
+### `catalog_search_misses`
+
+Términos buscados sin resultados, agregados y sin persona (Parte J4).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `term` | `varchar(100)` | No | UNI | Término buscado, normalizado. |
+| `count` | `int` | No |  | Cantidad de veces. |
+| `last_seen_at` | `datetime` | No |  | Última vez que ocurrió. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -584,6 +620,20 @@ Aulas de una sede (y opcionalmente de un edificio) donde se dan clases presencia
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+### `course_diagnostics`
+
+Diagnóstico inicial de un curso: si está activo y su mensaje (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `enabled` | `tinyint(1)` | No |  | Enabled. |
+| `intro` | `varchar(600)` | Sí |  | Mensaje de bienvenida. |
+| `updated_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id (llave foránea). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
 ### `course_teachers`
 
 Relación N:M entre cursos y docentes.
@@ -612,6 +662,57 @@ Cursos de una institución.
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `audience` | `enum('internal','public')` | No |  | Público del curso: interno (institución) o público (catálogo). |
 | `grade_legacy_locked` | `tinyint(1)` | No |  | grade legacy locked |
+
+### `diagnostic_options`
+
+Opciones de las preguntas del diagnóstico; la correcta nunca sale hacia quien responde (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `question_id` | `bigint unsigned` | No | FK → diagnostic_questions.id | Referencia a diagnostic_questions.id (llave foránea). |
+| `body` | `varchar(500)` | No |  | Texto del contenido. |
+| `is_correct` | `tinyint(1)` | No |  | Indica si la opción o respuesta es correcta. |
+| `position` | `int` | No |  | Orden dentro de su grupo. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `diagnostic_questions`
+
+Preguntas de conocimientos previos del diagnóstico, escritas o copiadas de una evaluación (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `module_id` | `bigint unsigned` | Sí | FK → modules.id | Referencia a modules.id (llave foránea). |
+| `source_question_id` | `bigint unsigned` | Sí | FK → questions.id | Pregunta de evaluación de la que se copió. |
+| `stem` | `varchar(1000)` | No |  | Enunciado de la pregunta. |
+| `position` | `int` | No |  | Orden dentro de su grupo. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `diagnostic_responses`
+
+Diagnóstico de cada persona: conocimientos previos por módulo (sin nota), preferencias, necesidades y plan sugerido (Parte J5a).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `skipped` | `tinyint(1)` | No |  | Indica si la persona saltó el diagnóstico. |
+| `answers_json` | `text` | Sí |  | Respuestas elegidas (pregunta y opción). |
+| `module_scores_json` | `text` | Sí |  | Porcentaje de acierto por módulo (no afecta la nota). |
+| `hours_per_week` | `int` | Sí |  | Horas por semana que la persona puede dedicar. |
+| `pace` | `enum('relaxed','steady','intensive')` | Sí |  | Ritmo preferido: tranquilo, constante o intensivo. |
+| `formats_json` | `text` | Sí |  | Formatos preferidos (solo ordenan; todos siguen disponibles). |
+| `goals` | `varchar(500)` | Sí |  | Meta declarada (opcional). |
+| `accessibility_needs` | `varchar(500)` | Sí |  | Apoyo de accesibilidad pedido (opcional; el docente solo ve el conteo). |
+| `plan_json` | `text` | Sí |  | Plan sugerido en lenguaje claro. |
+| `completed_at` | `datetime` | Sí |  | Fecha en que se completó. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
 ### `enrollments`
 
@@ -656,6 +757,29 @@ Tiempo activo por estudiante, lección y día (Parte B).
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `day` | `date` | No |  | Day. |
 | `active_seconds` | `int` | No |  | Segundos activos (pestaña visible e interacción en los últimos 2 minutos). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `lesson_adaptations`
+
+Versiones complementarias de una lección generadas con IA solo con su texto, con citas; visibles tras la aprobación del docente (Parte J5b).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `lesson_id` | `bigint unsigned` | No | FK → lessons.id | Referencia a lessons.id (llave foránea). |
+| `kind` | `enum('summary','outline','examples','glossary','simpler')` | No |  | Tipo de registro. |
+| `content` | `text` | No |  | Texto del mensaje o contenido. |
+| `citations_json` | `text` | No |  | Citas a los párrafos de la lección que respaldan la versión. |
+| `status` | `enum('draft','approved','hidden')` | No |  | Estado del registro. |
+| `source_hash` | `varchar(64)` | No |  | Huella del texto de la lección al generar (si cambia, la versión se oculta). |
+| `prompt_version` | `varchar(80)` | No |  | Versión del prompt usado. |
+| `model` | `varchar(120)` | Sí |  | Modelo de IA utilizado. |
+| `generated_by` | `bigint unsigned` | Sí | FK → users.id | Quién la generó. |
+| `generated_at` | `datetime` | No |  | Fecha de generación. |
+| `reviewed_by` | `bigint unsigned` | Sí | FK → users.id | Quién la revisó. |
+| `reviewed_at` | `datetime` | Sí |  | Fecha de revisión. |
+| `views` | `int` | No |  | Vistas en agregado (sin persona). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -815,6 +939,64 @@ Módulos de un curso.
 | `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
 | `title` | `varchar(180)` | No |  | Título visible. |
 | `position` | `int` | No |  | Orden dentro de su grupo. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `payment_events`
+
+Eventos del proveedor de pagos, cada uno procesado una sola vez (Parte J3).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `payment_id` | `bigint unsigned` | Sí | FK → payments.id | Referencia a payments.id (llave foránea). |
+| `provider` | `varchar(20)` | No | MUL | Proveedor de IA. |
+| `event_id` | `varchar(80)` | No |  | Identificador del evento del proveedor (único). |
+| `type` | `varchar(40)` | No |  | Tipo. |
+| `outcome` | `varchar(40)` | No |  | Resultado de la operación. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+
+### `payments`
+
+Pagos de cursos del catálogo (Parte J3); sin datos de tarjeta.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `public_id` | `varchar(32)` | No | UNI | Identificador público del pago (va en los enlaces). |
+| `listing_id` | `bigint unsigned` | No | FK → catalog_listings.id | Referencia a catalog_listings.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `payer_email` | `varchar(254)` | Sí |  | Correo de la persona responsable que paga (solo menores). |
+| `amount` | `decimal(12,2)` | No |  | Monto. |
+| `currency` | `enum('CRC','USD')` | No |  | Moneda (CRC o USD). |
+| `status` | `enum('pending','paid','failed','refunded','expired')` | No |  | Estado del registro. |
+| `provider` | `varchar(20)` | No |  | Proveedor de IA. |
+| `provider_ref` | `varchar(80)` | No | UNI | Referencia de la sesión en el proveedor. |
+| `expires_at` | `datetime` | No |  | Fecha de vencimiento. |
+| `paid_at` | `datetime` | Sí |  | Fecha del pago aprobado. |
+| `failure_reason` | `varchar(120)` | Sí |  | Motivo del rechazo. |
+| `refunded_at` | `datetime` | Sí |  | Fecha del reembolso. |
+| `refund_reason` | `varchar(500)` | Sí |  | Motivo del reembolso. |
+| `receipt_number` | `varchar(30)` | Sí | UNI | Número del recibo interno (no es factura electrónica). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `refund_requests`
+
+Solicitudes de reembolso que decide la administración (Parte J3).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PRI | Identificador único (llave primaria). |
+| `payment_id` | `bigint unsigned` | No | FK → payments.id | Referencia a payments.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `reason` | `varchar(1000)` | No |  | Motivo indicado por la persona. |
+| `status` | `enum('pending','approved','rejected')` | No |  | Estado del registro. |
+| `decided_by` | `bigint unsigned` | Sí | FK → users.id | Quién decidió. |
+| `decided_at` | `datetime` | Sí |  | Fecha de la decisión. |
+| `decision_note` | `varchar(500)` | Sí |  | Nota de la decisión. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -1054,7 +1236,7 @@ Bono ganado (quiz perfecto o día de racha), una vez por evento.
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `kind` | `enum('quiz','streak_day')` | No |  | Tipo de registro. |
 | `reference` | `varchar(40)` | No |  | Referencia externa. |
-| `amount` | `decimal(5,2)` | No |  | Monto o cantidad registrada. |
+| `amount` | `decimal(5,2)` | No |  | Monto. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
@@ -1868,6 +2050,7 @@ Personas que usan la plataforma, su rol, institución y datos de perfil.
 | `email_verified_at` | `datetime` | Sí |  | Fecha en que se confirmó el correo de la cuenta personal. |
 | `guardian_status` | `enum('not_required','pending','approved')` | Sí |  | Autorización de la persona responsable: no requerida, pendiente o aprobada. |
 | `public_signup` | `tinyint(1)` | No |  | Indica si la cuenta se creó con el registro público. |
+| `learning_interests` | `text` | Sí |  | Temas que la persona declara que le interesan (opcional, lista JSON). |
 
 ## CRM de admisiones y plataforma
 

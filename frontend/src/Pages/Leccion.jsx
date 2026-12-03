@@ -15,6 +15,8 @@ import { recordarAvance } from '../utils/avanceMapa.js';
 import { MENSAJE_LECCION_COMPLETADA } from '../utils/mensajesMascota.js';
 import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
 import Retroalimentacion from '../Componentes/Retroalimentacion.jsx';
+import LeerEnVozAlta from '../Componentes/LeerEnVozAlta.jsx';
+import { GestionVersiones, VersionesAlumno } from '../Componentes/VersionesLeccion.jsx';
 
 // Página de una lección: video, lectura, materiales, avance y preguntas.
 export default function Leccion() {
@@ -67,7 +69,11 @@ export default function Leccion() {
           </div>
         )}
         <Markdown texto={datos.bodyMd} />
+        <LeerEnVozAlta texto={datos.bodyMd} titulo={datos.title} />
       </article>
+
+      {/* Parte J5b: versiones con IA aprobadas por el docente (quien cursa) o su gestión (docente). */}
+      {esEstudiante ? <VersionesAlumno leccionId={datos.id} /> : datos.canEdit && <GestionVersiones leccionId={datos.id} />}
 
       <section className="tarjeta">
         <h2>Materiales de la lección</h2>
