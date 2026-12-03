@@ -805,6 +805,7 @@ body { background: var(--fondo); color: var(--tinta); }
 .grupo-opciones legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
 .segmentos { display: flex; flex-wrap: wrap; gap: 8px; }
 .segmentos label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1.5px solid var(--linea-fuerte); border-radius: 999px; cursor: pointer; font-weight: 600; background: var(--panel); }
+.preferencias-catalogo .segmentos label { min-height: 44px; }
 .segmentos label:has(input:checked) { background: var(--azul); border-color: var(--azul); color: #fff; }
 .segmentos input { accent-color: var(--azul); margin: 0; }
 .segmentos label:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }

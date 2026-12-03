@@ -2958,6 +2958,63 @@
       ]
     },
     {
+      "module": "Operación",
+      "table": "catalog_preferences",
+      "purpose": "Persistencia institucional de catalog preferences.",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "null": false,
+          "key": "PRI",
+          "default": null,
+          "extra": "",
+          "purpose": "Referencia a users.id.",
+          "fk": "users.id"
+        },
+        {
+          "name": "status",
+          "type": "enum('pending','skipped','completed')",
+          "null": false,
+          "key": "",
+          "default": "pending",
+          "extra": "",
+          "purpose": "status",
+          "fk": null
+        },
+        {
+          "name": "answers_json",
+          "type": "json",
+          "null": true,
+          "key": "",
+          "default": null,
+          "extra": "",
+          "purpose": "answers json",
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": "CURRENT_TIMESTAMP",
+          "extra": "DEFAULT_GENERATED",
+          "purpose": "created at",
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "null": false,
+          "key": "",
+          "default": "CURRENT_TIMESTAMP",
+          "extra": "DEFAULT_GENERATED",
+          "purpose": "updated at",
+          "fk": null
+        }
+      ]
+    },
+    {
       "module": "Retroalimentación, foros y convivencia",
       "table": "class_feedback",
       "purpose": "Retroalimentación de una clase o lección con video (Parte C); sin autor: es anónima ante el docente.",
@@ -12459,6 +12516,13 @@
       "card": "1:N"
     },
     {
+      "table": "catalog_preferences",
+      "column": "user_id",
+      "ref": "users",
+      "refcol": "id",
+      "card": "1:N"
+    },
+    {
       "table": "class_feedback",
       "column": "course_id",
       "ref": "courses",
@@ -13809,6 +13873,11 @@
       "question_options",
       "questions"
     ],
+    "Operación": [
+      "catalog_preferences",
+      "course_grade_closures",
+      "course_grade_snapshots"
+    ],
     "Retroalimentación, foros y convivencia": [
       "class_feedback",
       "class_feedback_authors",
@@ -13819,10 +13888,6 @@
       "forum_sanctions",
       "forum_topics",
       "safety_alerts"
-    ],
-    "Operación": [
-      "course_grade_closures",
-      "course_grade_snapshots"
     ],
     "Quizzes, racha y aprendizaje": [
       "course_streaks",
@@ -13867,6 +13932,6 @@
       "platform_crm_contacts"
     ]
   },
-  "tables": 105,
-  "columns": 1135
+  "tables": 106,
+  "columns": 1140
 }

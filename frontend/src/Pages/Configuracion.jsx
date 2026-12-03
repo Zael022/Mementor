@@ -217,6 +217,7 @@ export default function Configuracion() {
       )}
 
       {usuario.role === 'institution_admin' && <PoliticaNotas />}
+      {usuario.role === 'learner' && <section className="tarjeta"><h2>Intereses de estudio</h2><p>Puedes editar o borrar tus respuestas cuando quieras.</p><Link to="/aprendiz/preferencias">Editar o borrar intereses</Link></section>}
       <PrivacidadDatos />
 
       <section className="tarjeta">

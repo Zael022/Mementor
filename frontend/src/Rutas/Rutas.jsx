@@ -29,6 +29,8 @@ const CursoCatalogo = lazy(() => import('../Pages/CursoCatalogo.jsx'));
 const AdminCatalogo = lazy(() => import('../Pages/AdminCatalogo.jsx'));
 const PlataformaCatalogo = lazy(() => import('../Pages/PlataformaCatalogo.jsx'));
 const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
+const PreferenciasCatalogo = lazy(() => import('../Pages/PreferenciasCatalogo.jsx'));
+const CursosParaTi = lazy(() => import('../Pages/CursosParaTi.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
 const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
 const PlataformaInstituciones = lazy(() => import('../Pages/PlataformaInstituciones.jsx'));
@@ -208,6 +210,8 @@ export default function Rutas() {
 
           <Route element={<RutaProtegida roles={['learner']} />}>
             <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
+            <Route path="/aprendiz/preferencias" element={<PreferenciasCatalogo />} />
+            <Route path="/aprendiz/cursos-para-ti" element={<CursosParaTi />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
             <Route path="/aprendiz/lecciones/:id" element={<Leccion />} />
             {/* Parte J2b: las mismas herramientas del alumnado, dentro de su curso público. */}

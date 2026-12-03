@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
@@ -13,6 +13,11 @@ import { api } from '../services/api.js';
 // Muestra sus cursos del catálogo (Parte J2); sin matrículas, un estado vacío real que lleva al catálogo.
 export default function AprendizInicio() {
   const { usuario } = useSesion();
+  const navegar = useNavigate();
+  const preferenciasCatalogo = useDatos('/me/catalog-preferences');
+  useEffect(() => {
+    if (preferenciasCatalogo.datos?.status === 'pending') navegar('/aprendiz/preferencias', { replace: true });
+  }, [navegar, preferenciasCatalogo.datos]);
   const pendiente = usuario.account?.guardianStatus === 'pending';
   const [correoResponsable, setCorreoResponsable] = useState('');
   const [reenviado, setReenviado] = useState(false);
@@ -28,6 +33,7 @@ export default function AprendizInicio() {
   return (
     <>
       <h1>Hola, {usuario.displayName}</h1>
+      <p><Link to="/aprendiz/cursos-para-ti">Cursos para ti</Link> · <Link to="/aprendiz/preferencias">Mis intereses de estudio</Link></p>
       {pendiente && (
         <section className="tarjeta" aria-labelledby="titulo-responsable">
           <h2 id="titulo-responsable">Falta la autorización de tu persona responsable</h2>

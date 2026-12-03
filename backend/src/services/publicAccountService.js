@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { ConsentRecord, EmailVerification, GuardianConsent, User, sequelize } from '../models/index.js';
+import { CatalogPreference, ConsentRecord, EmailVerification, GuardianConsent, User, sequelize } from '../models/index.js';
 import { AppError, invalid } from '../utils/AppError.js';
 import { clock } from '../utils/clock.js';
 import { createToken, hashPassword, hashToken } from '../utils/security.js';
@@ -62,7 +62,7 @@ async function enviarResponsable(user, guardianEmail, transaction) {
       'Hola:',
       '',
       `${user.displayName} creó una cuenta en MENTOR IA, una plataforma educativa, e indicó que eres su persona responsable.`,
-      'Como es menor de edad, necesita tu autorización para matricularse en cursos y participar en los foros.',
+      'Como es menor de edad, necesita tu autorización para las funciones que la requieren, como guardar preferencias personales, matricularse y participar en los foros.',
       '',
       `Lee qué datos se guardan y autoriza aquí (el enlace vence en 7 días): ${appUrl()}/autorizar-responsable?token=${token}`,
       `Aviso de privacidad: ${appUrl()}/privacidad`,
@@ -123,6 +123,7 @@ export async function verifyEmail({ token }) {
     const user = await User.findByPk(fila.userId, { lock: transaction.LOCK.UPDATE, transaction });
     if (!user || user.status === 'disabled' || user.anonymizedAt) throw fallo();
     await user.update({ status: 'active', emailVerifiedAt: ahora }, { transaction });
+    await CatalogPreference.findOrCreate({ where: { userId: user.id }, defaults: { status: 'pending' }, transaction });
     await recordAudit({ actor: user, action: 'user.email_verified', resourceType: 'user', resourceId: user.id, transaction });
     return { verified: true, guardianPending: user.guardianStatus === 'pending' };
   });
@@ -154,7 +155,7 @@ export async function approveGuardian({ token }) {
 
 // El menor puede pedir que se reenvíe la autorización (a la misma u otra persona responsable).
 export async function resendGuardian(user, { guardianEmail }) {
-  if (user.role !== 'learner' || user.guardianStatus !== 'pending') throw invalid('Tu cuenta no necesita autorización.');
+  if (user.role !== 'learner' || !['pending', 'approved'].includes(user.guardianStatus)) throw invalid('Tu cuenta no necesita autorización.');
   const correo = guardianEmail.trim().toLowerCase();
   if (correo === user.email) throw invalid('El correo de la persona responsable debe ser distinto al tuyo.');
   await enviarResponsable(user, correo);

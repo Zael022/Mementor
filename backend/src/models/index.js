@@ -2,6 +2,7 @@ import { sequelize } from '../config/database.js';
 import { PlatformCrmAccount, PlatformCrmContact } from './PlatformCrm.js';
 import { CrmCycle, CrmProspect, CrmApplication, CrmStageEvent, CrmFollowup, CrmDraft, CrmConsent, CrmPrivacyCase } from './Crm.js';
 import { Institution } from './Institution.js';
+import { CatalogPreference } from './CatalogPreference.js';
 import { CourseGradeClosure, CourseGradeSnapshot } from './GradeClosure.js';
 import { EmailVerification, GuardianConsent, Role, User } from './User.js';
 import { UserSession } from './UserSession.js';
@@ -180,6 +181,7 @@ LibraryCourseReading.belongsTo(Course, { foreignKey: 'courseId', as: 'course' })
 LibraryBook.belongsTo(User, { foreignKey: 'submittedBy', as: 'submitter' });
 
 export {
+  CatalogPreference,
   CourseGradeClosure, CourseGradeSnapshot,
   PlatformCrmAccount, PlatformCrmContact,
   CrmCycle, CrmProspect, CrmApplication, CrmStageEvent, CrmFollowup, CrmDraft, CrmConsent, CrmPrivacyCase,

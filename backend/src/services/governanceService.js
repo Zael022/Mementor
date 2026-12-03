@@ -91,6 +91,7 @@ const LEARNING_EXPORT = {
       time_zone AS timeZone, daily_goal_minutes AS dailyGoalMinutes, email_reminders AS emailReminders, notify_publications AS notifyPublications, notify_dates AS notifyDates, notify_grades AS notifyGrades, notify_classes AS notifyClasses,
       show_mascots AS showMascots, show_big_celebrations AS showBigCelebrations,
       pausa_walks AS pausaWalks, pausa_hidden_on AS pausaHiddenOn FROM user_preferences WHERE user_id = :id`,
+  catalogPreferences: `SELECT status, answers_json AS answers, updated_at AS updatedAt FROM catalog_preferences WHERE user_id = :id`,
 };
 
 // Qué queda fuera de la copia y cómo pedirlo.
@@ -194,6 +195,7 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     // Conversaciones con el tutor (sus mensajes y citas se borran en cascada) y preferencias personales.
     await sequelize.query('DELETE FROM ai_threads WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM user_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await sequelize.query('DELETE FROM catalog_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM reminder_deliveries WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     await sequelize.query('DELETE FROM notification_outbox WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     // Indicadores de dedicación (Parte B): se borran con la baja.

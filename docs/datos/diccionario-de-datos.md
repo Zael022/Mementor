@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado por `backend/src/scripts/exportDataModel.js` desde una base aislada migrada: 105 tablas, 1135 columnas, 236 llaves foráneas. No contiene datos de personas.
+Generado por `backend/src/scripts/exportDataModel.js` desde una base aislada migrada: 106 tablas, 1140 columnas, 237 llaves foráneas. No contiene datos de personas.
 
 ## Gobernanza y bitácoras
 
@@ -1088,6 +1088,45 @@ Preguntas de una evaluación.
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+## Operación
+
+### `catalog_preferences`
+
+Persistencia institucional de catalog preferences.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id. |
+| `status` | `enum('pending','skipped','completed')` | No |  | status |
+| `answers_json` | `json` | Sí |  | answers json |
+| `created_at` | `datetime` | No |  | created at |
+| `updated_at` | `datetime` | No |  | updated at |
+
+### `course_grade_closures`
+
+Persistencia institucional de course grade closures.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id. |
+| `policy_json` | `json` | No |  | policy json |
+| `closed_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id. |
+| `closed_at` | `datetime` | No |  | closed at |
+| `created_at` | `datetime` | No |  | created at |
+| `updated_at` | `datetime` | No |  | updated at |
+
+### `course_grade_snapshots`
+
+Persistencia institucional de course grade snapshots.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `course_id` | `bigint unsigned` | No | FK → course_grade_closures.course_id | Referencia a course_grade_closures.course_id. |
+| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id. |
+| `grade_json` | `json` | No |  | grade json |
+| `created_at` | `datetime` | No |  | created at |
+| `updated_at` | `datetime` | No |  | updated at |
+
 ## Retroalimentación, foros y convivencia
 
 ### `class_feedback`
@@ -1237,33 +1276,6 @@ Alertas de convivencia (reporte, marca automática o moderación): la bandeja no
 | `closing_note` | `varchar(500)` | Sí |  | Nota de cierre. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
-
-## Operación
-
-### `course_grade_closures`
-
-Persistencia institucional de course grade closures.
-
-| Campo | Tipo | Nulo | Llave | Propósito |
-| --- | --- | --- | --- | --- |
-| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id. |
-| `policy_json` | `json` | No |  | policy json |
-| `closed_by` | `bigint unsigned` | Sí | FK → users.id | Referencia a users.id. |
-| `closed_at` | `datetime` | No |  | closed at |
-| `created_at` | `datetime` | No |  | created at |
-| `updated_at` | `datetime` | No |  | updated at |
-
-### `course_grade_snapshots`
-
-Persistencia institucional de course grade snapshots.
-
-| Campo | Tipo | Nulo | Llave | Propósito |
-| --- | --- | --- | --- | --- |
-| `course_id` | `bigint unsigned` | No | FK → course_grade_closures.course_id | Referencia a course_grade_closures.course_id. |
-| `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id. |
-| `grade_json` | `json` | No |  | grade json |
-| `created_at` | `datetime` | No |  | created at |
-| `updated_at` | `datetime` | No |  | updated at |
 
 ## Quizzes, racha y aprendizaje
 

@@ -24,6 +24,31 @@ export const institutionGradePolicySchema = z.object({
   passingPct: z.number().min(0).max(100).multipleOf(0.01),
 }).strict();
 export const closeGradesSchema = z.object({ reason: z.string().trim().min(5).max(500).optional() }).strict();
+export const catalogRecommendationQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1) }).strict();
+const interestArea = z.enum(['technology', 'languages', 'art', 'business', 'science', 'health', 'trades', 'other']);
+export const catalogPreferenceSchema = z.object({
+  interests: z.array(interestArea).min(1).max(8).refine((items) => new Set(items).size === items.length),
+  otherInterest: z.string().trim().max(200).optional().default(''),
+  goal: z.enum(['work', 'business', 'education', 'exam', 'hobby', 'other']),
+  levels: z.array(z.object({ area: interestArea, level: z.enum(['beginner', 'basic', 'experienced']) }).strict()).min(1).max(8),
+  weeklyHours: z.enum(['under2', '2to5', '5to10', 'over10', 'unsure']),
+  schedules: z.array(z.enum(['morning', 'afternoon', 'night', 'weekend'])).max(4),
+  modality: z.enum(['any', 'virtual', 'in_person', 'hybrid']),
+  province: z.string().trim().max(100).optional().default(''),
+  canton: z.string().trim().max(100).optional().default(''),
+  budget: z.enum(['free', 'maximum', 'any']),
+  budgetAmount: z.number().min(0).max(100000000).multipleOf(0.01).nullable(),
+  budgetCurrency: z.enum(['CRC', 'USD']),
+  language: z.string().trim().min(2).max(10),
+  certificate: z.boolean(),
+  accessibility: z.array(z.enum(['subtitles', 'accessible_materials'])).max(2),
+}).strict().superRefine((data, context) => {
+  if (data.budget === 'maximum' && data.budgetAmount === null) context.addIssue({ code: 'custom', path: ['budgetAmount'], message: 'Indica el monto máximo.' });
+  const areas = data.levels.map((item) => item.area);
+  if (new Set(areas).size !== areas.length || areas.length !== data.interests.length || areas.some((area) => !data.interests.includes(area))) {
+    context.addIssue({ code: 'custom', path: ['levels'], message: 'Indica un nivel para cada interés.' });
+  }
+});
 export const inviteUserSchema = z.object({
   email,
   displayName: text(120, 2),

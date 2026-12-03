@@ -6,7 +6,7 @@ export default function Privacidad() {
   return (
     <DocumentoLegal titulo="Política de privacidad" version={VERSIONES_LEGALES.privacy}>
       <h2>1. Responsable</h2>
-      <p>MENTOR IA es una plataforma educativa que usa cada institución con sus docentes y estudiantes. La institución que te invitó es la responsable de la base de datos de su comunidad; MENTOR IA actúa como encargado del tratamiento siguiendo sus instrucciones.</p>
+      <p>MENTOR IA es una plataforma educativa que usa cada institución con sus docentes y estudiantes. La institución que te invitó es la responsable de la base de datos de su comunidad; MENTOR IA actúa como encargado del tratamiento siguiendo sus instrucciones. MENTOR IA gestiona las cuentas personales y sus preferencias para el catálogo.</p>
 
       <h2>2. Qué datos recopilamos y cómo</h2>
       <table className="tabla">
@@ -16,6 +16,7 @@ export default function Privacidad() {
           <tr><td>Contraseña</td><td>La escribes al activar la cuenta</td><td>Iniciar sesión. Se guarda solo como hash bcrypt; nadie puede leerla</td></tr>
           <tr><td>Nombre, apellidos, teléfono, presentación y foto (opcionales)</td><td>Los completas en tu perfil</td><td>Mostrar tu perfil; puedes borrarlos cuando quieras</td></tr>
           <tr><td>Avance, entregas, evaluaciones, quizzes, racha y calificaciones</td><td>Tu actividad en los cursos</td><td>Calcular tu progreso y tu nota, y que el docente pueda calificar</td></tr>
+          <tr><td>Intereses de estudio, preferencias de horario, presupuesto y accesibilidad (opcionales)</td><td>Las respuestas que decides guardar en tu cuenta personal</td><td>Sugerir cursos del catálogo según la información publicada. Solo tú puedes ver y editar tus respuestas; no se comparten con las instituciones.</td></tr>
           <tr><td>Preguntas al tutor y uso de los asistentes de IA</td><td>Lo que escribes en esas pantallas</td><td>Responderte con el material del curso y llevar el control de uso y costos</td></tr>
           <tr><td>Registros técnicos (fecha, acción, dirección IP en límites de seguridad)</td><td>Automático</td><td>Seguridad, prevención de abusos y auditoría</td></tr>
         </tbody>
@@ -57,6 +58,7 @@ export default function Privacidad() {
         <li>Detalle de uso de IA (tutor y asistentes: quién, curso, modelo y tokens): 90 días; después, solo un resumen mensual sin contenido para el tutor, y el registro de los asistentes se borra.</li>
         <li>Archivos de materiales y fotos de perfil: mientras existan en el curso o en tu perfil; al borrarlos se eliminan también del almacenamiento.</li>
         <li>Datos de cuenta y académicos: mientras la cuenta exista. Si pides la baja, se anonimiza tu cuenta (ver punto 6).</li>
+        <li>Preferencias del catálogo: hasta que las borres o solicites la baja de tu cuenta.</li>
       </ul>
 
       <h2>6. Tus derechos</h2>
