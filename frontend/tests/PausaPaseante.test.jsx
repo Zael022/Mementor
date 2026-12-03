@@ -9,7 +9,7 @@ import {
   FRASE_PAUSA_SIESTA, FRASES_PAUSA_CARICIA, FRASES_PAUSA_CURIOSIDAD, FRASES_PAUSA_MOLESTIA,
 } from '../src/utils/frasesPausa.js';
 import {
-  REGLAS_PAUSA, alAcariciar, alClic, crearEstadoPausa, elegirDestino, molestiaActual, rutaConPausa,
+  REGLAS_PAUSA, alAcariciar, alClic, brazoEn, crearEstadoPausa, elegirDestino, extremidadEn, molestiaActual, pasosDePerezoso, rutaConPausa,
 } from '../src/utils/pausaPaseante.js';
 
 // Parte A · Pausa paseante: reglas de reacción, rutas donde aparece y el componente con teclado y movimiento reducido.
@@ -88,14 +88,57 @@ describe('reglas de Pausa paseante', () => {
     expect(despierta.reaccion).toMatchObject({ tipo: 'despierta', frase: FRASE_DESPIERTA });
   });
 
-  it('solo aparece en las páginas generales del estudiante, nunca en evaluaciones, quizzes, práctica diaria ni el tutor', () => {
-    for (const ruta of ['/estudiante/inicio', '/estudiante/cursos', '/estudiante/cursos/4', '/estudiante/cursos/4/parejas/9']) {
+  it('aparece en las páginas generales de quien estudia, nunca en pantallas de concentración', () => {
+    for (const ruta of ['/estudiante/inicio', '/estudiante/cursos', '/estudiante/cursos/4', '/estudiante/cursos/4/parejas/9',
+      '/estudiante/progreso', '/estudiante/actividad', '/estudiante/plan', '/aprendiz/inicio', '/aprendiz/cursos/7']) {
       expect(rutaConPausa(ruta)).toBe(true);
     }
     for (const ruta of ['/estudiante/evaluaciones/3', '/estudiante/resultados/8', '/estudiante/cursos/4/quizzes/2',
-      '/estudiante/cursos/4/racha', '/estudiante/tutor/4', '/estudiante/lecciones/5', '/docente/inicio', '/admin/usuarios']) {
+      '/estudiante/cursos/4/racha', '/estudiante/cursos/4/diagnostico', '/estudiante/tutor/4', '/estudiante/lecciones/5',
+      '/estudiante/tareas/2', '/aprendiz/lecciones/5', '/aprendiz/pagos', '/aprendiz/evaluaciones/1', '/docente/inicio', '/admin/usuarios']) {
       expect(rutaConPausa(ruta)).toBe(false);
     }
+  });
+
+  it('avanza mano tras mano: la mano agarrada no se mueve, la otra se adelanta y termina justo en el destino', () => {
+    for (const distancia of [84, -56, 10, 300]) {
+      const pasos = pasosDePerezoso(distancia);
+      expect(pasos.length).toBeGreaterThanOrEqual(2);
+      // El cuerpo recorre exactamente la distancia pedida.
+      expect(pasos.reduce((total, paso) => total + paso.cuerpo, 0)).toBeCloseTo(distancia, 6);
+      let cuerpo = 0;
+      for (const paso of pasos) {
+        // La mano que no se mueve queda fija en la pantalla: cuerpo + mano no cambia.
+        const fija = paso.mueve === 'derecha' ? 'izquierda' : 'derecha';
+        expect(cuerpo + paso[fija][0]).toBeCloseTo(cuerpo + paso.cuerpo + paso[fija][1], 6);
+        // La que se mueve avanza en el sentido del viaje.
+        expect(Math.sign((cuerpo + paso.cuerpo + paso[paso.mueve][1]) - (cuerpo + paso[paso.mueve][0]))).toBe(Math.sign(distancia));
+        cuerpo += paso.cuerpo;
+      }
+      // Sale y llega con las dos manos a la par, y las manos se turnan.
+      expect(pasos[0].izquierda[0]).toBeCloseTo(0, 9);
+      expect(pasos.at(-1).izquierda[1]).toBeCloseTo(0, 9);
+      expect(pasos.at(-1).derecha[1]).toBeCloseTo(0, 9);
+      pasos.slice(1).forEach((paso, indice) => expect(paso.mueve).not.toBe(pasos[indice].mueve));
+    }
+    // Empieza la mano del lado hacia donde va.
+    expect(pasosDePerezoso(50)[0].mueve).toBe('derecha');
+    expect(pasosDePerezoso(-50)[0].mueve).toBe('izquierda');
+    expect(pasosDePerezoso(0)).toEqual([]);
+  });
+
+  it('el brazo gira sobre el hombro sin despegar la mano del borde, y la pata en tierra sigue pisando el suelo', () => {
+    expect(brazoEn(0).rotation).toBeCloseTo(0, 9);
+    const adelante = brazoEn(14);
+    expect(adelante.rotation).toBeGreaterThan(0);
+    // Al girar, la mano bajaría: el brazo sube lo mismo para seguir en el borde (y más si se alza).
+    expect(adelante.y).toBeLessThan(0);
+    expect(brazoEn(14, 9).y).toBeCloseTo(adelante.y - 9, 6);
+    expect(brazoEn(-14).rotation).toBeCloseTo(-adelante.rotation, 6);
+    const pata = extremidadEn(10, 0, 50);
+    // Para adelantar el pie la pata gira hacia adelante (sentido contrario) y baja lo que el giro la sube.
+    expect(pata.rotation).toBeLessThan(0);
+    expect(pata.y).toBeGreaterThan(0);
   });
 
   it('al elegir dónde detenerse esquiva lo ocupado y, si se aleja, va al punto libre más lejano', () => {

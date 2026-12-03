@@ -71,7 +71,7 @@ function BrazoDerecho({ estado }) {
   );
 }
 
-function Ojos({ estado }) {
+export function Ojos({ estado }) {
   // Feliz (caricia): ojos cerrados como arcos hacia arriba.
   if (estado === 'feliz') {
     return (
@@ -112,7 +112,7 @@ function Ojos({ estado }) {
   );
 }
 
-function Boca({ estado }) {
+export function Boca({ estado }) {
   if (estado === 'bienvenida' || estado === 'curioso') return <path d="M480 139 q10 11 20 0 z" fill={TINTA} />;
   if (estado === 'dormido') return <path d="M485 141 q5 3 10 0" fill="none" strokeWidth="3" />;
   if (estado === 'bostezo') return <ellipse cx="490" cy="143" rx="6" ry="8" fill={TINTA} />;
@@ -136,7 +136,7 @@ function Libro() {
 }
 
 // «z» suaves de dormir, dibujadas con trazos para no depender de la tipografía.
-function Zetas() {
+export function Zetas() {
   return (
     <g data-parte="zetas" fill="none" stroke={GRIS} strokeWidth="2.5">
       <path data-parte="z" d="M550 118 h9 l-9 10 h9" />
