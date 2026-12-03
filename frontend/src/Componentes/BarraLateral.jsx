@@ -52,6 +52,8 @@ const GENERAL = {
   learner: [
     { to: '/aprendiz/inicio', texto: 'Página principal', icono: 'inicio' },
     { to: '/catalogo', texto: 'Catálogo de cursos', icono: 'cursos' },
+    { to: '/foros', texto: 'Sala del catálogo', icono: 'foro' },
+    { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
   ],
   student: [
     { to: '/estudiante/inicio', texto: 'Página principal', icono: 'inicio' },

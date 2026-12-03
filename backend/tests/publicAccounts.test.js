@@ -104,7 +104,8 @@ test('un aprendiz público no ve nada de ninguna institución sin matrícula', a
   const persona = await loginAs(ctx.adulto.email, CLAVE);
   assert.equal((await persona.get(`/courses/${ctx.courseId}`)).status, 404);
   assert.equal((await persona.get('/library/books')).status, 403);
-  assert.equal((await persona.get('/forums/rooms')).status, 403);
+  // Parte J2b: sin cursos del catálogo no tiene ninguna sala.
+  assert.deepEqual((await persona.get('/forums/rooms')).body.data.rooms, []);
   assert.equal((await persona.get('/campuses')).status, 403);
   const cursos = await persona.get('/courses');
   assert.deepEqual(cursos.body.data, []);

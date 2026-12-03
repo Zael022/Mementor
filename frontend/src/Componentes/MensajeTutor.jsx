@@ -63,10 +63,10 @@ function Fuentes({ citas, mensajeId, base }) {
 }
 
 // Muestra un mensaje del chat; el texto en curso y la respuesta final usan el mismo formato para no saltar.
-function MensajeTutor({ mensaje, esEstudiante }) {
+function MensajeTutor({ mensaje, esEstudiante, base: baseAlumnado = '/estudiante' }) {
   const esTutor = mensaje.role === 'assistant';
   const citas = mensaje.citations || [];
-  const base = esEstudiante ? '/estudiante' : '/docente';
+  const base = esEstudiante ? baseAlumnado : '/docente';
   const enCurso = mensaje.estado === 'escribiendo';
   const interrumpido = mensaje.estado === 'interrumpido';
 

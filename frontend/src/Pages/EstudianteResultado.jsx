@@ -7,6 +7,8 @@ import { useDatos } from '../hooks/useDatos.js';
 import Campo from '../Componentes/Campo.jsx';
 import { ListaSalidas } from '../Componentes/ControlSalidas.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
+import { useSesion } from '../context/SesionContext.jsx';
+import { baseAlumno } from '../utils/cursos.js';
 import { api } from '../services/api.js';
 
 // Salidas de pestaña del intento (Parte H): las mismas que ve el docente, con una justificación opcional.
@@ -35,6 +37,8 @@ function SalidasDelIntento({ intentoId, control, alGuardar }) {
 // Muestra la corrección del intento y las recomendaciones resultantes.
 export default function EstudianteResultado() {
   const { attemptId } = useParams();
+  const { usuario } = useSesion();
+  const base = baseAlumno(usuario.role); // Parte J2b: también para el aprendiz público
   const resultado = useDatos(`/attempts/${attemptId}/result`);
   const cursoId = resultado.datos?.assessment.courseId;
   const recomendaciones = useDatos(cursoId ? `/me/recommendations?courseId=${cursoId}` : null);
@@ -45,7 +49,7 @@ export default function EstudianteResultado() {
 
   return (
     <>
-      <Link to={`/estudiante/cursos/${cursoId}`} className="volver">← Volver al curso</Link>
+      <Link to={`${base}/cursos/${cursoId}`} className="volver">← Volver al curso</Link>
       <h1>Resultado: {datos.assessment.title}</h1>
       <div className="indicadores">
         <div className="tarjeta indicador"><span>Puntaje</span><AnilloPuntaje porcentaje={Math.round(datos.scorePct)} aprobado={datos.passed} /></div>

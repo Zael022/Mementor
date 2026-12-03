@@ -1756,7 +1756,7 @@ Salas de foro separadas: estudiantes (de la institución o de un curso) y docent
 | `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
 | `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
 | `course_id` | `bigint unsigned` | Sí | FK → courses.id | Referencia a courses.id (llave foránea). |
-| `audience` | `enum('students','teachers')` | No |  | Público del curso: interno (institución) o público (catálogo). |
+| `audience` | `enum('students','teachers','learners')` | No |  | Público del curso: interno (institución) o público (catálogo). |
 | `room_key` | `varchar(40)` | No | UQ | Clave única de la sala (institución o curso y grupo). |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |

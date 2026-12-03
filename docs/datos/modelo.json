@@ -11259,7 +11259,7 @@
     },
     {
      "name": "audience",
-     "type": "enum('students','teachers')",
+     "type": "enum('students','teachers','learners')",
      "null": false,
      "key": "",
      "default": null,

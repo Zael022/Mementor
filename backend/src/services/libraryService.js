@@ -9,6 +9,7 @@ import { AppError, conflict, forbidden, invalid, notFound } from '../utils/AppEr
 import { appTimeZone, clock, dayKey } from '../utils/clock.js';
 import { matchesSignature } from '../utils/fileSignature.js';
 import { jwtSecret } from '../utils/jwt.js';
+import { getCourseAccess, institucionesDelAprendiz } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { discardUpload, persistUpload, readStored, removeStored } from './fileStore.js';
 import { enqueueNotification } from './notificationService.js';
@@ -26,8 +27,13 @@ const ENLACE_SEGUNDOS = 300;
 const MAX_LATIDO = 60;
 const MAX_DIA = 12 * 3600;
 
-function exigirInstitucion(user) {
-  if (!user.institutionId) throw forbidden('La biblioteca pertenece a una institución.');
+// Instituciones cuya biblioteca puede leer la persona: la suya o, para el aprendiz público (Parte J2b),
+// las de sus cursos del catálogo (solo libros publicados, como un estudiante).
+async function bibliotecas(user) {
+  if (user.institutionId) return [Number(user.institutionId)];
+  const ids = await institucionesDelAprendiz(user);
+  if (!ids.length) throw forbidden('La biblioteca pertenece a una institución. Matricúlate en un curso del catálogo para leer la suya.');
+  return ids;
 }
 
 const puedeGestionar = (user) => user.role === 'institution_admin';
@@ -59,8 +65,8 @@ function visibles(user, estado) {
 const ORDEN = { recent: [['createdAt', 'DESC']], title: [['title', 'ASC']], popular: [['readCount', 'DESC'], ['title', 'ASC']] };
 
 export async function listBooks(user, filtros = {}) {
-  exigirInstitucion(user);
-  const where = { institutionId: user.institutionId, ...visibles(user, filtros.status) };
+  const instituciones = await bibliotecas(user);
+  const where = { institutionId: { [Op.in]: instituciones }, ...visibles(user, filtros.status) };
   const condiciones = [];
   if (filtros.q) {
     // La intercalación de MySQL ya ignora tildes y mayúsculas.
@@ -76,7 +82,7 @@ export async function listBooks(user, filtros = {}) {
     include: [{ model: User, as: 'submitter', attributes: ['displayName'] }, { model: LibraryCourseReading, as: 'readings', attributes: ['courseId'] }],
   });
   // Opciones de los filtros (solo de libros publicados de la institución).
-  const publicados = await LibraryBook.findAll({ where: { institutionId: user.institutionId, status: 'published' }, attributes: ['subject', 'level', 'language'], raw: true });
+  const publicados = await LibraryBook.findAll({ where: { institutionId: { [Op.in]: instituciones }, status: 'published' }, attributes: ['subject', 'level', 'language'], raw: true });
   const opciones = (campo) => [...new Set(publicados.map((fila) => fila[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   return {
     total: count, page: pagina, pageSize: 24,
@@ -90,9 +96,9 @@ export async function listBooks(user, filtros = {}) {
 
 // Un libro accesible para la persona (otra institución o un libro no visible = no existe).
 async function cargarLibro(user, bookId, { lectura = false } = {}) {
-  exigirInstitucion(user);
+  const instituciones = await bibliotecas(user);
   const libro = bookId ? await LibraryBook.findByPk(bookId, { include: [{ model: User, as: 'submitter', attributes: ['displayName'] }, { model: LibraryCourseReading, as: 'readings', attributes: ['courseId'] }] }) : null;
-  if (!libro || libro.institutionId !== user.institutionId) throw notFound('Libro no encontrado.');
+  if (!libro || !instituciones.includes(Number(libro.institutionId))) throw notFound('Libro no encontrado.');
   const propio = libro.submittedBy === user.id;
   const visible = libro.status === 'published' || puedeGestionar(user) || (propio && libro.status !== 'archived');
   if (!visible) throw notFound('Libro no encontrado.');
@@ -115,8 +121,7 @@ export async function uploadBook(user, datos, files) {
   const libroArchivo = files?.book?.[0];
   const portada = files?.cover?.[0];
   try {
-    exigirInstitucion(user);
-    if (!['institution_admin', 'teacher'].includes(user.role)) throw forbidden('Solo la administración y los docentes suben libros.');
+    if (!user.institutionId || !['institution_admin', 'teacher'].includes(user.role)) throw forbidden('Solo la administración y los docentes suben libros.');
     if (!libroArchivo) throw invalid(`Elige el archivo del libro (PDF o EPUB, hasta ${BOOK_MAX_MB} MB).`);
     const extension = path.extname(libroArchivo.filename);
     if (!(await matchesSignature(path.join(libraryDir(), libroArchivo.filename), extension))) throw invalid('El archivo no es un PDF o EPUB válido.');
@@ -230,8 +235,12 @@ export async function saveProgress(user, bookId, { position, percent, updatedAt 
 // Lecturas del curso: el docente asigna libros publicados y se avisa a sus estudiantes (Parte F).
 export async function courseReadings(user, courseId) {
   const curso = await Course.findByPk(courseId, { attributes: ['id', 'institutionId'] });
-  if (!curso || curso.institutionId !== user.institutionId) throw notFound('Curso no encontrado.');
-  await exigirAccesoCurso(user, curso.id);
+  // El aprendiz público entra por su matrícula del catálogo (getCourseAccess); el resto, por su institución.
+  if (user.role === 'learner') await getCourseAccess(user, courseId);
+  else {
+    if (!curso || curso.institutionId !== user.institutionId) throw notFound('Curso no encontrado.');
+    await exigirAccesoCurso(user, curso.id);
+  }
   const filas = await LibraryCourseReading.findAll({
     where: { courseId: curso.id }, order: [['createdAt', 'ASC']],
     include: [{ model: LibraryBook, as: 'book', where: { status: 'published' }, include: [{ model: User, as: 'submitter', attributes: ['displayName'] }] }],

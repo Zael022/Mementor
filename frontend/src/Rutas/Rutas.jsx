@@ -151,6 +151,9 @@ export default function Rutas() {
             <Route path="/asistentes" element={<Asistentes />} />
             <Route path="/asistentes/:clave" element={<Asistente />} />
             <Route path="/sedes" element={<Sedes />} />
+          </Route>
+          {/* La biblioteca también para el aprendiz público: la de las instituciones de sus cursos (Parte J2b). */}
+          <Route element={<RutaProtegida roles={['institution_admin', 'teacher', 'student', 'auditor', 'learner']} />}>
             <Route path="/biblioteca" element={<Biblioteca />} />
             <Route path="/biblioteca/descargados" element={<LibrosDescargados />} />
             <Route path="/biblioteca/libros/:id/leer" element={<LectorLibro />} />
@@ -163,7 +166,7 @@ export default function Rutas() {
           </Route>
 
           {/* Foros separados: cada rol solo llega a su propia sala (el backend lo valida). */}
-          <Route element={<RutaProtegida roles={['teacher', 'student']} />}>
+          <Route element={<RutaProtegida roles={['teacher', 'student', 'learner']} />}>
             <Route path="/foros" element={<Foros />} />
             <Route path="/foros/:sala" element={<Foros />} />
             <Route path="/foros/temas/:id" element={<ForoTema />} />
@@ -207,6 +210,12 @@ export default function Rutas() {
             <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
             <Route path="/aprendiz/lecciones/:id" element={<Leccion />} />
+            {/* Parte J2b: las mismas herramientas del alumnado, dentro de su curso público. */}
+            <Route path="/aprendiz/tareas/:id" element={<EstudianteTarea />} />
+            <Route path="/aprendiz/evaluaciones/:id" element={<EstudianteEvaluacion />} />
+            <Route path="/aprendiz/resultados/:attemptId" element={<EstudianteResultado />} />
+            <Route path="/aprendiz/tutor/:courseId" element={<TutorCurso />} />
+            <Route path="/aprendiz/citas/:messageId/:posicion" element={<CitaTutor />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['student']} />}>
