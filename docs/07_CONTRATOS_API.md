@@ -312,3 +312,14 @@ Eventos: anuncio, material (de lección publicada), lección, tarea, evaluación
 | GET | `/library/books` y lectura | Aprendiz con un curso del catálogo activo | Solo libros publicados de esas instituciones; sin curso, 403. |
 | GET | `/forums/rooms` | Aprendiz | `catalogo-<institución>` («Sala del catálogo») y `curso-<id>`. Nunca `institucion` ni las salas del alumnado. Los reportes llegan a la dirección de la institución del curso. |
 
+## Pagos del catálogo (2026-12-03, Parte J3, ADR 0018)
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| POST | `/catalog/:listingId/checkout` | Aprendiz con cuenta habilitada (20 por hora) | 201 `{ payment, checkoutUrl }`; de 13 a 17 años `{ payment, sentToGuardian: true }` y el enlace va al correo del responsable (vence en 72 h). Reutiliza un pago pendiente vigente. 409 `COURSE_FULL` (cuenta matrículas y reservas vigentes), `ALREADY_ENROLLED`, `FREE_COURSE`. |
+| POST | `/payments/webhooks/:provider` | Proveedor | Cabecera `x-mentor-signature: t=<segundos>,v1=<hex>` (HMAC-SHA256 de `t.cuerpo`, ventana de 5 min). Eventos `payment.succeeded` y `payment.failed` con `data.reference`. Un evento repetido devuelve `{ duplicate: true }`. Si el curso se llenó, reembolsa. |
+| GET | `/payments/mine`, `/payments/:paymentId`, `/payments/:paymentId/receipt` | La persona dueña | Estados `pending`, `paid`, `failed`, `refunded`, `expired`. El recibo no es factura electrónica. |
+| POST | `/payments/:paymentId/refund-request` | La persona dueña | `{ reason }` (10 a 1000). Una solicitud pendiente a la vez. |
+| GET | `/institution/sales` | Administración | `?status`. Totales por moneda, pagos y solicitudes. |
+| POST | `/refund-requests/:requestId/decide` | Administración de la institución que vende | `{ decision: approve \| reject, note? }`; rechazar exige nota; aprobar reembolsa y retira del curso. |
+| GET / POST | `/test-gateway/sessions/:reference`, `/pay` | Público, solo con `PAYMENT_PROVIDER=simulado` | Página de la pasarela de pruebas. `{ cardNumber }`: `4242 4242 4242 4242` aprobada, `4000 0000 0000 0002` rechazada; otras, 422. El número no se guarda. |
+

@@ -474,3 +474,9 @@ export const listingReviewSchema = z.object({ decision: z.enum(['publish', 'reje
 export const listingModerationSchema = z.object({ action: z.enum(['hide', 'restore']), reason: z.string().trim().max(500).optional() }).strict();
 export const listingStatusQuerySchema = z.object({ status: z.enum(['draft', 'pending', 'published', 'rejected', 'hidden']).optional() });
 
+// Pagos (Parte J3).
+export const refundRequestSchema = z.object({ reason: text(1000, 10) }).strict();
+export const refundDecisionSchema = z.object({ decision: z.enum(['approve', 'reject']), note: z.string().trim().max(500).optional() }).strict();
+export const paymentsQuerySchema = z.object({ status: z.enum(['pending', 'paid', 'failed', 'refunded', 'expired']).optional() });
+export const simulatedPaySchema = z.object({ cardNumber: z.string().trim().min(12).max(23) }).strict();
+

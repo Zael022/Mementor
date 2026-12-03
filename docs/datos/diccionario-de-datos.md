@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (103 tablas, 1120 columnas, 232 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (106 tablas, 1157 columnas, 240 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -804,6 +804,64 @@ Ficha pública de un curso en el catálogo (Parte J2): la propone el docente, la
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+### `payments`
+
+Pagos de cursos del catálogo (Parte J3); sin datos de tarjeta.
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `public_id` | `varchar(32)` | No | UQ | Identificador público del pago (va en los enlaces). |
+| `listing_id` | `bigint unsigned` | No | FK → catalog_listings.id | Referencia a catalog_listings.id (llave foránea). |
+| `course_id` | `bigint unsigned` | No | FK → courses.id | Referencia a courses.id (llave foránea). |
+| `institution_id` | `bigint unsigned` | No | FK → institutions.id | Referencia a institutions.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `payer_email` | `varchar(254)` | Sí |  | Correo de la persona responsable que paga (solo menores). |
+| `amount` | `decimal(12,2)` | No |  | Monto. |
+| `currency` | `enum('CRC','USD')` | No |  | Moneda (CRC o USD). |
+| `status` | `enum('pending','paid','failed','refunded','expired')` | No |  | Estado del registro. |
+| `provider` | `varchar(20)` | No |  | Proveedor de IA. |
+| `provider_ref` | `varchar(80)` | No | UQ | Referencia de la sesión en el proveedor. |
+| `expires_at` | `datetime` | No |  | Fecha de vencimiento. |
+| `paid_at` | `datetime` | Sí |  | Fecha del pago aprobado. |
+| `failure_reason` | `varchar(120)` | Sí |  | Motivo del rechazo. |
+| `refunded_at` | `datetime` | Sí |  | Fecha del reembolso. |
+| `refund_reason` | `varchar(500)` | Sí |  | Motivo del reembolso. |
+| `receipt_number` | `varchar(30)` | Sí | UQ | Número del recibo interno (no es factura electrónica). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
+### `payment_events`
+
+Eventos del proveedor de pagos, cada uno procesado una sola vez (Parte J3).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `payment_id` | `bigint unsigned` | Sí | FK → payments.id | Referencia a payments.id (llave foránea). |
+| `provider` | `varchar(20)` | No |  | Proveedor de IA. |
+| `event_id` | `varchar(80)` | No |  | Identificador del evento del proveedor (único). |
+| `type` | `varchar(40)` | No |  | Tipo. |
+| `outcome` | `varchar(40)` | No |  | Resultado de la operación. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+
+### `refund_requests`
+
+Solicitudes de reembolso que decide la administración (Parte J3).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `payment_id` | `bigint unsigned` | No | FK → payments.id | Referencia a payments.id (llave foránea). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `reason` | `varchar(1000)` | No |  | Motivo indicado por la persona. |
+| `status` | `enum('pending','approved','rejected')` | No |  | Estado del registro. |
+| `decided_by` | `bigint unsigned` | Sí | FK → users.id | Quién decidió. |
+| `decided_at` | `datetime` | Sí |  | Fecha de la decisión. |
+| `decision_note` | `varchar(500)` | Sí |  | Nota de la decisión. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
 ## Evaluación y calificaciones
 
 ### `assessments`
@@ -1031,7 +1089,7 @@ Bono ganado (quiz perfecto o día de racha), una vez por evento.
 | `student_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
 | `kind` | `enum('quiz','streak_day')` | No |  | Tipo de registro. |
 | `reference` | `varchar(40)` | No |  | Referencia externa. |
-| `amount` | `decimal(5,2)` | No |  | Monto o cantidad registrada. |
+| `amount` | `decimal(5,2)` | No |  | Monto. |
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 

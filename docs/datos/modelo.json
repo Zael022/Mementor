@@ -5106,6 +5106,397 @@
    ]
   },
   {
+   "module": "Cursos y contenido",
+   "table": "payments",
+   "purpose": "Pagos de cursos del catálogo (Parte J3); sin datos de tarjeta.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "public_id",
+     "type": "varchar(32)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador público del pago (va en los enlaces).",
+     "fk": null
+    },
+    {
+     "name": "listing_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a catalog_listings.id (llave foránea).",
+     "fk": "catalog_listings.id"
+    },
+    {
+     "name": "course_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a courses.id (llave foránea).",
+     "fk": "courses.id"
+    },
+    {
+     "name": "institution_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a institutions.id (llave foránea).",
+     "fk": "institutions.id"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "payer_email",
+     "type": "varchar(254)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Correo de la persona responsable que paga (solo menores).",
+     "fk": null
+    },
+    {
+     "name": "amount",
+     "type": "decimal(12,2)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Monto.",
+     "fk": null
+    },
+    {
+     "name": "currency",
+     "type": "enum('CRC','USD')",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Moneda (CRC o USD).",
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "enum('pending','paid','failed','refunded','expired')",
+     "null": false,
+     "key": "",
+     "default": "pending",
+     "extra": "",
+     "purpose": "Estado del registro.",
+     "fk": null
+    },
+    {
+     "name": "provider",
+     "type": "varchar(20)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Proveedor de IA.",
+     "fk": null
+    },
+    {
+     "name": "provider_ref",
+     "type": "varchar(80)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia de la sesión en el proveedor.",
+     "fk": null
+    },
+    {
+     "name": "expires_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de vencimiento.",
+     "fk": null
+    },
+    {
+     "name": "paid_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha del pago aprobado.",
+     "fk": null
+    },
+    {
+     "name": "failure_reason",
+     "type": "varchar(120)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo del rechazo.",
+     "fk": null
+    },
+    {
+     "name": "refunded_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha del reembolso.",
+     "fk": null
+    },
+    {
+     "name": "refund_reason",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo del reembolso.",
+     "fk": null
+    },
+    {
+     "name": "receipt_number",
+     "type": "varchar(30)",
+     "null": true,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Número del recibo interno (no es factura electrónica).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "payment_events",
+   "purpose": "Eventos del proveedor de pagos, cada uno procesado una sola vez (Parte J3).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "payment_id",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a payments.id (llave foránea).",
+     "fk": "payments.id"
+    },
+    {
+     "name": "provider",
+     "type": "varchar(20)",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Proveedor de IA.",
+     "fk": null
+    },
+    {
+     "name": "event_id",
+     "type": "varchar(80)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Identificador del evento del proveedor (único).",
+     "fk": null
+    },
+    {
+     "name": "type",
+     "type": "varchar(40)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Tipo.",
+     "fk": null
+    },
+    {
+     "name": "outcome",
+     "type": "varchar(40)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Resultado de la operación.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "refund_requests",
+   "purpose": "Solicitudes de reembolso que decide la administración (Parte J3).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "payment_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a payments.id (llave foránea).",
+     "fk": "payments.id"
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "reason",
+     "type": "varchar(1000)",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Motivo indicado por la persona.",
+     "fk": null
+    },
+    {
+     "name": "status",
+     "type": "enum('pending','approved','rejected')",
+     "null": false,
+     "key": "",
+     "default": "pending",
+     "extra": "",
+     "purpose": "Estado del registro.",
+     "fk": null
+    },
+    {
+     "name": "decided_by",
+     "type": "bigint unsigned",
+     "null": true,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Quién decidió.",
+     "fk": "users.id"
+    },
+    {
+     "name": "decided_at",
+     "type": "datetime",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de la decisión.",
+     "fk": null
+    },
+    {
+     "name": "decision_note",
+     "type": "varchar(500)",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Nota de la decisión.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
    "module": "Evaluación y calificaciones",
    "table": "assessments",
    "purpose": "Evaluaciones con corrección automática.",
@@ -6551,7 +6942,7 @@
      "key": "",
      "default": null,
      "extra": "",
-     "purpose": "Monto o cantidad registrada.",
+     "purpose": "Monto.",
      "fk": null
     },
     {
@@ -13240,6 +13631,41 @@
    "card": "1:N"
   },
   {
+   "table": "payment_events",
+   "column": "payment_id",
+   "ref": "payments",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "payments",
+   "column": "listing_id",
+   "ref": "catalog_listings",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "payments",
+   "column": "course_id",
+   "ref": "courses",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "payments",
+   "column": "institution_id",
+   "ref": "institutions",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "payments",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "platform_crm_accounts",
    "column": "institution_id",
    "ref": "institutions",
@@ -13347,6 +13773,27 @@
   {
    "table": "quiz_plays",
    "column": "student_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "refund_requests",
+   "column": "payment_id",
+   "ref": "payments",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "refund_requests",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
+   "table": "refund_requests",
+   "column": "decided_by",
    "ref": "users",
    "refcol": "id",
    "card": "1:N"
@@ -13598,7 +14045,10 @@
    "library_course_readings",
    "library_reading_progress",
    "library_reading_daily",
-   "catalog_listings"
+   "catalog_listings",
+   "payments",
+   "payment_events",
+   "refund_requests"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -13669,6 +14119,6 @@
    "safety_alerts"
   ]
  },
- "tables": 103,
- "columns": 1120
+ "tables": 106,
+ "columns": 1157
 }
