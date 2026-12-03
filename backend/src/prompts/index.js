@@ -2,13 +2,14 @@ import { createHash } from 'node:crypto';
 import { AGENT_PROMPTS } from './agentes.js';
 import { AGENT_COMMON_PROMPT } from './comun.js';
 import { TUTOR_PROMPT } from './tutor.js';
+import { CATALOG_SEARCH_PROMPT } from './catalogo.js';
 
 // Punto único de los prompts de MENTOR AI. Cada uno tiene `id`, `version` y `text`.
 // prompts.lock.json guarda la huella de cada versión: si cambia el texto sin subir la versión, una prueba falla.
 
-export { AGENT_COMMON_PROMPT, AGENT_PROMPTS, TUTOR_PROMPT };
+export { AGENT_COMMON_PROMPT, AGENT_PROMPTS, CATALOG_SEARCH_PROMPT, TUTOR_PROMPT };
 
-export const ALL_PROMPTS = [TUTOR_PROMPT, AGENT_COMMON_PROMPT, ...Object.values(AGENT_PROMPTS)];
+export const ALL_PROMPTS = [TUTOR_PROMPT, AGENT_COMMON_PROMPT, ...Object.values(AGENT_PROMPTS), CATALOG_SEARCH_PROMPT];
 
 // JSON con las llaves ordenadas: la huella no depende del orden en que se escribieron.
 function canonical(value) {

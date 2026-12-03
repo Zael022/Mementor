@@ -1,6 +1,6 @@
 # Diccionario de datos de MENTOR AI
 
-Generado desde las migraciones de Sequelize (106 tablas, 1157 columnas, 240 llaves foráneas). Motor: MySQL 8 (utf8mb4).
+Generado desde las migraciones de Sequelize (109 tablas, 1173 columnas, 241 llaves foráneas). Motor: MySQL 8 (utf8mb4).
 
 Convenciones: PK = llave primaria, FK = llave foránea, UQ = valor único. Todas las tablas tienen `created_at` y `updated_at` salvo las indicadas.
 
@@ -49,6 +49,7 @@ Personas que usan la plataforma, su rol, institución y datos de perfil.
 | `email_verified_at` | `datetime` | Sí |  | Fecha en que se confirmó el correo de la cuenta personal. |
 | `guardian_status` | `enum('not_required','pending','approved')` | Sí |  | Autorización de la persona responsable: no requerida, pendiente o aprobada. |
 | `public_signup` | `tinyint(1)` | No |  | Indica si la cuenta se creó con el registro público. |
+| `learning_interests` | `text` | Sí |  | Temas que la persona declara que le interesan (opcional, lista JSON). |
 
 ### `user_sessions`
 
@@ -245,7 +246,7 @@ Bitácora de cada ejecución de un agente de IA (sin contenido).
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
 | `model_tier` | `varchar(20)` | Sí |  | Nivel de modelo elegido por el router (rapido o avanzado). |
-| `cache_hit` | `tinyint(1)` | No |  | Si la respuesta vino de la caché de MENTOR. |
+| `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
 | `guard_outcome` | `varchar(40)` | Sí |  | Resultado de los guardrails de salida (pass, alert_… o blocked_…). |
 | `cache_read_tokens` | `int` | Sí |  | Tokens leídos de la caché del proveedor. |
 | `cache_write_tokens` | `int` | Sí |  | Tokens escritos en la caché del proveedor. |
@@ -862,6 +863,42 @@ Solicitudes de reembolso que decide la administración (Parte J3).
 | `created_at` | `datetime` | No |  | Fecha y hora de creación. |
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 
+### `catalog_ai_searches`
+
+Uso de la búsqueda con IA por persona, sin el texto buscado; solo para el límite diario (Parte J4).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `user_id` | `bigint unsigned` | No | FK → users.id | Referencia a users.id (llave foránea). |
+| `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+
+### `catalog_search_cache`
+
+Resultados de la búsqueda con IA guardados 24 h, sin persona (Parte J4).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `cache_key` | `varchar(64)` | No | UQ | Huella de institución, agente, versión del prompt, modelo y entrada. |
+| `result_json` | `text` | No |  | Resultado guardado en caché. |
+| `expires_at` | `datetime` | No |  | Fecha de vencimiento. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+
+### `catalog_search_misses`
+
+Términos buscados sin resultados, agregados y sin persona (Parte J4).
+
+| Campo | Tipo | Nulo | Llave | Propósito |
+| --- | --- | --- | --- | --- |
+| `id` | `bigint unsigned` | No | PK | Identificador único (llave primaria). |
+| `term` | `varchar(100)` | No | UQ | Término buscado, normalizado. |
+| `count` | `int` | No |  | Cantidad de veces. |
+| `last_seen_at` | `datetime` | No |  | Última vez que ocurrió. |
+| `created_at` | `datetime` | No |  | Fecha y hora de creación. |
+| `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
+
 ## Evaluación y calificaciones
 
 ### `assessments`
@@ -1415,7 +1452,7 @@ Consumo técnico del tutor (cuota, tokens, latencia).
 | `updated_at` | `datetime` | No |  | Fecha y hora de la última modificación. |
 | `prompt_version` | `varchar(80)` | Sí |  | Versión del prompt usada (por ejemplo tutor@1.0.0). |
 | `model_tier` | `varchar(20)` | Sí |  | Nivel de modelo elegido por el router (rapido o avanzado). |
-| `cache_hit` | `tinyint(1)` | No |  | Si la respuesta vino de la caché de MENTOR. |
+| `cache_hit` | `tinyint(1)` | No |  | Indica si se sirvió desde la caché (no cuenta para el límite). |
 | `guard_outcome` | `varchar(40)` | Sí |  | Resultado de los guardrails de salida (pass, alert_… o blocked_…). |
 | `cache_read_tokens` | `int` | Sí |  | Tokens leídos de la caché del proveedor. |
 | `cache_write_tokens` | `int` | Sí |  | Tokens escritos en la caché del proveedor. |

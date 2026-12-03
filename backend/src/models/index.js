@@ -26,7 +26,7 @@ import {
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
 } from './Community.js';
 import { Campus, CampusBuilding, Classroom } from './Campus.js';
-import { CatalogListing } from './Catalog.js';
+import { CatalogAiSearch, CatalogListing, CatalogSearchCache, CatalogSearchMiss } from './Catalog.js';
 import { Payment, PaymentEvent, RefundRequest } from './Payment.js';
 import { LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress } from './Library.js';
 import {
@@ -201,5 +201,5 @@ export {
   LearningActivityDaily, LessonActivityDaily,
   ClassFeedback, ClassFeedbackAuthor, ForumModerator, ForumPost, ForumReaction, ForumRoom, ForumSanction, ForumTopic, SafetyAlert,
   Campus, CampusBuilding, Classroom, AttemptExit, AssessmentExitExemption,
-  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent, CatalogListing, Payment, PaymentEvent, RefundRequest,
+  LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, EmailVerification, GuardianConsent, CatalogListing, Payment, PaymentEvent, RefundRequest, CatalogAiSearch, CatalogSearchCache, CatalogSearchMiss,
 };

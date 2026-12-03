@@ -311,6 +311,16 @@
      "extra": "",
      "purpose": "Indica si la cuenta se creó con el registro público.",
      "fk": null
+    },
+    {
+     "name": "learning_interests",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Temas que la persona declara que le interesan (opcional, lista JSON).",
+     "fk": null
     }
    ]
   },
@@ -1566,7 +1576,7 @@
      "key": "",
      "default": "0",
      "extra": "",
-     "purpose": "Si la respuesta vino de la caché de MENTOR.",
+     "purpose": "Indica si se sirvió desde la caché (no cuenta para el límite).",
      "fk": null
     },
     {
@@ -5497,6 +5507,177 @@
    ]
   },
   {
+   "module": "Cursos y contenido",
+   "table": "catalog_ai_searches",
+   "purpose": "Uso de la búsqueda con IA por persona, sin el texto buscado; solo para el límite diario (Parte J4).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "user_id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Referencia a users.id (llave foránea).",
+     "fk": "users.id"
+    },
+    {
+     "name": "cache_hit",
+     "type": "tinyint(1)",
+     "null": false,
+     "key": "",
+     "default": "0",
+     "extra": "",
+     "purpose": "Indica si se sirvió desde la caché (no cuenta para el límite).",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "catalog_search_cache",
+   "purpose": "Resultados de la búsqueda con IA guardados 24 h, sin persona (Parte J4).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "cache_key",
+     "type": "varchar(64)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Huella de institución, agente, versión del prompt, modelo y entrada.",
+     "fk": null
+    },
+    {
+     "name": "result_json",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Resultado guardado en caché.",
+     "fk": null
+    },
+    {
+     "name": "expires_at",
+     "type": "datetime",
+     "null": false,
+     "key": "MUL",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha de vencimiento.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    }
+   ]
+  },
+  {
+   "module": "Cursos y contenido",
+   "table": "catalog_search_misses",
+   "purpose": "Términos buscados sin resultados, agregados y sin persona (Parte J4).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint unsigned",
+     "null": false,
+     "key": "PRI",
+     "default": null,
+     "extra": "auto_increment",
+     "purpose": "Identificador único (llave primaria).",
+     "fk": null
+    },
+    {
+     "name": "term",
+     "type": "varchar(100)",
+     "null": false,
+     "key": "UNI",
+     "default": null,
+     "extra": "",
+     "purpose": "Término buscado, normalizado.",
+     "fk": null
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "null": false,
+     "key": "",
+     "default": "1",
+     "extra": "",
+     "purpose": "Cantidad de veces.",
+     "fk": null
+    },
+    {
+     "name": "last_seen_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Última vez que ocurrió.",
+     "fk": null
+    },
+    {
+     "name": "created_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de creación.",
+     "fk": null
+    },
+    {
+     "name": "updated_at",
+     "type": "datetime",
+     "null": false,
+     "key": "",
+     "default": null,
+     "extra": "",
+     "purpose": "Fecha y hora de la última modificación.",
+     "fk": null
+    }
+   ]
+  },
+  {
    "module": "Evaluación y calificaciones",
    "table": "assessments",
    "purpose": "Evaluaciones con corrección automática.",
@@ -8965,7 +9146,7 @@
      "key": "",
      "default": "0",
      "extra": "",
-     "purpose": "Si la respuesta vino de la caché de MENTOR.",
+     "purpose": "Indica si se sirvió desde la caché (no cuenta para el límite).",
      "fk": null
     },
     {
@@ -12644,6 +12825,13 @@
    "card": "1:N"
   },
   {
+   "table": "catalog_ai_searches",
+   "column": "user_id",
+   "ref": "users",
+   "refcol": "id",
+   "card": "1:N"
+  },
+  {
    "table": "catalog_listings",
    "column": "course_id",
    "ref": "courses",
@@ -14048,7 +14236,10 @@
    "catalog_listings",
    "payments",
    "payment_events",
-   "refund_requests"
+   "refund_requests",
+   "catalog_ai_searches",
+   "catalog_search_cache",
+   "catalog_search_misses"
   ],
   "Evaluación y calificaciones": [
    "assessments",
@@ -14119,6 +14310,6 @@
    "safety_alerts"
   ]
  },
- "tables": 106,
- "columns": 1157
+ "tables": 109,
+ "columns": 1173
 }
