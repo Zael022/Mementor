@@ -46,6 +46,38 @@ test.describe('Pausa paseante @movil', () => {
     expect(resultado.violations.map((item) => item.id)).toEqual([]);
   });
 
+  test('pasea en más páginas, baja al suelo a caminar en cuatro patas y vuelve a la barra', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'En móvil se queda colgado en su esquina.');
+    await entrar(page, curso.estudiante);
+    // Reloj del navegador controlado: así no hay que esperar sus descansos de 20 a 40 segundos.
+    await page.clock.install();
+    await page.goto('/estudiante/progreso');
+    const capa = page.locator('.pausa-paseante-capa');
+    const figura = page.locator('.pausa-paseante');
+    await expect(page.getByRole('button', { name: 'Pausa, la mascota. Presiona para interactuar' })).toBeVisible();
+    await expect(capa).toHaveAttribute('data-modo', 'colgado');
+    // Con este azar, al salir a pasear baja al suelo.
+    await page.evaluate(() => { Math.random = () => 0.1; });
+    await expect(async () => {
+      await page.clock.runFor(2000);
+      await expect(capa).toHaveAttribute('data-modo', 'tierra', { timeout: 100 });
+    }).toPass({ timeout: 20000 });
+    await page.clock.runFor(1500);
+    // En el suelo: el dibujo de cuatro patas sobre el borde inferior de la ventana.
+    await expect(page.locator('.pausa-paseante-boton svg.pausa-tierra')).toBeVisible();
+    const alto = page.viewportSize().height;
+    const caja = await figura.boundingBox();
+    expect(Math.abs(caja.y + caja.height - alto)).toBeLessThan(20);
+    // Camina: avanza y mueve las patas.
+    await page.clock.runFor(3000);
+    expect(Math.abs((await figura.boundingBox()).x - caja.x)).toBeGreaterThan(10);
+    // Tarde o temprano vuelve a colgarse de la barra.
+    await expect(async () => {
+      await page.clock.runFor(3000);
+      await expect(capa).toHaveAttribute('data-modo', 'colgado', { timeout: 100 });
+    }).toPass({ timeout: 30000 });
+  });
+
   test('pasar el puntero despacio por su cabeza es una caricia; los clics rápidos no lo son', async ({ page, isMobile }) => {
     test.skip(isMobile, 'En táctil la caricia es la presión larga (prueba unitaria).');
     await page.emulateMedia({ reducedMotion: 'reduce' });
