@@ -9,10 +9,15 @@ import {
   FRASE_PAUSA_SIESTA, FRASES_PAUSA_CARICIA, FRASES_PAUSA_CURIOSIDAD, FRASES_PAUSA_MOLESTIA,
 } from '../src/utils/frasesPausa.js';
 import {
-  REGLAS_PAUSA, alAcariciar, alClic, brazoEn, crearEstadoPausa, elegirDestino, extremidadEn, molestiaActual, pasosDePerezoso, rutaConPausa,
+  REGLAS_PAUSA, alAcariciar, alClic, crearEstadoPausa, elegirDestino, molestiaActual, rutaConPausa,
 } from '../src/utils/pausaPaseante.js';
+import {
+  ESQUELETOS, ORDEN_PASOS, PAREJAS_AL_GIRAR, casasPara, planificarAcomodo, planificarMarcha, puntoCurva, trazoExtremidad,
+} from '../src/utils/pausaMarcha.js';
+import { crearPausaAnimada } from '../src/utils/pausaAnimada.js';
 
-// Parte A · Pausa paseante: reglas de reacción, rutas donde aparece y el componente con teclado y movimiento reducido.
+// Parte A · Pausa paseante: reglas de reacción, rutas donde aparece, la marcha del perezoso y el componente
+// con teclado y movimiento reducido.
 const sesion = { usuario: { role: 'student', displayName: 'Ana' }, preferencias: {} };
 vi.mock('../src/context/SesionContext.jsx', () => ({ useSesion: () => sesion }));
 
@@ -100,47 +105,6 @@ describe('reglas de Pausa paseante', () => {
     }
   });
 
-  it('avanza mano tras mano: la mano agarrada no se mueve, la otra se adelanta y termina justo en el destino', () => {
-    for (const distancia of [84, -56, 10, 300]) {
-      const pasos = pasosDePerezoso(distancia);
-      expect(pasos.length).toBeGreaterThanOrEqual(2);
-      // El cuerpo recorre exactamente la distancia pedida.
-      expect(pasos.reduce((total, paso) => total + paso.cuerpo, 0)).toBeCloseTo(distancia, 6);
-      let cuerpo = 0;
-      for (const paso of pasos) {
-        // La mano que no se mueve queda fija en la pantalla: cuerpo + mano no cambia.
-        const fija = paso.mueve === 'derecha' ? 'izquierda' : 'derecha';
-        expect(cuerpo + paso[fija][0]).toBeCloseTo(cuerpo + paso.cuerpo + paso[fija][1], 6);
-        // La que se mueve avanza en el sentido del viaje.
-        expect(Math.sign((cuerpo + paso.cuerpo + paso[paso.mueve][1]) - (cuerpo + paso[paso.mueve][0]))).toBe(Math.sign(distancia));
-        cuerpo += paso.cuerpo;
-      }
-      // Sale y llega con las dos manos a la par, y las manos se turnan.
-      expect(pasos[0].izquierda[0]).toBeCloseTo(0, 9);
-      expect(pasos.at(-1).izquierda[1]).toBeCloseTo(0, 9);
-      expect(pasos.at(-1).derecha[1]).toBeCloseTo(0, 9);
-      pasos.slice(1).forEach((paso, indice) => expect(paso.mueve).not.toBe(pasos[indice].mueve));
-    }
-    // Empieza la mano del lado hacia donde va.
-    expect(pasosDePerezoso(50)[0].mueve).toBe('derecha');
-    expect(pasosDePerezoso(-50)[0].mueve).toBe('izquierda');
-    expect(pasosDePerezoso(0)).toEqual([]);
-  });
-
-  it('el brazo gira sobre el hombro sin despegar la mano del borde, y la pata en tierra sigue pisando el suelo', () => {
-    expect(brazoEn(0).rotation).toBeCloseTo(0, 9);
-    const adelante = brazoEn(14);
-    expect(adelante.rotation).toBeGreaterThan(0);
-    // Al girar, la mano bajaría: el brazo sube lo mismo para seguir en el borde (y más si se alza).
-    expect(adelante.y).toBeLessThan(0);
-    expect(brazoEn(14, 9).y).toBeCloseTo(adelante.y - 9, 6);
-    expect(brazoEn(-14).rotation).toBeCloseTo(-adelante.rotation, 6);
-    const pata = extremidadEn(10, 0, 50);
-    // Para adelantar el pie la pata gira hacia adelante (sentido contrario) y baja lo que el giro la sube.
-    expect(pata.rotation).toBeLessThan(0);
-    expect(pata.y).toBeGreaterThan(0);
-  });
-
   it('al elegir dónde detenerse esquiva lo ocupado y, si se aleja, va al punto libre más lejano', () => {
     const zonas = [[0, 300], [500, 700]];
     for (let i = 0; i < 20; i += 1) {
@@ -150,6 +114,172 @@ describe('reglas de Pausa paseante', () => {
     expect(elegirDestino({ desde: 320, minimo: 0, maximo: 900, ancho: 100, zonas, lejos: true })).toBe(900);
     // Sin lugar libre se queda donde está.
     expect(elegirDestino({ desde: 50, minimo: 0, maximo: 200, ancho: 100, zonas: [[0, 400]] })).toBe(50);
+  });
+});
+
+describe('marcha del perezoso (plan de pasos)', () => {
+  const enCasa = (esqueleto, cuerpo, mira) => {
+    const casas = casasPara(esqueleto, mira);
+    return Object.fromEntries(Object.keys(casas).map((nombre) => [nombre, cuerpo + casas[nombre]]));
+  };
+
+  it('en cada medio paso se mueve una sola mano, ninguna salta y todas terminan en su casa justo en el destino', () => {
+    for (const modo of ['colgado', 'tierra']) {
+      const esqueleto = ESQUELETOS[modo];
+      for (const distancia of [84, -56, 10, 300, -3]) {
+        const mira = Math.sign(distancia);
+        const casas = casasPara(esqueleto, mira);
+        const manos = enCasa(esqueleto, 100, mira);
+        const pasos = planificarMarcha({ cuerpo: 100, destino: 100 + distancia, manos, casas, zancada: esqueleto.zancada, duracion: esqueleto.paso });
+        expect(pasos.length % 4).toBe(0);
+        let cuerpo = 100;
+        pasos.forEach((paso, indice) => {
+          // Marcha diagonal: brazo, pierna del otro lado, el otro brazo, la otra pierna.
+          expect(paso.extremidad).toBe(ORDEN_PASOS[indice % 4]);
+          // La mano sale de donde estaba agarrada (sin saltos) y el cuerpo sigue desde donde quedó.
+          expect(paso.desde).toBeCloseTo(manos[paso.extremidad], 9);
+          expect(paso.cuerpoDesde).toBeCloseTo(cuerpo, 9);
+          // Avanza hacia el destino, nunca hacia atrás.
+          expect(Math.sign(paso.cuerpoHasta - paso.cuerpoDesde) * mira).toBeGreaterThanOrEqual(0);
+          manos[paso.extremidad] = paso.hasta;
+          cuerpo = paso.cuerpoHasta;
+          // Ninguna mano queda demasiado lejos de su lugar respecto del cuerpo (brazos razonables).
+          for (const nombre of ORDEN_PASOS) expect(Math.abs(manos[nombre] - (cuerpo + casas[nombre]))).toBeLessThan(esqueleto.zancada * 0.8);
+        });
+        expect(cuerpo).toBeCloseTo(100 + distancia, 9);
+        for (const nombre of ORDEN_PASOS) expect(manos[nombre]).toBeCloseTo(100 + distancia + casas[nombre], 9);
+      }
+    }
+    expect(planificarMarcha({ cuerpo: 5, destino: 5, manos: {}, casas: {}, zancada: 40, duracion: 1 })).toEqual([]);
+  });
+
+  it('tras detenerse a medio camino acomoda las manos una por una, sin mover el cuerpo', () => {
+    const esqueleto = ESQUELETOS.colgado;
+    const casas = casasPara(esqueleto, 1);
+    const manos = { ...enCasa(esqueleto, 0, 1), brazoCerca: casas.brazoCerca + 15, piernaLejos: casas.piernaLejos - 9 };
+    const pasos = planificarAcomodo({ cuerpo: 0, manos, casas, duracion: 1 });
+    expect(pasos.map((paso) => paso.extremidad)).toEqual(['brazoCerca', 'piernaLejos']);
+    for (const paso of pasos) {
+      expect(paso.cuerpoDesde).toBe(paso.cuerpoHasta);
+      expect(paso.hasta).toBeCloseTo(casas[paso.extremidad], 9);
+    }
+  });
+
+  it('brazo y pierna del mismo lado son simétricos: al darse vuelta cada mano cae en la casa de la otra', () => {
+    for (const esqueleto of Object.values(ESQUELETOS)) {
+      for (const [brazo, pierna] of PAREJAS_AL_GIRAR) {
+        const a = esqueleto.extremidades[brazo];
+        const b = esqueleto.extremidades[pierna];
+        expect(a.raiz[0]).toBe(-b.raiz[0]);
+        expect(a.raiz[1]).toBe(b.raiz[1]);
+        expect(a.casa).toBe(-b.casa);
+        expect(a.largo).toBe(b.largo);
+        expect(a.lado).toBe(b.lado);
+      }
+    }
+  });
+
+  it('el trazo de cada brazo empieza en el hombro y termina en la mano; solo se curva si sobra largo', () => {
+    const hombro = [10, 70];
+    const mano = [14, 4];
+    const curvo = trazoExtremidad(hombro, mano, 80, [-1, 0]);
+    expect(curvo.d.startsWith('M10 70Q')).toBe(true);
+    expect(curvo.d.endsWith(' 14 4')).toBe(true);
+    expect(puntoCurva(hombro, curvo.control, mano, 0)).toEqual(hombro);
+    expect(puntoCurva(hombro, curvo.control, mano, 1)).toEqual(mano);
+    // El codo sale hacia el lado pedido.
+    expect(curvo.control[0]).toBeLessThan((hombro[0] + mano[0]) / 2);
+    // Estirado (la mano tan lejos como el largo del brazo) queda recto.
+    expect(trazoExtremidad(hombro, mano, 60, [-1, 0]).altura).toBe(0);
+  });
+});
+
+// Simula cuadros del dibujo animado y lee dónde quedaron manos y brazos en la página.
+function simular(modo, { x = 600, mira = -1, destino, cuadros = 3000, alCuadro } = {}) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  let izquierda = x;
+  const escala = 0.78;
+  const animado = crearPausaAnimada(svg, { modo, escala, x, mira, alMover: (valor) => { izquierda = valor; } });
+  const vista = ESQUELETOS[modo].vista;
+  const leer = () => Object.fromEntries(ORDEN_PASOS.map((nombre) => {
+    const grupo = svg.querySelector(`[data-extremidad="${nombre}"]`);
+    const [, px, py] = grupo.querySelector('[data-parte="pata"]').getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/).map(Number);
+    const trazo = grupo.querySelector('path').getAttribute('d').match(/[-\d.]+/g).map(Number);
+    return [nombre, {
+      pagina: izquierda + (px - vista.x) * escala, pata: [px, py], fin: trazo.slice(-2), lado: ESQUELETOS[modo].extremidades[nombre].lado,
+    }];
+  }));
+  let llego = false;
+  animado.caminar(destino, () => { llego = true; });
+  let previo = leer();
+  for (let i = 0; i < cuadros && !llego; i += 1) {
+    animado.actualizar(1 / 60);
+    const ahora = leer();
+    alCuadro?.(previo, ahora, animado);
+    previo = ahora;
+  }
+  return { llego, animado, izquierda, svg };
+}
+
+describe('Pausa animado (cuadro por cuadro)', () => {
+  for (const modo of ['colgado', 'tierra']) {
+    it(`${modo}: las manos agarradas no se deslizan y cada brazo sigue pegado a su mano`, () => {
+      let movimientos = 0;
+      const { llego, animado, izquierda } = simular(modo, {
+        destino: 420,
+        alCuadro: (previo, ahora) => {
+          const moviendose = ORDEN_PASOS.filter((nombre) => Math.abs(ahora[nombre].pagina - previo[nombre].pagina) > 0.05);
+          // Como máximo una mano se mueve a la vez; las demás quedan fijas en la pantalla.
+          expect(moviendose.length).toBeLessThanOrEqual(1);
+          movimientos += moviendose.length;
+          for (const nombre of ORDEN_PASOS) {
+            // El brazo termina exactamente donde está la pata (nada suelto ni flotando).
+            expect(ahora[nombre].fin[0]).toBeCloseTo(ahora[nombre].pata[0], 1);
+            expect(ahora[nombre].fin[1]).toBeCloseTo(ahora[nombre].pata[1], 1);
+          }
+        },
+      });
+      expect(llego).toBe(true);
+      expect(movimientos).toBeGreaterThan(20);
+      expect(animado.caminando).toBe(false);
+      expect(izquierda).toBeCloseTo(420, 3);
+    });
+  }
+
+  it('al darse vuelta, el cuerpo gira debajo de las manos y ninguna se suelta', () => {
+    let cuadrosDeGiro = 0;
+    const cabezaX = (dibujo) => Number(dibujo.querySelector('[data-parte="cabeza"]').getAttribute('transform').match(/translate\(([-\d.]+)/)[1]);
+    const { svg } = simular('colgado', {
+      mira: -1,
+      destino: 640,
+      cuadros: 62, // el giro dura 1,1 s (66 cuadros): se revisa solo mientras gira
+      alCuadro: (previo, ahora) => {
+        cuadrosDeGiro += 1;
+        // Las mismas posiciones de manos en la pantalla, cuadro tras cuadro (de cada lado del cuerpo).
+        for (const lado of ['cerca', 'lejos']) {
+          const posiciones = (mapa) => ORDEN_PASOS.filter((n) => mapa[n].lado === lado).map((n) => mapa[n].pagina).sort((a, b) => a - b);
+          posiciones(ahora).forEach((valor, indice) => expect(valor).toBeCloseTo(posiciones(previo)[indice], 1));
+        }
+      },
+    });
+    expect(cuadrosDeGiro).toBe(62);
+    // Empezó mirando a la izquierda (cabeza a la izquierda del cuerpo) y terminó mirando a la derecha.
+    expect(cabezaX(svg)).toBeGreaterThan(30);
+  });
+
+  it('cada expresión cambia la cara, y al taparse la mano pasa delante de la cabeza', () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const animado = crearPausaAnimada(svg, { x: 300 });
+    for (const estado of ESTADOS_PAUSA_PASEANTE) {
+      animado.setPose(estado);
+      animado.actualizar(0.016);
+    }
+    animado.setPose('tapado');
+    for (let i = 0; i < 60; i += 1) animado.actualizar(1 / 60);
+    expect(svg.querySelector('[data-parte="frente"] [data-extremidad="brazoCerca"]')).toBeTruthy();
+    animado.setPose('curioso');
+    for (let i = 0; i < 60; i += 1) animado.actualizar(1 / 60);
+    expect(svg.querySelector('[data-parte="cerca"] [data-extremidad="brazoCerca"]')).toBeTruthy();
   });
 });
 
@@ -168,6 +298,9 @@ describe('dibujo y componente', () => {
     vi.useFakeTimers();
     const { container } = render(<PausaPaseante />);
     const boton = screen.getByRole('button', { name: 'Pausa, la mascota. Presiona para interactuar' });
+    // El dibujo animado es decorativo y está dentro del botón.
+    expect(boton.querySelector('svg.pausa-animada').getAttribute('aria-hidden')).toBe('true');
+    expect(boton.querySelector('[data-parte="cabeza"]')).toBeTruthy();
     const burbuja = container.querySelector('.pausa-paseante-burbuja');
     expect(burbuja.getAttribute('aria-live')).toBe('polite');
     act(() => boton.click());
