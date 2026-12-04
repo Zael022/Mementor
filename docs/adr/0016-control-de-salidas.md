@@ -1,6 +1,6 @@
 # ADR 0016 · Control de salida de pestaña en evaluaciones (Parte H)
 
-**Estado:** aceptada · 2026-12-02. Decisiones de Daisy:
+**Estado:** aceptada · 2026-12-02. Decisiones de Rossman:
 - escala «media» por defecto (advertencia, −5 %, −10 % y a la 4.ª se finaliza);
 - descuento en porcentaje de la nota;
 - tolerancia de 3 s;

@@ -22,7 +22,7 @@ Para mostrar y probar la plataforma (por ejemplo, ante el profesor) hacía falta
    - `GET /auth/demo` dice si el modo está encendido y con qué roles se puede entrar.
    - `POST /auth/demo { role }` crea la sesión de la cuenta de ese rol sin contraseña, con el mismo límite de intentos que el inicio de sesión y auditoría `auth.demo_login`. Con el modo apagado responde 404.
    - En el frontend, `AccesoRapido.jsx` muestra un enlace pequeño y plegado («Acceso rápido de prueba») solo si el backend lo permite. No hay contraseñas en el código del navegador.
-5. **Curso de prueba con actividad simulada** (agregado el mismo día a pedido de Daisy):
+5. **Curso de prueba con actividad simulada** (agregado el mismo día a pedido de Rossman):
    - «Matemática 7° · curso de prueba» tiene dos módulos, cuatro temas con prerrequisitos y ocho lecciones con contenido real. También trae:
      - tres evaluaciones;
      - un quiz con bono, que además es el banco de la práctica diaria;

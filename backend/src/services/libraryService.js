@@ -291,7 +291,7 @@ export async function unassignReading(user, courseId, bookId) {
   return { removed: true };
 }
 
-// Tiempo de lectura activa (pedido por Daisy): solo cuenta si hubo actividad reciente (cambiar de página o desplazarse),
+// Tiempo de lectura activa (pedido por Rossman): solo cuenta si hubo actividad reciente (cambiar de página o desplazarse),
 // con el mismo tope por latido que la Parte B. Se guarda por día y por curso (si es una lectura del curso), sin el libro.
 export async function readingBeat(user, { bookId, seconds, beatId }) {
   if (user.role !== 'student') return { counted: 0 };

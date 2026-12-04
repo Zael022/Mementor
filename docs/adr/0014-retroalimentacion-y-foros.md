@@ -1,6 +1,6 @@
 # ADR 0014 · Retroalimentación de clases, foros separados y alertas graves (Parte C)
 
-**Estado:** aceptada · 2026-12-02. Decisiones de Daisy:
+**Estado:** aceptada · 2026-12-02. Decisiones de Rossman:
 - foros por institución y por curso;
 - publicación con el nombre visible dentro de la propia sala;
 - moderadores designados por la dirección;
