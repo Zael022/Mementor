@@ -1,6 +1,6 @@
 // Frases de Pausa paseante (Parte A). Van aparte de mensajesMascota.js para cargarse solo con Pausa paseante,
 // no en la carga inicial de la app.
-// Datos curiosos aprobados por Daisy (2026-11-27). Cada uno lleva su fuente para revisarlo.
+// Datos curiosos aprobados por Rossman (2026-11-27). Cada uno lleva su fuente para revisarlo.
 // No se repiten hasta agotar la lista (utils/pausaPaseante.js).
 export const FRASES_PAUSA_CURIOSIDAD = [
   // Perezosos

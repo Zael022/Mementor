@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { api } from '../services/api.js';
 
-// Tiempo de lectura activa (Parte G, pedido por Daisy): solo cuenta si la pestaña está visible
+// Tiempo de lectura activa (Parte G, pedido por Rossman): solo cuenta si la pestaña está visible
 // y la persona cambió de página o se desplazó en los últimos 2 minutos. Va aparte de la dedicación.
 const LATIDO_MS = 60000;
 const VENTANA_MS = 120000;
