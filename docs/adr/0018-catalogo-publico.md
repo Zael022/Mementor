@@ -1,8 +1,8 @@
 # ADR 0018 · Catálogo público, cuentas abiertas, pagos, búsqueda inteligente y diagnóstico (Parte J)
 
-**Estado:** aceptada · 2026-12-02 (aprobada por Daisy, con la «Sala del catálogo» aparte).
+**Estado:** aceptada · 2026-12-02 (aprobada por Rossman, con la «Sala del catálogo» aparte).
 
-Decisiones de Daisy:
+Decisiones de Rossman:
 - **Pagos:** ONVO Pay solo si el modo de pruebas no cobra; si no, un pago totalmente simulado.
 - **Acceso del aprendiz público:** «curso, biblioteca y sala», pero con cursos separados: un curso es para público externo o para el alumnado de la institución, nunca los dos.
 - **Edad:** desde 13 años; de 13 a 17 con una persona responsable.
@@ -36,7 +36,7 @@ Decisiones de Daisy:
 - **Lo que sí se abre**, de forma explícita y probada, se calcula a partir de las instituciones donde la persona tiene una matrícula pública activa (`institucionesDelAprendiz`):
   - su curso público: contenido, tareas, evaluaciones, clases, foro del curso y lecturas;
   - la biblioteca de esa institución (solo libros publicados, como un estudiante);
-  - **la «Sala del catálogo» de la institución**, aparte de la sala del alumnado y solo para las personas matriculadas en sus cursos públicos. Así no se mezclan adultos externos con estudiantes menores (decisión de Daisy).
+  - **la «Sala del catálogo» de la institución**, aparte de la sala del alumnado y solo para las personas matriculadas en sus cursos públicos. Así no se mezclan adultos externos con estudiantes menores (decisión de Rossman).
 - **Nunca ve:** cursos internos, analítica, CRM, dedicación de otras personas, alertas, sedes administrativas ni datos de otras instituciones.
 - Cada matrícula termina cuando termina el curso o si la persona se retira. Al terminar se pierde el acceso a la biblioteca y a la sala de esa institución.
 
@@ -117,10 +117,10 @@ Cada subparte va en su propio PR, con pruebas, documentación y adaptación a Po
 
 ## Avance
 - **J1** (cuentas personales): entregada.
-- **J2** (catálogo y publicación): entregada con las decisiones de Daisy: el docente propone la ficha y la administración la publica; los cursos con precio se muestran pero se matriculan en J3; matrícula inmediata con cupo (la matrícula por admisión con el CRM queda para después). En el curso, el aprendiz lee lecciones y materiales y marca su avance.
-- **J2b** (entregada): para el aprendiz, tareas, evaluaciones (con el control de salidas), clases en vivo, su nota, tutor (decisión de Daisy: con el mismo límite, a cargo de la institución del curso), lecturas, la biblioteca de las instituciones de sus cursos, comentarios solo entre las personas del curso (decisión de Daisy) y la «Sala del catálogo». Quedan solo para el alumnado institucional: quizzes, racha, parejas, plan de estudio, repasos, dedicación, asistencia y retroalimentación de clases.
-- **J3** (entregada): pasarela simulada con webhook firmado e idempotente, reembolso automático si el curso se llenó, recibo interno, vencimiento de pagos pendientes y adaptador de ONVO apagado. Decisiones de Daisy: la persona pide el reembolso y la administración decide; de 13 a 17 años paga la persona responsable (el enlace va a su correo).
-- **J4** (entregada): búsqueda híbrida (la IA entiende la consulta y explica con la ficha; los cursos salen de la base), explicaciones validadas con respaldo fijo, caché de 24 h, límite diario, términos sin resultados agregados, intereses opcionales y recomendaciones con su porqué. Decisiones de Daisy: la búsqueda con IA solo con cuenta personal; intereses opcionales. Los embeddings de Vertex quedan para después: hoy el orden sale del puntaje por coincidencias.
-- **J5a** (entregada): diagnóstico inicial con conocimientos previos sin nota (preguntas escritas o copiadas de evaluaciones por el docente), preferencias y plan sugerido determinista, integrado con el plan de estudio (ADR 0005). Decisiones de Daisy: para todas las personas que cursan si el docente lo activa; preguntas elegidas o escritas por el docente.
-- **J5b** (entregada): versiones adaptadas con IA (resumen, esquema, ejemplos, glosario y versión sencilla) solo con el texto de la lección y citas verificadas, visibles solo tras la aprobación del docente (decisión de Daisy) y ocultas si la lección cambia; lectura en voz alta del navegador.
+- **J2** (catálogo y publicación): entregada con las decisiones de Rossman: el docente propone la ficha y la administración la publica; los cursos con precio se muestran pero se matriculan en J3; matrícula inmediata con cupo (la matrícula por admisión con el CRM queda para después). En el curso, el aprendiz lee lecciones y materiales y marca su avance.
+- **J2b** (entregada): para el aprendiz, tareas, evaluaciones (con el control de salidas), clases en vivo, su nota, tutor (decisión de Rossman: con el mismo límite, a cargo de la institución del curso), lecturas, la biblioteca de las instituciones de sus cursos, comentarios solo entre las personas del curso (decisión de Rossman) y la «Sala del catálogo». Quedan solo para el alumnado institucional: quizzes, racha, parejas, plan de estudio, repasos, dedicación, asistencia y retroalimentación de clases.
+- **J3** (entregada): pasarela simulada con webhook firmado e idempotente, reembolso automático si el curso se llenó, recibo interno, vencimiento de pagos pendientes y adaptador de ONVO apagado. Decisiones de Rossman: la persona pide el reembolso y la administración decide; de 13 a 17 años paga la persona responsable (el enlace va a su correo).
+- **J4** (entregada): búsqueda híbrida (la IA entiende la consulta y explica con la ficha; los cursos salen de la base), explicaciones validadas con respaldo fijo, caché de 24 h, límite diario, términos sin resultados agregados, intereses opcionales y recomendaciones con su porqué. Decisiones de Rossman: la búsqueda con IA solo con cuenta personal; intereses opcionales. Los embeddings de Vertex quedan para después: hoy el orden sale del puntaje por coincidencias.
+- **J5a** (entregada): diagnóstico inicial con conocimientos previos sin nota (preguntas escritas o copiadas de evaluaciones por el docente), preferencias y plan sugerido determinista, integrado con el plan de estudio (ADR 0005). Decisiones de Rossman: para todas las personas que cursan si el docente lo activa; preguntas elegidas o escritas por el docente.
+- **J5b** (entregada): versiones adaptadas con IA (resumen, esquema, ejemplos, glosario y versión sencilla) solo con el texto de la lección y citas verificadas, visibles solo tras la aprobación del docente (decisión de Rossman) y ocultas si la lección cambia; lectura en voz alta del navegador.
 
