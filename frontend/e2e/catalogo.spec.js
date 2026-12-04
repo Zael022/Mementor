@@ -21,7 +21,8 @@ test('publicar un curso en el catálogo público', async ({ browser }, testInfo)
   await entrar(admin, base.admin);
   await admin.goto(`/admin/cursos/${curso.id}/catalogo`);
   await admin.getByRole('button', { name: 'Marcar como curso público' }).click();
-  await expect(admin.getByText('El curso ahora es público.')).toBeVisible();
+  // Los avisos también se anuncian al lector de pantalla: se busca el que se ve en la página.
+  await expect(admin.locator('#contenido').getByText('El curso ahora es público.')).toBeVisible();
 
   const contextoDocente = await browser.newContext();
   const docente = await contextoDocente.newPage();
@@ -33,9 +34,9 @@ test('publicar un curso en el catálogo público', async ({ browser }, testInfo)
   await docente.getByLabel('Para quién es').fill('Personas adultas que quieren repasar.');
   await docente.getByLabel('Cupo (vacío = sin límite)').fill('25');
   await docente.getByRole('button', { name: 'Guardar ficha' }).click();
-  await expect(docente.getByText('Ficha guardada.')).toBeVisible();
+  await expect(docente.locator('#contenido').getByText('Ficha guardada.')).toBeVisible();
   await docente.getByRole('button', { name: 'Enviar a revisión' }).click();
-  await expect(docente.getByText('Ficha enviada a revisión.')).toBeVisible();
+  await expect(docente.locator('#contenido').getByText('Ficha enviada a revisión.')).toBeVisible();
   const accesibilidad = await new AxeBuilder({ page: docente }).include('main').withTags(AXE).analyze();
   expect(accesibilidad.violations.map((item) => item.id)).toEqual([]);
   await contextoDocente.close();
@@ -43,7 +44,7 @@ test('publicar un curso en el catálogo público', async ({ browser }, testInfo)
   await admin.goto('/admin/catalogo');
   await admin.getByRole('link', { name: titulo }).click();
   await admin.getByRole('button', { name: 'Publicar en el catálogo' }).click();
-  await expect(admin.getByText('La ficha está publicada en el catálogo.')).toBeVisible();
+  await expect(admin.locator('#contenido').getByText('La ficha está publicada en el catálogo.')).toBeVisible();
   await contextoAdmin.close();
 
   // Sin sesión: el catálogo, la ficha con su temario y la invitación a crear una cuenta.
