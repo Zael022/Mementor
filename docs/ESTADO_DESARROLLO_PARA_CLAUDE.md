@@ -525,7 +525,7 @@ Ejecutado el 2026-11-28:
 Pendiente: las partes D, F, I, B, C, E, H y G. La J va en otra sesión, con su ADR primero.
 
 ## Sesión 2026-11-27 · Rama `despliegue-nube`: Vercel + Render + Supabase
-Daisy pidió (por el profesor) que el proyecto se publique como en JJ SecureVault: Vercel, Render y Supabase. Además tiene que seguir abriéndose en la computadora. Las demás ramas quedan como estaban. Decisiones en `docs/adr/0012-despliegue-vercel-render-supabase.md` y guía en `docs/despliegue.md`.
+Rossman pidió (por el profesor) que el proyecto se publique como en JJ SecureVault: Vercel, Render y Supabase. Además tiene que seguir abriéndose en la computadora. Las demás ramas quedan como estaban. Decisiones en `docs/adr/0012-despliegue-vercel-render-supabase.md` y guía en `docs/despliegue.md`.
 - **Dos motores con el mismo código:**
   - `config/connection.cjs`: `DB_DIALECT`, `DATABASE_URL`, TLS verificado con `DB_SSL_CA` o `DB_SSL_CA_PEM`, y `DB_POOL_MAX`.
   - `src/utils/sql.js`: `runSql`, `nowMinus`, `nowPlus`, `yearMonth`, `affectedRows` y `likeOp`.
