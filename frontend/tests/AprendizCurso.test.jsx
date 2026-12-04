@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AprendizCurso from '../src/Pages/AprendizCurso.jsx';
@@ -54,7 +54,8 @@ describe('Sala del catálogo', () => {
   it('el aprendiz entra a su primera sala, no a la de la institución', async () => {
     render(<MemoryRouter initialEntries={['/foros']}><Routes><Route path="/foros" element={<Foros />} /></Routes></MemoryRouter>);
     expect(await screen.findByRole('heading', { name: 'Sala del catálogo' })).toBeTruthy();
-    expect(api.get).toHaveBeenCalledWith(expect.stringContaining('/forums/rooms/catalogo-4/topics'), expect.anything());
+    // Los temas se piden justo después de elegir la sala: se espera a esa llamada.
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith(expect.stringContaining('/forums/rooms/catalogo-4/topics'), expect.anything()));
     expect(api.get).not.toHaveBeenCalledWith(expect.stringContaining('/forums/rooms/institucion'), expect.anything());
   });
 });
