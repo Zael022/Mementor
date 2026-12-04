@@ -1,81 +1,74 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSesion } from '../context/SesionContext.jsx';
 import { prefiereMenosMovimiento } from '../hooks/useMovimiento.js';
 import { gsap } from '../utils/gsap.js';
-import {
-  ALZADO_MANO, HOMBRO_DERECHO, HOMBRO_IZQUIERDO, alAcariciar, alClic, brazoEn, crearEstadoPausa, elegirDestino, estaDormido,
-  extremidadEn, pasosDePerezoso, suave,
-} from '../utils/pausaPaseante.js';
-import Pausa from './Pausa.jsx';
-import PausaTierra, { CABEZA_TIERRA, EXTREMIDADES_TIERRA, VISTA_TIERRA } from './PausaTierra.jsx';
+import { crearPausaAnimada } from '../utils/pausaAnimada.js';
+import { ESQUELETOS } from '../utils/pausaMarcha.js';
+import { alAcariciar, alClic, crearEstadoPausa, elegirDestino, estaDormido } from '../utils/pausaPaseante.js';
 import './Recorrido.css';
 
-// Pausa paseante (Parte A): cuelga del borde inferior de la barra superior y avanza mano tras mano,
-// muy despacio, por encima del contenido. A veces baja al suelo (el borde inferior de la ventana) y se
-// arrastra en cuatro patas, moviendo en cruz una mano y la pata del otro lado, como un perezoso en tierra. Reacciona a clics (curiosidad o molestia) y a caricias.
+// Pausa paseante (Parte A): un perezoso en estilo plano que cuelga del borde inferior de la barra superior y
+// avanza mano tras mano, muy despacio, por encima del contenido. A veces baja al suelo (el borde inferior de la
+// ventana) y se arrastra con las garras. El dibujo y el movimiento viven en utils/pausaAnimada.js; aquí se
+// decide adónde va, cuándo descansa y cómo reacciona a clics (curiosidad o molestia) y a caricias.
 // La capa no recibe clics: solo Pausa. Se detiene si el puntero se acerca, con la pestaña oculta
 // y con «Menos movimiento» (ahí se queda quieto en una esquina y solo cambia de expresión).
 
-const VELOCIDAD = 14; // píxeles por segundo: lento, como un perezoso
 const PROBABILIDAD_CAMBIO = 0.35; // al salir a pasear, a veces baja al suelo o vuelve a colgarse
 const SUELO_MARGEN = 6;
-// Patas que se mueven juntas en tierra: una mano con la pata del lado contrario.
-const PARES_TIERRA = { delantera: ['brazo-cerca', 'pierna-lejos'], trasera: ['brazo-lejos', 'pierna-cerca'] };
-const BRAZO_IZQUIERDO = '[data-parte="brazo-rama"], [data-parte="agarre"]';
-const BRAZO_DERECHO = '[data-parte="brazo-libre"], [data-parte="agarre-derecho"]';
-const PARTES_MOVILES = `${BRAZO_IZQUIERDO}, ${BRAZO_DERECHO}, ${Object.keys(EXTREMIDADES_TIERRA).map((nombre) => `[data-parte="${nombre}"]`).join(', ')}, [data-parte="cuerpo-tierra"], [data-parte="cabeza-tierra"], [data-parte="bufanda"]`;
 const ESQUIVAR_CADA_MS = 2000; // lo que hay que esquivar se revisa a intervalos, no en cada fotograma
 const FRASE_MS = 5000;
 const POSE_MS = 4000;
 const PRESION_LARGA_MS = 600;
-// Zona de la cabeza en las coordenadas del dibujo sin rama (círculo de centro 490,118 y radio 44).
-const CABEZA = { x: 490, y: 118, radio: 46 };
-const VISTA = { x: 362, y: 36, ancho: 276, alto: 209 };
-const VISTAS = { colgado: VISTA, tierra: VISTA_TIERRA };
-const CABEZAS = { colgado: CABEZA, tierra: CABEZA_TIERRA };
+const TAPADO_MS = 1800; // en la molestia fuerte se tapa la cara un momento antes de alejarse
+const CERCA_PX = 140; // con el puntero más cerca que esto, deja de avanzar
 // Lo que Pausa nunca tapa al detenerse.
 const ESQUIVAR = 'input, textarea, select, [contenteditable="true"], .boton:not(.secundario), .chat-formulario, [data-pausa-esquiva]';
 
 const azarEntre = (minimo, maximo) => minimo + Math.random() * (maximo - minimo);
+const entre = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maximo);
 
 function medidas(modo = 'colgado') {
   const cabecera = document.querySelector('.cabecera')?.getBoundingClientRect();
   const contenido = document.querySelector('.contenido')?.getBoundingClientRect();
   const movil = window.innerWidth < 720;
-  const ancho = movil ? 74 : 112;
-  const vista = VISTAS[modo];
-  const alto = Math.round((ancho * vista.alto) / vista.ancho);
+  // Píxeles por unidad del dibujo: más pequeño en pantallas angostas.
+  const escala = movil ? 0.52 : 0.78;
+  const vista = ESQUELETOS[modo].vista;
+  const ancho = vista.ancho * escala;
+  const alto = vista.alto * escala;
   const borde = cabecera ? Math.max(0, cabecera.bottom) : 0;
   const izquierda = Math.max(8, contenido?.left ?? 8);
   const derecha = Math.min(window.innerWidth, contenido?.right ?? window.innerWidth) - ancho - 8;
-  // Franja de la pantalla que ocupa: bajo la barra superior o sobre el borde inferior.
+  // Franja de la pantalla que ocupa: bajo la barra superior (las garras quedan encima del borde) o sobre el borde inferior.
   const franja = modo === 'tierra'
     ? { arriba: window.innerHeight - SUELO_MARGEN - alto, abajo: window.innerHeight - SUELO_MARGEN }
-    : { arriba: borde, abajo: borde + alto };
+    : { arriba: borde, abajo: borde + alto + vista.y * escala };
   // En móvil va en una esquina y con poco recorrido.
-  return { movil, ancho, alto, borde, franja, unidad: ancho / vista.ancho, minimo: movil ? Math.max(izquierda, derecha - 110) : izquierda, maximo: derecha };
+  return { movil, escala, ancho, alto, borde, franja, minimo: movil ? Math.max(izquierda, derecha - 110) : izquierda, maximo: derecha };
 }
 
 export default function PausaPaseante() {
   const { preferencias } = useSesion();
   const pasea = preferencias?.pausaWalks !== false;
-  const capa = useRef(null);
   const figura = useRef(null);
+  const dibujo = useRef(null);
+  const pausa = useRef(null); // Pausa animado (utils/pausaAnimada.js)
   const reglas = useRef(crearEstadoPausa());
   const posicion = useRef(null);
-  const viaje = useRef(null);
   const modoRef = useRef('colgado');
+  const poseRef = useRef('curioso');
   const alCambiarModo = useRef(null);
   const temporizadores = useRef({});
-  const pausado = useRef(false);
-  const caricia = useRef({ desde: 0, x: 0, y: 0, tiempo: 0, ultimoToque: 0 });
+  const oculto = useRef(false);
+  const punteroCerca = useRef(false);
+  const caricia = useRef({ desde: 0, x: 0, y: 0, tiempo: 0, ultimoToque: -Infinity });
   const presion = useRef({ temporizador: 0, disparada: false });
   const [pose, setPose] = useState('curioso');
   const [frase, setFrase] = useState('');
-  const [corazones, setCorazones] = useState(0);
+  const [corazones, setCorazones] = useState(null);
   const [tam, setTam] = useState(() => medidas());
   const [modo, setModo] = useState('colgado');
-  const [volteado, setVolteado] = useState(false);
 
   const quieto = !pasea || prefiereMenosMovimiento();
 
@@ -85,13 +78,48 @@ export default function PausaPaseante() {
     temporizadores.current[clave] = setTimeout(accion, ms);
   }, []);
 
-  // Coloca a Pausa sin animar (al iniciar, al cambiar el tamaño de la ventana o en modo quieto).
-  const ubicar = useCallback((x) => {
-    posicion.current = x;
-    if (figura.current) gsap.set(figura.current, { x });
-  }, []);
+  // Crea a Pausa dentro del svg y le pasa el tiempo en cada cuadro. Él mismo mueve el contenedor
+  // (alMover) a la vez que sus brazos, así las manos agarradas no se deslizan.
+  useLayoutEffect(() => {
+    if (quieto && modoRef.current !== 'colgado') {
+      // Quieto («Menos movimiento» o paseo apagado): siempre colgado en su esquina.
+      modoRef.current = 'colgado';
+      setModo('colgado');
+      gsap.set(figura.current, { opacity: 1, y: 0 });
+    }
+    const m = medidas(modoRef.current);
+    const inicial = quieto || posicion.current == null ? m.maximo : entre(posicion.current, m.minimo, m.maximo);
+    const ubicar = (x) => {
+      posicion.current = x;
+      if (figura.current) gsap.set(figura.current, { x });
+    };
+    const animado = crearPausaAnimada(dibujo.current, { modo: modoRef.current, escala: m.escala, x: inicial, quieto, alMover: ubicar });
+    animado.setPose(poseRef.current);
+    ubicar(animado.x);
+    pausa.current = animado;
+    setTam(m);
+    if (quieto) {
+      return () => {
+        animado.destruir();
+        pausa.current = null;
+      };
+    }
+    const cuadro = (tiempo, delta) => animado.actualizar(delta / 1000);
+    gsap.ticker.add(cuadro);
+    return () => {
+      gsap.ticker.remove(cuadro);
+      animado.destruir();
+      pausa.current = null;
+    };
+  }, [quieto]);
 
-  // Rectángulos que hay que esquivar en la franja donde cuelga Pausa, como tramos horizontales.
+  // Cada expresión nueva se la pasa al dibujo.
+  useEffect(() => {
+    poseRef.current = pose;
+    pausa.current?.setPose(pose);
+  }, [pose]);
+
+  // Rectángulos que hay que esquivar en la franja donde está Pausa, como tramos horizontales.
   const zonasOcupadas = useCallback((m) => {
     const { franja } = m;
     const elementos = [...document.querySelectorAll(ESQUIVAR)];
@@ -111,68 +139,27 @@ export default function PausaPaseante() {
     programar('frase', FRASE_MS, () => setFrase(''));
   };
 
-  // Deja brazos y patas en su lugar (al llegar, al detenerse o al cambiar de dibujo).
-  const soltarManos = () => {
-    const partes = figura.current?.querySelectorAll(PARTES_MOVILES);
-    if (partes?.length) gsap.set(partes, { clearProps: 'transform' });
+  // Los corazones salen de la cabeza, esté donde esté dentro del dibujo.
+  const mostrarCorazones = () => {
+    const cabeza = pausa.current?.cabezaEnPantalla();
+    const caja = figura.current?.getBoundingClientRect();
+    const medida = cabeza && caja && caja.width;
+    setCorazones((previo) => ({
+      clave: (previo?.clave ?? 0) + 1,
+      x: medida ? cabeza.x - caja.left : tam.ancho / 2,
+      y: medida ? Math.max(0, cabeza.y - caja.top - cabeza.radio) : 0,
+    }));
   };
 
-  // Un instante de un medio paso: el cuerpo avanza y las manos (o patas) se acomodan.
-  const aplicarPaso = (paso, p, inicio, avance) => {
-    const e = suave(p);
-    const alzado = Math.sin(Math.PI * p) * ALZADO_MANO;
-    posicion.current = inicio + avance * e;
-    gsap.set(figura.current, { x: posicion.current });
-    const svg = figura.current?.querySelector('svg');
-    if (!svg) return;
-    const entre = ([a, b]) => a + (b - a) * e;
-    if (modoRef.current === 'tierra') {
-      // El dibujo ya mira hacia donde va: «delantera» es hacia adelante.
-      for (const par of ['delantera', 'trasera']) {
-        const alzar = paso.muevePar === par ? alzado * 0.7 : 0;
-        for (const nombre of PARES_TIERRA[par]) {
-          const { pivote, largo } = EXTREMIDADES_TIERRA[nombre];
-          const pata = svg.querySelector(`[data-parte="${nombre}"]`);
-          if (pata) gsap.set(pata, { ...extremidadEn(entre(paso[par]), alzar, largo), svgOrigin: pivote.join(' ') });
-        }
-      }
-      // El cuerpo se mece un poco con cada paso.
-      gsap.set(svg.querySelectorAll('[data-parte="cuerpo-tierra"], [data-parte="cabeza-tierra"], [data-parte="bufanda"]'), { y: -Math.sin(Math.PI * p) * 2.5 });
-      return;
-    }
-    const lados = [['izquierda', BRAZO_IZQUIERDO, HOMBRO_IZQUIERDO], ['derecha', BRAZO_DERECHO, HOMBRO_DERECHO]];
-    for (const [lado, selector, hombro] of lados) {
-      const partes = svg.querySelectorAll(selector);
-      if (partes.length) gsap.set(partes, { ...brazoEn(entre(paso[lado]), paso.mueve === lado ? alzado : 0), svgOrigin: hombro });
-    }
-  };
-
-  // Viaja hasta «destino» mano tras mano (colgado) o pata tras pata (en tierra), y luego descansa.
+  // Viaja hasta «destino» (izquierda del dibujo, en píxeles) y luego hace lo que siga.
   const viajar = useCallback((destino, alLlegar) => {
-    viaje.current?.kill();
-    soltarManos();
-    const desde = posicion.current ?? destino;
-    const { unidad } = medidas(modoRef.current);
-    const pasos = Math.abs(destino - desde) < 4 ? [] : pasosDePerezoso((destino - desde) / unidad);
-    if (!pasos.length) {
+    const animado = pausa.current;
+    if (!animado) return;
+    if (Math.abs(destino - (posicion.current ?? destino)) < 4) {
       alLlegar?.();
       return;
     }
-    if (modoRef.current === 'tierra') setVolteado(destino < desde);
-    const linea = gsap.timeline({ onComplete: () => { soltarManos(); alLlegar?.(); } });
-    let x = desde;
-    for (const paso of pasos) {
-      const inicio = x;
-      const avance = paso.cuerpo * unidad;
-      x += avance;
-      const avanceDelPaso = { p: 0 };
-      linea.to(avanceDelPaso, {
-        p: 1, ease: 'none', duration: Math.max(0.5, Math.abs(avance) / VELOCIDAD),
-        onUpdate: () => aplicarPaso(paso, avanceDelPaso.p, inicio, avance),
-      });
-    }
-    viaje.current = linea;
-    if (pausado.current) linea.pause();
+    animado.caminar(destino, alLlegar);
   }, []);
 
   // Baja al suelo o vuelve a colgarse: se desvanece, cambia de dibujo y aparece en el otro borde.
@@ -182,9 +169,11 @@ export default function PausaPaseante() {
       opacity: 0, y: nuevo === 'tierra' ? 24 : -24, duration: 0.6, ease: 'sine.in',
       onComplete: () => {
         modoRef.current = nuevo;
+        const m = medidas(nuevo);
+        pausa.current?.reiniciar({ modo: nuevo, escala: m.escala, x: entre(posicion.current ?? m.maximo, m.minimo, m.maximo) });
         alCambiarModo.current = despues;
         setModo(nuevo);
-        setTam(medidas(nuevo));
+        setTam(m);
       },
     });
   }, []);
@@ -194,10 +183,8 @@ export default function PausaPaseante() {
     if (!alCambiarModo.current || !figura.current) return;
     const despues = alCambiarModo.current;
     alCambiarModo.current = null;
-    const m = medidas(modo);
-    ubicar(Math.min(Math.max(posicion.current ?? m.maximo, m.minimo), m.maximo));
     gsap.fromTo(figura.current, { opacity: 0, y: modo === 'tierra' ? 24 : -24 }, { opacity: 1, y: 0, duration: 0.6, ease: 'sine.out', onComplete: despues });
-  }, [modo, ubicar]);
+  }, [modo]);
 
   const descansar = useCallback(() => {
     if (quieto) return;
@@ -228,39 +215,36 @@ export default function PausaPaseante() {
     });
   }, [quieto, viajar, zonasOcupadas, programar, cambiarModo]);
 
-  // Inicio, cambio de tamaño de ventana y modo quieto.
+  // Inicio y cambio de tamaño de la ventana.
   useEffect(() => {
     const iniciar = () => {
-      // Quieto («Menos movimiento» o paseo apagado), siempre colgado en su esquina.
-      if (quieto && modoRef.current !== 'colgado') {
-        modoRef.current = 'colgado';
-        setModo('colgado');
-        gsap.set(figura.current, { opacity: 1, y: 0 });
-      }
       const m = medidas(modoRef.current);
       setTam(m);
-      const inicial = posicion.current == null ? m.maximo : Math.min(Math.max(posicion.current, m.minimo), m.maximo);
-      viaje.current?.kill();
-      soltarManos();
-      ubicar(quieto ? m.maximo : inicial);
+      const animado = pausa.current;
+      if (!animado) return;
+      const x = quieto ? m.maximo : entre(posicion.current ?? m.maximo, m.minimo, m.maximo);
+      // Si nada cambió (misma escala y sigue dentro del recorrido) no lo interrumpe.
+      if (animado.escala === m.escala && Math.abs(x - (posicion.current ?? x)) < 1) return;
+      const andaba = animado.caminando;
+      animado.reiniciar({ escala: m.escala, x });
+      // Si iba de paseo, vuelve a descansar para que el siguiente paseo no se pierda.
+      if (andaba && !quieto) descansar();
     };
-    iniciar();
     if (!quieto) descansar();
     window.addEventListener('resize', iniciar);
     const timers = temporizadores.current;
     return () => {
       window.removeEventListener('resize', iniciar);
-      viaje.current?.kill();
       Object.values(timers).forEach(clearTimeout);
     };
-  }, [quieto, descansar, ubicar]);
+  }, [quieto, descansar]);
 
   // Esquivar: si quedó encima del foco, de un campo o del botón principal, se mueve a un lugar libre.
   useEffect(() => {
     if (quieto) return undefined;
     const revisar = () => {
-      if (pausado.current || viaje.current?.isActive()) return;
-      if (alCambiarModo.current) return;
+      const animado = pausa.current;
+      if (!animado || oculto.current || punteroCerca.current || animado.caminando || alCambiarModo.current) return;
       const m = medidas(modoRef.current);
       const zonas = zonasOcupadas(m);
       const x = posicion.current ?? m.maximo;
@@ -274,56 +258,67 @@ export default function PausaPaseante() {
     return () => clearInterval(intervalo);
   }, [quieto, viajar, descansar, zonasOcupadas]);
 
-  // Si el puntero se acerca mientras avanza, se detiene; con la pestaña oculta, todo se pausa.
+  // Si el puntero se acerca, termina el paso que estaba dando y espera; con la pestaña oculta, todo se pausa.
+  // Mientras tanto lo sigue con la mirada.
   useEffect(() => {
     if (quieto) return undefined;
     let cuadro = 0;
+    const actualizarPausa = () => pausa.current?.pausar(oculto.current || punteroCerca.current);
     const cerca = (evento) => {
       cancelAnimationFrame(cuadro);
       cuadro = requestAnimationFrame(() => {
         const caja = figura.current?.getBoundingClientRect();
-        if (!caja || !viaje.current) return;
+        if (!caja) return;
+        pausa.current?.mirar(evento.clientX, evento.clientY);
         const distancia = Math.hypot(evento.clientX - (caja.left + caja.width / 2), evento.clientY - (caja.top + caja.height / 2));
-        if (distancia < 140 && viaje.current.isActive()) viaje.current.pause();
-        else if (distancia >= 140 && !pausado.current && viaje.current.paused() && viaje.current.progress() < 1) viaje.current.resume();
+        punteroCerca.current = distancia < CERCA_PX;
+        actualizarPausa();
       });
     };
+    const fuera = () => {
+      pausa.current?.mirar(null);
+      punteroCerca.current = false;
+      actualizarPausa();
+    };
     const visibilidad = () => {
-      pausado.current = document.hidden;
-      if (document.hidden) viaje.current?.pause(); else viaje.current?.resume();
+      oculto.current = document.hidden;
+      actualizarPausa();
     };
     window.addEventListener('pointermove', cerca, { passive: true });
+    document.documentElement.addEventListener('pointerleave', fuera);
     document.addEventListener('visibilitychange', visibilidad);
     return () => {
       cancelAnimationFrame(cuadro);
       window.removeEventListener('pointermove', cerca);
+      document.documentElement.removeEventListener('pointerleave', fuera);
       document.removeEventListener('visibilitychange', visibilidad);
     };
   }, [quieto]);
 
-  // Aplica una reacción: expresión, frase y, si toca, corazones o alejarse.
+  // Aplica una reacción: expresión, frase y, si toca, corazones, un gesto o alejarse.
   const reaccionar = (reaccion) => {
     if (!reaccion) return;
     setPose(reaccion.pose);
     mostrarFrase(reaccion.frase);
-    if (reaccion.corazones) setCorazones((valor) => valor + 1);
+    if (reaccion.corazones) mostrarCorazones();
     limpiar('ocio');
+    limpiar('destapar');
     if (reaccion.tipo === 'siesta') {
-      viaje.current?.kill();
-      soltarManos();
+      pausa.current?.detener();
       programar('pose', 60000, () => { setPose('curioso'); descansar(); });
       return;
     }
     programar('pose', reaccion.alejarse ? 10000 : POSE_MS, () => setPose('curioso'));
-    if (reaccion.alejarse && !quieto) {
-      // Nivel 3: se aleja despacio, sin responder unos segundos.
+    if (quieto) return;
+    if (reaccion.alejarse) {
+      // Nivel 3: se tapa la cara un momento y luego se aleja despacio, sin responder unos segundos.
+      // El dibujo no suelta la barra para caminar mientras tiene la mano en la cara.
+      programar('destapar', TAPADO_MS, () => setPose('molesto'));
       const m = medidas(modoRef.current);
       viajar(elegirDestino({ desde: posicion.current, minimo: m.minimo, maximo: m.maximo, ancho: m.ancho, zonas: zonasOcupadas(m), lejos: true }), descansar);
-    } else if (!quieto && reaccion.tipo === 'curiosidad' && figura.current) {
-      // Se gira para mirar a quien lo tocó: colgado se balancea; en tierra inclina la cabeza.
-      const tierra = modoRef.current === 'tierra';
-      const parte = figura.current.querySelector(tierra ? '[data-parte="cabeza-tierra"]' : '[data-parte="colgado-toque"]');
-      if (parte) gsap.fromTo(parte, { rotation: 0 }, { rotation: 8, svgOrigin: tierra ? '470 170' : '490 58', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+    } else {
+      // Gesto breve: inclina la cabeza (curiosidad), se menea (caricia) o la sacude (molestia).
+      pausa.current?.reaccionar(reaccion.tipo);
     }
   };
 
@@ -333,7 +328,10 @@ export default function PausaPaseante() {
       presion.current.disparada = false;
       return;
     }
-    if (viaje.current?.isActive()) { viaje.current.kill(); soltarManos(); descansar(); }
+    if (pausa.current?.caminando) {
+      pausa.current.detener();
+      descansar();
+    }
     const { estado, reaccion } = alClic(reglas.current, Date.now());
     reglas.current = estado;
     reaccionar(reaccion);
@@ -350,15 +348,8 @@ export default function PausaPaseante() {
     // Con el botón presionado o justo después de un clic no es caricia: son clics sobre la cabeza.
     if (evento.pointerType === 'touch' || evento.buttons) return;
     if (performance.now() - caricia.current.ultimoToque < 1200) return;
-    const svg = evento.currentTarget.querySelector('svg');
-    const caja = svg.getBoundingClientRect();
-    const vista = VISTAS[modoRef.current];
-    const cabeza = CABEZAS[modoRef.current];
-    // En tierra, hacia la izquierda el dibujo va volteado.
-    const relativo = (evento.clientX - caja.left) / caja.width;
-    const x = vista.x + (modoRef.current === 'tierra' && volteado ? 1 - relativo : relativo) * vista.ancho;
-    const y = vista.y + ((evento.clientY - caja.top) / caja.height) * vista.alto;
-    const enCabeza = Math.hypot(x - cabeza.x, y - cabeza.y) <= cabeza.radio;
+    const cabeza = pausa.current?.cabezaEnPantalla();
+    const enCabeza = Boolean(cabeza?.radio) && Math.hypot(evento.clientX - cabeza.x, evento.clientY - cabeza.y) <= cabeza.radio * 1.05;
     // Hora en que ocurrió el movimiento (no en que se procesó): en equipos lentos los eventos llegan juntos.
     const ahora = evento.timeStamp || performance.now();
     const previo = caricia.current;
@@ -397,23 +388,25 @@ export default function PausaPaseante() {
 
   // La frase se muestra junto a Pausa, del lado donde hay espacio.
   const haciaIzquierda = (posicion.current ?? tam.maximo) > window.innerWidth / 2;
+  // Colgado, el dibujo empieza un poco arriba del borde: ahí van las garras agarradas.
+  const subida = modo === 'tierra' ? 0 : ESQUELETOS.colgado.vista.y * tam.escala;
 
   return (
-    <div className="pausa-paseante-capa" ref={capa} style={modo === 'tierra' ? { bottom: `${SUELO_MARGEN}px` } : { top: `${tam.borde}px` }}
+    <div className="pausa-paseante-capa" style={modo === 'tierra' ? { bottom: `${SUELO_MARGEN}px` } : { top: `${tam.borde}px` }}
       data-quieto={quieto ? '' : undefined} data-modo={modo}>
       <div className="pausa-paseante" ref={figura} style={{ width: `${tam.ancho}px` }}>
         <button type="button" className="pausa-paseante-boton" aria-label="Pausa, la mascota. Presiona para interactuar"
-          aria-describedby="pausa-paseante-ayuda"
+          aria-describedby="pausa-paseante-ayuda" style={{ marginTop: `${subida}px` }}
           onClick={tocar} onKeyDown={teclas} onPointerMove={moverSobrePausa}
           onPointerDown={presionar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}
           onContextMenu={(evento) => evento.preventDefault()}>
-          {modo === 'tierra'
-            ? <PausaTierra estado={pose} ancho={tam.ancho} volteado={volteado} />
-            : <Pausa estado={pose} rama={false} ancho={tam.ancho} parpadeo={false} />}
+          {/* El contenido del svg lo dibuja utils/pausaAnimada.js; React solo pone la caja y la clase. */}
+          <svg ref={dibujo} className={`pausa pausa-animada${modo === 'tierra' ? ' pausa-tierra' : ''}`} width={tam.ancho} height={tam.alto}
+            aria-hidden="true" focusable="false" overflow="visible" data-estado={pose} />
         </button>
         <span id="pausa-paseante-ayuda" className="solo-lector">Mantén presionado o pulsa la tecla A para acariciarlo.</span>
-        {corazones > 0 && (
-          <span key={corazones} className="pausa-corazones" aria-hidden="true">
+        {corazones && (
+          <span key={corazones.clave} className="pausa-corazones" aria-hidden="true" style={{ left: `${corazones.x}px`, top: `${corazones.y}px` }}>
             {[0, 1, 2].map((indice) => (
               <svg key={indice} viewBox="0 0 24 22" width="16" height="15"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1 5.5 5.5 0 0 1 11 1c0 4.5-4 8-11 14z" /></svg>
             ))}
