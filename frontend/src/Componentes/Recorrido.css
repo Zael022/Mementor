@@ -386,9 +386,9 @@
 /* --- Pausa paseante (Parte A): capa fija bajo la barra superior que no recibe clics; solo Pausa --- */
 .pausa-paseante-capa { position: fixed; left: 0; right: 0; height: 0; z-index: 25; pointer-events: none; }
 .pausa-paseante { position: absolute; top: 0; left: 0; will-change: transform; }
-/* El dibujo empieza en las garras: se sube un poco para que se agarren del borde de la barra. */
+/* Colgado, el dibujo empieza un poco arriba del borde (garras agarradas): el componente sube el botón lo justo. */
 .pausa-paseante-boton {
-  display: block; padding: 0; margin: -11px 0 0; border: 0; background: none; cursor: pointer; line-height: 0;
+  display: block; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; line-height: 0;
   pointer-events: auto; border-radius: 40% 40% 48% 48%; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
@@ -403,11 +403,11 @@
 .pausa-paseante-burbuja.izquierda { right: calc(100% + 6px); }
 .pausa-paseante-burbuja.derecha { left: calc(100% + 6px); }
 .pausa-paseante-burbuja.visible { opacity: 1; visibility: visible; }
-/* En tierra: camina sobre el borde inferior de la ventana; la frase sale por encima y el dibujo mira hacia donde va. */
+/* En tierra: se arrastra sobre el borde inferior de la ventana y la frase sale por encima.
+   Hacia dónde mira lo resuelve el dibujo (se da vuelta solo), no CSS. */
 .pausa-paseante-capa[data-modo="tierra"] .pausa-paseante { top: auto; bottom: 0; }
 .pausa-paseante-capa[data-modo="tierra"] .pausa-paseante-boton { margin: 0; border-radius: 45%; }
 .pausa-paseante-capa[data-modo="tierra"] .pausa-paseante-burbuja { top: auto; bottom: 70%; }
-.pausa-tierra.volteado { transform: scaleX(-1); }
 .pausa-corazones { position: absolute; left: 50%; top: 4%; display: flex; gap: 4px; transform: translateX(-50%); pointer-events: none; }
 .pausa-corazones svg { fill: var(--lima); stroke: var(--tinta); stroke-width: 1.6; }
 @media (prefers-reduced-motion: no-preference) {

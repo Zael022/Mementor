@@ -11,10 +11,10 @@
 |---|---|
 | `orbi.svg`, `pausa.svg` | Dibujos de referencia oficiales |
 | `orbi-sticker.svg` | Orbi como calcomanía (sombra, papel troquelado y dibujo) |
-| `estados/*.png`, `estados/*.svg` | Un archivo por estado, exportado desde los mismos componentes de la app (`node frontend/scripts/exportar-mascotas.mjs`); los de Pausa paseante se llaman `pausa-paseante-*` |
+| `estados/*.png`, `estados/*.svg` | Un archivo por estado, exportado desde los mismos componentes de la app (`node frontend/scripts/exportar-mascotas.mjs`); los de Pausa paseante se llaman `pausa-paseante-*` (más `pausa-paseante-tierra`) y salen del dibujo animado en estilo plano |
 | `ficha-mascotas.png` | Esta lámina (`node frontend/scripts/ficha-mascotas.mjs`) |
 
-En la app se dibujan con `Componentes/Orbi.jsx`, `Pausa.jsx`, `OrbiSticker.jsx` y el envoltorio `Mascota.jsx`. Los textos están en `utils/mensajesMascota.js`; las frases de Pausa paseante, en `utils/frasesPausa.js`.
+En la app se dibujan con `Componentes/Orbi.jsx`, `Pausa.jsx`, `OrbiSticker.jsx` y el envoltorio `Mascota.jsx`; Pausa paseante, con `utils/pausaAnimada.js` (dibujo y movimiento) y `utils/pausaMarcha.js` (pasos). Los textos están en `utils/mensajesMascota.js`; las frases de Pausa paseante, en `utils/frasesPausa.js`.
 
 ## Estados
 | Personaje | Estado | Dónde |
@@ -36,7 +36,7 @@ En la app se dibujan con `Componentes/Orbi.jsx`, `Pausa.jsx`, `OrbiSticker.jsx` 
 Los estados cambian partes del mismo dibujo (ojos, boca, brazo, birrete, mapa). No hay una imagen distinta por estado.
 
 ## Pausa paseante
-Para estudiantes, en su inicio, sus cursos, el mapa y Parejas: cuelga con las dos manos del borde inferior de la barra superior y avanza mano tras mano, muy despacio. No se detiene encima del foco, de los campos ni del botón principal, y se queda quieto si el puntero se acerca. Al tocarlo cuenta un dato curioso real; con muchos clics seguidos se molesta (con humor amable) y una caricia en la cabeza lo pone feliz. Se apaga o se esconde por hoy desde Configuración. Detalle en el anexo de `docs/adr/0010-mapa-rango-mascotas-parejas.md`.
+Para estudiantes, en su inicio, sus cursos, el mapa y Parejas: en estilo plano y sin contornos, de perfil, cuelga con las cuatro patas del borde inferior de la barra superior y avanza mano tras mano, muy despacio; a veces baja al borde inferior de la ventana y se arrastra con las garras. No se detiene encima del foco, de los campos ni del botón principal, y se queda quieto si el puntero se acerca. Al tocarlo cuenta un dato curioso real; con muchos clics seguidos se molesta (con humor amable) y una caricia en la cabeza lo pone feliz. Se apaga o se esconde por hoy desde Configuración. Detalle en el anexo de `docs/adr/0010-mapa-rango-mascotas-parejas.md`.
 
 ## Tamaños
 - Pequeño (48 px): avisos y el tutor.
