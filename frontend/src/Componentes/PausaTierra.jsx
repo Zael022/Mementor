@@ -46,12 +46,12 @@ export function DibujoPausaTierra({ estado = 'curioso' }) {
       {/* Lo que va detrás del cuerpo: el brazo y la pierna del lado lejano, un poco más oscuros. */}
       <Extremidad nombre="pierna-lejos" color={GRIS_OSCURO} garras={false} />
       <Extremidad nombre="brazo-lejos" color={GRIS_OSCURO} />
+      {/* Cuerpo de perezoso: una bola peluda y abombada (sin cola ni picos), con el pelo colgando en flecos. */}
       <g data-parte="cuerpo-tierra">
-        <ellipse cx="410" cy="170" rx="74" ry="40" fill={GRIS} />
-        <ellipse cx="418" cy="186" rx="48" ry="18" fill={GRIS_CLARO} stroke="none" />
-        {/* Mechones del lomo */}
-        <path d="M372 134 q6 -8 12 -2 M398 130 q6 -8 12 -2 M424 131 q6 -8 12 -1" fill="none" strokeWidth="3" />
-        <ellipse cx="338" cy="166" rx="9" ry="7" fill={GRIS} />
+        <path d="M354 196 C344 150 378 124 418 124 C452 124 476 142 478 172 L474 196 q-8 8 -15 0 q-8 8 -15 0 q-8 8 -15 0 q-8 8 -15 0 q-8 8 -15 0 q-8 8 -15 0 q-8 8 -15 0 q-8 8 -15 0 z" fill={GRIS} />
+        <ellipse cx="414" cy="156" rx="42" ry="20" fill={GRIS_CLARO} opacity="0.35" stroke="none" />
+        {/* Un par de mechones sueltos sobre el lomo, despeinados hacia atrás */}
+        <path d="M404 126 q-8 -6 -14 -2 M424 125 q-7 -7 -14 -4" fill="none" strokeWidth="3" />
       </g>
       <Extremidad nombre="pierna-cerca" color={GRIS} garras={false} />
       <Extremidad nombre="brazo-cerca" color={GRIS} />
