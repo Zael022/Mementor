@@ -1,6 +1,12 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-03. Rama `despliegue-nube` al día con `main`: Pausa con paso de perezoso, paseo en tierra y más páginas, y el tutor estable con DeepSeek (solo código, sin cambios de base de datos); antes, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-04. Rama `despliegue-nube` al día con `main`: Pausa paseante en estilo plano (solo frontend, sin cambios de base de datos); antes, Pausa con paso de perezoso, el tutor estable con DeepSeek, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-04 · Pausa paseante en estilo plano
+Pedido de Daisy (con dos videos): una animación igual al corto de referencia y sin los errores de la anterior (garras flotando, brazos despegados).
+- **Dibujo y movimiento nuevos** en `utils/pausaAnimada.js` (estilo plano, de perfil, cuatro patas) y `utils/pausaMarcha.js` (plan de pasos y forma de los brazos, funciones puras). `PausaPaseante.jsx` solo decide adónde va y cómo reacciona; se quitó `PausaTierra.jsx`.
+- **Sin piezas sueltas**: cada cuadro dibuja cada brazo del hombro a la mano; una sola mano se mueve a la vez y las demás quedan fijas; se da vuelta debajo de la barra sin soltarse; si lo tocan a medio paso, termina el paso y se acomoda.
+- **Pruebas**: frontend 199/199 (incluye pruebas cuadro por cuadro de manos fijas y brazos pegados); lint y build (el bloque aparte de Pausa pasa de 7,6 a 12,4 KiB gzip; la carga inicial no cambia); e2e `pausa.spec.js` actualizado (patas en el borde, cabeza real para la caricia). Revisado en Chrome cuadro por cuadro en escritorio, móvil, tema oscuro y «Menos movimiento», con axe sin hallazgos. Detalle en el anexo 2026-12-04 del ADR 0010.
 
 ## Sesión 2026-12-03 · Pausa: paso de perezoso y paseo en tierra
 Pedido de Daisy (con video): Pausa solo se veía en la página principal y no se movía como un perezoso; además, que camine en tierra.

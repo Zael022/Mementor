@@ -21,6 +21,13 @@ test.describe('Pausa paseante @movil', () => {
     const barra = await page.locator('.cabecera').boundingBox();
     const caja = await pausa.boundingBox();
     expect(Math.abs(caja.y - (barra.y + barra.height))).toBeLessThan(20);
+    // Cuatro patas, cada una con sus garras, y todas agarradas justo en el borde.
+    const patas = await page.locator('.pausa-paseante-boton [data-parte="pata"]').all();
+    expect(patas).toHaveLength(4);
+    for (const pata of patas) {
+      const cajaPata = await pata.boundingBox();
+      expect(Math.abs(cajaPata.y + cajaPata.height / 2 - (barra.y + barra.height))).toBeLessThan(14);
+    }
 
     await pausa.click();
     const burbuja = page.locator('.pausa-paseante-burbuja');
@@ -63,14 +70,17 @@ test.describe('Pausa paseante @movil', () => {
       await expect(capa).toHaveAttribute('data-modo', 'tierra', { timeout: 100 });
     }).toPass({ timeout: 20000 });
     await page.clock.runFor(1500);
-    // En el suelo: el dibujo de cuatro patas sobre el borde inferior de la ventana.
+    // En el suelo: el dibujo arrastrándose sobre el borde inferior de la ventana.
     await expect(page.locator('.pausa-paseante-boton svg.pausa-tierra')).toBeVisible();
     const alto = page.viewportSize().height;
     const caja = await figura.boundingBox();
     expect(Math.abs(caja.y + caja.height - alto)).toBeLessThan(20);
-    // Camina: avanza y mueve las patas.
+    // Se arrastra: avanza y las patas cambian de lugar.
+    const patas = () => page.locator('.pausa-paseante-boton [data-parte="pata"]').evaluateAll((todas) => todas.map((pata) => pata.getAttribute('transform')).join('|'));
+    const antes = await patas();
     await page.clock.runFor(3000);
     expect(Math.abs((await figura.boundingBox()).x - caja.x)).toBeGreaterThan(10);
+    expect(await patas()).not.toBe(antes);
     // Tarde o temprano vuelve a colgarse de la barra.
     await expect(async () => {
       await page.clock.runFor(3000);
@@ -83,20 +93,21 @@ test.describe('Pausa paseante @movil', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await entrar(page, curso.estudiante);
     await page.goto('/estudiante/inicio');
-    const dibujo = page.locator('.pausa-paseante-boton svg');
-    await dibujo.waitFor();
+    // La cabeza del dibujo animado (estilo plano): se mide su caja real, mire hacia donde mire.
+    const cabeza = page.locator('.pausa-paseante-boton [data-parte="cabeza"]');
+    await cabeza.waitFor();
     // Se espera a que Pausa termine de acomodarse antes de medir su cabeza.
-    let caja = await dibujo.boundingBox();
+    let caja = await cabeza.boundingBox();
     await expect(async () => {
       await page.waitForTimeout(250);
-      const ahora = await dibujo.boundingBox();
+      const ahora = await cabeza.boundingBox();
       const quieto = Math.abs(ahora.x - caja.x) < 1 && Math.abs(ahora.y - caja.y) < 1;
       caja = ahora;
       expect(quieto).toBe(true);
     }).toPass({ timeout: 10000 });
-    // Centro de la cabeza en el dibujo (490, 118 del viewBox 362 36 276 209).
-    const x = caja.x + caja.width * 0.464;
-    const y = caja.y + caja.height * 0.392;
+    // Centro de la cara (el mechón de pelo sube un poco la caja de la cabeza).
+    const x = caja.x + caja.width / 2;
+    const y = caja.y + caja.height * 0.56;
     await page.mouse.move(x, y);
     // Movimiento suave sobre la cabeza hasta que Pausa reacciona (en equipos lentos tarda un poco más).
     const burbuja = page.locator('.pausa-paseante-burbuja');
