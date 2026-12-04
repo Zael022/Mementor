@@ -3,13 +3,13 @@
 **Última actualización** — 2026-12-04. Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
 
 ## Sesión 2026-12-04 · Pausa paseante en estilo plano
-Pedido de Daisy (con dos videos): una animación igual al corto de referencia y sin los errores de la anterior (garras flotando, brazos despegados).
+Pedido de Rossman (con dos videos): una animación igual al corto de referencia y sin los errores de la anterior (garras flotando, brazos despegados).
 - **Dibujo y movimiento nuevos** en `utils/pausaAnimada.js` (estilo plano, de perfil, cuatro patas) y `utils/pausaMarcha.js` (plan de pasos y forma de los brazos, funciones puras). `PausaPaseante.jsx` solo decide adónde va y cómo reacciona; se quitó `PausaTierra.jsx`.
 - **Sin piezas sueltas**: cada cuadro dibuja cada brazo del hombro a la mano; una sola mano se mueve a la vez y las demás quedan fijas; se da vuelta debajo de la barra sin soltarse; si lo tocan a medio paso, termina el paso y se acomoda.
 - **Pruebas**: frontend 199/199 (incluye pruebas cuadro por cuadro de manos fijas y brazos pegados); lint y build (el bloque aparte de Pausa pasa de 7,6 a 12,4 KiB gzip; la carga inicial no cambia); e2e `pausa.spec.js` actualizado (patas en el borde, cabeza real para la caricia). Revisado en Chrome cuadro por cuadro en escritorio, móvil, tema oscuro y «Menos movimiento», con axe sin hallazgos. Detalle en el anexo 2026-12-04 del ADR 0010.
 
 ## Sesión 2026-12-03 · Pausa: paso de perezoso y paseo en tierra
-Pedido de Daisy (con video): Pausa solo se veía en la página principal y no se movía como un perezoso; además, que camine en tierra.
+Pedido de Rossman (con video): Pausa solo se veía en la página principal y no se movía como un perezoso; además, que camine en tierra.
 - **Colgado**: avanza mano tras mano (una mano en arco hacia adelante, la otra fija en el borde y el cuerpo se jala), a 14 px/s.
 - **En tierra** (`Componentes/PausaTierra.jsx`): a veces baja al borde inferior y se arrastra en cuatro patas, en cruz, mirando hacia donde va; luego vuelve a la barra. Solo en pantallas anchas y nunca con «Menos movimiento».
 - **Páginas**: además de inicio, cursos, curso y Parejas, ahora Progreso, Mi actividad y Plan del estudiante, e inicio y curso del aprendiz. Sigue fuera de las pantallas de concentración.
@@ -32,7 +32,7 @@ Pedido de Daisy (con video): Pausa solo se veía en la página principal y no se
 - **Pendiente**: tutor estable en pistas de evaluaciones abiertas con DeepSeek.
 
 ## Sesión 2026-12-03 · Parte J5a: diagnóstico inicial
-Decisiones de Daisy:
+Decisiones de Rossman:
 - diagnóstico para todas las personas que cursan, si el docente lo activa;
 - versiones con IA visibles solo tras la aprobación del docente (J5b);
 - preguntas elegidas o escritas por el docente.
@@ -44,7 +44,7 @@ Decisiones de Daisy:
 - **Pendiente**: J5b versiones adaptadas con IA; tutor estable en pistas de evaluaciones abiertas.
 
 ## Sesión 2026-12-03 · Parte J4: búsqueda inteligente y recomendaciones
-Decisiones de Daisy:
+Decisiones de Rossman:
 - la búsqueda con IA, solo con cuenta personal (la de texto, para todos);
 - intereses opcionales para las recomendaciones.
 
@@ -58,12 +58,12 @@ Decisiones de Daisy:
 - **Reversa de la migración J1**: ahora avisa antes de tocar nada si hay cuentas personales (antes podía quedar a medias). El entorno del navegador recrea su base desde cero.
 - **Pantallas**: búsqueda del catálogo con lo que entendió la IA, explicaciones y filtros sugeridos; «Me interesa» y «Te puede interesar» en el inicio del aprendiz.
 - **Pruebas**: backend 366/366 (`catalogSearch.test.js`); frontend 184/184; e2e `catalogo`, `pagos` y `registro` 4/4; lint y build; primera carga 101,1 KiB gzip.
-- **Evals con modelo real**: Daisy guardó los secretos de Groq (`AI_PROVIDER=openai`, `AI_BASE_URL` de Groq, `openai/gpt-oss-120b`); el flujo ahora pasa `AI_BASE_URL`. Ajustes: la prueba del tutor acepta 201, `lesson_summarizer@1.1.0` (sin cifras ajenas) y `tutor@1.1.0` (marcas de fuente también en la ruta JSON). Resultado variable, 11 de 15: la búsqueda pasa (cuando Groq responde); el tutor a veces no cita bien y la verificación oculta la respuesta, y el generador a veces da `no_evidence`. Decisión de Daisy: unir la J4 y tratar el tutor con Groq como tarea aparte (el control queda en rojo hasta resolverlo).
-- **Cambio a DeepSeek** (decisión de Daisy): `deepseek-flash` por la API compatible con OpenAI; primera corrida 13 de 15 (falló una respuesta vacía por el modo de pensamiento, que ahora se desactiva, y una pista del tutor sin cita, que se oculta).
+- **Evals con modelo real**: Rossman guardó los secretos de Groq (`AI_PROVIDER=openai`, `AI_BASE_URL` de Groq, `openai/gpt-oss-120b`); el flujo ahora pasa `AI_BASE_URL`. Ajustes: la prueba del tutor acepta 201, `lesson_summarizer@1.1.0` (sin cifras ajenas) y `tutor@1.1.0` (marcas de fuente también en la ruta JSON). Resultado variable, 11 de 15: la búsqueda pasa (cuando Groq responde); el tutor a veces no cita bien y la verificación oculta la respuesta, y el generador a veces da `no_evidence`. Decisión de Rossman: unir la J4 y tratar el tutor con Groq como tarea aparte (el control queda en rojo hasta resolverlo).
+- **Cambio a DeepSeek** (decisión de Rossman): `deepseek-flash` por la API compatible con OpenAI; primera corrida 13 de 15 (falló una respuesta vacía por el modo de pensamiento, que ahora se desactiva, y una pista del tutor sin cita, que se oculta).
 - **Pendiente**: tutor estable en las pistas de evaluaciones abiertas; J5 diagnóstico y adaptación; embeddings de Vertex para ordenar mejor (opcional).
 
 ## Sesión 2026-12-03 · Parte J3: pagos simulados
-Decisiones de Daisy:
+Decisiones de Rossman:
 - reembolso: la persona lo pide y la administración decide;
 - de 13 a 17 años paga la persona responsable.
 
@@ -80,7 +80,7 @@ Decisiones de Daisy:
 - **Pendiente**: J4 búsqueda, J5 diagnóstico; adaptar J3 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (noche) · Parte J2b: el curso completo para el aprendiz
-Decisiones de Daisy:
+Decisiones de Rossman:
 - el tutor IA también para el aprendiz, con el mismo límite (gasta de la institución que ofrece el curso);
 - comentarios de las lecciones, solo entre las personas del curso.
 
@@ -96,7 +96,7 @@ Decisiones de Daisy:
 - **Pendiente**: J3 pagos simulados, J4 búsqueda, J5 diagnóstico; adaptar J2b a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (noche) · Parte J2: catálogo público
-Decisiones de Daisy:
+Decisiones de Rossman:
 - cursos con precio: se muestran, pero se matriculan cuando lleguen los pagos (J3);
 - el docente propone la ficha y la administración la publica;
 - matrícula inmediata en cursos gratis, con cupo.
@@ -116,7 +116,7 @@ Decisiones de Daisy:
 - **Pendiente**: J2b (tareas, evaluaciones, clases, tutor, lecturas, biblioteca y «Sala del catálogo» para el aprendiz), J3 pagos simulados, J4 búsqueda, J5 diagnóstico; adaptar J2 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (noche) · Parte J1: cuentas personales
-Decisiones de Daisy (ADR 0018, aprobado):
+Decisiones de Rossman (ADR 0018, aprobado):
 - cursos públicos separados de los internos (la misma institución puede tener uno de cada tipo);
 - cuentas personales desde 13 años; de 13 a 17, con autorización de una persona responsable;
 - pagos simulados por defecto (llegan en J3);
@@ -144,7 +144,7 @@ Decisiones de Daisy (ADR 0018, aprobado):
 - **Pendiente**: J2 (catálogo y matrícula), J3 (pagos simulados), J4 (búsqueda), J5 (diagnóstico); adaptar J1 a PostgreSQL en `despliegue-nube`.
 
 ## Sesión 2026-12-02 (tarde) · Parte G: biblioteca virtual
-Decisiones de Daisy:
+Decisiones de Rossman:
 - suben libros la administración y los docentes, con revisión de la administración;
 - formatos PDF y EPUB;
 - hasta 100 MB por libro;
@@ -193,7 +193,7 @@ Rama `feature/parte-g-biblioteca`. El detalle está en el ADR 0017.
   - JS inicial: 100,2 KiB gzip (el lector va aparte).
 
 ## Sesión 2026-12-02 (noche) · Parte H: control de salida de pestaña
-Decisiones de Daisy:
+Decisiones de Rossman:
 - escala media (advertencia, −5 %, −10 % y finaliza a la 4.ª);
 - descuento en % de la nota;
 - tolerancia de 3 s;
@@ -233,7 +233,7 @@ Rama `feature/parte-h-salidas`. El detalle está en el ADR 0016 y la excepción,
   - JS inicial: 98,7 KiB gzip.
 
 ## Sesión 2026-12-02 (noche) · Parte E: sedes y clases presenciales
-Decisiones de Daisy:
+Decisiones de Rossman:
 - mapas de OpenStreetMap;
 - «Cómo llegar» con Google Maps y Waze;
 - sedes, edificios y aulas con foto opcional (sin plano interno);
@@ -270,7 +270,7 @@ Rama `feature/parte-e-sedes`. El detalle está en el ADR 0015.
   - JS inicial: 98,6 KiB gzip.
 
 ## Sesión 2026-12-02 (noche) · Parte C: retroalimentación, foros y alertas
-Decisiones de Daisy: foros por institución y por curso, nombre visible dentro de la sala, moderadores designados por la dirección y sin IA por ahora. El acceso de la dirección es el «intermedio» recomendado. Rama `feature/parte-c-retro-foros`; el detalle está en el ADR 0014.
+Decisiones de Rossman: foros por institución y por curso, nombre visible dentro de la sala, moderadores designados por la dirección y sin IA por ahora. El acceso de la dirección es el «intermedio» recomendado. Rama `feature/parte-c-retro-foros`; el detalle está en el ADR 0014.
 
 - **Modelo**
   - Migración `20261202000500-retroalimentacion-y-foros` (up/down/up comprobado).
@@ -301,7 +301,7 @@ Decisiones de Daisy: foros por institución y por curso, nombre visible dentro d
   - Revisar con orientación la lista de frases del filtro.
 
 ## Sesión 2026-12-02 (tarde) · Parte B: indicadores de dedicación
-Decisiones de Daisy: 2 minutos de inactividad, guardar los datos **mientras dure el curso**, aviso al entrar más «Mi actividad», y las dos alertas. Rama `feature/parte-b-dedicacion`. El detalle está en el ADR 0013.
+Decisiones de Rossman: 2 minutos de inactividad, guardar los datos **mientras dure el curso**, aviso al entrar más «Mi actividad», y las dos alertas. Rama `feature/parte-b-dedicacion`. El detalle está en el ADR 0013.
 
 - **Modelo**
   - Migración `20261202000400-indicadores-de-dedicacion` (up/down/up comprobado).
@@ -337,7 +337,7 @@ Decisiones de Daisy: 2 minutos de inactividad, guardar los datos **mientras dure
   - JS inicial: 98,1 KiB gzip (el aviso se carga aparte).
 
 ## Sesión 2026-12-02 · Parte I: asistencia, tardías y justificaciones
-Con permiso total de Daisy (dormida), se usaron las opciones recomendadas del prompt. Rama `feature/parte-i-asistencia`.
+Con permiso total de Rossman (dormido), se usaron las opciones recomendadas del prompt. Rama `feature/parte-i-asistencia`.
 
 **Decisiones tomadas**
 - El plazo para justificar lo configura cada institución; por defecto son 5 días hábiles.
@@ -405,7 +405,7 @@ Con permiso total de Daisy (dormida), se usaron las opciones recomendadas del pr
 - JS inicial: 97,9 KiB gzip.
 
 ## Sesión 2026-12-02 · Parte F: avisos por correo de cambios del docente
-Daisy durmiendo, con permiso total: se usaron las opciones recomendadas del prompt. Rama `feature/parte-f-avisos-correo`.
+Rossman durmiendo, con permiso total: se usaron las opciones recomendadas del prompt. Rama `feature/parte-f-avisos-correo`.
 
 - **Qué avisa** (`services/notificationService.js`):
   - publicaciones (una sola vez): anuncio, material (si su lección está publicada), lección, tarea, evaluación, quiz y grabación de clase;
@@ -451,7 +451,7 @@ Daisy durmiendo, con permiso total: se usaron las opciones recomendadas del prom
   - JS inicial: 97,8 KiB gzip.
 
 ## Sesión 2026-12-02 · Parte D: búsqueda del curso y publicaciones en el calendario
-Daisy dejó trabajar sola (de noche) con permiso total. Decisiones suyas de antes: buscar también dentro del texto de los documentos indexados, con fragmento y respetando permisos; **sin** búsqueda global. Rama `feature/parte-d-busqueda-calendario-v2`.
+Rossman dejó trabajar a Claude por su cuenta (de noche) con permiso total. Decisiones suyas de antes: buscar también dentro del texto de los documentos indexados, con fragmento y respetando permisos; **sin** búsqueda global. Rama `feature/parte-d-busqueda-calendario-v2`.
 
 - **Qué se busca**: anuncios, materiales (título, enlace y nombre del archivo), lecciones, tareas, clases en vivo, grabaciones, evaluaciones, quizzes y, con dos letras o más, el texto de los documentos ya indexados de los materiales. Sin tildes ni mayúsculas («funcion» encuentra «Función»).
 - **Técnica**: el contenido de un curso es acotado, así que título, descripción y nombre de archivo se comparan en memoria con la misma normalización que usa el resaltado del navegador (igual en MySQL y PostgreSQL). El texto de los documentos puede ser largo: se filtra en la base con `LIKE` (comodines escapados, cotejamiento `utf8mb4_0900_ai_ci`, que ya ignora tildes) y solo se leen hasta 40 coincidencias para armar el fragmento. No se usó FULLTEXT porque no existe igual en PostgreSQL (rama de la nube) y no ignora tildes ni encuentra palabras parciales. Índices nuevos `(course_id, published_at)` y `(course_id, created_at)` para el calendario.
@@ -464,7 +464,7 @@ Daisy dejó trabajar sola (de noche) con permiso total. Decisiones suyas de ante
 - Resultados del 2026-12-02: backend lint y 274/274; frontend lint, 121/121 y build; Playwright 54 pasaron y 1 omitida. JS inicial 97,7 KiB gzip (antes 97,6). Diccionario de datos y entregables regenerados.
 
 ## Sesión 2026-12-02 · Recorrido guiado en cada entrada de prueba (retoma el PR #23)
-Daisy pidió probar el PR #23 (`fix/recorrido-cada-entrada`, abierto el 2026-11-27 contra `main`) y llevarlo a `main` y a la nube. Se rehízo en la rama `fix/recorrido-demo-cada-entrada` desde `develop`, con el mismo cambio y estos ajustes:
+Rossman pidió probar el PR #23 (`fix/recorrido-cada-entrada`, abierto el 2026-11-27 contra `main`) y llevarlo a `main` y a la nube. Se rehízo en la rama `fix/recorrido-demo-cada-entrada` desde `develop`, con el mismo cambio y estos ajustes:
 
 - **Comportamiento**: al entrar con una cuenta de prueba (`abrirSesion`, sea con el acceso rápido o con correo y contraseña) se olvidan los recorridos vistos, así el de cada página vuelve a abrirse solo. Al cerrarlo se recuerda hasta la siguiente entrada; recargar la página no lo reabre, porque la sesión restaurada con `/auth/me` no pasa por `abrirSesion`. Las cuentas reales no cambian.
 - **Sin importación circular**: el PR hacía que `SesionContext.jsx` importara `hooks/useRecorrido.js`, que a su vez importa `SesionContext.jsx`. Ahora `reiniciarRecorridos` y la llave viven en `utils/recorridos.js`.
@@ -476,16 +476,16 @@ Daisy pidió probar el PR #23 (`fix/recorrido-cada-entrada`, abierto el 2026-11-
   - **Caricia de Pausa**: el componente mide la velocidad del puntero con la hora del evento (`evento.timeStamp`) y no con la hora en que se procesa; en equipos lentos los movimientos llegaban juntos y parecían rápidos. La prueba espera a que Pausa deje de moverse y repite el roce suave hasta que reacciona.
 
 ## Sesión 2026-11-27 · Asistentes de IA: otra pestaña y más color
-Daisy pidió (video) que «Usar» abra otra pestaña en vez de mostrar el formulario abajo, y que la página tenga más color porque casi todo quedaba en dos colores. Rama `feature/asistentes-pestana-color`.
+Rossman pidió (video) que «Usar» abra otra pestaña en vez de mostrar el formulario abajo, y que la página tenga más color porque casi todo quedaba en dos colores. Rama `feature/asistentes-pestana-color`.
 
 - **Página propia por asistente**: nueva ruta `/asistentes/:clave` (`Pages/Asistente.jsx`, carga diferida). «Usar» es un enlace con `target="_blank"` y `rel="noopener"`, con texto para lector de pantalla «(se abre en otra pestaña)». La sesión va en cookie, así que la pestaña nueva entra sin volver a iniciar sesión. Formulario a la izquierda, resultado a la derecha (una columna en móvil), con estado vacío y los últimos 5 usos de ese asistente. Si la clave no existe o no es del rol: aviso y enlace de regreso. El tutor y el redactor de admisiones siguen abriendo su sección en la misma pestaña.
 - **Color**: cada asistente tiene acento, ícono y categoría (`utils/asistentesVisual.js`, `Componentes/IconoAsistente.jsx`; los íconos viven fuera de `Iconos.jsx` para no pesar en la carga inicial). Los tonos suaves salen de `color-mix` con `--panel`, así sirven en claro, oscuro y alto contraste. Contraste medido: blanco sobre cada acento ≥ 4,98:1; texto de acento sobre su fondo suave ≥ 6,7:1 en claro y ≥ 6,0:1 en oscuro. El color nunca va solo: siempre con nombre e ícono.
 - La lista tiene portada con degradado de colores, chips de datos, tarjetas tintadas y el historial con un chip de color por asistente; el historial se recarga al volver a la pestaña (`visibilitychange`).
 - Pruebas: `tests/Asistentes.test.jsx` (3) y e2e `gobernanza-agentes` adaptada a la pestaña nueva (8/8 en escritorio y móvil). Frontend: lint limpio, Vitest 107/107, build bien; JS inicial 97,6 KiB gzip (antes 97,5).
-- Pendiente opcional: llevar la misma paleta de acentos a otras pantallas si Daisy la aprueba.
+- Pendiente opcional: llevar la misma paleta de acentos a otras pantallas si Rossman la aprueba.
 
 ## Sesión 2026-11-28 · Activar la IA: `npm run ia:verificar`
-Daisy pidió «habilitar todas las funciones de la IA que no funcionan». Las 9 funciones (el tutor y 8 asistentes) ya están programadas. No funcionan solo porque falta configurar la clave del proveedor: sin ella responden `AI_NOT_CONFIGURED` y nunca inventan contenido. La clave la pone Daisy en su `backend/.env`; el agente no maneja claves. Rama `feature/verificar-ia`, desde `develop`.
+Rossman pidió «habilitar todas las funciones de la IA que no funcionan». Las 9 funciones (el tutor y 8 asistentes) ya están programadas. No funcionan solo porque falta configurar la clave del proveedor: sin ella responden `AI_NOT_CONFIGURED` y nunca inventan contenido. La clave la pone Rossman en su `backend/.env`; el agente no maneja claves. Rama `feature/verificar-ia`, desde `develop`.
 - `src/services/aiDiagnostics.js` y `npm run ia:verificar`:
   - revisa la configuración de los niveles rápido y avanzado;
   - hace una llamada mínima real por modelo (5 tokens; una sola si los dos niveles usan el mismo modelo);
@@ -496,9 +496,9 @@ Daisy pidió «habilitar todas las funciones de la IA que no funcionan». Las 9 
 - Documentación: el README (sección 2) explica cómo activarla paso a paso y `.env.example` remite al comando.
 - Pruebas: `aiDiagnostics.test.js` (6, con un proveedor simulado; nunca llama al real). Backend completo: lint y 263/263.
 ## Sesión 2026-11-28 · Paquete de comunidad y dedicación · Parte A: Pausa paseante
-Daisy entregó un prompt con 10 partes (A–J). Aprobó el plan con este orden: A → D → F → I → B → C → E → H → G. La Parte J va al final, con su ADR primero y dividida en J1–J5 en otras sesiones. Pidió un PR por parte y actualizar la regla de la ficha de marca que prohibía los bucles. Rama `feature/paquete-comunidad-y-dedicacion`, desde `develop`.
+Rossman entregó un prompt con 10 partes (A–J). Aprobó el plan con este orden: A → D → F → I → B → C → E → H → G. La Parte J va al final, con su ADR primero y dividida en J1–J5 en otras sesiones. Pidió un PR por parte y actualizar la regla de la ficha de marca que prohibía los bucles. Rama `feature/paquete-comunidad-y-dedicacion`, desde `develop`.
 
-Decisiones de Daisy para la Parte A:
+Decisiones de Rossman para la Parte A:
 - 20 frases de curiosidad aprobadas (perezosos, Costa Rica y consejos de estudio), con la fuente de cada una.
 - Voz neutral.
 - En el nivel 3 de molestia se tapa la cara y se aleja.
@@ -529,13 +529,13 @@ Rama `feature/configuracion-mentor-ia` (desde `develop`).
 - **Logo «MENTOR IA»** (juego de palabras con «mentoría»): en los cuatro SVG de `public/marca` se intercambiaron las letras de la insignia (mismos trazos, sin redibujar). El nombre visible pasó a «MENTOR IA» en la interfaz, el título de la página y los correos. Los prompts del tutor y la documentación histórica conservan «MENTOR AI».
 - **Mapa del curso:** resumen con barra de avance y leyenda; zonas de color por módulo con adornos (destellos, planetas y nubes); senda ancha con línea punteada; carteles «Módulo N» con mini barra y estrella al completar; hitos de inicio y meta; halo giratorio en la parada siguiente.
 - **Orbi y Pausa interactivos** (`hooks/useMascotaViva.js`): las pupilas siguen al puntero, en reposo Orbi flota y Pausa se balancea, y al tocarlos reaccionan y dicen una frase de `FRASES_TOQUE` (región viva, botón con nombre «Saludar a …»). En el mapa, tocar a Orbi lleva el foco a la parada siguiente. Con «Menos movimiento» no se mueven.
-- **Ajuste a pedido de Daisy:** el camino del mapa vuelve a ser el de antes (línea punteada y avance en lima). Lo nuevo está en el fondo y en Orbi:
+- **Ajuste a pedido de Rossman:** el camino del mapa vuelve a ser el de antes (línea punteada y avance en lima). Lo nuevo está en el fondo y en Orbi:
   - **Fondo del mapa:** cielo degradado con tres capas de estrellas de colores de la marca. Cada módulo tiene colinas con su propia silueta, una constelación punteada, destellos que titilan, nubes que flotan despacio y un planeta que se mece. Todo es `aria-hidden` y se detiene con «Menos movimiento».
   - **Orbi con el mapa:** cuando se señala una parada, con el puntero o con el teclado, Orbi se inclina hacia ella, la ilumina y la comenta («¡Esa ya la hiciste!», «¡Esa es la que sigue!»…). Esa burbuja es solo visual, porque el enlace ya dice su estado. A veces Orbi saluda, y si la parada es la siguiente da un saltito. Al pasar sobre Orbi aparece «¿Te llevo a la siguiente parada?», y al tocarlo anuncia a dónde sigue y lleva el foco a esa parada.
 - Verificación: frontend 92/92 + lint + build; backend 257/257; Playwright 47/47 (la prueba del mapa ahora toca a Orbi); capturas y mockups regenerados.
 
 ## Sesión 2026-11-26 · Modo de prueba: cuentas por rol y acceso rápido
-Rama `feature/cuentas-de-prueba` desde `main` (1234bcd). Daisy pidió quitar la regla que prohibía las cuentas de prueba y tener un botón discreto para entrar rápido. Decisiones en `docs/adr/0011-modo-de-prueba.md`; la regla 4 de `CLAUDE.md`, `AGENTS.md`, los documentos 00, 01, 12 y 15, el README y `despliegue.md` quedaron actualizados.
+Rama `feature/cuentas-de-prueba` desde `main` (1234bcd). Rossman pidió quitar la regla que prohibía las cuentas de prueba y tener un botón discreto para entrar rápido. Decisiones en `docs/adr/0011-modo-de-prueba.md`; la regla 4 de `CLAUDE.md`, `AGENTS.md`, los documentos 00, 01, 12 y 15, el README y `despliegue.md` quedaron actualizados.
 
 | Pieza | Dónde | Cómo se comprobó |
 | --- | --- | --- |
@@ -552,7 +552,7 @@ Ejecutado el 2026-11-26:
 - Playwright: 47/47 con el modo apagado (el uso normal no cambia).
 - Modelo de datos (76 tablas, con `users.is_demo`) y entregables en Word y PDF regenerados.
 
-Ampliación del mismo día (Daisy pidió un curso de ejemplo con «simulaciones de cómo las funciones ayudan a estudiar», y eligió las dos opciones: historial simulado y recorrido guiado):
+Ampliación del mismo día (Rossman pidió un curso de ejemplo con «simulaciones de cómo las funciones ayudan a estudiar», y eligió las dos opciones: historial simulado y recorrido guiado):
 
 | Pieza | Dónde | Cómo se comprobó |
 | --- | --- | --- |

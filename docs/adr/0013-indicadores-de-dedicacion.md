@@ -1,6 +1,6 @@
 # ADR 0013 · Indicadores de dedicación (Parte B)
 
-**Estado:** aceptada · 2026-12-02. Decisiones de Daisy: 2 minutos de inactividad, conservación mientras dure el curso, aviso al entrar más «Mi actividad», y las dos alertas tempranas.
+**Estado:** aceptada · 2026-12-02. Decisiones de Rossman: 2 minutos de inactividad, conservación mientras dure el curso, aviso al entrar más «Mi actividad», y las dos alertas tempranas.
 
 ## Contexto
 El docente quería contexto real sobre la dedicación de cada estudiante al calificar. El riesgo era convertirlo en vigilancia o en una nota automática.

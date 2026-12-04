@@ -1,6 +1,6 @@
 # ADR 0017 · Biblioteca virtual con lectura sin conexión (Parte G)
 
-**Estado:** aceptada · 2026-12-02. Decisiones de Daisy:
+**Estado:** aceptada · 2026-12-02. Decisiones de Rossman:
 - suben libros la administración y los docentes; lo de los docentes pasa por la revisión de la administración;
 - formatos PDF y EPUB;
 - hasta 100 MB por libro (la institución decide qué sube y cada estudiante, qué descarga);

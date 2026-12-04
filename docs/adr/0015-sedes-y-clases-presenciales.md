@@ -1,6 +1,6 @@
 # ADR 0015 · Sedes físicas y mapa de clases presenciales (Parte E)
 
-**Estado:** aceptada · 2026-12-02. Decisiones de Daisy:
+**Estado:** aceptada · 2026-12-02. Decisiones de Rossman:
 - mapas de OpenStreetMap;
 - «Cómo llegar» con Google Maps y Waze;
 - sedes, edificios y aulas con foto opcional de la entrada (el plano interno queda para después);
