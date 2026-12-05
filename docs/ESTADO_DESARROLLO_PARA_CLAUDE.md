@@ -4,7 +4,7 @@
 
 ## Sesión 2026-12-05 · Fusiones del día y limpieza de ramas
 Pedido de Rossman: había demasiadas ramas en GitHub y todo lo fusionado o borrado tiene que quedar documentado.
-- **Fusiones del día**: PR #77 (catálogo y asistentes en la misma pestaña, verificador de citas) unido a `develop` con el CI en verde, incluidas las evals con el modelo real. PR #78 (calendario) va después; luego `develop → main` y `main → despliegue-nube`.
+- **Fusiones del día**: PR #77 (catálogo y asistentes en la misma pestaña, verificador de citas) unido a `develop` con el CI en verde, incluidas las evals con el modelo real. PR #78 (calendario, ventanas emergentes, tutor y entregas por estudiante) unido a `develop` con el CI completo en verde y su rama borrada; luego `develop → main` (PR #79) y `main → despliegue-nube`.
 - **Limpieza**: se borraron 55 ramas de GitHub y quedaron 5 (`main`, `develop`, `despliegue-nube`, `fix/calendario-dias-llenos` y `feature/redondeo-y-preferencias`). Antes de borrar se comprobó cada una: 52 tenían su último commit dentro de `develop`, `main` o `despliegue-nube`, y las otras 3 entraron por su PR o por uno que las reemplazó (#16, #14 y #30).
 - **Se conserva** `feature/redondeo-y-preferencias`: trabajo de Erian del 3 de diciembre, con 27 commits sin unir y sin PR. Lo decide Erian.
 - **Registro**: `docs/HISTORIAL_DE_RAMAS.md` tiene las ramas actuales, la regla para no acumular ramas (borrar la rama al unir su PR) y la tabla de las 55 borradas, con su PR y su último commit para restaurarlas. En la PC también se borró la rama local ya unida.
