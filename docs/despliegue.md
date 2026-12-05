@@ -14,7 +14,7 @@ Esta rama se abre **en tu computadora** igual que `main` (MySQL) y además se pu
 El navegador solo habla con Vercel. Vercel reenvía `/api/*` a Render, así que la cookie de sesión es del mismo origen y no hace falta abrir CORS. El navegador **nunca** habla con Supabase: la clave secreta de Supabase vive solo en Render.
 
 ## Estado (5 de diciembre de 2026)
-Publicado: proyecto `mentor-ai` en Supabase (East US, Data API apagada, bucket privado `mentor-originales`), servicio `mentor-api` en Render (`https://mentor-api-fyme.onrender.com`, `/api/v1/health` con base conectada y archivos en Supabase) y proyecto `mentor-ai` en Vercel con rama de producción `despliegue-nube` (`https://mentor-ai-pi-six.vercel.app`). Falta: primer administrador, `FRONTEND_ORIGIN`/`APP_URL` con la URL real, SMTP y el registro de aceptación.
+Publicado: proyecto `mentor-ai` en Supabase (East US, Data API apagada, bucket privado `mentor-originales`), servicio `mentor-api` en Render (`https://mentor-api-fyme.onrender.com`, `/api/v1/health` con base conectada y archivos en Supabase) y proyecto `mentor-ai` en Vercel con rama de producción `despliegue-nube` (`https://mentor-ai-pi-six.vercel.app`). Ya existe el primer administrador y el correo sale por Brevo (el de recuperación de contraseña llegó). Falta: confirmar `FRONTEND_ORIGIN`/`APP_URL` con la URL real y el registro de aceptación.
 
 ## 0. Abrirlo en tu computadora
 Igual que siempre, con MySQL:
@@ -41,7 +41,9 @@ Opcional: para probar en tu computadora contra el mismo Supabase de la nube, pon
    - `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. `render.yaml` ya pone `STORAGE_DRIVER=supabase` y `SUPABASE_BUCKET=mentor-originales`.
    - `FRONTEND_ORIGIN=https://mentor-ai.vercel.app` y `APP_URL` con el mismo valor.
    - `AI_PROVIDER=openai`, `AI_BASE_URL=https://api.deepseek.com/chat/completions` (agregada a mano: no está en `render.yaml`), `AI_MODEL=deepseek-flash`, `AI_API_KEY` y, si quieres, `AI_MODEL_RAPIDO` y `AI_MODEL_AVANZADO` (ver `docs/adr/0009-capas-ia.md`).
-   - `SMTP_*` para recuperación de contraseña, recordatorios y avisos de baja.
+   - `SMTP_*` para recuperación de contraseña, recordatorios y avisos de baja. Con Brevo: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=2525`, `SMTP_USER` con el usuario SMTP de Brevo, `SMTP_PASS` con su clave SMTP y `SMTP_FROM=MENTOR AI <remitente verificado en Brevo>`.
+     - Render gratuito bloquea los puertos 25, 465 y 587: usa el 2525 (cifrado con STARTTLS).
+     - Mientras el remitente sea una dirección de Gmail, algunos correos pueden caer en spam. Con un dominio propio autenticado en Brevo (SPF y DKIM) llegan mejor.
 3. Al arrancar se ejecuta `npm run db:migrate`, que crea las tablas en Supabase, y luego `npm start`. Comprueba en `https://mentor-api.onrender.com/api/v1/health` que salga `database: "connected"` y `files: { driver: "supabase", configured: true }`.
    - En el plan gratuito no existe el paso previo al despliegue (`preDeployCommand` es de los planes de pago), por eso la migración va en el arranque. En un plan de pago, muévela a `preDeployCommand: npm run db:migrate` y deja `startCommand: npm start`.
    - Las migraciones siguen la regla «ampliar y luego contraer»: una versión solo **agrega** cosas. Lo que se borra o se renombra va en una versión posterior.
