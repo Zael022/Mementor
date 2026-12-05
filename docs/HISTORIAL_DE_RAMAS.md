@@ -12,6 +12,17 @@ Registro de qué ramas existen en GitHub, para qué sirve cada una y qué ramas 
 | `fix/calendario-dias-llenos` | Trabajo en curso: calendario con días llenos (PR #78). Se borra cuando se una. |
 | `feature/redondeo-y-preferencias` | Trabajo de Erian Fallas del 3 de diciembre (27 commits: notas de curso, preferencias del catálogo, bloqueo de intentos de inicio de sesión, auditoría). **Nunca se unió ni tiene PR.** Se conserva hasta que Erian decida si la une o la descarta. |
 
+## Protección de ramas (activa desde el 5 de diciembre de 2026)
+
+Configurada en GitHub (Settings → Branches), también para la administración del repositorio:
+
+| Rama | Reglas |
+|---|---|
+| `main` y `develop` | Solo cambian por PR (sin aprobación obligatoria, porque se trabaja en pareja). Para unir, tienen que pasar «Backend (lint y pruebas)», «Frontend (lint, pruebas y compilación)» y «Navegador (Playwright)». No se pueden borrar ni reescribir con `push --force`. |
+| `despliegue-nube` | No se puede borrar ni reescribir con `push --force`. Sigue recibiendo `main` con un merge directo, sin PR. |
+
+«Evals con modelo real» no es obligatoria: solo llama al modelo cuando cambia un prompt y depende del saldo del proveedor de IA. Si una prueba obligatoria se rompe por algo ajeno al cambio, hay que arreglarla en un PR. Quitar la protección es el último recurso y se anota aquí.
+
 ## Regla para no volver a acumular ramas
 
 1. Cada cambio se hace en una rama `feature/...` o `fix/...` creada desde `develop`.

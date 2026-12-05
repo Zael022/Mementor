@@ -8,6 +8,7 @@ Pedido de Rossman: había demasiadas ramas en GitHub y todo lo fusionado o borra
 - **Limpieza**: se borraron 55 ramas de GitHub y quedaron 5 (`main`, `develop`, `despliegue-nube`, `fix/calendario-dias-llenos` y `feature/redondeo-y-preferencias`). Antes de borrar se comprobó cada una: 52 tenían su último commit dentro de `develop`, `main` o `despliegue-nube`, y las otras 3 entraron por su PR o por uno que las reemplazó (#16, #14 y #30).
 - **Se conserva** `feature/redondeo-y-preferencias`: trabajo de Erian del 3 de diciembre, con 27 commits sin unir y sin PR. Lo decide Erian.
 - **Registro**: `docs/HISTORIAL_DE_RAMAS.md` tiene las ramas actuales, la regla para no acumular ramas (borrar la rama al unir su PR) y la tabla de las 55 borradas, con su PR y su último commit para restaurarlas. En la PC también se borró la rama local ya unida.
+- **Protección de ramas** (aprobada por Rossman): `main` y `develop` solo cambian por PR con las tres pruebas del CI en verde (backend, frontend y navegador; las evals no son obligatorias) y no se pueden borrar ni reescribir. `despliegue-nube` no se puede borrar ni reescribir y sigue recibiendo `main` con un merge directo. Aplica también a la administración. Detalle en `docs/HISTORIAL_DE_RAMAS.md`.
 
 ## Sesión 2026-12-05 · Calendario con días llenos
 Pedido de Rossman (con capturas): en la vista mes los eventos se encimaban sobre el día de al lado y en la vista semana un día con muchas publicaciones estiraba toda la fila.
