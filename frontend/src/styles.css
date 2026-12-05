@@ -396,6 +396,8 @@ tbody tr:hover { background: var(--fila-hover); }
   .perfil { margin-left: auto; }
   .perfil-nombre { display: none; }
   .portada-hero { grid-template-columns: 1fr; }
+  /* Pausa cuelga de la barra del logo: el título empieza debajo de ella y de su burbuja. */
+  .portada-hero { padding-top: calc(clamp(84px, 9vw, 128px) * 1.3 + 24px); }
   .portada-cuadricula { width: 100%; height: 55%; }
   .dos-columnas, .navegacion-leccion, .clase-principal { grid-template-columns: 1fr; }
   .burbuja { max-width: 100%; }
