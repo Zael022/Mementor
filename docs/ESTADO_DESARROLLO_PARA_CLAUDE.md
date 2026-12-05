@@ -1,6 +1,6 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-05. Limpieza de ramas (de 60 a 5, registro en `docs/HISTORIAL_DE_RAMAS.md`); calendario sin eventos encimados ni días estirados; catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-05. Limpieza de ramas (de 60 a 5, registro en `docs/HISTORIAL_DE_RAMAS.md`); calendario sin eventos encimados ni días estirados, con el día completo y el editor de lecciones en ventanas emergentes; catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
 
 ## Sesión 2026-12-05 · Fusiones del día y limpieza de ramas
 Pedido de Rossman: había demasiadas ramas en GitHub y todo lo fusionado o borrado tiene que quedar documentado.
@@ -10,11 +10,12 @@ Pedido de Rossman: había demasiadas ramas en GitHub y todo lo fusionado o borra
 - **Registro**: `docs/HISTORIAL_DE_RAMAS.md` tiene las ramas actuales, la regla para no acumular ramas (borrar la rama al unir su PR) y la tabla de las 55 borradas, con su PR y su último commit para restaurarlas. En la PC también se borró la rama local ya unida.
 - **Protección de ramas** (aprobada por Rossman): `main` y `develop` solo cambian por PR con las tres pruebas del CI en verde (backend, frontend y navegador; las evals no son obligatorias) y no se pueden borrar ni reescribir. `despliegue-nube` no se puede borrar ni reescribir y sigue recibiendo `main` con un merge directo. Aplica también a la administración. Detalle en `docs/HISTORIAL_DE_RAMAS.md`.
 
-## Sesión 2026-12-05 · Calendario con días llenos
+## Sesión 2026-12-05 · Calendario con días llenos y ventanas emergentes
 Pedido de Rossman (con capturas): en la vista mes los eventos se encimaban sobre el día de al lado y en la vista semana un día con muchas publicaciones estiraba toda la fila.
 - **Mes**: cada evento queda dentro de su día (`min-width: 0` y columna `minmax(0, 1fr)`); etiqueta y título se cortan con «…» y el texto completo queda en el `title` del enlace.
-- **Días llenos**: se ven 3 eventos por día en mes y 4 en semana (`VISIBLES` en `Pages/Calendario.jsx`); «+N más» abre el resto en ese día y «Ver menos» lo cierra (`aria-expanded`). En semana el título se corta a dos líneas.
-- **Pruebas**: frontend 200/200 (`CalendarioPublicaciones.test.jsx` con el caso de un día lleno), lint y build. Revisado en el navegador como docente con el curso de prueba (17 eventos el mismo día): semana y mes sin desbordes, abrir y cerrar el día.
+- **Días llenos**: se ven 3 eventos por día en mes y 4 en semana (`VISIBLES` en `Pages/Calendario.jsx`); «+N más» abre el día completo en una ventana emergente (fecha, cantidad de eventos, feriado y cada evento con hora, curso y lugar). En semana el título se corta a dos líneas.
+- **Ventana emergente común** (`Componentes/VentanaEmergente.jsx`, decisión de Rossman): diálogo nativo con `showModal`, título que lo nombra, «Cerrar» y Escape, y el foco vuelve al botón que la abrió. Tocar el fondo solo cierra donde no se pierde nada (el día del calendario), no en formularios. «Nueva lección» y «Editar» del editor de contenidos del docente ahora abren el formulario en esta ventana (ancha) en vez de debajo del tema.
+- **Pruebas**: frontend 202/202 (`CalendarioPublicaciones.test.jsx` con el día lleno en la ventana y `VentanaEmergente.test.jsx`), lint y build. Revisado en el navegador como docente con el curso de prueba: semana y mes sin desbordes, «+13 más» abre los 17 eventos del sábado con scroll propio, y «Nueva lección» abre el formulario en la ventana.
 
 ## Sesión 2026-12-05 · Catálogo y asistentes de IA en la misma pestaña
 Pedido de Rossman (con video): el catálogo de cursos se veía como otro sitio y los asistentes de IA del docente se abrían en otra pestaña.
