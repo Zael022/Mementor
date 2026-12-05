@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { colorDeCurso, rutaDeCurso } from '../utils/cursos.js';
+import CambiarPerfil from './CambiarPerfil.jsx';
 import Icono from './Iconos.jsx';
 
 // Enlaces generales de cada rol; las clases se agregan debajo para docentes y estudiantes.
@@ -105,6 +106,7 @@ export default function BarraLateral() {
         </>
       )}
 
+      <CambiarPerfil />
       {/* Cerrar sesión y los documentos legales están dentro de Configuración. */}
       <ul className="barra-pie">
         <li><NavLink to="/configuracion"><Icono nombre="ajustes" />Configuración</NavLink></li>
