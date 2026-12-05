@@ -1,6 +1,12 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-05. Catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-05. Calendario sin eventos encimados ni días estirados; catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-05 · Calendario con días llenos
+Pedido de Rossman (con capturas): en la vista mes los eventos se encimaban sobre el día de al lado y en la vista semana un día con muchas publicaciones estiraba toda la fila.
+- **Mes**: cada evento queda dentro de su día (`min-width: 0` y columna `minmax(0, 1fr)`); etiqueta y título se cortan con «…» y el texto completo queda en el `title` del enlace.
+- **Días llenos**: se ven 3 eventos por día en mes y 4 en semana (`VISIBLES` en `Pages/Calendario.jsx`); «+N más» abre el resto en ese día y «Ver menos» lo cierra (`aria-expanded`). En semana el título se corta a dos líneas.
+- **Pruebas**: frontend 200/200 (`CalendarioPublicaciones.test.jsx` con el caso de un día lleno), lint y build. Revisado en el navegador como docente con el curso de prueba (17 eventos el mismo día): semana y mes sin desbordes, abrir y cerrar el día.
 
 ## Sesión 2026-12-05 · Catálogo y asistentes de IA en la misma pestaña
 Pedido de Rossman (con video): el catálogo de cursos se veía como otro sitio y los asistentes de IA del docente se abrían en otra pestaña.
