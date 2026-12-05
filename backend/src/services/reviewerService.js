@@ -1,10 +1,12 @@
-import { Institution, PasswordReset, User, sequelize } from '../models/index.js';
+import { Announcement, Course, Institution, PasswordReset, User, sequelize } from '../models/index.js';
 import { AppError, forbidden, notFound } from '../utils/AppError.js';
 import { REVIEW_ROLES } from '../utils/reviewRoles.js';
 import { createToken } from '../utils/security.js';
 import { recordAudit } from './auditService.js';
 import { logout, startSession } from './authService.js';
 import { POLICY_VERSIONS, acceptPolicies, pendingConsents } from './consentService.js';
+import { buildSampleCourse } from './demoCourseService.js';
+import { DEMO_ANNOUNCEMENT, DEMO_CLASSMATES, DEMO_COURSE } from './demoContent.js';
 import { appUrl, isMailConfigured, sendMail } from './mailService.js';
 
 // Cuentas de revisión: para que docentes evaluadores vean la plataforma con cada perfil.
@@ -56,6 +58,7 @@ async function invitar(principal) {
 // Crea o completa el grupo de una persona revisora. No toca cuentas reales que ya usen ese correo.
 async function asegurarGrupo(correo) {
   let principal = await User.findOne({ where: { email: correo } });
+  let institucionId = null;
   if (principal && principal.reviewerGroupId !== principal.id) {
     return { email: correo, status: 'skipped', reason: 'El correo ya pertenece a una cuenta que no es de revisión.' };
   }
@@ -67,6 +70,7 @@ async function asegurarGrupo(correo) {
       defaults: { name: `Revisión · ${local}`, status: 'active' },
       transaction,
     });
+    institucionId = institucion.id;
     for (const perfil of REVIEW_ROLES) {
       const email = correoDelPerfil(correo, perfil.slug);
       const institutionId = ['platform_admin', 'learner'].includes(perfil.role) ? null : institucion.id;
@@ -87,8 +91,35 @@ async function asegurarGrupo(correo) {
       }
     }
   });
+  const curso = await asegurarCurso(principal, institucionId, correo)
+    .catch((error) => { console.error(`No se pudo armar el curso de ejemplo de ${correo}:`, error.message); return 'failed'; });
   const invitado = nueva ? await invitar(principal).catch((error) => { console.error('No se pudo enviar la invitación de revisión:', error.message); return false; }) : false;
-  return { email: correo, status: nueva ? 'created' : 'ok', invited: invitado };
+  return { email: correo, status: nueva ? 'created' : 'ok', invited: invitado, course: curso };
+}
+
+// Curso de ejemplo del grupo (el mismo del modo de prueba): con él se prueban el tutor y los asistentes de IA
+// como docente y como estudiante. Dos compañeros simulados (sin contraseña) dan actividad a la clase.
+async function asegurarCurso(principal, institutionId, correo) {
+  const actual = await Course.findOne({ where: { institutionId, code: DEMO_COURSE.code } });
+  if (actual) {
+    // El anuncio es lo último que se crea: si existe, el curso quedó completo.
+    if (await Announcement.count({ where: { courseId: actual.id, title: DEMO_ANNOUNCEMENT.title } })) return 'ok';
+    await actual.update({ status: 'archived', code: `${DEMO_COURSE.code}-${Date.now().toString(36)}`.slice(0, 40) });
+  }
+  const estudiante = await User.findOne({ where: { reviewerGroupId: principal.id, role: 'student' } });
+  if (!estudiante) return 'skipped';
+  const companeros = {};
+  for (const { key, displayName } of DEMO_CLASSMATES) {
+    const email = correoDelPerfil(correo, `companero-${key}`);
+    const [cuenta] = await User.findOrCreate({
+      where: { email },
+      defaults: { email, role: 'student', institutionId, status: 'active', passwordHash: null, displayName: displayName.replace('(prueba)', '(ejemplo)') },
+    });
+    if (cuenta.institutionId !== institutionId || cuenta.role !== 'student') return 'skipped';
+    companeros[key] = cuenta;
+  }
+  await buildSampleCourse({ docente: principal, estudiante, sofia: companeros.sofia, diego: companeros.diego });
+  return 'created';
 }
 
 // Se corre al arrancar con REVIEWER_EMAILS; se puede repetir sin duplicar nada.

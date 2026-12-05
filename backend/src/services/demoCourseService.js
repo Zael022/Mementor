@@ -73,11 +73,17 @@ export async function ensureDemoCourse({ reiniciar = false } = {}) {
     // No se borra historial: el curso anterior se archiva con otro código.
     await actual.update({ status: 'archived', code: `${DEMO_COURSE.code}-${Date.now().toString(36)}`.slice(0, 40) });
   }
-  const personas = await cargarPersonas(institution);
+  const courseId = await buildSampleCourse(await cargarPersonas(institution));
+  return { created: true, courseId };
+}
+
+// Arma el curso de ejemplo completo para estas personas (docente, estudiante y dos compañeros).
+// Lo usan el modo de prueba y las cuentas de revisión.
+export async function buildSampleCourse(personas) {
   const curso = await construirCurso(personas);
   await simularActividad(personas, curso);
   await courseBoardService.createAnnouncement(personas.docente, curso.id, DEMO_ANNOUNCEMENT);
-  return { created: true, courseId: curso.id };
+  return curso.id;
 }
 
 // Estructura del curso: módulos, temas, lecciones publicadas, evaluaciones, quiz, tareas, clase y trabajo en clase.
