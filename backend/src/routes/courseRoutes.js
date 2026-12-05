@@ -23,6 +23,7 @@ router.post('/courses/:courseId/teachers', requireRole('institution_admin'), val
 router.delete('/courses/:courseId/teachers/:userId', requireRole('institution_admin'), course.removeTeacher);
 router.get('/courses/:courseId/enrollments', staff, course.listEnrollments);
 router.get('/courses/:courseId/enrollable-students', staff, course.listEnrollableStudents);
+router.get('/courses/:courseId/students/:studentId/work', staff, course.studentWork);
 router.post('/courses/:courseId/enrollments', staff, validateBody(enrollSchema), course.enroll);
 router.delete('/courses/:courseId/enrollments/:enrollmentId', staff, course.withdraw);
 

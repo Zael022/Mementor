@@ -724,6 +724,12 @@ html[data-celebraciones="discretas"] .confeti { display: none; }
 .ventana-emergente-cabecera p { margin: 4px 0 0; }
 .ventana-emergente-cuerpo { padding: 16px 22px 22px; overflow-y: auto; }
 .calendario-dialogo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+/* Elegir entrega por estudiante (asistente de retroalimentación). */
+.boton.pequeno { padding: 6px 14px; min-height: 36px; font-size: 0.86rem; }
+.elegir-entrega-nombre { margin: 14px 0 4px; }
+.elegir-entrega-estudiantes li { padding: 4px 0; border-bottom: 0; }
+.elegir-entrega-estudiantes .boton { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+.elegir-entrega-asistente { display: grid; gap: 8px; justify-items: start; }
 @media (max-width: 720px) {
   .calendario-mes, .calendario-cabecera-mes { grid-template-columns: repeat(7, minmax(44px, 1fr)); overflow-x: auto; }
   .calendario-mes .evento-titulo { white-space: normal; }
