@@ -137,7 +137,11 @@ function polarity(sentences) {
   const negated = [];
   const affirmed = new Set();
   const seenNegated = new Set();
+  // Posición de cada término afirmado dentro de su oración, para saber si dos de ellos van juntos.
+  const placed = [];
   for (const tokens of sentences) {
+    const positions = new Map();
+    placed.push(positions);
     tokens.forEach((token, index) => {
       if (token.kind === 'neg') {
         const scope = [];
@@ -153,12 +157,23 @@ function polarity(sentences) {
       if (!item) return;
       const before = tokens.slice(Math.max(0, index - NEGATION_REACH), index);
       if (before.some((previous) => previous.kind === 'neg')) seenNegated.add(item);
-      else affirmed.add(item);
+      else {
+        affirmed.add(item);
+        positions.set(item, [...(positions.get(item) ?? []), index]);
+      }
     });
   }
   // Un término que alguna vez aparece negado no cuenta como afirmado: ante la duda, no se rechaza.
   seenNegated.forEach((item) => affirmed.delete(item));
-  return { negated, affirmed };
+  return { negated, affirmed, placed };
+}
+
+// Indica si «item» está afirmado junto a «anchor» en una misma oración y en el orden de la negación:
+// lo negado va justo después («se suman los denominadores») y el sujeto, justo antes («el denominador puede…»).
+// Así «…con ese denominador y luego se suman los numeradores» no se lee como «se suman los denominadores».
+function affirmedNear(placed, anchor, item, { before = false } = {}) {
+  return placed.some((positions) => (positions.get(anchor) ?? []).some((at) => (positions.get(item) ?? [])
+    .some((other) => (before ? other < at && at - other <= NEGATION_REACH : other > at && other - at <= NEGATION_SCOPE))));
 }
 
 // Una negación contradice al otro texto si lo que niega aparece allí afirmado. Lo primero que se niega
@@ -166,13 +181,15 @@ function polarity(sentences) {
 // Así «no se puede dividir un entero» no choca con «las fracciones son partes de un entero».
 // En un consejo de estudio (strict) tiene que coincidir todo lo negado o el sujeto: «dividir el entero en más
 // partes» no choca con «no se puede dividir un entero en cero partes».
+// Las otras partes cuentan solo si están afirmadas en la misma oración y cerca de lo primero que se niega.
 function contradicts(from, to, { strict = false } = {}) {
-  const { affirmed } = polarity(to);
+  const { affirmed, placed } = polarity(to);
   return polarity(from).negated.some(({ scope, subject }) => {
     if (!affirmed.has(scope[0])) return false;
-    const found = scope.filter((item) => affirmed.has(item)).length;
+    const together = (item) => item === scope[0] || (affirmed.has(item) && affirmedNear(placed, scope[0], item));
+    const found = scope.filter(together).length;
     const enough = strict ? found === scope.length : found >= Math.min(2, scope.length);
-    return enough || (subject !== null && affirmed.has(subject));
+    return enough || (subject !== null && subject !== scope[0] && affirmed.has(subject) && affirmedNear(placed, scope[0], subject, { before: true }));
   });
 }
 

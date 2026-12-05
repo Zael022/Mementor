@@ -74,6 +74,13 @@ test('una negación de otra parte del pasaje no contradice una afirmación sobre
   assert.equal(verifyAnswer('Las fracciones son partes de un entero [S1].', leccion).ok, true);
 });
 
+test('lo negado tiene que ir junto en la afirmación para contradecir la fuente', () => {
+  const leccion = 'Sumar fracciones. Busca un denominador común y suma los numeradores. Error común: no se suman los denominadores.';
+  // «denominador» y «se suman» aparecen, pero no como «se suman los denominadores».
+  assert.equal(checkClaim('Con distinto denominador se busca un denominador común, se convierten las fracciones con ese denominador y luego se suman los numeradores.', leccion).ok, true);
+  assert.equal(checkClaim('Se suman los denominadores para obtener el resultado.', leccion).reason, 'negation_mismatch');
+});
+
 test('una afirmación corta que contradice la fuente se rechaza; una pregunta no', () => {
   const leccion = [{ sourceId: 'S1', text: 'El denominador nunca puede ser cero porque no se puede dividir un entero en cero partes.' }];
   assert.equal(verifyAnswer('El denominador puede ser cero [S1].', leccion).ok, false);
