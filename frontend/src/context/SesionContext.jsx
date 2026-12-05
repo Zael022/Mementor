@@ -97,6 +97,12 @@ export function SesionProvider({ children }) {
     return abrirSesion(data);
   }, [abrirSesion]);
 
+  // Cuenta de revisión: pasa al perfil de otro rol del mismo grupo.
+  const cambiarPerfil = useCallback(async (role) => {
+    const { data } = await api.post('/auth/review/switch', { role });
+    return abrirSesion(data);
+  }, [abrirSesion]);
+
   const cerrarSesion = useCallback(async () => {
     try {
       await api.post('/auth/logout');
@@ -136,10 +142,10 @@ export function SesionProvider({ children }) {
 
   const valor = useMemo(
     () => ({
-      usuario, cargando, vencida, pendientes, iniciarSesion, entrarComoPrueba, cerrarSesion, actualizarUsuario, preferencias, guardarPreferencias,
+      usuario, cargando, vencida, pendientes, iniciarSesion, entrarComoPrueba, cambiarPerfil, cerrarSesion, actualizarUsuario, preferencias, guardarPreferencias,
       consentimientosAceptados, sesionEliminada,
     }),
-    [usuario, cargando, vencida, pendientes, iniciarSesion, entrarComoPrueba, cerrarSesion, actualizarUsuario, preferencias, guardarPreferencias,
+    [usuario, cargando, vencida, pendientes, iniciarSesion, entrarComoPrueba, cambiarPerfil, cerrarSesion, actualizarUsuario, preferencias, guardarPreferencias,
       consentimientosAceptados, sesionEliminada],
   );
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
