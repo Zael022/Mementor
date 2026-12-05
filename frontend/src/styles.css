@@ -705,6 +705,14 @@ html[data-celebraciones="discretas"] .confeti { display: none; }
 .calendario-mes .evento-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .calendario-dia.fuera-de-mes { background: color-mix(in srgb, var(--linea) 30%, var(--panel)); }
 .calendario-dia.fuera-de-mes .dia-numero { color: var(--tenue); }
+/* Cada evento queda dentro de su día: los textos largos se cortan con «…» y el día no se ensancha. */
+.calendario-dia { min-width: 0; }
+.calendario-dia ul { grid-template-columns: minmax(0, 1fr); }
+.evento, .evento a { min-width: 0; }
+.calendario-mes .evento-etiqueta, .calendario-mes .evento-titulo, .evento-curso { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendario-semana .evento-titulo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.calendario-mas { display: block; width: 100%; margin-top: 6px; padding: 4px 6px; min-height: 28px; border: 1px dashed var(--linea); border-radius: 8px; background: none; color: var(--enlace); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.calendario-mas:hover, .calendario-mas:focus-visible { background: color-mix(in srgb, var(--enlace) 10%, var(--panel)); }
 @media (max-width: 720px) {
   .calendario-mes, .calendario-cabecera-mes { grid-template-columns: repeat(7, minmax(44px, 1fr)); overflow-x: auto; }
   .calendario-mes .evento-titulo { white-space: normal; }

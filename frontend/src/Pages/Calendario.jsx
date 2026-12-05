@@ -9,6 +9,8 @@ import { colorDeCurso } from '../utils/cursos.js';
 import { enlaceElemento } from '../utils/enlacesCurso.js';
 
 const DIA_MS = 24 * 3600 * 1000;
+// Cuántos eventos se ven por día antes de «+N más»: así un día lleno no estira ni desborda el calendario.
+const VISIBLES = { mes: 3, semana: 4 };
 
 // Lunes a las 00:00 de la semana que contiene la fecha.
 function inicioDeSemana(fecha) {
@@ -48,7 +50,7 @@ const ICONO = { published: '✦', session: '●', assignment: '◆', admission: 
 function Evento({ item, rol, compacto }) {
   return (
     <li style={{ '--color-clase': colorDeCurso(item.courseId) }} className={`evento ${item.type}`}>
-      <Link to={enlaceDe(item, rol)}>
+      <Link to={enlaceDe(item, rol)} title={`${etiquetaDe(item)}: ${item.title}`}>
         <span className="evento-etiqueta"><span aria-hidden="true">{ICONO[item.type]} </span>{etiquetaDe(item)}</span>
         {!compacto && <span className="evento-hora">{new Date(item.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span>}
         <span className="evento-titulo">{item.title}{item.draft ? ' (borrador)' : ''}</span>
@@ -67,6 +69,9 @@ export default function Calendario() {
   const [curso, setCurso] = useState('');
   const [ocultos, setOcultos] = useState([]);
   const [irAFecha, setIrAFecha] = useState('');
+  // Días que la persona abrió para ver todos sus eventos.
+  const [abiertos, setAbiertos] = useState([]);
+  const alternarDia = (clave) => setAbiertos((previos) => (previos.includes(clave) ? previos.filter((item) => item !== clave) : [...previos, clave]));
 
   // Rango visible: la semana, o el mes completo en semanas de lunes a domingo (máximo 6).
   const primerDiaMes = new Date(ancla.getFullYear(), ancla.getMonth(), 1);
@@ -151,6 +156,10 @@ export default function Calendario() {
         {dias.map((dia) => {
           const delDia = eventos.filter((item) => mismoDia(new Date(item.at), dia));
           const fuera = vista === 'mes' && dia.getMonth() !== ancla.getMonth();
+          const clave = diaLocal(dia);
+          const abierto = abiertos.includes(clave);
+          const sobran = Math.max(0, delDia.length - VISIBLES[vista]);
+          const visibles = abierto ? delDia : delDia.slice(0, VISIBLES[vista]);
           return (
             <section key={dia.toISOString()} className={`calendario-dia ${mismoDia(dia, hoy) ? 'hoy' : ''} ${fuera ? 'fuera-de-mes' : ''}`}
               aria-label={`${dia.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}${delDia.length ? `, ${delDia.length} ${delDia.length === 1 ? 'evento' : 'eventos'}` : ''}`}>
@@ -160,8 +169,13 @@ export default function Calendario() {
                 <span className="dia-numero">{dia.getDate()}</span>
               </header>
               <ul>
-                {delDia.map((item) => <Evento key={`${item.type}-${item.id}`} item={item} rol={usuario.role} compacto={vista === 'mes'} />)}
+                {visibles.map((item) => <Evento key={`${item.type}-${item.id}`} item={item} rol={usuario.role} compacto={vista === 'mes'} />)}
               </ul>
+              {sobran > 0 && (
+                <button type="button" className="calendario-mas" aria-expanded={abierto} onClick={() => alternarDia(clave)}>
+                  {abierto ? 'Ver menos' : `+${sobran} más`}
+                </button>
+              )}
             </section>
           );
         })}
