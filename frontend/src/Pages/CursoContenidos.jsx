@@ -5,6 +5,7 @@ import EncabezadoCurso from '../Componentes/EncabezadoCurso.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import EditorLeccion from '../Componentes/EditorLeccion.jsx';
+import VentanaEmergente from '../Componentes/VentanaEmergente.jsx';
 import DocentesCurso from '../Componentes/DocentesCurso.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
@@ -102,7 +103,9 @@ export default function CursoContenidos() {
               {tema.lessons.length === 0 && <p className="tenue">Este tema aún no tiene lecciones.</p>}
               <button type="button" className="boton secundario" onClick={() => setLeccion({ id: null, topicId: tema.id })}>Nueva lección</button>
               {leccion?.topicId === tema.id && (
-                <EditorLeccion leccionId={leccion.id} temaId={tema.id} cursoId={datos.id} alCerrar={() => setLeccion(null)} alGuardar={curso.recargar} />
+                <VentanaEmergente titulo={leccion.id ? 'Editar lección' : 'Nueva lección'} subtitulo={`Tema: ${tema.title}`} alCerrar={() => setLeccion(null)} ancha>
+                  <EditorLeccion leccionId={leccion.id} temaId={tema.id} cursoId={datos.id} alCerrar={() => setLeccion(null)} alGuardar={curso.recargar} />
+                </VentanaEmergente>
               )}
             </div>
           ))}

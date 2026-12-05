@@ -45,7 +45,8 @@ export function splitClaims(answer) {
   return String(answer || '')
     .replace(/```[\s\S]*?```/g, ' ')
     .split(/(?<=[.!?;:])\s+|\n+/)
-    .map((sentence) => sentence.replace(/^[\s>*#\-\d.)]+/, '').trim())
+    // Quita viñetas y numeración de listas («1.», «2)»), pero no la cifra con que empieza una cuenta («2/7 + 3/7»).
+    .map((sentence) => sentence.replace(/^(?:[\s>*#-]+|\d+[.)](?=\s|$))+/, '').trim())
     .filter(Boolean);
 }
 
@@ -63,6 +64,9 @@ const NUMBER_CONTEXT = 3;
 // Términos que alcanza una negación y distancia a la que una negación afecta a un término.
 const NEGATION_SCOPE = 3;
 const NEGATION_REACH = 4;
+// En el otro texto, lo que acompaña a lo negado tiene que ir a 2 términos como mucho: «se suman los
+// numeradores y se conserva el denominador» no es «se suman los denominadores».
+const NEGATION_NEXT = 2;
 // Diferencia mínima para decir que un número está asociado a otra cosa: evita rechazar paráfrasis dudosas.
 const CONTEXT_MARGIN = 2;
 
@@ -112,6 +116,63 @@ function numberContexts(sentences) {
 
 const overlap = (a, b) => [...a].filter((term) => b.has(term)).length;
 
+// Expresiones con varios números unidos por operaciones («1/2 = 2/4», «2/5 × 4/3 = 8/15»).
+const EXPRESSION = /\d+(?:[.,]\d+)*(?:\s*[/×x÷*+=\-–]\s*\d+(?:[.,]\d+)*)+/g;
+const expressionsOf = (text) => [...normalize(text).matchAll(EXPRESSION)].map((match) => match[0]);
+// Números que forman parte de una cuenta: su sentido lo da la operación, no las palabras de alrededor.
+function expressionNumbers(claim) {
+  const found = new Set();
+  expressionsOf(claim).forEach((expression) => numbersIn(expression).forEach((value) => found.add(value)));
+  return found;
+}
+
+// Valor de un lado de una cuenta: la barra de fracción primero («2/5 ÷ 3/4» son dos fracciones), luego × ÷ y al final + −.
+function evaluateSide(side) {
+  const raw = side.match(/\d+(?:[.,]\d+)*|[/×x÷*+\-–]/g) || [];
+  const parts = [];
+  for (let index = 0; index < raw.length; index += 1) {
+    if (/^\d/.test(raw[index]) && raw[index + 1] === '/' && /^\d/.test(raw[index + 2] ?? '')) {
+      const top = numberValue(raw[index]);
+      const bottom = numberValue(raw[index + 2]);
+      if (top === null || bottom === null || bottom === 0) return null;
+      parts.push(top / bottom);
+      index += 2;
+    } else parts.push(/^\d/.test(raw[index]) ? numberValue(raw[index]) : raw[index]);
+  }
+  const terms = [];
+  let product = null;
+  let pending = '*';
+  let sign = 1;
+  for (const part of parts) {
+    if (part === null) return null;
+    if (typeof part === 'number') {
+      const value = part;
+      product = product === null ? value : (pending === '*' ? product * value : product / value);
+    } else if ('+-–'.includes(part)) {
+      if (product === null) return null;
+      terms.push(sign * product);
+      sign = part === '+' ? 1 : -1;
+      product = null;
+      pending = '*';
+    } else {
+      pending = '/÷'.includes(part) ? '/' : '*';
+    }
+  }
+  if (product === null) return null;
+  terms.push(sign * product);
+  return terms.reduce((sum, value) => sum + value, 0);
+}
+
+// Cuentas con «=» cuyos lados no dan lo mismo («1/2 + 1/4 = 2/6»). Con decimales se acepta el redondeo.
+export function wrongArithmetic(text) {
+  return expressionsOf(text).filter((expression) => expression.includes('=')).filter((expression) => {
+    const values = expression.split('=').map(evaluateSide);
+    if (values.some((value) => value === null || !Number.isFinite(value))) return false;
+    const tolerance = /\d[.,]\d/.test(expression) ? 0.01 : 1e-9;
+    return values.some((value) => Math.abs(value - values[0]) > tolerance * Math.max(1, Math.abs(values[0])));
+  });
+}
+
 // Un número de la oración está mal asociado si su contexto se parece claramente más al de otro número de la fuente.
 function misplacedNumbers(claimSentences, supportSentences) {
   const bySource = new Map();
@@ -137,7 +198,11 @@ function polarity(sentences) {
   const negated = [];
   const affirmed = new Set();
   const seenNegated = new Set();
+  // Posición de cada término afirmado dentro de su oración, para saber si dos de ellos van juntos.
+  const placed = [];
   for (const tokens of sentences) {
+    const positions = new Map();
+    placed.push(positions);
     tokens.forEach((token, index) => {
       if (token.kind === 'neg') {
         const scope = [];
@@ -145,20 +210,31 @@ function polarity(sentences) {
           const item = itemOf(tokens[at]);
           if (item) scope.push(item);
         }
-        // El sujeto: el término más cercano antes de la negación («el denominador nunca…»).
-        const subject = tokens.slice(Math.max(0, index - NEGATION_REACH), index).reverse().find((item) => item.kind === 'term')?.term ?? null;
+        // El sujeto: el término o número más cercano antes de la negación («el denominador nunca…», «el cero no…»).
+        const subject = itemOf(tokens.slice(Math.max(0, index - NEGATION_REACH), index).reverse().find((item) => item.kind !== 'neg') ?? {});
         if (scope.length) negated.push({ scope, subject });
       }
       const item = itemOf(token);
       if (!item) return;
       const before = tokens.slice(Math.max(0, index - NEGATION_REACH), index);
       if (before.some((previous) => previous.kind === 'neg')) seenNegated.add(item);
-      else affirmed.add(item);
+      else {
+        affirmed.add(item);
+        positions.set(item, [...(positions.get(item) ?? []), index]);
+      }
     });
   }
   // Un término que alguna vez aparece negado no cuenta como afirmado: ante la duda, no se rechaza.
   seenNegated.forEach((item) => affirmed.delete(item));
-  return { negated, affirmed };
+  return { negated, affirmed, placed };
+}
+
+// Indica si «item» está afirmado junto a «anchor» en una misma oración y en el orden de la negación:
+// lo negado va justo después («se suman los denominadores») y el sujeto, justo antes («el denominador puede…»).
+// Así «…con ese denominador y luego se suman los numeradores» no se lee como «se suman los denominadores».
+function affirmedNear(placed, anchor, item, { before = false } = {}) {
+  return placed.some((positions) => (positions.get(anchor) ?? []).some((at) => (positions.get(item) ?? [])
+    .some((other) => (before ? other < at && at - other <= NEGATION_REACH : other > at && other - at <= NEGATION_NEXT))));
 }
 
 // Una negación contradice al otro texto si lo que niega aparece allí afirmado. Lo primero que se niega
@@ -166,13 +242,19 @@ function polarity(sentences) {
 // Así «no se puede dividir un entero» no choca con «las fracciones son partes de un entero».
 // En un consejo de estudio (strict) tiene que coincidir todo lo negado o el sujeto: «dividir el entero en más
 // partes» no choca con «no se puede dividir un entero en cero partes».
+// Las otras partes cuentan solo si están afirmadas en la misma oración y cerca de lo primero que se niega.
 function contradicts(from, to, { strict = false } = {}) {
-  const { affirmed } = polarity(to);
+  const { affirmed, placed } = polarity(to);
   return polarity(from).negated.some(({ scope, subject }) => {
     if (!affirmed.has(scope[0])) return false;
-    const found = scope.filter((item) => affirmed.has(item)).length;
+    const together = (item) => item === scope[0] || (affirmed.has(item) && affirmedNear(placed, scope[0], item));
+    const withSubject = subject !== null && subject !== scope[0] && affirmed.has(subject) && affirmedNear(placed, scope[0], subject, { before: true });
+    // Si se niega una sola cosa y hay sujeto, el sujeto decide: «el cero no tiene inversa» no choca con
+    // «la inversa de 3/4 es 4/3», pero sí con «el cero tiene inversa».
+    if (scope.length === 1 && subject !== null && subject !== scope[0]) return withSubject;
+    const found = scope.filter(together).length;
     const enough = strict ? found === scope.length : found >= Math.min(2, scope.length);
-    return enough || (subject !== null && affirmed.has(subject));
+    return enough || withSubject;
   });
 }
 
@@ -180,12 +262,14 @@ function contradicts(from, to, { strict = false } = {}) {
 // una pregunta. No afirman un dato, así que no se exige que sus palabras estén en la fuente; sí se revisa
 // que no traigan números ajenos ni contradigan el pasaje. «Fíjate que…» afirma algo y se revisa completa.
 // «que» sin tilde introduce una afirmación («fíjate que…»); «qué» con tilde, una pregunta («revisa qué significa…»).
-const COACHING = /^(f[ií]jate|compara|piensa|preg[uú]ntate|intenta|observa|revisa|analiza|imagina|considera|busca|identifica|relee|repasa|vuelve a|puedes (razonar|comparar|pensar|revisar|fijarte|preguntarte|repasar|observar|analizar))(?![\wáéíóúñ])(?!\s+(en\s+)?que(?![\wáéíóúñ]))/;
+const COACHING = /^(f[ií]jate|compara|piensa|preg[uú]ntate|intenta|practica|observa|revisa|analiza|imagina|considera|busca|identifica|relee|repasa|vuelve a|puedes (razonar|comparar|pensar|revisar|fijarte|preguntarte|repasar|observar|analizar))(?![\wáéíóúñ])(?!\s+(en\s+)?que(?![\wáéíóúñ]))/;
 // Frases en las que el tutor habla de sí mismo o de la evaluación, sin dar un dato del curso.
-const META = /\b(no (te )?puedo (dar|decir|indicar)|te doy una pista|evaluaci[oó]n (que est[aá] )?abierta|consult(a|ar|es) (a tu|al|con tu|con el) docente|intentaba darme|lo trat[eé]|no lo segu[ií])/;
+const META = /\b(no (te )?puedo (dar|decir|indicar)|te doy una pista|si quieres,? (te )?puedo|puedo (proponerte|darte|explicarte|mostrarte|ayudarte)|(las fuentes|el material|la lecci[oó]n|la gu[ií]a) (del curso )?no (explica|detalla|cubre|incluye|menciona|dice)n?(?![a-z])|evaluaci[oó]n (que est[aá] )?abierta|consult(a|ar|es) (a tu|al|con tu|con el) docente|intentaba darme|lo trat[eé]|no lo segu[ií])/;
 export function isCoaching(sentence) {
   const plain = sentence.replace(/\[S\d{1,2}\]/g, '').trim();
-  const lower = plain.toLowerCase().replace(/^(y|adem[aá]s|luego|despu[eé]s|ahora|tambi[eé]n|como pista),?\s+/, '');
+  // También se quita una etiqueta corta de pista o práctica («**Pista para practicar:** intenta…»).
+  const lower = plain.toLowerCase().replace(/^\**\s*(pista|pr[aá]ctica|para practicar|reto|ejercicio)[\wáéíóúñ ]{0,20}:\**\s*/, '')
+    .replace(/^(y|adem[aá]s|luego|despu[eé]s|ahora|tambi[eé]n|como pista),?\s+/, '');
   return COACHING.test(lower) || META.test(lower) || /^¿[^?]*\?$/.test(plain);
 }
 
@@ -197,7 +281,10 @@ export function checkClaim(sentence, supportText, { coaching = false } = {}) {
   if (missingNumbers.length) return { ok: false, reason: 'number_not_in_source', missingNumbers };
   const claimTokens = tokenize(clean);
   const supportTokens = tokenize(supportText);
-  const misplaced = coaching ? [] : misplacedNumbers(claimTokens, supportTokens);
+  const wrong = wrongArithmetic(clean);
+  if (wrong.length) return { ok: false, reason: 'wrong_arithmetic', expressions: wrong };
+  const inExpressions = expressionNumbers(clean);
+  const misplaced = coaching ? [] : misplacedNumbers(claimTokens, supportTokens).filter((value) => !inExpressions.has(value));
   if (misplaced.length) return { ok: false, reason: 'number_context_mismatch', misplacedNumbers: misplaced };
   const claimTerms = [...new Set(terms(clean))];
   // Se compara contra la oración del pasaje que más se parece, para no mezclar el sentido de oraciones distintas.

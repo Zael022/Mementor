@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import {
+  Assessment, AssessmentAttempt, Assignment, AssignmentSubmission, QuickQuiz, QuizPlay,
   Course, CourseTeacher, Enrollment, User, Module, Topic, TopicPrerequisite, Lesson, LessonProgress, sequelize,
 } from '../models/index.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
@@ -172,6 +173,50 @@ export async function listEnrollments(user, courseId) {
     createdAt: row.createdAt,
     student: { id: row.student.id, displayName: row.student.displayName, email: row.student.email, status: row.student.status },
   }));
+}
+
+// Trabajo de un estudiante del curso: tareas entregadas (para revisar o pedir retroalimentación a la IA)
+// y, solo para consulta, sus exámenes y quizzes, que se corrigen solos en el servidor.
+export async function studentWork(user, courseId, studentId) {
+  const { course } = await getCourseAccess(user, courseId, { write: true });
+  const enrollment = await Enrollment.findOne({
+    where: { courseId: course.id, studentId },
+    include: [{ model: User, as: 'student', attributes: ['id', 'displayName'] }],
+  });
+  if (!enrollment) throw notFound('El estudiante no está matriculado en este curso.');
+  const [submissions, attempts, plays] = await Promise.all([
+    AssignmentSubmission.findAll({
+      where: { studentId },
+      include: [{ model: Assignment, as: 'assignment', where: { courseId: course.id }, attributes: ['id', 'title', 'maxPoints'] }],
+      order: [['submittedAt', 'DESC']],
+    }),
+    AssessmentAttempt.findAll({
+      where: { studentId, status: 'submitted' },
+      include: [{ model: Assessment, as: 'assessment', where: { courseId: course.id }, attributes: ['id', 'title'] }],
+      order: [['submittedAt', 'DESC']],
+    }),
+    QuizPlay.findAll({
+      where: { studentId, status: 'finished' },
+      include: [{ model: QuickQuiz, as: 'quiz', where: { courseId: course.id }, attributes: ['id', 'title'] }],
+      order: [['finishedAt', 'DESC']],
+    }),
+  ]);
+  const pct = (value) => (value === null || value === undefined ? null : Number(value));
+  return {
+    student: { id: enrollment.student.id, displayName: enrollment.student.displayName },
+    assignments: submissions.map((row) => ({
+      submissionId: row.id, assignmentId: row.assignment.id, title: row.assignment.title, maxPoints: row.assignment.maxPoints,
+      submittedAt: row.submittedAt, gradePoints: row.gradePoints,
+    })),
+    assessments: attempts.map((row) => ({
+      attemptId: row.id, assessmentId: row.assessment.id, title: row.assessment.title, submittedAt: row.submittedAt,
+      scorePct: pct(row.finalScorePct ?? row.scorePct),
+    })),
+    quizzes: plays.map((row) => ({
+      playId: row.id, quizId: row.quiz.id, title: row.quiz.title, finishedAt: row.finishedAt,
+      correctCount: row.correctCount, totalQuestions: row.totalQuestions,
+    })),
+  };
 }
 
 // Lista estudiantes de la institución que aún no están matriculados.

@@ -115,6 +115,7 @@ export async function getTodo(user) {
         assignmentTitle: row.assignment.title,
         courseId: row.assignment.courseId,
         courseTitle: titleOf.get(row.assignment.courseId),
+        studentId: row.student.id,
         studentName: row.student.displayName,
         submittedAt: row.submittedAt,
       })),

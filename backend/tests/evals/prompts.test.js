@@ -23,7 +23,7 @@ test('cambiar una letra del texto cambia la huella (la prueba anterior lo detect
   copia.text.json = copia.text.json.replace('ÚNICAMENTE', 'principalmente');
   assert.notEqual(fingerprint(copia), fingerprint(TUTOR_PROMPT));
   // El orden de las llaves no cambia la huella.
-  const reordenado = { ...TUTOR_PROMPT, text: { hints: TUTOR_PROMPT.text.hints, stream: TUTOR_PROMPT.text.stream, json: TUTOR_PROMPT.text.json } };
+  const reordenado = { ...TUTOR_PROMPT, text: { retry: TUTOR_PROMPT.text.retry, hints: TUTOR_PROMPT.text.hints, stream: TUTOR_PROMPT.text.stream, json: TUTOR_PROMPT.text.json } };
   assert.equal(fingerprint(reordenado), fingerprint(TUTOR_PROMPT));
 });
 

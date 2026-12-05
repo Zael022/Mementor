@@ -36,6 +36,10 @@ export async function listEnrollments(req, res) {
   res.json({ data: await courseService.listEnrollments(req.user, courseId(req)) });
 }
 
+export async function studentWork(req, res) {
+  res.json({ data: await courseService.studentWork(req.user, courseId(req), readId(req.params.studentId)) });
+}
+
 export async function listEnrollableStudents(req, res) {
   res.json({ data: await courseService.listEnrollableStudents(req.user, courseId(req)) });
 }

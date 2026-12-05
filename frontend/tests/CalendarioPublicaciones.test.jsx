@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Calendario from '../src/Pages/Calendario.jsx';
@@ -79,5 +79,29 @@ describe('Calendario con publicaciones', () => {
     fireEvent.change(screen.getByLabelText('Clase'), { target: { value: '1' } });
     fireEvent.click(await screen.findByRole('button', { name: 'Inicio del curso' }));
     await waitFor(() => expect(rutas().at(-1)).toMatch(/from=2026-02-0[12]/));
+  });
+  it('un día lleno muestra los primeros eventos y «+N más» abre el día completo en una ventana', async () => {
+    // jsdom no implementa showModal: basta con marcar el diálogo como abierto.
+    HTMLDialogElement.prototype.showModal ??= function showModal() { this.setAttribute('open', ''); };
+    HTMLDialogElement.prototype.close ??= function close() { this.removeAttribute('open'); };
+    const muchos = Array.from({ length: 7 }, (_, i) => ({ type: 'assignment', id: 100 + i, courseId: 1, courseTitle: 'Matemática', title: `Entrega ${i + 1}`, at: enHoras(8 + i) }));
+    api.get.mockImplementation(async (ruta) => (ruta.startsWith('/me/calendar') ? { data: { courses: [], items: muchos } } : { data: [] }));
+    render(<MemoryRouter><Calendario /></MemoryRouter>);
+    await screen.findByText('Entrega 1');
+    // Semana: 4 a la vista y el resto en la ventana del día.
+    expect(screen.queryByText('Entrega 5')).toBeNull();
+    const boton = screen.getByRole('button', { name: /^\+3 más/ });
+    expect(boton.getAttribute('aria-haspopup')).toBe('dialog');
+    fireEvent.click(boton);
+    const ventana = screen.getByRole('dialog');
+    expect(within(ventana).getByText('7 eventos')).toBeTruthy();
+    expect(within(ventana).getByText('Entrega 7')).toBeTruthy();
+    fireEvent.click(within(ventana).getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('Entrega 7')).toBeNull();
+    // Mes: 3 a la vista.
+    fireEvent.click(screen.getByRole('button', { name: 'Mes' }));
+    expect(await screen.findByRole('button', { name: /^\+4 más/ })).toBeTruthy();
+    expect(screen.queryByText('Entrega 4')).toBeNull();
   });
 });
