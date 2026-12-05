@@ -4,14 +4,17 @@ Esta rama se abre **en tu computadora** igual que `main` (MySQL) y además se pu
 
 | Componente | Proveedor | URL |
 | --- | --- | --- |
-| Frontend (React + Vite) | Vercel, plan Hobby | `https://mentor-ai.vercel.app` (ajustar al nombre real) |
-| API (Node + Express) | Render, web service gratuito | `https://mentor-api.onrender.com/api/v1` |
+| Frontend (React + Vite) | Vercel, plan Hobby | `https://mentor-ai-pi-six.vercel.app` |
+| API (Node + Express) | Render, web service gratuito | `https://mentor-api-fyme.onrender.com/api/v1` |
 | Base de datos | Supabase (PostgreSQL) por el *Session pooler* | `aws-0-<región>.pooler.supabase.com:5432` |
 | Archivos originales | Supabase Storage, bucket **privado** | Solo la API lo usa |
 | Workflows | n8n Cloud o n8n propio en Render | `https://<tu-espacio>.app.n8n.cloud` |
-| IA | Anthropic (Claude) | API del proveedor |
+| IA | DeepSeek (modo compatible con OpenAI) | `https://api.deepseek.com` |
 
 El navegador solo habla con Vercel. Vercel reenvía `/api/*` a Render, así que la cookie de sesión es del mismo origen y no hace falta abrir CORS. El navegador **nunca** habla con Supabase: la clave secreta de Supabase vive solo en Render.
+
+## Estado (5 de diciembre de 2026)
+Publicado: proyecto `mentor-ai` en Supabase (East US, Data API apagada, bucket privado `mentor-originales`), servicio `mentor-api` en Render (`https://mentor-api-fyme.onrender.com`, `/api/v1/health` con base conectada y archivos en Supabase) y proyecto `mentor-ai` en Vercel con rama de producción `despliegue-nube` (`https://mentor-ai-pi-six.vercel.app`). Falta: primer administrador, `FRONTEND_ORIGIN`/`APP_URL` con la URL real, SMTP y el registro de aceptación.
 
 ## 0. Abrirlo en tu computadora
 Igual que siempre, con MySQL:
@@ -37,7 +40,7 @@ Opcional: para probar en tu computadora contra el mismo Supabase de la nube, pon
    - `DB_SSL_CA_PEM`: el contenido completo del certificado del paso 1.4, incluidas las líneas `-----BEGIN CERTIFICATE-----` y `-----END CERTIFICATE-----`. `render.yaml` ya pone `DB_DIALECT=postgres`, `DB_SSL=true` y `DB_POOL_MAX=5`.
    - `SUPABASE_URL` y `SUPABASE_SECRET_KEY`. `render.yaml` ya pone `STORAGE_DRIVER=supabase` y `SUPABASE_BUCKET=mentor-originales`.
    - `FRONTEND_ORIGIN=https://mentor-ai.vercel.app` y `APP_URL` con el mismo valor.
-   - `AI_PROVIDER=anthropic`, `AI_MODEL`, `AI_API_KEY` y, si quieres, `AI_MODEL_RAPIDO` y `AI_MODEL_AVANZADO` (ver `docs/adr/0009-capas-ia.md`).
+   - `AI_PROVIDER=openai`, `AI_BASE_URL=https://api.deepseek.com/chat/completions` (agregada a mano: no está en `render.yaml`), `AI_MODEL=deepseek-flash`, `AI_API_KEY` y, si quieres, `AI_MODEL_RAPIDO` y `AI_MODEL_AVANZADO` (ver `docs/adr/0009-capas-ia.md`).
    - `SMTP_*` para recuperación de contraseña, recordatorios y avisos de baja.
 3. Al arrancar se ejecuta `npm run db:migrate`, que crea las tablas en Supabase, y luego `npm start`. Comprueba en `https://mentor-api.onrender.com/api/v1/health` que salga `database: "connected"` y `files: { driver: "supabase", configured: true }`.
    - En el plan gratuito no existe el paso previo al despliegue (`preDeployCommand` es de los planes de pago), por eso la migración va en el arranque. En un plan de pago, muévela a `preDeployCommand: npm run db:migrate` y deja `startCommand: npm start`.
