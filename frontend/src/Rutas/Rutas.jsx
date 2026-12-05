@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import Layout from '../Componentes/Layout.jsx';
 import { Cargando } from '../Componentes/Estados.jsx';
 import RutaProtegida from './RutaProtegida.jsx';
+import DisenoCatalogo from './DisenoCatalogo.jsx';
 import Login from '../Pages/Login.jsx';
 const Inicio = lazy(() => import('../Pages/Inicio.jsx'));
 const CrmPanel = lazy(() => import('../Pages/CrmPanel.jsx'));
@@ -124,9 +125,11 @@ export default function Rutas() {
       <Route path="/registro" element={<Suspense fallback={<Cargando />}><Registro /></Suspense>} />
       <Route path="/confirmar-cuenta" element={<Suspense fallback={<Cargando />}><ConfirmarCuenta /></Suspense>} />
       <Route path="/autorizar-responsable" element={<Suspense fallback={<Cargando />}><AutorizarResponsable /></Suspense>} />
-      {/* Parte J2: catálogo público, visible sin iniciar sesión. */}
-      <Route path="/catalogo" element={<Suspense fallback={<Cargando />}><Catalogo /></Suspense>} />
-      <Route path="/catalogo/:id" element={<Suspense fallback={<Cargando />}><CatalogoCurso /></Suspense>} />
+      {/* Parte J2: catálogo público, visible sin iniciar sesión; con sesión se abre dentro de la app, en la misma pestaña. */}
+      <Route element={<DisenoCatalogo />}>
+        <Route path="/catalogo" element={<Catalogo />} />
+        <Route path="/catalogo/:id" element={<CatalogoCurso />} />
+      </Route>
       {/* Parte J3: página de la pasarela de pruebas, aparte de la app (también para la persona responsable, sin cuenta). */}
       <Route path="/pasarela-de-pruebas/:referencia" element={<Suspense fallback={<Cargando />}><PasarelaPruebas /></Suspense>} />
       <Route path="/confirmar-correo" element={<Suspense fallback={<Cargando />}><ConfirmarCorreo /></Suspense>} />

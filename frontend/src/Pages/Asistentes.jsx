@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import Icono from '../Componentes/Iconos.jsx';
@@ -8,7 +7,7 @@ import { useDatos } from '../hooks/useDatos.js';
 import { ASISTENTES_CON_PAGINA, estiloDe, rutaAsistente } from '../utils/asistentesVisual.js';
 import { fechaHora } from '../utils/fechas.js';
 
-// Botón de cada tarjeta: abre la página del asistente en otra pestaña, o la sección donde se usa.
+// Botón de cada tarjeta: abre la página del asistente en la misma pestaña, o la sección donde se usa.
 function AccionAgente({ item, enlaceTutor, hayCursos }) {
   if (item.key === 'admissions_writer') return <Link className="boton secundario" to="/admisiones/candidatos">Abrir admisiones</Link>;
   if (item.link) {
@@ -18,9 +17,8 @@ function AccionAgente({ item, enlaceTutor, hayCursos }) {
   }
   if (!ASISTENTES_CON_PAGINA.includes(item.key)) return null;
   return (
-    <Link className="boton agente-boton" to={rutaAsistente(item.key)} target="_blank" rel="noopener">
-      Usar <IconoAsistente nombre="externo" tamano={16} />
-      <span className="solo-lector"> {item.name} (se abre en otra pestaña)</span>
+    <Link className="boton agente-boton" to={rutaAsistente(item.key)}>
+      Usar <span className="solo-lector">{item.name}</span>
     </Link>
   );
 }
@@ -42,14 +40,6 @@ export default function Asistentes() {
   const catalogo = useDatos('/agents');
   const cursos = useDatos(usuario.role === 'auditor' ? null : '/courses?limit=100');
   const historial = useDatos('/agents/runs');
-  const recargarHistorial = historial.recargar;
-
-  // Al volver de la pestaña de un asistente, el historial se pone al día.
-  useEffect(() => {
-    const alVolver = () => { if (document.visibilityState === 'visible') recargarHistorial(); };
-    document.addEventListener('visibilitychange', alVolver);
-    return () => document.removeEventListener('visibilitychange', alVolver);
-  }, [recargarHistorial]);
 
   if (catalogo.cargando && !catalogo.datos) return <Cargando texto="Cargando los asistentes…" forma="tarjetas" />;
   if (catalogo.error) return <MensajeError error={catalogo.error} />;
@@ -66,7 +56,6 @@ export default function Asistentes() {
           <ul className="asistentes-datos">
             <li className="acento-violeta">{catalogo.datos.length} {catalogo.datos.length === 1 ? 'asistente' : 'asistentes'} para tu rol</li>
             <li className="acento-turquesa">{usosTotales} {usosTotales === 1 ? 'uso registrado' : 'usos registrados'}</li>
-            <li className="acento-naranja">Se abren en otra pestaña</li>
           </ul>
         </div>
         <div className="asistentes-burbujas" aria-hidden="true">
