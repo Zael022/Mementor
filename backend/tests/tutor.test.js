@@ -182,3 +182,33 @@ test('en modo local el texto de cada versión se lee de MySQL una sola vez', asy
   // Las preguntas siguientes reutilizan la caché por versión; los permisos se siguen consultando.
   assert.equal(localTextReads(), primeraVez);
 });
+
+// Segundo intento: si algunas oraciones no tienen respaldo, se pide una sola reescritura con las fuentes.
+const respaldada = 'Una fracción representa partes iguales de un entero [S1].';
+const conAgregado = `${respaldada} Los planetas giran alrededor del sol en órbitas elípticas [S1].`;
+const respuestaJson = (answer, grounded = true) => JSON.stringify({ answer, citedSourceIds: ['S1'], grounded });
+
+test('una oración sin respaldo provoca una sola reescritura que lista esa oración', async () => {
+  const model = fakeModel((payload) => respuestaJson(payload.messages.length > 1 && payload.messages.at(-1).content.includes('planetas') ? respaldada : conAgregado));
+  const reply = await askTutor(ctx.student, ctx.thread, '¿Qué representa una fracción?', { complete: model.complete });
+  assert.equal(reply.status, 'answer');
+  assert.equal(reply.answer.includes('planetas'), false);
+  assert.equal(model.calls.length, 2);
+  const pedido = model.calls[1].messages.at(-1).content;
+  assert.match(pedido, /Los planetas giran alrededor del sol/);
+  assert.equal(model.calls[1].messages.at(-2).role, 'assistant');
+});
+
+test('si la reescritura tampoco se respalda, se muestra el aviso y no se intenta una tercera vez', async () => {
+  const model = fakeModel(respuestaJson(conAgregado));
+  const reply = await askTutor(ctx.student, ctx.thread, '¿Qué representa una fracción?', { complete: model.complete });
+  assert.equal(reply.noticeCode, 'NO_VALID_CITATIONS');
+  assert.equal(model.calls.length, 2);
+});
+
+test('si el modelo dice que no tiene respaldo, no se le pide reescribir', async () => {
+  const model = fakeModel(respuestaJson('No encuentro esto en las fuentes.', false));
+  const reply = await askTutor(ctx.student, ctx.thread, '¿Qué representa una fracción?', { complete: model.complete });
+  assert.equal(reply.noticeCode, 'NO_VALID_CITATIONS');
+  assert.equal(model.calls.length, 1);
+});

@@ -10,7 +10,7 @@ Reglas:
 
 export const TUTOR_PROMPT = {
   id: 'tutor',
-  version: '1.3.0',
+  version: '1.4.0',
   text: {
     // Ruta JSON: la respuesta completa llega en un objeto validado.
     json: `${BASE}
@@ -22,6 +22,10 @@ export const TUTOR_PROMPT = {
 - Escribe la respuesta en texto plano (Markdown simple), sin JSON.
 - Marca cada idea con la fuente que la respalda usando corchetes, por ejemplo [S1] o [S2].
 - Si las fuentes no alcanzan, escribe exactamente SIN_RESPALDO y una frase breve.`,
+    // Segundo intento (una sola vez) cuando el servidor no pudo respaldar algunas oraciones con la fuente que citan.
+    retry: `El servidor comparó tu respuesta con las fuentes y estas oraciones no se pueden respaldar con la fuente que citan:
+{oraciones}
+Reescribe la respuesta completa con el mismo formato. Usa solo lo que dicen las fuentes, con sus mismas palabras, números y ejemplos, y marca cada oración con su fuente. Quita esas oraciones o cámbialas por lo que sí dicen las fuentes; no agregues consejos, comparaciones ni ejemplos propios.`,
     // Indicaciones que se agregan al turno según lo que pide el estudiante o lo que detecta el servidor.
     hints: {
       hint: 'El estudiante pide solo una pista sobre el tema anterior: no des la respuesta completa.',
