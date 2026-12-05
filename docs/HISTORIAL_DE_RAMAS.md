@@ -34,6 +34,7 @@ Configurada en GitHub (Settings → Branches), también para la administración 
 | Rama borrada | Cómo entraron sus cambios | Último commit |
 |---|---|---|
 | `fix/calendario-dias-llenos` | PR #78 unido a develop (2026-12-05): calendario y ventanas emergentes, tutor con menos bloqueos falsos, entregas por estudiante | `bb947a06ee3e86cd6a793c43859a26e51d37775a` |
+| `docs/historial-calendario` | PR #80 unido a develop (2026-12-05): solo esta anotación. Se borra al unirse; su último commit es el que une el PR #80 y queda en `develop`. | (ver PR #80) |
 
 ## Limpieza del 5 de diciembre de 2026
 
