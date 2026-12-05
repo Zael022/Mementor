@@ -1,6 +1,13 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-05. Calendario sin eventos encimados ni días estirados; catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-05. Limpieza de ramas (de 60 a 5, registro en `docs/HISTORIAL_DE_RAMAS.md`); calendario sin eventos encimados ni días estirados; catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-05 · Fusiones del día y limpieza de ramas
+Pedido de Rossman: había demasiadas ramas en GitHub y todo lo fusionado o borrado tiene que quedar documentado.
+- **Fusiones del día**: PR #77 (catálogo y asistentes en la misma pestaña, verificador de citas) unido a `develop` con el CI en verde, incluidas las evals con el modelo real. PR #78 (calendario) va después; luego `develop → main` y `main → despliegue-nube`.
+- **Limpieza**: se borraron 55 ramas de GitHub y quedaron 5 (`main`, `develop`, `despliegue-nube`, `fix/calendario-dias-llenos` y `feature/redondeo-y-preferencias`). Antes de borrar se comprobó cada una: 52 tenían su último commit dentro de `develop`, `main` o `despliegue-nube`, y las otras 3 entraron por su PR o por uno que las reemplazó (#16, #14 y #30).
+- **Se conserva** `feature/redondeo-y-preferencias`: trabajo de Erian del 3 de diciembre, con 27 commits sin unir y sin PR. Lo decide Erian.
+- **Registro**: `docs/HISTORIAL_DE_RAMAS.md` tiene las ramas actuales, la regla para no acumular ramas (borrar la rama al unir su PR) y la tabla de las 55 borradas, con su PR y su último commit para restaurarlas. En la PC también se borró la rama local ya unida.
 
 ## Sesión 2026-12-05 · Calendario con días llenos
 Pedido de Rossman (con capturas): en la vista mes los eventos se encimaban sobre el día de al lado y en la vista semana un día con muchas publicaciones estiraba toda la fila.
