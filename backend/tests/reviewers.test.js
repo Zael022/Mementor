@@ -1,7 +1,8 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareDatabase, closeDatabase, createPlatformAdmin, loginAs, PASSWORD, request, app } from './helpers.js';
-import { User } from '../src/models/index.js';
+import { Course, Enrollment, User } from '../src/models/index.js';
+import { DEMO_COURSE } from '../src/services/demoContent.js';
 import { sentInTests } from '../src/services/mailService.js';
 import { ensureReviewerAccounts, parseReviewerEmails } from '../src/services/reviewerService.js';
 
@@ -32,8 +33,18 @@ test('crea el grupo con un perfil por rol, invita por correo y se puede repetir 
   assert.ok(grupo.every((u) => u.status === 'active' && !u.isDemo));
   assert.ok(grupo.filter((u) => u.id !== principal.id).every((u) => u.passwordHash === null));
 
+  // Curso de ejemplo con su estudiante y dos compañeros matriculados.
+  assert.equal(primero.course, 'created');
+  const curso = await Course.findOne({ where: { institutionId: principal.institutionId, code: DEMO_COURSE.code } });
+
+  const estudiante = grupo.find((u) => u.role === 'student');
+  assert.equal(await Enrollment.count({ where: { courseId: curso.id } }), 3);
+  assert.ok(await Enrollment.findOne({ where: { courseId: curso.id, studentId: estudiante.id } }));
+
   const [segundo] = await ensureReviewerAccounts([CORREO]);
   assert.equal(segundo.status, 'ok');
+  assert.equal(segundo.course, 'ok');
+  assert.equal(await Course.count({ where: { institutionId: principal.institutionId } }), 1);
   assert.equal(await User.count({ where: { reviewerGroupId: principal.id } }), 6);
 
   // Con el enlace de la invitación se crea la contraseña de la cuenta principal.
