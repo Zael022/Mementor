@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { AppError } from '../utils/AppError.js';
+import { emailHtml } from '../utils/emailTemplate.js';
 
 // Mensajes enviados en pruebas (transporte en memoria); nunca se usa fuera de NODE_ENV=test.
 export const sentInTests = [];
@@ -33,10 +34,10 @@ export function assertMailConfigured() {
   }
 }
 
-// Envía un correo de texto.
-export async function sendMail({ to, subject, text }) {
+// Envía el correo en texto y en HTML con el diseño de MENTOR IA; actionLabel nombra el botón del enlace principal.
+export async function sendMail({ to, subject, text, actionLabel }) {
   assertMailConfigured();
-  const message = { from: process.env.SMTP_FROM || 'MENTOR IA <no-responder@mentor.test>', to, subject, text };
+  const message = { from: process.env.SMTP_FROM || 'MENTOR IA <no-responder@mentor.test>', to, subject, text, html: emailHtml({ subject, text, actionLabel }) };
   await getTransport().sendMail(message);
   if (process.env.NODE_ENV === 'test') sentInTests.push(message);
 }

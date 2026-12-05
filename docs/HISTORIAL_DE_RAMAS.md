@@ -9,7 +9,6 @@ Registro de qué ramas existen en GitHub, para qué sirve cada una y qué ramas 
 | `main` | Versión estable. Solo recibe PR desde `develop`. |
 | `develop` | Integración. Todo PR de una rama `feature/...` o `fix/...` va aquí. |
 | `despliegue-nube` | Lo que se publica (Vercel, Render y Supabase, ADR 0012). Recibe `main` con un merge. |
-| `fix/calendario-dias-llenos` | Trabajo en curso: calendario con días llenos (PR #78). Se borra cuando se una. |
 | `feature/redondeo-y-preferencias` | Trabajo de Erian Fallas del 3 de diciembre (27 commits: notas de curso, preferencias del catálogo, bloqueo de intentos de inicio de sesión, auditoría). **Nunca se unió ni tiene PR.** Se conserva hasta que Erian decida si la une o la descarta. |
 
 ## Protección de ramas (activa desde el 5 de diciembre de 2026)
@@ -29,6 +28,13 @@ Configurada en GitHub (Settings → Branches), también para la administración 
 2. Cuando su PR se une a `develop`, la rama se borra en GitHub y en la PC.
 3. Antes de borrar una rama se comprueba que su último commit ya está en `develop`, `main` o `despliegue-nube`, o que su PR quedó unido.
 4. Cada limpieza se anota en este archivo, con el último commit de cada rama para poder restaurarla.
+
+## Ramas borradas después de unir su PR
+
+| Rama borrada | Cómo entraron sus cambios | Último commit |
+|---|---|---|
+| `fix/calendario-dias-llenos` | PR #78 unido a develop (2026-12-05): calendario y ventanas emergentes, tutor con menos bloqueos falsos, entregas por estudiante | `bb947a06ee3e86cd6a793c43859a26e51d37775a` |
+| `docs/historial-calendario` | PR #80 unido a develop (2026-12-05): solo esta anotación. Se borra al unirse; su último commit es el que une el PR #80 y queda en `develop`. | (ver PR #80) |
 
 ## Limpieza del 5 de diciembre de 2026
 

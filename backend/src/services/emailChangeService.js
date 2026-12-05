@@ -31,6 +31,7 @@ export async function requestEmailChange(user, { currentPassword, newEmail }) {
   await sendMail({
     to: target,
     subject: 'Confirma tu nuevo correo de MENTOR IA',
+    actionLabel: 'Confirmar mi nuevo correo',
     text: [
       `Hola, ${row.displayName}:`,
       '',
