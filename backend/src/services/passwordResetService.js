@@ -18,6 +18,7 @@ export async function requestReset(email) {
   await sendMail({
     to: user.email,
     subject: 'Restablece tu contraseña de MENTOR IA',
+    actionLabel: 'Crear nueva contraseña',
     text: [
       `Hola, ${user.displayName}:`,
       '',

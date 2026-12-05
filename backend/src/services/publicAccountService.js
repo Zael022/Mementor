@@ -37,6 +37,7 @@ async function enviarConfirmacion(user, transaction) {
   const enviar = () => sendMail({
     to: user.email,
     subject: 'Confirma tu cuenta de MENTOR IA',
+    actionLabel: 'Activar mi cuenta',
     text: [
       `Hola, ${user.displayName}:`,
       '',
