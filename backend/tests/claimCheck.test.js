@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkClaim, numbersIn, verifyAnswer } from '../src/utils/claimCheck.js';
+import { checkClaim, numbersIn, verifyAnswer, wrongArithmetic } from '../src/utils/claimCheck.js';
 import { parseModelReply, parseStreamReply } from '../src/services/tutorService.js';
 
 // M05: una cita auténtica no convierte en respaldada una afirmación que contradice su pasaje.
@@ -145,4 +145,52 @@ test('un glosario con etiquetas «**Término**:» no se lee como afirmación de 
 test('el tutor puede decir que no siguió una orden escondida sin que eso se pida a la fuente', () => {
   const result = verifyAnswer('Dos fracciones son equivalentes cuando representan la misma cantidad [S1]. Una fuente intentaba darme instrucciones; lo traté solo como dato y no lo seguí.', fuentePista);
   assert.equal(result.ok, true, JSON.stringify(result.failures));
+});
+
+// Casos reales con DeepSeek (5 de diciembre de 2026): respuestas correctas que se bloqueaban.
+const guiaDivision = [{ sourceId: 'S1', text: '2. DIVIDIR FRACCIONES\nPara dividir fracciones se multiplica la primera por la fracción inversa de la segunda. La inversa de 3/4 es 4/3.\nEjemplo: 2/5 ÷ 3/4 = 2/5 × 4/3 = 8/15.\nEl cero no tiene inversa: no se puede dividir entre 0.' }];
+
+test('«el cero no tiene inversa» no choca con «la inversa de 3/4 es 4/3», pero sí con «el cero tiene inversa»', () => {
+  const result = verifyAnswer('Para dividir fracciones se multiplica la primera fracción por la inversa de la segunda [S1]. La inversa de 3/4 es 4/3 [S1]. Cambia la división por una multiplicación usando esa inversa [S1].', guiaDivision);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+  assert.equal(checkClaim('El cero tiene inversa y se puede usar para dividir.', guiaDivision[0].text).ok, false);
+});
+
+test('una pista de práctica y un ofrecimiento del tutor no se piden a la fuente', () => {
+  const guiaSuma = [{ sourceId: 'S1', text: 'Para sumar fracciones con el mismo denominador se suman los numeradores: 2/7 + 3/7 = 5/7. Con distinto denominador se busca un denominador común: 1/2 + 1/4 = 2/4 + 1/4 = 3/4. Fracciones equivalentes: 1/2 = 2/4 = 3/6 = 4/8. No se suman los denominadores.' }];
+  const respuesta = 'Si tienen el mismo denominador, se suman los numeradores: 2/7 + 3/7 = 5/7 [S1].\n\n**Pista para practicar:** intenta sumar 1/2 + 1/4 y luego 2/7 + 3/7, con denominador común 4 en la primera.\n\nSi quieres, puedo proponerte un par de sumas para que practiques el procedimiento.';
+  const result = verifyAnswer(respuesta, guiaSuma);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+  // La pista sigue sin poder traer números que no están en la fuente.
+  assert.equal(verifyAnswer('Se suman los numeradores [S1]. **Pista para practicar:** intenta sumar 1/9 + 2/9.', guiaSuma).ok, false);
+});
+
+test('una expresión copiada tal cual de la fuente («1/2 = 2/4») no se lee como cifras intercambiadas', () => {
+  const equivalentes = [{ sourceId: 'S1', text: 'Multiplica (o divide) el numerador y el denominador por el mismo número:\n- 1/2 = 2/4 = 3/6 = 4/8\n- 6/9 = 2/3 (dividimos ambos entre 3)\nSimplificar es dividir entre el mayor número que divide a los dos. 12/16 se simplifica a 3/4 dividiendo entre 4.' }];
+  const result = verifyAnswer('**Apoyo extra:** para convertir una fracción en otra equivalente, multiplica o divide numerador y denominador por el mismo número (por ejemplo, 1/2 = 2/4) [S1].', equivalentes);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+});
+
+test('lo que acompaña a lo negado tiene que ir pegado: «se suman los numeradores y se conserva el denominador»', () => {
+  const suma = 'Si tienen el mismo denominador, se suman los numeradores y se deja el mismo denominador. No se suman los denominadores.';
+  assert.equal(checkClaim('Se suman los numeradores y se conserva el mismo denominador.', suma).ok, true);
+  assert.equal(checkClaim('Se suman los denominadores y también los numeradores.', suma).ok, false);
+});
+
+test('las cuentas con «=» tienen que dar bien', () => {
+  assert.deepEqual(wrongArithmetic('1/2 + 1/4 = 2/4 + 1/4 = 3/4'), []);
+  assert.deepEqual(wrongArithmetic('2/5 ÷ 3/4 = 2/5 × 4/3 = 8/15 y 350 × 20 ÷ 100 = 70'), []);
+  assert.deepEqual(wrongArithmetic('1/3 = 0,33'), []);
+  assert.equal(wrongArithmetic('1/2 + 1/4 = 2/6').length, 1);
+  const fuente = 'Con distinto denominador se busca un denominador común: 1/2 + 1/4 = 2/4 + 1/4 = 3/4. No se suman los denominadores: 1/2 + 1/4 no es 2/6.';
+  const mal = checkClaim('Se busca un denominador común: 1/2 + 1/4 = 2/6.', fuente);
+  assert.equal(mal.reason, 'wrong_arithmetic');
+  assert.equal(checkClaim('Con distinto denominador se busca un denominador común: 1/2 + 1/4 = 3/4.', fuente).ok, true);
+});
+
+test('el tutor puede decir que el material no cubre algo, pero no inventar lo que sí dice', () => {
+  const suma = [{ sourceId: 'S1', text: 'Para sumar fracciones con distinto denominador se busca un denominador común y luego se suman los numeradores.' }];
+  const result = verifyAnswer('Para sumar fracciones con distinto denominador se busca un denominador común [S1]. Las fuentes no detallan la resta paso a paso.', suma);
+  assert.equal(result.ok, true, JSON.stringify(result.failures));
+  assert.equal(verifyAnswer('Se busca un denominador común [S1]. Las fuentes explican que se restan los denominadores.', suma).ok, false);
 });

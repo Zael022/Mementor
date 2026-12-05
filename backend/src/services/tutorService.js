@@ -47,7 +47,7 @@ export function matchAssessmentItems(question, items) {
 }
 
 // Las instrucciones del tutor están versionadas en src/prompts/tutor.js.
-const { json: JSON_PROMPT, stream: STREAM_PROMPT, hints: HINT_INSTRUCTIONS } = TUTOR_PROMPT.text;
+const { json: JSON_PROMPT, stream: STREAM_PROMPT, hints: HINT_INSTRUCTIONS, retry: RETRY_PROMPT } = TUTOR_PROMPT.text;
 // El tutor razona con citas: usa el modelo avanzado del router.
 const TUTOR_TIER = 'avanzado';
 
@@ -73,7 +73,7 @@ function keepDelivered(reply, sources) {
   const cited = new Set(reply.citedSourceIds);
   const citations = sources.filter((source) => cited.has(source.sourceId));
   const check = citations.length ? verifyAnswer(reply.answer, citations) : { ok: false, failures: [] };
-  return { answer: reply.answer, citations, grounded: reply.grounded && citations.length > 0 && check.ok, check };
+  return { answer: reply.answer, citations, grounded: reply.grounded && citations.length > 0 && check.ok, claimed: reply.grounded, check };
 }
 
 // Extrae el JSON de la respuesta y lo valida; lanza un error claro si no cumple el formato.
@@ -329,9 +329,31 @@ function guardTutorAnswer(answer, turn) {
   return null;
 }
 
+// Oraciones que el verificador no pudo respaldar. Solo se reintenta si el modelo dijo tener respaldo,
+// citó fuentes entregadas y lo que falló fueron oraciones concretas.
+function unsupportedSentences(parsed) {
+  if (parsed.grounded || !parsed.claimed || !parsed.citations.length) return [];
+  return [...new Set((parsed.check?.failures ?? []).map((failure) => failure.sentence).filter(Boolean))];
+}
+
+const sumUsage = (first = {}, second = {}) => Object.fromEntries(['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens']
+  .map((key) => [key, (Number(first?.[key]) || 0) + (Number(second?.[key]) || 0)]));
+
 // Cierra el turno con la respuesta del proveedor: valida, guarda y registra el consumo.
-async function finishTurn(user, turn, question, reply, parse) {
-  const parsed = parse(reply.text, turn.sources);
+// Si algunas oraciones no tienen respaldo, se pide UNA reescritura con solo las fuentes; si vuelve a fallar, se muestra el aviso.
+async function finishTurn(user, turn, question, firstReply, parse, retry) {
+  let reply = firstReply;
+  let parsed = parse(reply.text, turn.sources);
+  const failed = retry ? unsupportedSentences(parsed) : [];
+  if (failed.length) {
+    const second = await retry([
+      ...turn.messages,
+      { role: 'assistant', content: asData(reply.text) },
+      { role: 'user', content: RETRY_PROMPT.replace('{oraciones}', failed.map((sentence) => `- ${asData(sentence)}`).join('\n')) },
+    ]);
+    reply = { ...second, usage: sumUsage(firstReply.usage, second.usage) };
+    parsed = parse(reply.text, turn.sources);
+  }
   const usage = { provider: reply.provider || turn.config.provider, model: reply.model ?? turn.config.model, retrievalMode: turn.mode, startedAt: turn.startedAt, usage: reply.usage };
   if (!parsed.grounded) {
     await finishQuestion(turn.reservation, { outcome: 'no_citations', ...usage });
@@ -352,8 +374,9 @@ export async function askTutor(user, threadId, question, { complete = completeWi
   const turn = await prepareTurn(user, threadId, question, { intent, streamed: false, injected: complete !== completeWithProvider });
   if (turn.notice) return turn.notice;
   try {
-    const reply = await complete({ system: JSON_PROMPT, messages: turn.messages, maxTokens: 800, timeoutMs: 20000, tier: TUTOR_TIER });
-    return await finishTurn(user, turn, question, reply, parseModelReply);
+    const ask = (messages) => complete({ system: JSON_PROMPT, messages, maxTokens: 800, timeoutMs: 20000, tier: TUTOR_TIER });
+    const reply = await ask(turn.messages);
+    return await finishTurn(user, turn, question, reply, parseModelReply, ask);
   } catch (error) {
     if (turn.reservation.outcome === 'reserved') await finishQuestion(turn.reservation, { outcome: outcomeFor(error), retrievalMode: turn.mode, startedAt: turn.startedAt });
     throw error;
@@ -371,14 +394,18 @@ export async function streamTutor(user, threadId, question, { intent, signal, on
   try {
     // El texto se retiene hasta validarlo: al navegador solo llega el avance, nunca un borrador sin verificar.
     let received = 0;
-    const reply = await stream({
-      system: STREAM_PROMPT, messages: turn.messages, maxTokens: 900, signal, tier: TUTOR_TIER,
-      onText: (text) => { received += text.length; onEvent('progress', { characters: received }); },
-    });
-    if (signal?.aborted) throw new AppError(499, 'CANCELLED', 'La consulta se canceló.');
-    // Si se cortó por límite de tokens, no se presenta como respuesta completa.
-    if (reply.stopReason === 'max_tokens') throw new AppError(502, 'AI_TRUNCATED', 'La respuesta quedó incompleta. Intenta con una pregunta más concreta.');
-    const result = await finishTurn(user, turn, question, reply, parseStreamReply);
+    const ask = async (messages) => {
+      const answer = await stream({
+        system: STREAM_PROMPT, messages, maxTokens: 900, signal, tier: TUTOR_TIER,
+        onText: (text) => { received += text.length; onEvent('progress', { characters: received }); },
+      });
+      if (signal?.aborted) throw new AppError(499, 'CANCELLED', 'La consulta se canceló.');
+      // Si se cortó por límite de tokens, no se presenta como respuesta completa.
+      if (answer.stopReason === 'max_tokens') throw new AppError(502, 'AI_TRUNCATED', 'La respuesta quedó incompleta. Intenta con una pregunta más concreta.');
+      return answer;
+    };
+    const reply = await ask(turn.messages);
+    const result = await finishTurn(user, turn, question, reply, parseStreamReply, ask);
     onEvent('final', result);
     return result;
   } catch (error) {

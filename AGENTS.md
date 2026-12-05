@@ -32,5 +32,8 @@ Este archivo es coherente con `CLAUDE.md`; si hay contradicción, mandan `CLAUDE
 ## Documentos
 Los entregables de `docs/entregables/` (Word y PDF) se armaron a partir de `docs/datos/` (modelo y diccionario generados desde las migraciones), `docs/mockups/` (capturas con `playwright.capturas.config.js`) y `docs/marca/`. Si cambian pantallas o tablas, actualiza esas fuentes y los documentos.
 
+## Ramas
+`main` (estable), `develop` (integración) y `despliegue-nube` (publicación). Cada cambio va en una rama `feature/...` o `fix/...` desde `develop`, y la rama se borra cuando su PR se une. Las ramas actuales y las borradas se registran en `docs/HISTORIAL_DE_RAMAS.md`.
+
 ## Mapa rápido del tutor con fuentes
 `knowledgeService` (fuentes, versiones, importación, retiro, limpieza) → `retrievalService` (local o `vertexRagClient`) → `tutorService` (prompt, validación Zod, citas, historial) → `aiProvider` (JSON o streaming) → `usageService` (cuota y consumo). Drive: `driveClient` + `driveSyncService`.
