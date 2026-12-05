@@ -8,7 +8,7 @@ import { Cargando, MensajeError } from './Estados.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 
-// Permite crear o editar una lección en Markdown con vista previa.
+// Permite crear o editar una lección en Markdown con vista previa (se muestra dentro de una ventana emergente).
 export default function EditorLeccion({ leccionId, temaId, cursoId, alCerrar, alGuardar }) {
   const base = useBaseGestion();
   const [formulario, setFormulario] = useState({ title: '', bodyMd: '', videoUrl: '', status: 'draft' });
@@ -51,7 +51,6 @@ export default function EditorLeccion({ leccionId, temaId, cursoId, alCerrar, al
 
   return (
     <form className="editor" onSubmit={guardar}>
-      <h4>{leccionId ? 'Editar lección' : 'Nueva lección'}</h4>
       <Campo etiqueta="Título" valor={formulario.title} alCambiar={cambiar('title')} required minLength={2} maxLength={180} />
       <div className="dos-columnas">
         <Campo etiqueta="Contenido (Markdown)" tipo="textarea" filas={12} valor={formulario.bodyMd} alCambiar={cambiar('bodyMd')} required />

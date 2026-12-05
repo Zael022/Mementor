@@ -187,3 +187,23 @@ test('parseJson tolera texto alrededor pero valida el esquema', () => {
   assert.equal(parseJson('{"a": "x"}', schema), null);
   assert.equal(parseJson('sin llaves', schema), null);
 });
+
+test('el docente ve el trabajo de un estudiante de su curso; otra institución no', async () => {
+  const tarea = await ctx.org.teacher.post(`/courses/${ctx.course.courseId}/assignments`, { title: 'Mide ángulos', instructions: 'Mide tres ángulos.', maxPoints: 10 });
+  await ctx.org.teacher.patch(`/assignments/${tarea.body.data.id}`, { status: 'published' });
+  const entrega = await ctx.org.student.post(`/assignments/${tarea.body.data.id}/submission`, { body: 'La puerta mide 90 grados.' });
+  const ruta = `/courses/${ctx.course.courseId}/students/${ctx.org.student.user.id}/work`;
+  const res = await ctx.org.teacher.get(ruta);
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.data.student.id, ctx.org.student.user.id);
+  const fila = res.body.data.assignments.find((item) => item.submissionId === entrega.body.data.id);
+  assert.equal(fila.title, 'Mide ángulos');
+  assert.equal(fila.gradePoints, null);
+  assert.deepEqual(res.body.data.assessments, []);
+  assert.deepEqual(res.body.data.quizzes, []);
+  // Ni otra institución ni el propio estudiante pueden ver esta lista.
+  assert.equal((await ctx.otherOrg.teacher.get(ruta)).status, 404);
+  assert.equal((await ctx.org.student.get(ruta)).status, 403);
+  // Un id que no está matriculado en el curso no devuelve datos.
+  assert.equal((await ctx.org.teacher.get(`/courses/${ctx.course.courseId}/students/${ctx.org.teacher.user.id}/work`)).status, 404);
+});

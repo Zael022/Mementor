@@ -1,6 +1,45 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-04. Rama `despliegue-nube` al día con `main`: Pausa paseante en estilo plano (solo frontend, sin cambios de base de datos); antes, Pausa con paso de perezoso, el tutor estable con DeepSeek, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
+**Última actualización** — 2026-12-05. Rama `despliegue-nube` al día con `main`: ventanas emergentes (calendario, editor de lecciones y entregas por estudiante en el asistente de retroalimentación), tutor con menos bloqueos falsos y un segundo intento con solo las fuentes, catálogo y asistentes en la misma pestaña; la API publicada está en Render como mentor-api-fyme. Los cambios nuevos usan solo Sequelize (sin SQL a mano) y no se probaron aún en PostgreSQL; antes, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
+
+## Sesión 2026-12-05 · Fusiones del día y limpieza de ramas
+Pedido de Rossman: había demasiadas ramas en GitHub y todo lo fusionado o borrado tiene que quedar documentado.
+- **Fusiones del día**: PR #77 (catálogo y asistentes en la misma pestaña, verificador de citas) unido a `develop` con el CI en verde, incluidas las evals con el modelo real. PR #78 (calendario) va después; luego `develop → main` y `main → despliegue-nube`.
+- **Limpieza**: se borraron 55 ramas de GitHub y quedaron 5 (`main`, `develop`, `despliegue-nube`, `fix/calendario-dias-llenos` y `feature/redondeo-y-preferencias`). Antes de borrar se comprobó cada una: 52 tenían su último commit dentro de `develop`, `main` o `despliegue-nube`, y las otras 3 entraron por su PR o por uno que las reemplazó (#16, #14 y #30).
+- **Se conserva** `feature/redondeo-y-preferencias`: trabajo de Erian del 3 de diciembre, con 27 commits sin unir y sin PR. Lo decide Erian.
+- **Registro**: `docs/HISTORIAL_DE_RAMAS.md` tiene las ramas actuales, la regla para no acumular ramas (borrar la rama al unir su PR) y la tabla de las 55 borradas, con su PR y su último commit para restaurarlas. En la PC también se borró la rama local ya unida.
+- **Protección de ramas** (aprobada por Rossman): `main` y `develop` solo cambian por PR con las tres pruebas del CI en verde (backend, frontend y navegador; las evals no son obligatorias) y no se pueden borrar ni reescribir. `despliegue-nube` no se puede borrar ni reescribir y sigue recibiendo `main` con un merge directo. Aplica también a la administración. Detalle en `docs/HISTORIAL_DE_RAMAS.md`.
+
+## Sesión 2026-12-05 · Asistente de retroalimentación: elegir por estudiante
+Pedido de Rossman (con captura): el asistente solo ofrecía una lista «tarea · curso», sin poder elegir al estudiante ni ver su trabajo. Decisión suya: las tareas van a la IA; exámenes y quizzes solo se muestran, porque se corrigen solos y la regla «la IA no califica» no cambia.
+- **Backend**: `GET /courses/:courseId/students/:studentId/work` (docente o dirección con permiso de escritura en el curso; el estudiante tiene que estar matriculado). Devuelve sus tareas entregadas (por revisar y calificadas), sus exámenes enviados con la nota final y sus quizzes terminados con aciertos. `/me/todo` del docente ahora incluye `studentId` en cada entrega por revisar.
+- **Frontend**: «Buscar por estudiante» abre `Componentes/ElegirEntrega.jsx` en la ventana emergente común: curso → estudiantes activos (con «N por revisar») → su trabajo. Cada tarea tiene «Usar con la IA», que la deja elegida en el formulario, aunque ya esté calificada. La lista rápida de pendientes ahora muestra también el nombre del estudiante. El nombre nunca se envía al modelo; eso no cambió.
+- **Pruebas**: backend lint y 399/399 (`agents.test.js` con el caso nuevo (lo ve el docente; no lo ven otra institución, el estudiante ni un id sin matrícula) ; frontend lint, 203/203 y build, con `ElegirEntrega.test.jsx`). Revisado en el navegador como docente: Sofía Mora (prueba) muestra 2 tareas, 2 exámenes y 1 quiz, y elegir la tarea calificada la deja en el formulario.
+
+## Sesión 2026-12-05 · Tutor: respuestas correctas que se bloqueaban
+Pedido de Rossman (con capturas): «¿cómo sumo una fracción?» y «¿cómo divido fracciones?» daban «El tutor no pudo respaldar su respuesta», aunque el curso tiene esas lecciones. Con DeepSeek real se vio que las respuestas eran correctas y el verificador (`utils/claimCheck.js`) las rechazaba por falsas alarmas.
+- **Negación con sujeto**: «El cero no tiene inversa» ya no choca con «La inversa de 3/4 es 4/3». El sujeto de la negación puede ser un número y, si se niega una sola cosa, decide el sujeto. Lo que acompaña a lo negado tiene que ir a 2 términos como mucho (`NEGATION_NEXT`): «se suman los numeradores y se conserva el denominador» no es «se suman los denominadores».
+- **Cuentas**: en una expresión con «=» (fracciones, × ÷ + −, decimales con coma) se calculan ambos lados y, si no dan lo mismo, se rechaza (`wrong_arithmetic`). Antes «1/2 + 1/4 = 2/6» pasaba si los números estaban en la fuente. Los números de una cuenta ya no se juzgan por las palabras de alrededor (falso «cifras intercambiadas» en «1/2 = 2/4»).
+- **Listas**: la viñeta «1.» se quitaba junto con la primera cifra de una cuenta («2/7 + 3/7» quedaba «/7 + 3/7»); ahora solo se quita la numeración.
+- **Frases del tutor**: «Pista para practicar: intenta…», «Si quieres, puedo proponerte…» y «Las fuentes no detallan…» cuentan como acompañamiento; siguen sin poder traer números ajenos ni contradecir. «Las fuentes explican que…» se revisa como dato.
+- **Segundo intento** (`tutorService.finishTurn`, prompt `tutor@1.4.0` con `retry`): si el modelo dijo tener respaldo, citó fuentes entregadas y fallaron oraciones concretas, se le pide UNA reescritura con solo las fuentes, con la lista de esas oraciones. Si vuelve a fallar, se muestra el aviso. Si el modelo dice que no tiene respaldo, no se reintenta. El consumo de las dos llamadas se suma en `ai_usage_events`. Vale para la ruta JSON y la de streaming.
+- **Pruebas con dobles**: `claimCheck.test.js` 27/27 (casos reales de DeepSeek, cuentas bien y mal, negación pegada) y `tutor.test.js` con 3 casos del segundo intento (reescribe una vez y lista la oración, no hay tercer intento, no reintenta sin respaldo). Backend completo: lint y 398/398 (con `DEMO_MODE=off`).
+- **Con DeepSeek real** (`deepseek-flash`, curso de prueba): antes, «sumar», «dividir» y «multiplicar fracciones» y «20 %» se bloqueaban. Después, primera tanda: 5 de 7 con respuesta citada (ángulos complementarios gracias al segundo intento; «20 %» falló también en el segundo intento). Segunda tanda: 7 de 8 (sumar, dividir, multiplicar, simplificar, 20 %, ángulos y fracción equivalente). El modelo no es determinista: el 20 % puede seguir bloqueándose a veces cuando agrega razonamientos que no están en la guía. «Restar fracciones con distinto denominador» da el aviso porque el material no lo cubre (el modelo respondió `SIN_RESPALDO`), y «¿cómo divido?», sin más, no encuentra material.
+
+## Sesión 2026-12-05 · Calendario con días llenos y ventanas emergentes
+Pedido de Rossman (con capturas): en la vista mes los eventos se encimaban sobre el día de al lado y en la vista semana un día con muchas publicaciones estiraba toda la fila.
+- **Mes**: cada evento queda dentro de su día (`min-width: 0` y columna `minmax(0, 1fr)`); etiqueta y título se cortan con «…» y el texto completo queda en el `title` del enlace.
+- **Días llenos**: se ven 3 eventos por día en mes y 4 en semana (`VISIBLES` en `Pages/Calendario.jsx`); «+N más» abre el día completo en una ventana emergente (fecha, cantidad de eventos, feriado y cada evento con hora, curso y lugar). En semana el título se corta a dos líneas.
+- **Ventana emergente común** (`Componentes/VentanaEmergente.jsx`, decisión de Rossman): diálogo nativo con `showModal`, título que lo nombra, «Cerrar» y Escape, y el foco vuelve al botón que la abrió. Tocar el fondo solo cierra donde no se pierde nada (el día del calendario), no en formularios. «Nueva lección» y «Editar» del editor de contenidos del docente ahora abren el formulario en esta ventana (ancha) en vez de debajo del tema.
+- **Pruebas**: frontend 202/202 (`CalendarioPublicaciones.test.jsx` con el día lleno en la ventana y `VentanaEmergente.test.jsx`), lint y build. Revisado en el navegador como docente con el curso de prueba: semana y mes sin desbordes, «+13 más» abre los 17 eventos del sábado con scroll propio, y «Nueva lección» abre el formulario en la ventana.
+
+## Sesión 2026-12-05 · Catálogo y asistentes de IA en la misma pestaña
+Pedido de Rossman (con video): el catálogo de cursos se veía como otro sitio y los asistentes de IA del docente se abrían en otra pestaña.
+- **Catálogo con sesión dentro de la app**: `Rutas/DisenoCatalogo.jsx` muestra `/catalogo` y `/catalogo/:id` con el diseño de la app (cabecera y menú lateral) cuando hay sesión, y con el marco público cuando no la hay. `MarcoPublico` solo dibuja su cabecera sin sesión. Títulos de página en `utils/titulos.js`.
+- **Asistentes de IA**: «Usar» abre la página del asistente en la misma pestaña (sin `target="_blank"`); se quitó el aviso «Se abren en otra pestaña» y la recarga del historial al volver de otra pestaña (la página se monta de nuevo al volver).
+- **Verificador de citas** (`utils/claimCheck.js`, `contradicts`): al probar las IAs con DeepSeek, el «Resumen de lección» de «Sumar fracciones» se bloqueaba siempre. La lección dice «no se suman los denominadores» y el resumen, correcto, decía «…con ese denominador y luego se suman los numeradores»: bastaba con que «suman» y «denominador» aparecieran en la oración. Ahora lo negado cuenta como afirmado solo si va junto y en el mismo orden (lo negado hasta 3 términos después, el sujeto hasta 4 antes). «Se suman los denominadores» se sigue rechazando. Prueba nueva en `claimCheck.test.js`.
+- **Prueba real con DeepSeek** (cuenta de prueba, curso de prueba y una guía de repaso subida como material): el tutor responde con citas, el generador de preguntas y el resumen de lección completan. El tutor responde con el aviso de evaluación abierta cuando la pregunta coincide con una evaluación abierta del curso, como corresponde.
+- **Pruebas**: frontend 199/199 (`Asistentes.test.jsx` ajustada), lint y build; e2e `gobernanza-agentes.spec.js` sin la pestaña nueva. Backend 389/389 en MySQL 8.4 local (Windows, con `DEMO_MODE=off` como en el CI). Revisado en el navegador como aprendiz (catálogo con menú lateral, un solo `main`) y como docente («Usar» en la misma pestaña).
 
 ## Sesión 2026-12-04 · Pausa paseante en estilo plano
 Pedido de Rossman (con dos videos): una animación igual al corto de referencia y sin los errores de la anterior (garras flotando, brazos despegados).
@@ -495,7 +534,6 @@ Rossman pidió «habilitar todas las funciones de la IA que no funcionan». Las 
 - `buildRequest` de `aiProvider.js` ahora se exporta, para que la verificación arme la solicitud igual que la app.
 - Documentación: el README (sección 2) explica cómo activarla paso a paso y `.env.example` remite al comando.
 - Pruebas: `aiDiagnostics.test.js` (6, con un proveedor simulado; nunca llama al real). Backend completo: lint y 263/263.
-
 ## Sesión 2026-11-28 · Paquete de comunidad y dedicación · Parte A: Pausa paseante
 Rossman entregó un prompt con 10 partes (A–J). Aprobó el plan con este orden: A → D → F → I → B → C → E → H → G. La Parte J va al final, con su ADR primero y dividida en J1–J5 en otras sesiones. Pidió un PR por parte y actualizar la regla de la ficha de marca que prohibía los bucles. Rama `feature/paquete-comunidad-y-dedicacion`, desde `develop`.
 
@@ -523,22 +561,6 @@ Ejecutado el 2026-11-28:
 - JS inicial: 97,3 KiB comprimidos antes y 97,5 KiB después. Las frases y el componente se cargan aparte.
 
 Pendiente: las partes D, F, I, B, C, E, H y G. La J va en otra sesión, con su ADR primero.
-
-## Sesión 2026-11-27 · Rama `despliegue-nube`: Vercel + Render + Supabase
-Rossman pidió (por el profesor) que el proyecto se publique como en JJ SecureVault: Vercel, Render y Supabase. Además tiene que seguir abriéndose en la computadora. Las demás ramas quedan como estaban. Decisiones en `docs/adr/0012-despliegue-vercel-render-supabase.md` y guía en `docs/despliegue.md`.
-- **Dos motores con el mismo código:**
-  - `config/connection.cjs`: `DB_DIALECT`, `DATABASE_URL`, TLS verificado con `DB_SSL_CA` o `DB_SSL_CA_PEM`, y `DB_POOL_MAX`.
-  - `src/utils/sql.js`: `runSql`, `nowMinus`, `nowPlus`, `yearMonth`, `affectedRows` y `likeOp`.
-  - `database/compat.cjs`: `cambiarEnum`. Además, TINYINT pasa a SMALLINT en PostgreSQL y `dropTable` recibe `{}`.
-  - En PostgreSQL, las listas sin orden explícito se ordenan por `id`.
-- **Supabase:** la migración `20261127000200-proteger-esquema-supabase` aplica RLS y quita permisos a los roles de la Data API; el servidor lo repite al arrancar (`protegerEsquema` en `database/compat.cjs`). `STORAGE_DRIVER=supabase` usa un bucket privado (`src/services/supabaseStorage.js`). `render.yaml` apunta a la rama `despliegue-nube`.
-- **Pruebas nuevas:** `supabaseStorage.test.js` y `supabaseSeguridad.test.js`. Las de coordinación, CRM y registro técnico ahora funcionan en los dos motores. CI tiene un trabajo nuevo con PostgreSQL 17.
-- **Verificación (local, registrada):**
-  - Backend: 261/261 en PostgreSQL 16 y 260/260 en MySQL (la prueba de RLS se omite en MySQL).
-  - Playwright: 47/47 con la API en PostgreSQL y 47/47 en MySQL.
-  - Migraciones en PostgreSQL: aplicar, deshacer todo y volver a aplicar, sin errores.
-  - Arranque con `DEMO_MODE=on` sobre PostgreSQL: crea las cuentas y el curso de prueba.
-- **Pendiente:** probar contra un proyecto real de Supabase, Render y Vercel, y llenar el registro de aceptación de `docs/despliegue.md` §5.
 
 ## Sesión 2026-11-27 · Configuración, logo «MENTOR IA», mapa con más diseño y mascotas interactivas
 Rama `feature/configuracion-mentor-ia` (desde `develop`).

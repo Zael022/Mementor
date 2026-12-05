@@ -705,6 +705,31 @@ html[data-celebraciones="discretas"] .confeti { display: none; }
 .calendario-mes .evento-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .calendario-dia.fuera-de-mes { background: color-mix(in srgb, var(--linea) 30%, var(--panel)); }
 .calendario-dia.fuera-de-mes .dia-numero { color: var(--tenue); }
+/* Cada evento queda dentro de su día: los textos largos se cortan con «…» y el día no se ensancha. */
+.calendario-dia { min-width: 0; }
+.calendario-dia ul { grid-template-columns: minmax(0, 1fr); }
+.evento, .evento a { min-width: 0; }
+.calendario-mes .evento-etiqueta, .calendario-mes .evento-titulo, .evento-curso { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendario-semana .evento-titulo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.calendario-mas { display: block; width: 100%; margin-top: 6px; padding: 4px 6px; min-height: 28px; border: 1px dashed var(--linea); border-radius: 8px; background: none; color: var(--enlace); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.calendario-mas:hover, .calendario-mas:focus-visible { background: color-mix(in srgb, var(--enlace) 10%, var(--panel)); }
+/* Ventana emergente (VentanaEmergente.jsx): cabecera fija y cuerpo con scroll propio si el contenido es largo. */
+.ventana-emergente { width: min(640px, calc(100vw - 32px)); max-height: 86vh; border: 0; border-radius: var(--radio-grande); padding: 0; box-shadow: var(--sombra-alta); background: var(--panel); color: var(--tinta); }
+.ventana-emergente.ancha { width: min(1100px, calc(100vw - 32px)); }
+.ventana-emergente[open] { display: flex; flex-direction: column; }
+.ventana-emergente::backdrop { background: rgba(20, 25, 61, 0.55); }
+.ventana-emergente-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 14px; border-bottom: 1px solid var(--linea); }
+.ventana-emergente-cabecera h2 { margin: 0; font-size: 1.2rem; }
+.ventana-emergente-cabecera h2::first-letter { text-transform: uppercase; }
+.ventana-emergente-cabecera p { margin: 4px 0 0; }
+.ventana-emergente-cuerpo { padding: 16px 22px 22px; overflow-y: auto; }
+.calendario-dialogo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+/* Elegir entrega por estudiante (asistente de retroalimentación). */
+.boton.pequeno { padding: 6px 14px; min-height: 36px; font-size: 0.86rem; }
+.elegir-entrega-nombre { margin: 14px 0 4px; }
+.elegir-entrega-estudiantes li { padding: 4px 0; border-bottom: 0; }
+.elegir-entrega-estudiantes .boton { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+.elegir-entrega-asistente { display: grid; gap: 8px; justify-items: start; }
 @media (max-width: 720px) {
   .calendario-mes, .calendario-cabecera-mes { grid-template-columns: repeat(7, minmax(44px, 1fr)); overflow-x: auto; }
   .calendario-mes .evento-titulo { white-space: normal; }

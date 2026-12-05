@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Revelar } from '../Componentes/Animaciones.jsx';
 import { anunciar } from '../Componentes/Anunciador.jsx';
 import Campo from '../Componentes/Campo.jsx';
+import ElegirEntrega from '../Componentes/ElegirEntrega.jsx';
 import { Aviso, Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import Icono from '../Componentes/Iconos.jsx';
 import IconoAsistente from '../Componentes/IconoAsistente.jsx';
@@ -42,6 +43,26 @@ function SelectorLeccion({ cursoId, valor, alCambiar }) {
   );
 }
 
+// Entrega para la retroalimentación: las pendientes en la lista, o cualquier tarea entregada buscando por estudiante.
+function FormularioRetro({ valores, cambiar, cursos, porRevisar }) {
+  const [abierta, setAbierta] = useState(false);
+  const [elegida, setElegida] = useState(null);
+  const opciones = porRevisar.map((item) => ({ valor: item.submissionId, texto: `${item.assignmentTitle} · ${item.studentName} · ${item.courseTitle}` }));
+  // Una entrega ya calificada, elegida en la ventana, no está entre las pendientes: se agrega a la lista.
+  if (elegida && !opciones.some((item) => String(item.valor) === String(elegida.submissionId))) opciones.unshift({ valor: elegida.submissionId, texto: elegida.texto });
+  return (
+    <div className="elegir-entrega-asistente">
+      <Campo etiqueta="Entrega por revisar" tipo="select" valor={valores.submissionId} alCambiar={cambiar('submissionId')} required
+        opciones={[{ valor: '', texto: opciones.length ? 'Elige una entrega' : 'No hay entregas por revisar' }, ...opciones]} />
+      <button type="button" className="boton secundario pequeno" aria-haspopup="dialog" onClick={() => setAbierta(true)}>Buscar por estudiante</button>
+      {abierta && (
+        <ElegirEntrega cursos={cursos} porRevisar={porRevisar} alCerrar={() => setAbierta(false)}
+          alElegir={(entrega) => { setElegida(entrega); cambiar('submissionId')(entrega.submissionId); setAbierta(false); }} />
+      )}
+    </div>
+  );
+}
+
 // Formulario según el agente.
 function Formulario({ agente, valores, setValores, cursos }) {
   const cambiar = (campo) => (valor) => setValores({ ...valores, [campo]: valor });
@@ -56,11 +77,7 @@ function Formulario({ agente, valores, setValores, cursos }) {
         </>
       );
     case 'feedback_assistant':
-      return (
-        <Campo etiqueta="Entrega por revisar" tipo="select" valor={valores.submissionId} alCambiar={cambiar('submissionId')} required
-          opciones={[{ valor: '', texto: entregas.datos?.toReview?.length ? 'Elige una entrega' : 'No hay entregas por revisar' },
-            ...(entregas.datos?.toReview || []).map((item) => ({ valor: item.submissionId, texto: `${item.assignmentTitle} · ${item.courseTitle}` }))]} />
-      );
+      return <FormularioRetro valores={valores} cambiar={cambiar} cursos={cursos} porRevisar={entregas.datos?.toReview || []} />;
     case 'course_analyst':
       return <SelectorCurso cursos={cursos} valor={valores.courseId} alCambiar={cambiar('courseId')} />;
     case 'compliance_checker':
