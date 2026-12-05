@@ -1,6 +1,14 @@
 # Estado de desarrollo — mantener actualizado
 
-**Última actualización** — 2026-12-04. Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
+**Última actualización** — 2026-12-05. Catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
+
+## Sesión 2026-12-05 · Catálogo y asistentes de IA en la misma pestaña
+Pedido de Rossman (con video): el catálogo de cursos se veía como otro sitio y los asistentes de IA del docente se abrían en otra pestaña.
+- **Catálogo con sesión dentro de la app**: `Rutas/DisenoCatalogo.jsx` muestra `/catalogo` y `/catalogo/:id` con el diseño de la app (cabecera y menú lateral) cuando hay sesión, y con el marco público cuando no la hay. `MarcoPublico` solo dibuja su cabecera sin sesión. Títulos de página en `utils/titulos.js`.
+- **Asistentes de IA**: «Usar» abre la página del asistente en la misma pestaña (sin `target="_blank"`); se quitó el aviso «Se abren en otra pestaña» y la recarga del historial al volver de otra pestaña (la página se monta de nuevo al volver).
+- **Verificador de citas** (`utils/claimCheck.js`, `contradicts`): al probar las IAs con DeepSeek, el «Resumen de lección» de «Sumar fracciones» se bloqueaba siempre. La lección dice «no se suman los denominadores» y el resumen, correcto, decía «…con ese denominador y luego se suman los numeradores»: bastaba con que «suman» y «denominador» aparecieran en la oración. Ahora lo negado cuenta como afirmado solo si va junto y en el mismo orden (lo negado hasta 3 términos después, el sujeto hasta 4 antes). «Se suman los denominadores» se sigue rechazando. Prueba nueva en `claimCheck.test.js`.
+- **Prueba real con DeepSeek** (cuenta de prueba, curso de prueba y una guía de repaso subida como material): el tutor responde con citas, el generador de preguntas y el resumen de lección completan. El tutor responde con el aviso de evaluación abierta cuando la pregunta coincide con una evaluación abierta del curso, como corresponde.
+- **Pruebas**: frontend 199/199 (`Asistentes.test.jsx` ajustada), lint y build; e2e `gobernanza-agentes.spec.js` sin la pestaña nueva. Backend 389/389 en MySQL 8.4 local (Windows, con `DEMO_MODE=off` como en el CI). Revisado en el navegador como aprendiz (catálogo con menú lateral, un solo `main`) y como docente («Usar» en la misma pestaña).
 
 ## Sesión 2026-12-04 · Pausa paseante en estilo plano
 Pedido de Rossman (con dos videos): una animación igual al corto de referencia y sin los errores de la anterior (garras flotando, brazos despegados).

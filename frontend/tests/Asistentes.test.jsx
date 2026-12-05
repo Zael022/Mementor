@@ -43,12 +43,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Asistentes de IA', () => {
-  it('cada asistente tiene su color y «Usar» abre su página en otra pestaña', async () => {
+  it('cada asistente tiene su color y «Usar» abre su página en la misma pestaña', async () => {
     pintar('/asistentes');
     const usar = await screen.findByRole('link', { name: /Usar Generador de preguntas/ });
     expect(usar.getAttribute('href')).toBe('/asistentes/question_generator');
-    expect(usar.getAttribute('target')).toBe('_blank');
-    expect(usar.getAttribute('rel')).toContain('noopener');
+    expect(usar.hasAttribute('target')).toBe(false);
     expect(usar.closest('article').classList.contains('acento-violeta')).toBe(true);
     expect(screen.getByRole('link', { name: 'Abrir el tutor' }).getAttribute('href')).toBe('/docente/cursos/5/tutor');
     expect(screen.getByText('1 uso registrado')).toBeTruthy();

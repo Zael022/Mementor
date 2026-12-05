@@ -1,5 +1,7 @@
 // Título de la pestaña según la sección; la primera coincidencia gana.
 const TITULOS = [
+  [/^\/catalogo$/, 'Catálogo de cursos'],
+  [/^\/catalogo\/\d+$/, 'Curso del catálogo'],
   [/^\/admisiones/, 'Admisiones'],
   [/\/quizzes\/\d+$/, 'Quiz rápido'],
   [/\/racha$/, 'Práctica del día'],

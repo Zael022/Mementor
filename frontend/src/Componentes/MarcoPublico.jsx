@@ -4,9 +4,11 @@ import { rutaInicial, useSesion } from '../context/SesionContext.jsx';
 import Logo from './Logo.jsx';
 
 // Parte J2: marco de las páginas que se ven sin iniciar sesión (catálogo público).
+// Con sesión, la página ya está dentro del diseño de la app (DisenoCatalogo): solo va el contenido.
 export default function MarcoPublico({ titulo, children }) {
   const { usuario } = useSesion();
   useEffect(() => { document.title = `${titulo} · MENTOR IA`; }, [titulo]);
+  if (usuario) return <div className="catalogo-en-app">{children}</div>;
   return (
     <div className="marco-publico">
       <header className="marco-publico-cabecera">
