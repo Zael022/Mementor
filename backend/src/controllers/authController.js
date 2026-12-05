@@ -5,6 +5,7 @@ import * as passwordResetService from '../services/passwordResetService.js';
 import * as publicAccountService from '../services/publicAccountService.js';
 import { pendingConsents } from '../services/consentService.js';
 import { SESSION_COOKIE } from '../middlewares/auth.js';
+import * as reviewerService from '../services/reviewerService.js';
 
 const cookieOptions = (expires) => ({
   httpOnly: true,
@@ -29,6 +30,13 @@ export async function demoInfo(req, res) {
 // Acceso rápido con una cuenta de prueba (solo con DEMO_MODE encendido).
 export async function demoLogin(req, res) {
   const result = await demoService.demoLogin(req.body.role);
+  res.cookie(SESSION_COOKIE, result.token, cookieOptions(result.expiresAt));
+  res.json({ data: { user: result.user, csrfToken: result.csrfToken, pendingConsents: await pendingConsents(result.user.id) } });
+}
+
+// Cuenta de revisión: abre la sesión del perfil pedido y cierra la actual.
+export async function reviewSwitch(req, res) {
+  const result = await reviewerService.switchReviewRole(req.user, req.session, req.body.role);
   res.cookie(SESSION_COOKIE, result.token, cookieOptions(result.expiresAt));
   res.json({ data: { user: result.user, csrfToken: result.csrfToken, pendingConsents: await pendingConsents(result.user.id) } });
 }

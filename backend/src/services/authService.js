@@ -6,6 +6,7 @@ import { createToken, hashPassword, hashToken, needsRehash, verifyDummyPassword,
 import { recordAudit } from './auditService.js';
 import { acceptPolicies } from './consentService.js';
 import { demoEnabled } from '../utils/demo.js';
+import { REVIEW_ROLES } from '../utils/reviewRoles.js';
 
 const MAX_FAILED = 5;
 const LOCK_MINUTES = 15;
@@ -24,6 +25,8 @@ export function publicUser(user) {
     isDemo: Boolean(user.isDemo),
     // Parte J1: estado de una cuenta pública (aprendiz). La fecha de nacimiento no sale del servidor.
     ...(user.role === 'learner' ? { account: { emailVerified: Boolean(user.emailVerifiedAt), guardianStatus: user.guardianStatus ?? null } } : {}),
+    // Cuenta de revisión: perfiles a los que puede cambiar desde el menú.
+    ...(user.reviewerGroupId ? { reviewRoles: REVIEW_ROLES.map(({ role, label }) => ({ role, label })) } : {}),
   };
 }
 

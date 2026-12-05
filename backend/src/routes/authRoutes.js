@@ -3,7 +3,7 @@ import * as auth from '../controllers/authController.js';
 import { requireAuth } from '../middlewares/auth.js';
 import { limiter, validateBody } from '../middlewares/common.js';
 import {
-  activateSchema, confirmEmailSchema, demoLoginSchema, forgotPasswordSchema, guardianResendSchema, loginSchema, publicRegisterSchema, resendVerificationSchema, resetPasswordSchema, tokenSchema,
+  activateSchema, confirmEmailSchema, demoLoginSchema, reviewSwitchSchema, forgotPasswordSchema, guardianResendSchema, loginSchema, publicRegisterSchema, resendVerificationSchema, resetPasswordSchema, tokenSchema,
 } from '../validators/schemas.js';
 
 // Organiza las rutas de sesión, activación de cuentas y recuperación de contraseña.
@@ -28,6 +28,8 @@ router.post('/register/resend', loginLimiter, validateBody(resendVerificationSch
 router.post('/guardian/approve', loginLimiter, validateBody(tokenSchema), auth.approveGuardian);
 router.post('/guardian/resend', requireAuth, loginLimiter, validateBody(guardianResendSchema), auth.resendGuardian);
 router.post('/logout', requireAuth, auth.logout);
+// Cuentas de revisión: cambiar al perfil de otro rol del mismo grupo.
+router.post('/review/switch', requireAuth, loginLimiter, validateBody(reviewSwitchSchema), auth.reviewSwitch);
 router.get('/me', requireAuth, auth.me);
 router.get('/csrf', auth.csrf);
 export default router;

@@ -1,0 +1,78 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { prepareDatabase, closeDatabase, createPlatformAdmin, loginAs, PASSWORD, request, app } from './helpers.js';
+import { User } from '../src/models/index.js';
+import { sentInTests } from '../src/services/mailService.js';
+import { ensureReviewerAccounts, parseReviewerEmails } from '../src/services/reviewerService.js';
+
+// Cuentas de revisión: un grupo de cuentas (una por rol) y el cambio de perfil sin otra contraseña.
+const CORREO = 'evaluadora@revision.test';
+const tokenFrom = (message) => message.text.match(/token=([a-f0-9]{64})/)[1];
+
+before(prepareDatabase);
+after(closeDatabase);
+
+test('REVIEWER_EMAILS se lee sin repetir y sin correos inválidos', () => {
+  assert.deepEqual(parseReviewerEmails(' A@x.test, a@x.test;no-es-correo b@y.test '), ['a@x.test', 'b@y.test']);
+  assert.deepEqual(parseReviewerEmails(undefined), []);
+});
+
+test('crea el grupo con un perfil por rol, invita por correo y se puede repetir sin duplicar', async () => {
+  const enviados = sentInTests.length;
+  const [primero] = await ensureReviewerAccounts([CORREO]);
+  assert.equal(primero.status, 'created');
+  assert.equal(primero.invited, true);
+  const invitacion = sentInTests.slice(enviados).find((m) => m.to === CORREO);
+  assert.match(invitacion.subject, /revisión/);
+  assert.match(invitacion.html, /Crear mi contraseña/);
+
+  const principal = await User.findOne({ where: { email: CORREO } });
+  const grupo = await User.findAll({ where: { reviewerGroupId: principal.id } });
+  assert.deepEqual(grupo.map((u) => u.role).sort(), ['auditor', 'institution_admin', 'learner', 'platform_admin', 'student', 'teacher']);
+  assert.ok(grupo.every((u) => u.status === 'active' && !u.isDemo));
+  assert.ok(grupo.filter((u) => u.id !== principal.id).every((u) => u.passwordHash === null));
+
+  const [segundo] = await ensureReviewerAccounts([CORREO]);
+  assert.equal(segundo.status, 'ok');
+  assert.equal(await User.count({ where: { reviewerGroupId: principal.id } }), 6);
+
+  // Con el enlace de la invitación se crea la contraseña de la cuenta principal.
+  const creada = await request(app).post('/api/v1/auth/password/reset').send({ token: tokenFrom(invitacion), password: PASSWORD });
+  assert.equal(creada.status, 200);
+});
+
+test('no toma una cuenta real que ya use ese correo', async () => {
+  await createPlatformAdmin('real@revision.test');
+  const [resultado] = await ensureReviewerAccounts(['real@revision.test']);
+  assert.equal(resultado.status, 'skipped');
+  assert.equal((await User.findOne({ where: { email: 'real@revision.test' } })).reviewerGroupId, null);
+});
+
+test('la cuenta de revisión cambia de perfil; las cuentas del grupo no entran con contraseña', async () => {
+  const docente = await loginAs(CORREO);
+  assert.equal(docente.user.role, 'teacher');
+  assert.equal(docente.user.reviewRoles.length, 6);
+
+  const cambio = await docente.post('/auth/review/switch', { role: 'student' });
+  assert.equal(cambio.status, 200);
+  assert.equal(cambio.body.data.user.role, 'student');
+  // Ya aceptó los documentos como docente: no se le vuelven a pedir.
+  assert.deepEqual(cambio.body.data.pendingConsents, []);
+  // La sesión anterior quedó cerrada y la nueva es la del estudiante.
+  const yo = await docente.agent.get('/api/v1/auth/me');
+  assert.equal(yo.body.data.user.role, 'student');
+  const csrf = cambio.body.data.csrfToken;
+  const deVuelta = await docente.agent.post('/api/v1/auth/review/switch').set('x-csrf-token', csrf).send({ role: 'platform_admin' });
+  assert.equal(deVuelta.status, 200);
+  assert.equal(deVuelta.body.data.user.institutionId, null);
+
+  const sinClave = await request(app).post('/api/v1/auth/login').send({ email: 'evaluadora+estudiante@revision.test', password: PASSWORD });
+  assert.equal(sinClave.status, 401);
+});
+
+test('una cuenta normal no puede cambiar de perfil', async () => {
+  const normal = await loginAs('real@revision.test');
+  assert.equal(normal.user.reviewRoles, undefined);
+  const intento = await normal.post('/auth/review/switch', { role: 'student' });
+  assert.equal(intento.status, 403);
+});

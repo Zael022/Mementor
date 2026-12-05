@@ -35,6 +35,8 @@ export const User = sequelize.define('User', {
   publicSignup: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   // Parte J4: temas que la persona declara («Me interesa»), como lista JSON. Opcional.
   learningInterests: { type: DataTypes.TEXT, allowNull: true },
+  // Cuenta de revisión: id de la cuenta principal del grupo (una cuenta por rol de la misma persona).
+  reviewerGroupId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
 }, { tableName: 'users', underscored: true });
 
 // Enlace de un solo uso para confirmar el correo de una cuenta pública.
