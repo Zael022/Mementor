@@ -27,15 +27,16 @@ try {
     if (curso.created) console.log('Curso de prueba creado con actividad simulada.');
     console.warn('Modo de prueba encendido (DEMO_MODE): cuentas de prueba y acceso rápido habilitados. Apágalo para uso real.');
   }
-  // Cuentas de revisión (REVIEWER_EMAILS): crea las que falten e invita por correo. Un error no detiene el servidor.
-  const revisores = parseReviewerEmails(process.env.REVIEWER_EMAILS);
-  if (revisores.length) {
-    await ensureReviewerAccounts(revisores)
-      .then((lista) => lista.forEach((r) => console.log(`Cuenta de revisión ${r.email}: ${r.status}${r.invited ? ' (invitación enviada)' : ''}${r.reason ? ` — ${r.reason}` : ''}`)))
-      .catch((error) => console.error('No se pudieron preparar las cuentas de revisión:', error.message));
-  }
   const server = app.listen(port, () => console.log(`MENTOR IA API escuchando en puerto ${port}`));
   const stopJobs = startBackgroundJobs();
+  // Cuentas de revisión (REVIEWER_EMAILS): crea las que falten e invita por correo. Corre ya con el servidor escuchando
+  // (armar los cursos de ejemplo tarda) y un error no lo detiene.
+  const revisores = parseReviewerEmails(process.env.REVIEWER_EMAILS);
+  if (revisores.length) {
+    ensureReviewerAccounts(revisores)
+      .then((lista) => lista.forEach((r) => console.log(`Cuenta de revisión ${r.email}: ${r.status}${r.invited ? ' (invitación enviada)' : ''}${r.course ? `, curso de ejemplo: ${r.course}` : ''}${r.reason ? ` — ${r.reason}` : ''}`)))
+      .catch((error) => console.error('No se pudieron preparar las cuentas de revisión:', error.message));
+  }
   // Al apagar, se libera el turno de tareas para que otra instancia lo tome sin esperar.
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, async () => {
