@@ -208,6 +208,7 @@ export const preferencesSchema = z.object({
   showMascots: z.boolean().optional(),
   showBigCelebrations: z.boolean().optional(),
   pausaWalks: z.boolean().optional(),
+  pausaHidden: z.boolean().optional(),
   pausaHiddenToday: z.boolean().optional(),
   notifyPublications: z.enum(['immediate', 'daily', 'never']).optional(),
   notifyDates: z.enum(['immediate', 'daily', 'never']).optional(),
