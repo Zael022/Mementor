@@ -66,8 +66,10 @@ test('XSS: el contenido con etiquetas se guarda y devuelve como texto en JSON, n
 test('CSRF: una petición que cambia datos sin el token de la sesión se rechaza', async () => {
   const sinToken = await ctx.a.teacher.agent.post(`/api/v1/courses/${ctx.curso.courseId}/announcements`).send({ title: 'Falso', body: 'Desde otro sitio' });
   assert.equal(sinToken.status, 403);
+  assert.equal(sinToken.body.error.code, 'CSRF_INVALID');
   const tokenFalso = await ctx.a.teacher.agent.post(`/api/v1/courses/${ctx.curso.courseId}/announcements`).set('x-csrf-token', 'a'.repeat(64)).send({ title: 'Falso', body: 'Token inventado' });
   assert.equal(tokenFalso.status, 403);
+  assert.equal(tokenFalso.body.error.code, 'CSRF_INVALID');
   // El mismo envío con el token correcto sí funciona.
   assert.equal((await ctx.a.teacher.post(`/courses/${ctx.curso.courseId}/announcements`, { title: 'Real', body: 'Con token' })).status, 201);
 });
