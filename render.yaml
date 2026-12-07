@@ -26,6 +26,9 @@ services:
         value: "2"
       - key: RAG_PROVIDER
         value: local
+      # Cuentas de revisión (REVIEWER_EMAILS) y «Ver como»: «on» para encenderlas, cualquier otro valor las apaga.
+      - key: REVIEW_MODE
+        sync: false
       # El disco del plan gratuito se borra al reiniciar: los originales van a un bucket privado de Supabase Storage.
       - key: STORAGE_DRIVER
         value: supabase

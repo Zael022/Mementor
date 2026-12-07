@@ -38,7 +38,7 @@ try {
       .then((lista) => lista.forEach((r) => console.log(`Cuenta de revisión ${r.email}: ${r.status}${r.invited ? ' (invitación enviada)' : ''}${r.course ? `, curso de ejemplo: ${r.course}` : ''}${r.reason ? ` — ${r.reason}` : ''}`)))
       .catch((error) => console.error('No se pudieron preparar las cuentas de revisión:', error.message));
   }
-  if (revisores.length && !reviewModeEnabled()) console.warn('Las cuentas de revisión están deshabilitadas fuera de una base de pruebas aislada.');
+  if (revisores.length && !reviewModeEnabled()) console.warn('REVIEWER_EMAILS está configurado, pero las cuentas de revisión están apagadas: falta REVIEW_MODE=on.');
   // Al apagar, se libera el turno de tareas para que otra instancia lo tome sin esperar.
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, async () => {
