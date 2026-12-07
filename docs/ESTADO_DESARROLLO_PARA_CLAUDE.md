@@ -8,6 +8,8 @@ Las cuentas de revisión quedan restringidas a bases aisladas de pruebas: requie
 
 Se realizaron pruebas móviles en Chrome y Brave, accesibilidad automatizada en temas claro y oscuro, persistencia entre dos sesiones y recorrido de enlaces principales de seis roles. Las capturas locales están en `../mentor-capturas-movil/`. No se verificaron Safari ni los dos estados de los escudos de Brave; el zoom simulado no sustituye una revisión con lector de pantalla. Una consulta a la API publicada tardó 32,6 segundos, una sola muestra que no demuestra un arranque en frío. No se configuró ningún ping ni se desplegaron estos cambios.
 
+Verificación local: frontend 217/217, lint y compilación; backend 411 aprobadas, una omitida por requerir PostgreSQL. La suite amplia de navegador se interrumpió tras cerrarse Vite: los casos posteriores recibieron conexión rechazada. Se repitieron con éxito asistencia, búsqueda y diagnóstico tras precisar sus selectores; los seis casos finales de Chrome, Brave y navegación móvil pasaron usando la compilación local. El recorrido de pago simulado mostró «Sesión de pago no encontrada» y queda pendiente de investigación; no se probaron pagos reales. No hay capturas de antes y después para cada uno de los dieciséis puntos.
+
 ## Sesión 2026-12-07 · Confirmaciones y acceso en despliegue-nube
 
 El control para mostrar u ocultar la contraseña se ajustó a un icono de ojo dentro del campo. Se comprobó en una vista de 425 px, con prueba de mostrar y ocultar, pruebas dirigidas del frontend, lint y compilación.
