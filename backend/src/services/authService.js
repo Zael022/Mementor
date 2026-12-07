@@ -7,7 +7,7 @@ import { recordAudit } from './auditService.js';
 import { acceptPolicies } from './consentService.js';
 import { demoEnabled } from '../utils/demo.js';
 import { REVIEW_ROLES } from '../utils/reviewRoles.js';
-import { reviewModeEnabled } from '../utils/reviewMode.js';
+import { reviewAccountAllowed } from '../utils/reviewMode.js';
 
 const MAX_FAILED = 5;
 const LOCK_MINUTES = 15;
@@ -27,7 +27,7 @@ export function publicUser(user) {
     // Parte J1: estado de una cuenta pública (aprendiz). La fecha de nacimiento no sale del servidor.
     ...(user.role === 'learner' ? { account: { emailVerified: Boolean(user.emailVerifiedAt), guardianStatus: user.guardianStatus ?? null } } : {}),
     // Cuenta de revisión: perfiles a los que puede cambiar desde el menú.
-    ...(user.reviewerGroupId && reviewModeEnabled() ? { reviewRoles: REVIEW_ROLES.map(({ role, label }) => ({ role, label })) } : {}),
+    ...(user.reviewerGroupId && reviewAccountAllowed(user) ? { reviewRoles: REVIEW_ROLES.map(({ role, label }) => ({ role, label })) } : {}),
   };
 }
 
@@ -48,7 +48,7 @@ export async function findSession(token) {
   if (!session || String(session.userId) !== payload.sub || session.user.status !== 'active') return null;
   // Con el modo de prueba apagado, las sesiones de cuentas de prueba dejan de valer.
   if (session.user.isDemo && !demoEnabled()) return null;
-  if (session.user.reviewerGroupId && !reviewModeEnabled()) return null;
+  if (!reviewAccountAllowed(session.user)) return null;
   if (session.user.institution && session.user.institution.status !== 'active') return null;
   return { session, user: session.user };
 }
@@ -59,7 +59,7 @@ export async function login({ email, password }) {
   const genericError = unauthenticated('Correo o contraseña incorrectos.');
 
   // Las cuentas de prueba solo entran con DEMO_MODE encendido; si no, se tratan como inexistentes.
-  if (!user || user.status !== 'active' || !user.passwordHash || (user.isDemo && !demoEnabled()) || (user.reviewerGroupId && !reviewModeEnabled())) {
+  if (!user || user.status !== 'active' || !user.passwordHash || (user.isDemo && !demoEnabled())) {
     await verifyDummyPassword(password);
     throw genericError;
   }
@@ -74,6 +74,10 @@ export async function login({ email, password }) {
     const lockedUntil = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000) : null;
     await user.update({ failedLoginCount: lockedUntil ? 0 : failed, lockedUntil });
     throw genericError;
+  }
+  // Solo con la contraseña correcta se dice que la cuenta de revisión está apagada (no revela qué correos existen).
+  if (!reviewAccountAllowed(user)) {
+    throw new AppError(403, 'REVIEW_DISABLED', 'Las cuentas de revisión están desactivadas por ahora. Pide a la administración que las active.');
   }
 
   // Contraseñas de cuentas anteriores (scrypt) pasan a bcrypt sin que la persona note nada.

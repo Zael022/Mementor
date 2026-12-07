@@ -1,9 +1,12 @@
-// Los perfiles de revisión solo se habilitan de forma explícita en una base de pruebas aislada.
+import { REVIEW_ROLES } from './reviewRoles.js';
+
+// Las cuentas de revisión y «Ver como» solo funcionan con REVIEW_MODE=on (se enciende en Render).
 export function reviewModeEnabled() {
-  if (process.env.NODE_ENV !== 'test' || process.env.REVIEW_MODE !== 'on') return false;
-  let nombre = process.env.TEST_DB_NAME || '';
-  if (process.env.TEST_DATABASE_URL) {
-    try { nombre = decodeURIComponent(new URL(process.env.TEST_DATABASE_URL).pathname.slice(1)); } catch { return false; }
-  }
-  return /_(test|e2e)$/.test(nombre);
+  return process.env.REVIEW_MODE === 'on';
+}
+
+// Una cuenta de revisión solo vale si su rol sigue en la lista de perfiles (Admin. de plataforma ya no está).
+export function reviewAccountAllowed(user) {
+  if (!user?.reviewerGroupId) return true;
+  return reviewModeEnabled() && REVIEW_ROLES.some((perfil) => perfil.role === user.role);
 }
