@@ -1,6 +1,7 @@
 import { Announcement, Course, Institution, PasswordReset, User, sequelize } from '../models/index.js';
 import { AppError, forbidden, notFound } from '../utils/AppError.js';
 import { REVIEW_ROLES } from '../utils/reviewRoles.js';
+import { reviewModeEnabled } from '../utils/reviewMode.js';
 import { createToken } from '../utils/security.js';
 import { recordAudit } from './auditService.js';
 import { logout, startSession } from './authService.js';
@@ -67,7 +68,7 @@ async function asegurarGrupo(correo) {
   await sequelize.transaction(async (transaction) => {
     const [institucion] = await Institution.findOrCreate({
       where: { slug: `revision-${local}-${correo.split('@')[1].split('.')[0]}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 80) },
-      defaults: { name: `Revisión · ${local}`, status: 'active' },
+      defaults: { name: 'Institución de revisión', status: 'active' },
       transaction,
     });
     institucionId = institucion.id;
@@ -80,7 +81,7 @@ async function asegurarGrupo(correo) {
       if (!cuenta) {
         cuenta = await User.create({
           email, role: perfil.role, institutionId, status: 'active', passwordHash: null,
-          displayName: `${local} (${perfil.label})`, ...personal,
+          displayName: `${perfil.label} de revisión`, ...personal,
         }, { transaction });
         if (!perfil.slug) principal = cuenta;
         await cuenta.update({ reviewerGroupId: principal.id }, { transaction });
@@ -124,6 +125,7 @@ async function asegurarCurso(principal, institutionId, correo) {
 
 // Se corre al arrancar con REVIEWER_EMAILS; se puede repetir sin duplicar nada.
 export async function ensureReviewerAccounts(emails) {
+  if (!reviewModeEnabled()) throw forbidden('Las cuentas de revisión solo están disponibles en un entorno de pruebas aislado.');
   const resultados = [];
   for (const correo of emails) resultados.push(await asegurarGrupo(correo));
   return resultados;
@@ -131,6 +133,7 @@ export async function ensureReviewerAccounts(emails) {
 
 // Cambia la sesión a la cuenta del mismo grupo con el rol pedido; la sesión anterior se cierra.
 export async function switchReviewRole(user, session, role) {
+  if (!reviewModeEnabled()) throw forbidden('El cambio de perfil solo está disponible en un entorno de pruebas aislado.');
   if (!user.reviewerGroupId) throw forbidden('Solo las cuentas de revisión pueden cambiar de perfil.');
   const destino = await User.findOne({
     where: { reviewerGroupId: user.reviewerGroupId, role, status: 'active' },

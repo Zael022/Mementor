@@ -7,6 +7,7 @@ import { recordAudit } from './auditService.js';
 import { acceptPolicies } from './consentService.js';
 import { demoEnabled } from '../utils/demo.js';
 import { REVIEW_ROLES } from '../utils/reviewRoles.js';
+import { reviewModeEnabled } from '../utils/reviewMode.js';
 
 const MAX_FAILED = 5;
 const LOCK_MINUTES = 15;
@@ -26,7 +27,7 @@ export function publicUser(user) {
     // Parte J1: estado de una cuenta pública (aprendiz). La fecha de nacimiento no sale del servidor.
     ...(user.role === 'learner' ? { account: { emailVerified: Boolean(user.emailVerifiedAt), guardianStatus: user.guardianStatus ?? null } } : {}),
     // Cuenta de revisión: perfiles a los que puede cambiar desde el menú.
-    ...(user.reviewerGroupId ? { reviewRoles: REVIEW_ROLES.map(({ role, label }) => ({ role, label })) } : {}),
+    ...(user.reviewerGroupId && reviewModeEnabled() ? { reviewRoles: REVIEW_ROLES.map(({ role, label }) => ({ role, label })) } : {}),
   };
 }
 
@@ -47,6 +48,7 @@ export async function findSession(token) {
   if (!session || String(session.userId) !== payload.sub || session.user.status !== 'active') return null;
   // Con el modo de prueba apagado, las sesiones de cuentas de prueba dejan de valer.
   if (session.user.isDemo && !demoEnabled()) return null;
+  if (session.user.reviewerGroupId && !reviewModeEnabled()) return null;
   if (session.user.institution && session.user.institution.status !== 'active') return null;
   return { session, user: session.user };
 }
@@ -57,7 +59,7 @@ export async function login({ email, password }) {
   const genericError = unauthenticated('Correo o contraseña incorrectos.');
 
   // Las cuentas de prueba solo entran con DEMO_MODE encendido; si no, se tratan como inexistentes.
-  if (!user || user.status !== 'active' || !user.passwordHash || (user.isDemo && !demoEnabled())) {
+  if (!user || user.status !== 'active' || !user.passwordHash || (user.isDemo && !demoEnabled()) || (user.reviewerGroupId && !reviewModeEnabled())) {
     await verifyDummyPassword(password);
     throw genericError;
   }

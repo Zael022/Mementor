@@ -10,8 +10,8 @@ import { ensureReviewerAccounts, parseReviewerEmails } from '../src/services/rev
 const CORREO = 'evaluadora@revision.test';
 const tokenFrom = (message) => message.text.match(/token=([a-f0-9]{64})/)[1];
 
-before(prepareDatabase);
-after(closeDatabase);
+before(async () => { process.env.REVIEW_MODE = 'on'; await prepareDatabase(); });
+after(async () => { delete process.env.REVIEW_MODE; await closeDatabase(); });
 
 test('REVIEWER_EMAILS se lee sin repetir y sin correos inválidos', () => {
   assert.deepEqual(parseReviewerEmails(' A@x.test, a@x.test;no-es-correo b@y.test '), ['a@x.test', 'b@y.test']);
@@ -76,6 +76,13 @@ test('la cuenta de revisión cambia de perfil; las cuentas del grupo no entran c
   const deVuelta = await docente.agent.post('/api/v1/auth/review/switch').set('x-csrf-token', csrf).send({ role: 'platform_admin' });
   assert.equal(deVuelta.status, 200);
   assert.equal(deVuelta.body.data.user.institutionId, null);
+
+  // Al apagar el modo aislado, la sesión privilegiada y el acceso por contraseña dejan de funcionar.
+  process.env.REVIEW_MODE = 'off';
+  assert.equal((await docente.agent.get('/api/v1/auth/me')).status, 401);
+  assert.equal((await request(app).post('/api/v1/auth/login').send({ email: CORREO, password: PASSWORD })).status, 401);
+  await assert.rejects(ensureReviewerAccounts(['otra@revision.test']), { status: 403 });
+  process.env.REVIEW_MODE = 'on';
 
   const sinClave = await request(app).post('/api/v1/auth/login').send({ email: 'evaluadora+estudiante@revision.test', password: PASSWORD });
   assert.equal(sinClave.status, 401);

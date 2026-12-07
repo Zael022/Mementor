@@ -7,6 +7,7 @@ import { ensureDemoAccounts } from './services/demoService.js';
 import { ensureDemoCourse } from './services/demoCourseService.js';
 import { demoEnabled } from './utils/demo.js';
 import { ensureReviewerAccounts, parseReviewerEmails } from './services/reviewerService.js';
+import { reviewModeEnabled } from './utils/reviewMode.js';
 import { jwtSecret } from './utils/jwt.js';
 
 const { protegerEsquema } = createRequire(import.meta.url)('../database/compat.cjs');
@@ -32,11 +33,12 @@ try {
   // Cuentas de revisión (REVIEWER_EMAILS): crea las que falten e invita por correo. Corre ya con el servidor escuchando
   // (armar los cursos de ejemplo tarda) y un error no lo detiene.
   const revisores = parseReviewerEmails(process.env.REVIEWER_EMAILS);
-  if (revisores.length) {
+  if (revisores.length && reviewModeEnabled()) {
     ensureReviewerAccounts(revisores)
       .then((lista) => lista.forEach((r) => console.log(`Cuenta de revisión ${r.email}: ${r.status}${r.invited ? ' (invitación enviada)' : ''}${r.course ? `, curso de ejemplo: ${r.course}` : ''}${r.reason ? ` — ${r.reason}` : ''}`)))
       .catch((error) => console.error('No se pudieron preparar las cuentas de revisión:', error.message));
   }
+  if (revisores.length && !reviewModeEnabled()) console.warn('Las cuentas de revisión están deshabilitadas fuera de una base de pruebas aislada.');
   // Al apagar, se libera el turno de tareas para que otra instancia lo tome sin esperar.
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, async () => {
