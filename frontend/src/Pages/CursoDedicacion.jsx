@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import EncabezadoCurso from '../Componentes/EncabezadoCurso.jsx';
@@ -13,7 +14,7 @@ function Detalle({ cursoId, estudianteId }) {
   if (detalle.error) return <MensajeError error={detalle.error} />;
   return (
     <section className="detalle-dedicacion" aria-labelledby="titulo-detalle-dedicacion">
-      <h2 id="titulo-detalle-dedicacion">{detalle.datos.student.displayName}</h2>
+      <h2 id="titulo-detalle-dedicacion">{nombreVisible(detalle.datos.student.displayName, detalle.datos.student.email)}</h2>
       <PanelActividad datos={detalle.datos} />
     </section>
   );
@@ -45,7 +46,7 @@ export default function CursoDedicacion() {
             <tbody>
               {resumen.datos.map((fila) => (
                 <tr key={fila.student.id}>
-                  <th scope="row"><button type="button" className="boton-texto" aria-expanded={estudiante === fila.student.id} onClick={() => setEstudiante(estudiante === fila.student.id ? null : fila.student.id)}>{fila.student.displayName}</button></th>
+                  <th scope="row"><button type="button" className="boton-texto" aria-expanded={estudiante === fila.student.id} onClick={() => setEstudiante(estudiante === fila.student.id ? null : fila.student.id)}>{nombreVisible(fila.student.displayName, fila.student.email)}</button></th>
                   <td>{fila.weekMinutes} <span className="tenue pequeno">(antes {fila.previousWeekMinutes})</span></td>
                   <td>{fila.activeDaysWeek}</td>
                   <td>{fila.practiceWeek}</td>

@@ -1,6 +1,12 @@
 // Íconos propios de MENTOR IA: retícula de 24 px, trazo redondeado de 1,75 px y un tono suave de relleno.
 // «trazo» dibuja la línea; «tono» es la superficie que se rellena con el color actual al 16 %.
 export const ICONOS = {
+  ojo: {
+    trazo: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  },
+  ojoCerrado: {
+    trazo: 'M3 3l18 18M10.5 6.1c.5-.1 1-.1 1.5-.1 6 0 9.5 6 9.5 6a14.4 14.4 0 0 1-3.1 3.5M6.3 7.5A15.7 15.7 0 0 0 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  },
   inicio: {
     tono: 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z',
     trazo: 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z',
@@ -24,6 +30,9 @@ export const ICONOS = {
   progreso: {
     tono: 'M8 15l3.5-4 3 2.5L19 8v12H8z',
     trazo: 'M4 4v15a1 1 0 0 0 1 1h15M8 15l3.5-4 3 2.5L19 8M15.5 8H19v3.5',
+  },
+  actividad: {
+    trazo: 'M3.5 12h3l2.2-5 3.1 10 2.7-7 1.7 2H20.5M12 3a9 9 0 1 0 9 9',
   },
   asistentes: {
     tono: 'M11 4.5c.8 4.4 2.6 6.2 7 7-4.4.8-6.2 2.6-7 7-.8-4.4-2.6-6.2-7-7 4.4-.8 6.2-2.6 7-7z',

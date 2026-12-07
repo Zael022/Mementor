@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
@@ -16,7 +17,7 @@ const ORIGEN = { report: 'Reporte', automatic: 'Marca automática', moderation: 
 function MensajeContexto({ post, destacado }) {
   return (
     <li className={`mensaje-foro ${destacado ? 'destacado' : ''}`}>
-      {destacado && <p className="pequeno"><strong>Mensaje señalado</strong>{post.author ? ` · ${post.author.displayName} (${post.author.email})` : ''}</p>}
+      {destacado && <p className="pequeno"><strong>Mensaje señalado</strong>{post.author ? ` · ${nombreVisible(post.author.displayName, post.author.email)} (${post.author.email})` : ''}</p>}
       <p className="tenue pequeno">{fechaHora(post.createdAt)}{post.hidden ? ' · oculto' : ''}{post.deleted ? ' · borrado por su autor' : ''}</p>
       <p className="cuerpo-mensaje">{post.body || post.comment || '—'}</p>
     </li>
@@ -151,7 +152,7 @@ function Moderadores() {
       <ul className="lista-simple">
         {lista.datos?.moderators.map((fila) => (
           <li key={fila.id}>
-            {fila.displayName} <span className="tenue pequeno">({fila.audience === 'students' ? 'sala de estudiantes' : 'sala de docentes'})</span>{' '}
+            {nombreVisible(fila.displayName, fila.email)} <span className="tenue pequeno">({fila.audience === 'students' ? 'sala de estudiantes' : 'sala de docentes'})</span>{' '}
             <button type="button" className="boton-texto" disabled={enviando} onClick={() => ejecutar(() => api.delete(`/institution/forum-moderators/${fila.id}`)).then(lista.recargar)}>Quitar</button>
           </li>
         ))}

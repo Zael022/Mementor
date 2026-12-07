@@ -72,6 +72,50 @@ export default function PausaPaseante() {
 
   const quieto = !pasea || prefiereMenosMovimiento();
 
+  // En móvil, una mascota decorativa se oculta mientras su dibujo o frase tapa contenido.
+  useEffect(() => {
+    const capa = figura.current?.parentElement;
+    if (!capa) return undefined;
+    const colisiona = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const revisar = () => {
+      if (window.innerWidth > 720) {
+        capa.removeAttribute('data-sin-espacio');
+        capa.removeAttribute('aria-hidden');
+        capa.inert = false;
+        return;
+      }
+      const cajas = [figura.current?.getBoundingClientRect()];
+      const burbuja = capa.querySelector('.pausa-paseante-burbuja.visible');
+      if (burbuja) cajas.push(burbuja.getBoundingClientRect());
+      const elementos = document.querySelectorAll('h1, h2, h3, p, label, a, button, input, select, textarea, [contenteditable="true"], main span:not(.solo-lector):not([aria-hidden="true"])');
+      const tapa = [...elementos].some((elemento) => {
+        if (capa.contains(elemento) || !elemento.getClientRects().length) return false;
+        if (elemento.tagName === 'SPAN' && !elemento.textContent.trim()) return false;
+        const caja = elemento.getBoundingClientRect();
+        if (caja.bottom <= 0 || caja.top >= window.innerHeight) return false;
+        return cajas.some((propia) => propia && propia.width > 0 && propia.height > 0 && colisiona(propia, caja));
+      });
+      if (tapa) {
+        capa.setAttribute('data-sin-espacio', '');
+        capa.setAttribute('aria-hidden', 'true');
+        capa.inert = true;
+      } else {
+        capa.removeAttribute('data-sin-espacio');
+        capa.removeAttribute('aria-hidden');
+        capa.inert = false;
+      }
+    };
+    revisar();
+    const intervalo = setInterval(revisar, 200);
+    window.addEventListener('scroll', revisar, true);
+    window.addEventListener('resize', revisar);
+    return () => {
+      clearInterval(intervalo);
+      window.removeEventListener('scroll', revisar, true);
+      window.removeEventListener('resize', revisar);
+    };
+  }, [modo, frase]);
+
   const limpiar = useCallback((clave) => clearTimeout(temporizadores.current[clave]), []);
   const programar = useCallback((clave, ms, accion) => {
     clearTimeout(temporizadores.current[clave]);
@@ -138,6 +182,15 @@ export default function PausaPaseante() {
     setFrase(texto);
     programar('frase', FRASE_MS, () => setFrase(''));
   };
+
+  useEffect(() => {
+    if (!frase) return undefined;
+    const cerrarFuera = (evento) => {
+      if (!figura.current?.contains(evento.target)) setFrase('');
+    };
+    document.addEventListener('pointerdown', cerrarFuera);
+    return () => document.removeEventListener('pointerdown', cerrarFuera);
+  }, [frase]);
 
   // Los corazones salen de la cabeza, esté donde esté dentro del dibujo.
   const mostrarCorazones = () => {

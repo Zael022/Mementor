@@ -41,6 +41,13 @@ test.describe('Búsqueda del curso y calendario de publicaciones @movil', () => 
     await expect(hoy.getByText('Rúbrica del proyecto final')).toBeVisible();
     await expect(hoy.getByText('Publicado · Material')).toBeVisible();
     await page.getByRole('button', { name: 'Mes', exact: true }).click();
-    await expect(page.locator('.calendario-mes .calendario-dia.hoy').getByText('Rúbrica del proyecto final')).toBeVisible();
+    const hoyEnMes = page.locator('.calendario-mes .calendario-dia.hoy');
+    const masEventos = hoyEnMes.getByRole('button', { name: /ver los .* eventos del día/ });
+    if (await masEventos.isVisible()) {
+      await masEventos.click();
+      await expect(page.getByRole('dialog').getByText('Rúbrica del proyecto final')).toBeVisible();
+    } else {
+      await expect(hoyEnMes.getByText('Rúbrica del proyecto final')).toBeVisible();
+    }
   });
 });

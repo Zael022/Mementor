@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { DetalleAsistencia, ESTADO_ASISTENCIA, ESTADO_JUSTIFICACION, ResumenAsistencia, diaLegible, rutaComprobante } from '../Componentes/AsistenciaComun.jsx';
@@ -94,10 +95,10 @@ function PaseDeLista({ cursoId, sesiones }) {
               const marca = marcas[estudiante.id] || {};
               return (
                 <li key={estudiante.id} ref={(elemento) => { filas.current[indice] = elemento; }} tabIndex={0}
-                  aria-label={`${estudiante.displayName}: ${marca.status ? ESTADO_ASISTENCIA[marca.status].texto : 'sin marcar'}`}
+                  aria-label={`${nombreVisible(estudiante.displayName, estudiante.email)}: ${marca.status ? ESTADO_ASISTENCIA[marca.status].texto : 'sin marcar'}`}
                   onKeyDown={(evento) => teclado(evento, indice, estudiante.id)}>
-                  <span className="pase-nombre">{estudiante.displayName}</span>
-                  <div className="pase-opciones" role="radiogroup" aria-label={`Asistencia de ${estudiante.displayName}`}>
+                  <span className="pase-nombre">{nombreVisible(estudiante.displayName, estudiante.email)}</span>
+                  <div className="pase-opciones" role="radiogroup" aria-label={`Asistencia de ${nombreVisible(estudiante.displayName, estudiante.email)}`}>
                     {OPCIONES.map((opcion) => (
                       <button key={opcion} type="button" role="radio" aria-checked={marca.status === opcion} data-estado={opcion}
                         tabIndex={marca.status === opcion || (!marca.status && opcion === 'present') ? 0 : -1}
@@ -143,7 +144,7 @@ function Revision({ item, alDecidir }) {
   const esImagen = /\.(png|jpe?g)$/i.test(item.fileName || '');
   return (
     <li className="tarjeta revision-justificacion">
-      <h3>{item.studentName} · clase del {diaLegible(item.record.classDate)}</h3>
+      <h3>{nombreVisible(item.studentName)} · clase del {diaLegible(item.record.classDate)}</h3>
       <ul className="meta">
         <li>Registrada como {ESTADO_ASISTENCIA[item.record.status].texto.toLowerCase()}{item.record.lateMinutes ? ` (${item.record.lateMinutes} min)` : ''}</li>
         <li>Enviada {fechaHora(item.submittedAt)}</li>
@@ -156,8 +157,8 @@ function Revision({ item, alDecidir }) {
         <>
           <button type="button" className="boton-texto" aria-expanded={ver} onClick={() => setVer(!ver)}>{ver ? 'Ocultar comprobante' : 'Ver comprobante aquí'}</button>
           {ver && (esImagen
-            ? <img className="comprobante" src={rutaComprobante(item.id)} alt={`Comprobante de ${item.studentName}`} />
-            : <iframe className="comprobante" src={rutaComprobante(item.id)} title={`Comprobante de ${item.studentName}`} />)}
+            ? <img className="comprobante" src={rutaComprobante(item.id)} alt={`Comprobante de ${nombreVisible(item.studentName)}`} />
+            : <iframe className="comprobante" src={rutaComprobante(item.id)} title={`Comprobante de ${nombreVisible(item.studentName)}`} />)}
         </>
       )}
       {item.status === 'pending' && (
@@ -226,7 +227,7 @@ export function ResumenCurso({ cursoId }) {
             <tbody>
               {lista.map((fila) => (
                 <tr key={fila.studentId}>
-                  <th scope="row"><button type="button" className="boton-texto" aria-expanded={estudiante === fila.studentId} onClick={() => setEstudiante(estudiante === fila.studentId ? null : fila.studentId)}>{fila.studentName}</button></th>
+                  <th scope="row"><button type="button" className="boton-texto" aria-expanded={estudiante === fila.studentId} onClick={() => setEstudiante(estudiante === fila.studentId ? null : fila.studentId)}>{nombreVisible(fila.studentName)}</button></th>
                   <td>{fila.summary.present}</td><td>{fila.summary.late}</td><td>{fila.summary.absent}</td>
                   <td>{fila.summary.justified}{fila.summary.inReview ? ` (${fila.summary.inReview} en revisión)` : ''}</td><td>{fila.summary.rejected}</td>
                   <td>{fila.summary.attendancePct === null ? '—' : `${String(fila.summary.attendancePct).replace('.', ',')} %`}</td>
@@ -238,7 +239,7 @@ export function ResumenCurso({ cursoId }) {
       )}
       {estudiante && (
         <div className="detalle-estudiante">
-          <h3>{lista.find((fila) => fila.studentId === estudiante)?.studentName}</h3>
+          <h3>{nombreVisible(lista.find((fila) => fila.studentId === estudiante)?.studentName)}</h3>
           <ResumenAsistencia resumen={lista.find((fila) => fila.studentId === estudiante)?.summary} />
           <DetalleAsistencia registros={detalle} />
         </div>

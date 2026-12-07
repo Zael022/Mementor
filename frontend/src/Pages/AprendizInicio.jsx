@@ -4,6 +4,7 @@ import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
+import { nombreVisible } from '../utils/nombres.js';
 import { useDatos } from '../hooks/useDatos.js';
 import { colorDeCurso } from '../utils/cursos.js';
 import { textoPrecio } from '../utils/catalogo.js';
@@ -27,6 +28,7 @@ export default function AprendizInicio() {
   const [editando, setEditando] = useState(false);
   const [temas, setTemas] = useState('');
   const guardado = useEnvio();
+  const nombre = nombreVisible(usuario.displayName, usuario.email, '');
 
   async function guardarIntereses(evento) {
     evento.preventDefault();
@@ -45,7 +47,8 @@ export default function AprendizInicio() {
 
   return (
     <>
-      <h1>Hola, {usuario.displayName}</h1>
+      <h1>Hola{nombre ? `, ${nombre}` : ''}</h1>
+      {!nombre && <p>Agrega tu nombre en <Link to="/configuracion">Configuración</Link>.</p>}
       {pendiente && (
         <section className="tarjeta" aria-labelledby="titulo-responsable">
           <h2 id="titulo-responsable">Falta la autorización de tu persona responsable</h2>

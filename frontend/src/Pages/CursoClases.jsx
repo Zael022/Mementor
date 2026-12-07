@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
@@ -83,7 +84,7 @@ function Asistencia({ sesionId }) {
         <tbody>
           {estudiantes.map((estudiante) => (
             <tr key={estudiante.id}>
-              <td>{estudiante.displayName}</td>
+              <td>{nombreVisible(estudiante.displayName, estudiante.email)}</td>
               <td className={estudiante.joinedAt ? 'texto-exito' : 'tenue'}>{estudiante.joinedAt ? `Entró: ${fechaHora(estudiante.joinedAt)}` : 'Sin registro'}</td>
             </tr>
           ))}

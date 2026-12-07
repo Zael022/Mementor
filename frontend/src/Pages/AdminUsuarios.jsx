@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useEffect, useState } from 'react';
 import Campo from '../Componentes/Campo.jsx';
 import EnlaceInvitacion from '../Componentes/EnlaceInvitacion.jsx';
@@ -80,7 +81,7 @@ export default function AdminUsuarios() {
             <tbody>
               {usuarios.datos.map((persona) => (
                 <tr key={persona.id} className={persona.email === recienInvitado ? 'fila-nueva' : undefined}>
-                  <td>{persona.displayName}</td>
+                  <td>{nombreVisible(persona.displayName, persona.email)}</td>
                   <td>{persona.email}</td>
                   <td>{nombreRol(persona.role)}</td>
                   <td><Insignia estado={persona.status} />{persona.status === 'invited' && <small> Activación pendiente · {new Date(persona.invitationExpiresAt) < new Date() ? 'Enlace vencido; genera uno nuevo' : 'Enlace vigente'}</small>}</td>

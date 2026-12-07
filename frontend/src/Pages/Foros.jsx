@@ -10,6 +10,7 @@ import { api } from '../services/api.js';
 import { fechaHora } from '../utils/fechas.js';
 import EstadoForo from '../Componentes/EstadoForo.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
+import PestanasDesplazables from '../Componentes/PestanasDesplazables.jsx';
 
 export default function Foros() {
   const { sala: salaRuta } = useParams();
@@ -60,9 +61,9 @@ export default function Foros() {
           : 'Solo estudiantes: el personal docente y la dirección no leen esta sala.'} La dirección solo revisa un mensaje si alguien lo reporta o hay una alerta grave.</p>
       </header>
       {salas.datos.rooms.length > 1 && (
-        <nav className="pestanas" aria-label="Salas">
-          {salas.datos.rooms.map((item) => <NavLink key={item.slug} to={`/foros/${item.slug}`} end>{item.scope === 'institution' && !catalogo ? 'Toda la institución' : item.title}</NavLink>)}
-        </nav>
+        <PestanasDesplazables etiqueta="Salas" activa={sala}>
+          {salas.datos.rooms.map((item) => <NavLink key={item.slug} to={`/foros/${item.slug}`} className={sala === item.slug ? 'active' : undefined} aria-current={sala === item.slug ? 'page' : undefined} end>{item.scope === 'institution' && !catalogo ? 'Toda la institución' : item.title}</NavLink>)}
+        </PestanasDesplazables>
       )}
       <EstadoForo estado={estado} />
       {apoyo && <p className="aviso info" role="status">{apoyo}</p>}

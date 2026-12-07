@@ -1,4 +1,5 @@
 import { fechaHora } from '../utils/fechas.js';
+import { nombreVisible } from '../utils/nombres.js';
 
 // Muestra los anuncios del curso, del más reciente al más antiguo.
 export default function Anuncios({ lista, alBorrar, vacio = 'No hay anuncios por ahora.' }) {
@@ -12,7 +13,7 @@ export default function Anuncios({ lista, alBorrar, vacio = 'No hay anuncios por
           <div>
             <strong>{anuncio.title}</strong>
             <span className="tenue pequeno">
-              {anuncio.courseTitle ? `${anuncio.courseTitle} · ` : ''}{anuncio.author ? `${anuncio.author.displayName} · ` : ''}{fechaHora(anuncio.createdAt)}
+              {anuncio.courseTitle ? `${anuncio.courseTitle} · ` : ''}{anuncio.author ? `${nombreVisible(anuncio.author.displayName, anuncio.author.email, 'Docente')} · ` : ''}{fechaHora(anuncio.createdAt)}
             </span>
             <p>{anuncio.body}</p>
           </div>

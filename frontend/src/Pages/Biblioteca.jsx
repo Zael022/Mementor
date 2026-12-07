@@ -149,6 +149,7 @@ function Libro({ libro, usuario, cursos, revisa, alCambiar }) {
 
 export default function Biblioteca() {
   const { usuario } = useSesion();
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const [filtros, setFiltros] = useState({ q: '', subject: '', level: '', language: '', format: '', license: '', offline: false, sort: 'recent', status: '' });
   const [texto, setTexto] = useState('');
   const [pagina, setPagina] = useState(1);
@@ -160,6 +161,7 @@ export default function Biblioteca() {
   const misCursos = (Array.isArray(cursos.datos) ? cursos.datos : []).filter((curso) => curso.status !== 'archived');
   const opciones = (lista, todos) => [{ valor: '', texto: todos }, ...(lista ?? []).map((valor) => ({ valor, texto: valor }))];
   const conFiltros = Object.entries(filtros).some(([clave, valor]) => clave !== 'sort' && valor);
+  const cantidadFiltros = Object.entries(filtros).filter(([clave, valor]) => clave === 'sort' ? valor !== 'recent' : Boolean(valor)).length;
 
   return (
     <>
@@ -173,7 +175,10 @@ export default function Biblioteca() {
           <SubirLibro maxMb={datos.maxMb} esAdmin={datos.canReview} alSubir={libros.recargar} />
         </Desplegable>
       )}
-      <form className="filtros-biblioteca" role="search" onSubmit={(evento) => { evento.preventDefault(); cambiar('q')(texto.trim()); }}>
+      {(!datos || datos.total > 0 || conFiltros) && <>
+      <button type="button" className="boton secundario filtros-biblioteca-alternar" aria-expanded={filtrosAbiertos}
+        aria-controls="filtros-biblioteca" onClick={() => setFiltrosAbiertos((abiertos) => !abiertos)}>Filtros{cantidadFiltros > 0 ? ` (${cantidadFiltros})` : ''}</button>
+      <form id="filtros-biblioteca" className={`filtros-biblioteca${filtrosAbiertos ? '' : ' cerrados-movil'}`} role="search" onSubmit={(evento) => { evento.preventDefault(); cambiar('q')(texto.trim()); }}>
         <Campo etiqueta="Buscar por título, autoría o tema" tipo="search" valor={texto} alCambiar={setTexto} maxLength={100} />
         <button type="submit" className="boton secundario">Buscar</button>
         <Campo etiqueta="Materia" tipo="select" valor={filtros.subject} alCambiar={cambiar('subject')} opciones={opciones(datos?.filters.subjects, 'Todas')} />
@@ -185,6 +190,7 @@ export default function Biblioteca() {
         {datos?.canReview && <Campo etiqueta="Estado" tipo="select" valor={filtros.status} alCambiar={cambiar('status')} opciones={[{ valor: '', texto: 'Todos' }, { valor: 'pending', texto: 'En revisión' }, { valor: 'published', texto: 'Publicados' }, { valor: 'rejected', texto: 'Rechazados' }, { valor: 'archived', texto: 'Archivados' }]} />}
         <label className="casilla"><input type="checkbox" checked={filtros.offline} onChange={(evento) => cambiar('offline')(evento.target.checked)} /> Disponible sin conexión</label>
       </form>
+      </>}
       <MensajeError error={libros.error} />
       {libros.cargando && !datos && <Cargando forma="tarjetas" />}
       {datos?.total === 0 && (conFiltros

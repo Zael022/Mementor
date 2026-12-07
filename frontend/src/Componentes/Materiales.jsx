@@ -118,14 +118,16 @@ export function GestorMateriales({ cursoId, leccionId = null }) {
       <Campo etiqueta="Título del material" valor={titulo} alCambiar={setTitulo} maxLength={180} ayuda="Opcional si subes un archivo: se usa el nombre del archivo." />
       <div className="fila-formulario">
         <Campo etiqueta="Enlace (https://…)" tipo="url" valor={url} alCambiar={setUrl} placeholder="https://" />
-        <button type="button" className="boton secundario" disabled={enviando || !titulo || !url} onClick={agregarEnlace}>Agregar enlace</button>
+        <button type="button" className="boton secundario" disabled={enviando || !titulo.trim() || !url.trim()} onClick={agregarEnlace}>Agregar enlace</button>
       </div>
+      {!enviando && (!titulo.trim() || !url.trim()) && <p className="tenue pequeno">Escribe un título y un enlace para agregarlo.</p>}
       <CargaArchivo archivo={archivo} alElegir={elegir} alRechazar={(motivo) => { setArchivo(null); setRechazo(motivo); }} deshabilitado={enviando} />
       <div className="acciones">
         <button type="button" className="boton" disabled={enviando || !archivo} onClick={subirArchivo}>
           {enviando && archivo ? 'Subiendo…' : error && archivo ? 'Reintentar subida' : 'Subir archivo'}
         </button>
       </div>
+      {!enviando && !archivo && <p className="tenue pequeno">Elige un archivo para subirlo.</p>}
       {rechazo && <p className="aviso error" role="alert">{rechazo}</p>}
       {subido && (
         <p className="aviso exito" role="status">

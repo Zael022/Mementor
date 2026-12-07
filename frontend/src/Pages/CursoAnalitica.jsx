@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useParams } from 'react-router-dom';
 import { Contador, Revelar } from '../Componentes/Animaciones.jsx';
 import EncabezadoCurso from '../Componentes/EncabezadoCurso.jsx';
@@ -88,7 +89,7 @@ export default function CursoAnalitica() {
               <tbody>
                 {datos.students.map((estudiante) => (
                   <tr key={estudiante.id}>
-                    <td>{estudiante.displayName}</td>
+                    <td>{nombreVisible(estudiante.displayName, estudiante.email)}</td>
                     <td><RangoAvance rango={estudiante.rank} variante="tabla" /></td>
                     <td>{estudiante.submittedAttempts}</td>
                     <td>{porcentaje(estudiante.averageScorePct)}</td>

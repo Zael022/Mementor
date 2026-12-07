@@ -1,5 +1,21 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-07 · Revisión móvil
+
+Se adaptaron Pausa y su preferencia persistente, el aviso de actividad y el mensaje del bono, el calendario semanal, tablas simples, nombres visibles, pestañas y búsqueda, formularios, filtros y mensajes de carga. Las tablas complejas conservan desplazamiento horizontal dentro de su contenedor. El inicio de sesión recupera una vez un token CSRF rechazado sin cambiar de identidad.
+
+Las cuentas de revisión quedan restringidas a bases aisladas de pruebas: requieren `NODE_ENV=test`, `REVIEW_MODE=on` y una base de prueba cuyo nombre termine en `_test` o `_e2e`. Esto impide su uso en producción y también invalida sesiones de revisión existentes. La migración `20261207000100-preferencia-ocultar-pausa.js` debe aplicarse antes de ejecutar el backend actualizado.
+
+Se realizaron pruebas móviles en Chrome y Brave, accesibilidad automatizada en temas claro y oscuro, persistencia entre dos sesiones y recorrido de enlaces principales de seis roles. Las capturas locales están en `../mentor-capturas-movil/`. No se verificaron Safari ni los dos estados de los escudos de Brave; el zoom simulado no sustituye una revisión con lector de pantalla. Una consulta a la API publicada tardó 32,6 segundos, una sola muestra que no demuestra un arranque en frío. No se configuró ningún ping ni se desplegaron estos cambios.
+
+## Sesión 2026-12-07 · Confirmaciones y acceso en despliegue-nube
+
+El control para mostrar u ocultar la contraseña se ajustó a un icono de ojo dentro del campo. Se comprobó en una vista de 425 px, con prueba de mostrar y ocultar, pruebas dirigidas del frontend, lint y compilación.
+
+El inicio de sesión permite mostrar u ocultar la contraseña. Una ventana de confirmación con los estilos de la aplicación precede al cierre de sesión, las eliminaciones mediante la API, la baja de la cuenta, la supresión de datos del CRM y el borrado de libros descargados. Cancelar o usar Escape no ejecuta la operación. Se conservan las verificaciones de identidad de la baja.
+
+Verificación local en la rama `despliegue-nube`: frontend 208/208, lint y compilación; backend 409 aprobadas, ninguna fallida y una omitida por requerir PostgreSQL, además de lint; navegador 4/4 en escritorio para acceso, cierre de sesión y biblioteca, con MySQL temporal, correo y proveedor de IA de prueba. Las bases temporales se eliminaron. Las pruebas no verifican Render ni proveedores reales. Capturas y entregables Word/PDF aún no se regeneraron; deben actualizarse y revisarse visualmente antes de usarlos como entrega final.
+
 **Última actualización** — 2026-12-05. Cuentas de revisión con el curso de ejemplo para probar la IA; antes, Cuentas de revisión para que docentes evaluadores vean todos los perfiles; antes, Correo en línea con Brevo y correos con el diseño de MENTOR IA; antes, Asistente de retroalimentación con ventana para elegir estudiante y ver su trabajo; tutor: menos bloqueos falsos del verificador de citas (cuentas revisadas, negaciones más precisas) y un segundo intento con solo las fuentes; limpieza de ramas (de 60 a 5, registro en `docs/HISTORIAL_DE_RAMAS.md`); calendario sin eventos encimados ni días estirados, con el día completo y el editor de lecciones en ventanas emergentes; catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
 
 ## Sesión 2026-12-05 · Curso de ejemplo para las cuentas de revisión

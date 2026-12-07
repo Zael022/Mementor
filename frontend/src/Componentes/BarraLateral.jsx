@@ -64,7 +64,7 @@ const GENERAL = {
     { to: '/pendientes', texto: 'Pendientes', icono: 'pendientes' },
     { to: '/estudiante/plan', texto: 'Mi plan', icono: 'plan' },
     { to: '/estudiante/progreso', texto: 'Mi progreso', icono: 'progreso' },
-    { to: '/estudiante/actividad', texto: 'Mi actividad', icono: 'progreso' },
+    { to: '/estudiante/actividad', texto: 'Mi actividad', icono: 'actividad' },
     { to: '/foros', texto: 'Sala de estudiantes', icono: 'foro' },
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
@@ -98,7 +98,7 @@ export default function BarraLateral() {
                 <NavLink to={rutaDeCurso(usuario.role, curso.id)}
                   className={pathname.match(new RegExp(`/cursos/${curso.id}(/|$)`)) ? 'active' : undefined}>
                   <span className="inicial-curso" style={{ background: colorDeCurso(curso.id) }} aria-hidden="true">{curso.title.charAt(0).toUpperCase()}</span>
-                  <span className="nombre-curso">{curso.title}</span>
+                  <span className="nombre-curso" title={curso.title}>{curso.title}</span>
                 </NavLink>
               </li>
             ))}

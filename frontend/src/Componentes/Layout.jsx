@@ -8,6 +8,7 @@ import { Cargando } from './Estados.jsx';
 import LimiteErrores from './LimiteErrores.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { tituloDe } from '../utils/titulos.js';
+import { nombreVisible } from '../utils/nombres.js';
 import { ROLES_CON_PAUSA, rutaConPausa } from '../utils/rutasPausa.js';
 
 // Pausa paseante se carga aparte: no pesa en la carga inicial ni en las páginas donde no aparece.
@@ -30,7 +31,7 @@ export default function Layout() {
   const { pathname } = useLocation();
   // Solo quien estudia (estudiante o aprendiz), en sus páginas generales, con las mascotas visibles y sin esconderla por hoy.
   const conPausa = ROLES_CON_PAUSA.includes(usuario.role) && rutaConPausa(pathname)
-    && preferencias?.showMascots !== false && !preferencias?.pausaHiddenToday;
+    && preferencias?.showMascots !== false && !preferencias?.pausaHidden && !preferencias?.pausaHiddenToday;
   const principal = useRef(null);
   const primeraVisita = useRef(true);
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -58,10 +59,10 @@ export default function Layout() {
         <Logo como={Link} to="/" aria-label="MENTOR IA, ir al inicio" />
         <div className="perfil">
           <Link to="/configuracion" className="perfil-enlace" aria-label="Configuración de tu perfil">
-            <Avatar nombre={usuario.displayName} url={usuario.avatarUrl} className="perfil-inicial" />
+            <Avatar nombre={nombreVisible(usuario.displayName, usuario.email)} url={usuario.avatarUrl} className="perfil-inicial" />
           </Link>
           <div className="perfil-nombre">
-            <strong>{usuario.displayName}</strong>
+            <strong>{nombreVisible(usuario.displayName, usuario.email)}</strong>
             <span>{ROLES[usuario.role]}{usuario.institutionName ? `, ${usuario.institutionName}` : ''}</span>
           </div>
         </div>

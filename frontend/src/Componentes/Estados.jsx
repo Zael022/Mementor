@@ -1,12 +1,19 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { anunciar } from './Anunciador.jsx';
 
 // Indica que los datos se están cargando; con «forma» muestra un esqueleto parecido al contenido.
 export function Cargando({ texto = 'Cargando…', forma, cantidad = 3 }) {
+  const [lento, setLento] = useState(false);
+  useEffect(() => {
+    const temporizador = setTimeout(() => setLento(true), 5000);
+    return () => clearTimeout(temporizador);
+  }, []);
+  const aviso = lento && <span className="carga-lenta">El servidor está tardando. Puede estar iniciándose; espera un momento.</span>;
   if (forma) {
     return (
       <div className={`esqueleto ${forma}`} role="status">
         <span className="solo-lector">{texto}</span>
+        {aviso}
         {Array.from({ length: cantidad }, (_, indice) => <div key={indice} className="esqueleto-bloque" aria-hidden="true" />)}
       </div>
     );
@@ -14,7 +21,7 @@ export function Cargando({ texto = 'Cargando…', forma, cantidad = 3 }) {
   return (
     <p className="cargando" role="status">
       <span className="puntos" aria-hidden="true"><i /><i /><i /></span>
-      {texto}
+      {texto}{aviso}
     </p>
   );
 }

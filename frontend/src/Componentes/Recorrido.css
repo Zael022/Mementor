@@ -403,6 +403,7 @@
 .pausa-paseante-burbuja.izquierda { right: calc(100% + 6px); }
 .pausa-paseante-burbuja.derecha { left: calc(100% + 6px); }
 .pausa-paseante-burbuja.visible { opacity: 1; visibility: visible; }
+.pausa-paseante-capa[data-sin-espacio], .pausa-paseante-capa[data-sin-espacio] .pausa-paseante-burbuja { visibility: hidden; }
 /* En tierra: se arrastra sobre el borde inferior de la ventana y la frase sale por encima.
    Hacia dónde mira lo resuelve el dibujo (se da vuelta solo), no CSS. */
 .pausa-paseante-capa[data-modo="tierra"] .pausa-paseante { top: auto; bottom: 0; }

@@ -169,7 +169,6 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
     if (respuesta) alCambiar(respuesta.data);
   }
   async function archivar() {
-    if (!window.confirm('¿Archivar este plan? Podrás crear otro cuando quieras.')) return;
     if (await envio.ejecutar(() => api.delete(`/study-plans/${plan.id}`)) !== undefined) alCambiar(null);
   }
 

@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import CasillaAviso from './CasillaAviso.jsx';
 import Campo from './Campo.jsx';
@@ -69,7 +70,7 @@ export default function RevisionTarea({ tareaId, alCalificar }) {
       {datos.students.length === 0 && <p className="tenue">No hay estudiantes matriculados en este curso.</p>}
       {datos.students.map((estudiante) => (
         <div className="entrega" key={estudiante.id}>
-          <p><strong>{estudiante.displayName}</strong> <span className="tenue pequeno">{estudiante.email}</span></p>
+          <p><strong>{nombreVisible(estudiante.displayName, estudiante.email)}</strong> <span className="tenue pequeno">{estudiante.email}</span></p>
           {estudiante.submission ? (
             <>
               <p className="tenue pequeno">

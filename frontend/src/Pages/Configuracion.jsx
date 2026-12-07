@@ -49,6 +49,7 @@ const AVISOS = [
 ];
 
 const AJUSTES_PAUSA = [
+  { campo: 'pausaHidden', base: false, texto: 'Ocultar a Pausa', ayuda: 'Oculta a Pausa en tus dispositivos hasta que desactives esta opción.' },
   { campo: 'pausaWalks', base: true, texto: 'Pausa puede pasear por la pantalla', ayuda: 'Se cuelga de la barra de arriba y avanza muy despacio en tu inicio, tus cursos y Parejas. Apagado, se queda quieto en una esquina.' },
   { campo: 'pausaHiddenToday', base: false, texto: 'Esconder a Pausa por hoy', ayuda: 'Vuelve solo mañana. Nunca aparece en evaluaciones ni en el tutor.' },
 ];
@@ -119,8 +120,8 @@ export default function Configuracion() {
 
   async function salir() {
     setSaliendo(true);
-    await cerrarSesion();
-    navegar('/login');
+    if (await cerrarSesion()) navegar('/login');
+    else setSaliendo(false);
   }
 
   return (
@@ -167,7 +168,7 @@ export default function Configuracion() {
               alCambiar={(valor) => cambiar({ [ajuste.campo]: valor })} />
           ))}
           {/* Pausa paseante: solo acompaña a estudiantes y depende de «Mostrar mascotas». */}
-          {usuario.role === 'student' && preferencias.showMascots !== false && AJUSTES_PAUSA.map((ajuste) => (
+          {['student', 'learner'].includes(usuario.role) && preferencias.showMascots !== false && AJUSTES_PAUSA.map((ajuste) => (
             <Interruptor key={ajuste.campo} texto={ajuste.texto} ayuda={ajuste.ayuda} activo={Boolean(preferencias[ajuste.campo] ?? ajuste.base)}
               alCambiar={(valor) => cambiar({ [ajuste.campo]: valor })} />
           ))}

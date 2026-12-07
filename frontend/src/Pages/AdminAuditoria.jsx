@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, MensajeError, Paginacion } from '../Componentes/Estados.jsx';
@@ -22,7 +23,7 @@ export default function AdminAuditoria() {
               {registros.datos.map((registro) => (
                 <tr key={registro.id}>
                   <td>{new Date(registro.createdAt).toLocaleString()}</td>
-                  <td>{registro.actor?.displayName || 'Sistema'}</td>
+                  <td>{nombreVisible(registro.actor?.displayName, registro.actor?.email, 'Sistema')}</td>
                   <td><code>{registro.action}</code></td>
                   <td>{registro.resourceType}{registro.resourceId ? ` #${registro.resourceId}` : ''}</td>
                 </tr>

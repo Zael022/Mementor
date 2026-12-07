@@ -75,6 +75,7 @@ test('biblioteca: publicar, leer, guardar y leer sin conexión', async ({ browse
   await contexto.setOffline(false);
   await estudiante.goto('/biblioteca/descargados');
   await estudiante.getByRole('button', { name: 'Borrar del dispositivo' }).click();
+  await estudiante.getByRole('dialog', { name: 'Confirmar acción' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(estudiante.getByText('No hay libros descargados')).toBeVisible();
   await contexto.close();
 });

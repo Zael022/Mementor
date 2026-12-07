@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
@@ -96,14 +97,14 @@ function CalificarActividad({ actividad, estudiantes, alGuardar }) {
         <tbody>
           {estudiantes.map((estudiante) => (
             <tr key={estudiante.studentId} className={guardado ? 'fila-nueva' : undefined}>
-              <th scope="row">{estudiante.displayName}</th>
+              <th scope="row">{nombreVisible(estudiante.displayName, estudiante.email)}</th>
               <td>
                 <input type="number" min={0} max={actividad.maxPoints} step={0.01} value={notas[estudiante.studentId]?.points ?? ''}
-                  aria-label={`Puntos de ${estudiante.displayName}`} onChange={(evento) => cambiar(estudiante.studentId, 'points', evento.target.value)} />
+                  aria-label={`Puntos de ${nombreVisible(estudiante.displayName, estudiante.email)}`} onChange={(evento) => cambiar(estudiante.studentId, 'points', evento.target.value)} />
               </td>
               <td>
                 <input type="text" maxLength={1000} value={notas[estudiante.studentId]?.feedback ?? ''}
-                  aria-label={`Comentario para ${estudiante.displayName}`} onChange={(evento) => cambiar(estudiante.studentId, 'feedback', evento.target.value)} />
+                  aria-label={`Comentario para ${nombreVisible(estudiante.displayName, estudiante.email)}`} onChange={(evento) => cambiar(estudiante.studentId, 'feedback', evento.target.value)} />
               </td>
             </tr>
           ))}
@@ -183,7 +184,7 @@ export default function CursoCalificaciones() {
             <tbody>
               {estudiantes.map((fila) => (
                 <tr key={fila.studentId}>
-                  <th scope="row">{fila.displayName}</th>
+                  <th scope="row">{nombreVisible(fila.displayName, fila.email)}</th>
                   <td>{fila.assessmentsPct === null ? '—' : `${coma(fila.assessmentsPct)} %`}</td>
                   <td>{fila.assignmentsPct === null ? '—' : `${coma(fila.assignmentsPct)} %`}</td>
                   <td>{fila.classworkPct === null ? '—' : `${coma(fila.classworkPct)} %`}</td>

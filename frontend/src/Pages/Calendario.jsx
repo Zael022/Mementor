@@ -83,7 +83,7 @@ export default function Calendario() {
   const [ancla, setAncla] = useState(() => new Date());
   const [curso, setCurso] = useState('');
   const [ocultos, setOcultos] = useState([]);
-  const [irAFecha, setIrAFecha] = useState('');
+  const [irAFecha, setIrAFecha] = useState(() => diaLocal());
   // Días que la persona abrió para ver todos sus eventos.
   const [diaAbierto, setDiaAbierto] = useState(null);
 
@@ -134,7 +134,7 @@ export default function Calendario() {
       </div>
 
       <div className="calendario-controles">
-        <div className="calendario-navegar">
+        <div className={`calendario-navegar ${vista}`}>
           <button type="button" className="boton secundario" aria-label="Mes anterior" onClick={() => mover(-1, 'mes')}>«</button>
           {vista === 'semana' && <button type="button" className="boton secundario" aria-label="Semana anterior" onClick={() => mover(-1, 'semana')}>‹</button>}
           <span className="calendario-titulo" aria-live="polite">{titulo}</span>

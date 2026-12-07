@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AccesoRapido from '../Componentes/AccesoRapido.jsx';
 import Campo from '../Componentes/Campo.jsx';
+import Icono from '../Componentes/Iconos.jsx';
 import { Aviso, MensajeError } from '../Componentes/Estados.jsx';
 import Portada from '../Componentes/Portada.jsx';
 import { rutaInicial, useSesion } from '../context/SesionContext.jsx';
@@ -13,6 +14,7 @@ export default function Login() {
   const navegar = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mostrarPassword, setMostrarPassword] = useState(false);
   const { enviando, error, ejecutar } = useEnvio();
 
   if (usuario) return <Navigate to={rutaInicial(usuario.role)} replace />;
@@ -33,7 +35,9 @@ export default function Login() {
       <form onSubmit={enviar}>
         {vencida && <Aviso tipo="error">Tu sesión venció. Vuelve a ingresar para continuar.</Aviso>}
         <Campo etiqueta="Correo" tipo="email" valor={email} alCambiar={setEmail} autoComplete="username" required />
-        <Campo etiqueta="Contraseña" tipo="password" valor={password} alCambiar={setPassword} autoComplete="current-password" required />
+        <Campo etiqueta="Contraseña" tipo={mostrarPassword ? 'text' : 'password'} valor={password} alCambiar={setPassword} autoComplete="current-password" required
+          accesorio={<button type="button" className="campo-accesorio" aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={mostrarPassword} onClick={() => setMostrarPassword((visible) => !visible)}><Icono nombre={mostrarPassword ? 'ojoCerrado' : 'ojo'} /></button>} />
         <MensajeError error={error} />
         <button type="submit" className="boton" disabled={enviando} aria-busy={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
         <p className="pequeno"><Link className="enlace-tactil" to="/recuperar">¿Olvidaste tu contraseña?</Link></p>

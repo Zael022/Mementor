@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Revelar } from '../Componentes/Animaciones.jsx';
@@ -47,7 +48,7 @@ function SelectorLeccion({ cursoId, valor, alCambiar }) {
 function FormularioRetro({ valores, cambiar, cursos, porRevisar }) {
   const [abierta, setAbierta] = useState(false);
   const [elegida, setElegida] = useState(null);
-  const opciones = porRevisar.map((item) => ({ valor: item.submissionId, texto: `${item.assignmentTitle} · ${item.studentName} · ${item.courseTitle}` }));
+  const opciones = porRevisar.map((item) => ({ valor: item.submissionId, texto: `${item.assignmentTitle} · ${nombreVisible(item.studentName)} · ${item.courseTitle}` }));
   // Una entrega ya calificada, elegida en la ventana, no está entre las pendientes: se agrega a la lista.
   if (elegida && !opciones.some((item) => String(item.valor) === String(elegida.submissionId))) opciones.unshift({ valor: elegida.submissionId, texto: elegida.texto });
   return (

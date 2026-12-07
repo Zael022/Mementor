@@ -19,10 +19,12 @@ import Recomendaciones from '../Componentes/Recomendaciones.jsx';
 import RecorridoGuiado from '../Componentes/RecorridoGuiado.jsx';
 import RutaLecciones from '../Componentes/RutaLecciones.jsx';
 import TarjetaRacha from '../Componentes/TarjetaRacha.jsx';
+import PestanasDesplazables from '../Componentes/PestanasDesplazables.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useRecorrido } from '../hooks/useRecorrido.js';
 import { colorDeCurso } from '../utils/cursos.js';
 import { fechaHora } from '../utils/fechas.js';
+import { nombreVisible } from '../utils/nombres.js';
 import { RECORRIDO_CURSO } from '../utils/pasosRecorrido.js';
 import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
 
@@ -134,7 +136,7 @@ export default function EstudianteCurso() {
           <h1>{datos.title}</h1>
           {datos.description && <p>{datos.description}</p>}
           <ul className="meta">
-            <li>Docente: {datos.teachers.map((docente) => docente.displayName).join(', ') || 'sin asignar'}</li>
+            <li>Docente: {datos.teachers.map((docente) => nombreVisible(docente.displayName, docente.email, 'Docente')).join(', ') || 'sin asignar'}</li>
           </ul>
           <RangoConSticker rango={datos.rank} alVerMapa={() => irA('trabajo', { ver: 'lecciones' })} />
         </div>
@@ -148,14 +150,14 @@ export default function EstudianteCurso() {
       <AvisoDiagnostico cursoId={datos.id} base="/estudiante" />
       <BuscadorCurso cursoId={datos.id} rol="student" />
 
-      <nav className="pestanas" aria-label="Secciones de la clase" data-recorrido="pestanas">
+      <PestanasDesplazables etiqueta="Secciones de la clase" activa={seccion} data-recorrido="pestanas">
         {PESTANAS.map((opcion) => (
           <a key={opcion.id} href={`?seccion=${opcion.id}`} className={seccion === opcion.id ? 'active' : ''} aria-current={seccion === opcion.id ? 'page' : undefined}
             onClick={(evento) => { evento.preventDefault(); irA(opcion.id); }}>
             {opcion.texto}
           </a>
         ))}
-      </nav>
+      </PestanasDesplazables>
 
       {/* El panel entra suave al cambiar de sección para que se note el cambio. */}
       <div key={seccion} className="panel-seccion">
@@ -259,7 +261,7 @@ export default function EstudianteCurso() {
         <>
           <MensajeError error={practica.error} />
           {practica.datos && (
-            <TarjetaRacha racha={practica.datos.streak} valorDia={nota.datos?.policy.streakDayBonus}
+            <TarjetaRacha racha={practica.datos.streak} valorDia={nota.datos?.policy.streakDayBonus} topeBono={nota.datos?.policy.bonusCap}
               enlace={practica.datos.available ? `/estudiante/cursos/${id}/racha` : null} />
           )}
           {practica.datos && !practica.datos.available && <p className="tenue">La práctica diaria se activa cuando tu docente publique el primer quiz.</p>}

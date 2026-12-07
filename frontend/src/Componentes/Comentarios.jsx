@@ -3,6 +3,7 @@ import { Cargando, MensajeError } from './Estados.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { nombreVisible } from '../utils/nombres.js';
 import { fechaHora } from '../utils/fechas.js';
 
 // Un comentario con su autor y la opción de borrarlo.
@@ -10,7 +11,7 @@ function Comentario({ comentario, alBorrar, children }) {
   return (
     <div className={`comentario ${comentario.parentId ? 'respuesta' : ''}`}>
       <p className="comentario-autor">
-        <strong>{comentario.author.displayName}</strong>
+        <strong>{nombreVisible(comentario.author.displayName, comentario.author.email)}</strong>
         {comentario.author.isStaff && <span className="insignia published">Docente</span>}
         <span className="tenue pequeno">{fechaHora(comentario.createdAt)}</span>
       </p>

@@ -15,6 +15,7 @@ import { useRecorrido } from '../hooks/useRecorrido.js';
 import { colorDeCurso } from '../utils/cursos.js';
 import { fechaHora } from '../utils/fechas.js';
 import { RECORRIDO_INICIO } from '../utils/pasosRecorrido.js';
+import { nombreVisible } from '../utils/nombres.js';
 
 // La próxima clase ocupa el lugar principal de la página.
 function ClasePrincipal({ sesion, nombre, alEntrar }) {
@@ -23,7 +24,8 @@ function ClasePrincipal({ sesion, nombre, alEntrar }) {
   return (
     <section className="clase-principal">
       <div>
-        <p className="saludo">Hola, {nombre}. Tu próxima clase:</p>
+        <p className="saludo">Hola{nombre ? `, ${nombre}` : ''}. Tu próxima clase:</p>
+        {!nombre && <p>Agrega tu nombre en <Link to="/configuracion">Configuración</Link>.</p>}
         <h1>{sesion.title}</h1>
         <ul className="meta">
           <li>{sesion.courseTitle}</li>
@@ -55,7 +57,7 @@ export default function EstudianteInicio() {
   if (inicio.error) return <MensajeError error={inicio.error} />;
   const { courses: cursos, sessions: sesiones, assignments: tareas, announcements: anuncios, activity: actividad } = inicio.datos;
   const [proxima, ...otras] = sesiones;
-  const nombre = usuario.displayName.split(' ')[0];
+  const nombre = nombreVisible(usuario.displayName, usuario.email, '').split(' ')[0];
   // Para «seguir donde lo dejaste»: el primer curso con paradas pendientes.
   const paraSeguir = cursos.find((curso) => curso.rank?.next) || cursos[0];
 
@@ -67,7 +69,8 @@ export default function EstudianteInicio() {
       ) : (
         <section className="banner">
           <div>
-            <h1>Hola, {nombre}</h1>
+            <h1>Hola{nombre ? `, ${nombre}` : ''}</h1>
+            {!nombre && <p>Agrega tu nombre en <Link to="/configuracion">Configuración</Link>.</p>}
             <p>{cursos.length === 0 ? 'Aún no tienes cursos asignados.' : 'No tienes clases en vivo programadas por ahora.'}</p>
           </div>
           <div className="acciones">

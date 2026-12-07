@@ -31,7 +31,7 @@ test('crear una cuenta personal y quedar pendiente de confirmación', async ({ p
 
   await page.getByRole('link', { name: 'Volver a iniciar sesión' }).click();
   await page.getByLabel('Correo').fill(correo);
-  await page.getByLabel('Contraseña').fill('Clave-Segura-2026');
+  await page.getByLabel('Contraseña', { exact: true }).fill('Clave-Segura-2026');
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.locator('[role="alert"]').first()).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);

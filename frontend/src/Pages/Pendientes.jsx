@@ -8,6 +8,7 @@ import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { colorDeCurso } from '../utils/cursos.js';
 import { fechaHora } from '../utils/fechas.js';
+import { nombreVisible } from '../utils/nombres.js';
 
 const PESTANAS = [
   { id: 'assigned', texto: 'Asignado', vacio: 'No tienes trabajo asignado pendiente.' },
@@ -24,7 +25,7 @@ function PorRevisar({ datos, rol }) {
       {datos.toReview.map((item) => (
         <li key={item.submissionId} style={{ '--color-clase': colorDeCurso(item.courseId) }}>
           <Link to={`${base}/cursos/${item.courseId}/tareas`}>{item.assignmentTitle}</Link>
-          <span className="tenue pequeno">{item.studentName} · {item.courseTitle}</span>
+          <span className="tenue pequeno">{nombreVisible(item.studentName)} · {item.courseTitle}</span>
           <span className="tenue pequeno">Entregada {fechaHora(item.submittedAt)}</span>
         </li>
       ))}

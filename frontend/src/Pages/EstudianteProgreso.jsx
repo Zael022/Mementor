@@ -49,16 +49,16 @@ export default function EstudianteProgreso() {
         {intentos.cargando && <Cargando />}
         {intentos.datos?.length === 0 && <p className="tenue">Todavía no has enviado evaluaciones en este curso.</p>}
         {intentos.datos?.length > 0 && (
-          <div className="tabla-contenedor">
+          <div className="tabla-contenedor tabla-progreso">
             <table>
               <thead><tr><th>Evaluación</th><th>Puntaje</th><th>Resultado</th><th>Fecha</th><th></th></tr></thead>
               <tbody>
                 {intentos.datos.map((intento) => (
                   <tr key={intento.attemptId}>
-                    <td>{intento.assessmentTitle}</td>
-                    <td>{intento.scorePct} %</td>
-                    <td>{intento.passed ? 'Aprobado' : 'No aprobado'}</td>
-                    <td>{new Date(intento.submittedAt).toLocaleString()}</td>
+                    <td data-etiqueta="Evaluación">{intento.assessmentTitle}</td>
+                    <td data-etiqueta="Puntaje">{intento.scorePct} %</td>
+                    <td data-etiqueta="Resultado">{intento.passed ? 'Aprobado' : 'No aprobado'}</td>
+                    <td data-etiqueta="Fecha">{new Date(intento.submittedAt).toLocaleString()}</td>
                     <td><Link to={`/estudiante/resultados/${intento.attemptId}`}>Ver revisión</Link></td>
                   </tr>
                 ))}
