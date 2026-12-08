@@ -1,6 +1,9 @@
 // Íconos propios de MENTOR IA: retícula de 24 px, trazo redondeado de 1,75 px y un tono suave de relleno.
 // «trazo» dibuja la línea; «tono» es la superficie que se rellena con el color actual al 16 %.
 export const ICONOS = {
+  buscar: {
+    trazo: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3 20 20',
+  },
   ojo: {
     trazo: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   },

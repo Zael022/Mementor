@@ -57,12 +57,6 @@ export default function Pendientes() {
   return (
     <>
       <h1>Pendientes</h1>
-      {rachasPendientes.map((racha) => (
-        <div key={racha.courseId}>
-          <p className="tenue pequeno etiqueta-curso">{racha.courseTitle}</p>
-          <TarjetaRacha racha={racha} enlace={`/estudiante/cursos/${racha.courseId}/racha`} />
-        </div>
-      ))}
       <nav className="pestanas" aria-label="Estado del trabajo">
         {PESTANAS.map((opcion) => (
           <a key={opcion.id} href={`#${opcion.id}`} className={pestana === opcion.id ? 'active' : ''} aria-current={pestana === opcion.id ? 'page' : undefined}
@@ -73,7 +67,7 @@ export default function Pendientes() {
       </nav>
       {datos[pestana].length === 0 && <EstadoVacio ilustracion="tarea" titulo={actual.vacio} />}
       <ul className="lista-trabajo panel-seccion" key={pestana}>
-        {datos[pestana].map((tarea) => (
+        {[...datos[pestana]].sort((a, b) => (a.dueAt ? new Date(a.dueAt).getTime() : Infinity) - (b.dueAt ? new Date(b.dueAt).getTime() : Infinity)).map((tarea) => (
           <li key={tarea.id} style={{ '--color-clase': colorDeCurso(tarea.courseId) }}>
             <Link to={`/estudiante/tareas/${tarea.id}`}>{tarea.title}</Link>
             <span className="tenue pequeno">{tarea.courseTitle}</span>
@@ -85,6 +79,13 @@ export default function Pendientes() {
           </li>
         ))}
       </ul>
+      {rachasPendientes.length > 0 && <h2>Práctica diaria</h2>}
+      {rachasPendientes.map((racha) => (
+        <div key={racha.courseId}>
+          <p className="tenue pequeno etiqueta-curso">{racha.courseTitle}</p>
+          <TarjetaRacha racha={racha} enlace={`/estudiante/cursos/${racha.courseId}/racha`} />
+        </div>
+      ))}
     </>
   );
 }

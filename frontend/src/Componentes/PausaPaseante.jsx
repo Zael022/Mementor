@@ -78,7 +78,7 @@ export default function PausaPaseante() {
     if (!capa) return undefined;
     const colisiona = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     const revisar = () => {
-      if (window.innerWidth > 720) {
+      if (window.innerWidth > 800) {
         capa.removeAttribute('data-sin-espacio');
         capa.removeAttribute('aria-hidden');
         capa.inert = false;

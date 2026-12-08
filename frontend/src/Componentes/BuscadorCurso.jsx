@@ -6,6 +6,7 @@ import { enlaceElemento } from '../utils/enlacesCurso.js';
 import { fechaHora } from '../utils/fechas.js';
 import { nombreVisible } from '../utils/nombres.js';
 import Campo from './Campo.jsx';
+import Icono from './Iconos.jsx';
 import { MensajeError } from './Estados.jsx';
 import Resaltado from './Resaltado.jsx';
 
@@ -130,7 +131,7 @@ export default function BuscadorCurso({ cursoId, rol }) {
             onChange={(evento) => setTexto(evento.target.value)}
             onKeyDown={(evento) => { if (evento.key === 'Escape' && texto) { evento.preventDefault(); setTexto(''); } }} />
           <kbd aria-hidden="true" title="Atajo de teclado">/</kbd>
-          <button type="submit" className="boton">Buscar</button>
+          <button type="submit" className="boton buscador-enviar"><Icono nombre="buscar" /><span>Buscar</span></button>
         </div>
       </form>
 

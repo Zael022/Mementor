@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useSesion } from '../context/SesionContext.jsx';
 import { colorDeCurso } from '../utils/cursos.js';
+import PestanasDesplazables from './PestanasDesplazables.jsx';
 import BuscadorCurso from './BuscadorCurso.jsx';
 import { Insignia } from './Estados.jsx';
 
@@ -33,12 +33,7 @@ export default function EncabezadoCurso({ curso }) {
   const base = useBaseGestion();
   const { usuario } = useSesion();
   const raiz = `${base}/cursos/${curso.id}`;
-  const pestanas = useRef(null);
-
-  // Si las pestañas no caben, desplaza la barra para que se vea la activa.
-  useEffect(() => {
-    pestanas.current?.querySelector('a.active')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-  }, []);
+  const { pathname } = useLocation();
 
   return (
     <header className="encabezado-curso">
@@ -52,10 +47,10 @@ export default function EncabezadoCurso({ curso }) {
         {usuario.role === 'teacher' && <Link className="boton secundario" to={`/docente/tutor/${curso.id}`}>Probar tutor</Link>}
       </div>
       <BuscadorCurso cursoId={curso.id} rol={usuario.role} />
-      <nav className="pestanas" aria-label="Secciones de la clase" ref={pestanas}>
+      <PestanasDesplazables etiqueta="Secciones de la clase" activa={pathname}>
         {/* «Dedicación» y «Retroalimentación» solo para el docente del curso (la administración no las ve). */}
         {[...PESTANAS, ...(usuario.role === 'teacher' ? [['dedicacion', 'Dedicación'], ['retroalimentacion', 'Retroalimentación']] : [])].map(([ruta, texto]) => <NavLink key={ruta} to={`${raiz}/${ruta}`}>{texto}</NavLink>)}
-      </nav>
+      </PestanasDesplazables>
     </header>
   );
 }

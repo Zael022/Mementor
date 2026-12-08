@@ -30,6 +30,10 @@ function sumarDias(dia, cantidad) {
 const nombreDia = (dia) => new Date(`${dia}T12:00:00Z`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const fechaCorta = (iso) => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' });
 
+function RepasoProgramado({ tema }) {
+  return <li><div><h3>{tema.topicTitle}</h3><p className="tenue pequeno">Toca el {fechaCorta(tema.dueAt)}</p></div><div className="memoria" title="Estimación del modelo, no una calificación"><div className="memoria-barra" aria-hidden="true"><div style={{ width: `${tema.recallPct}%` }} /></div><span>{tema.recallPct} %</span></div></li>;
+}
+
 // Repasos del curso: los que tocan hoy se pueden registrar con una autoevaluación.
 function Repasos({ cursoId }) {
   const repasos = useDatos(`/me/reviews?courseId=${cursoId}`);
@@ -53,10 +57,10 @@ function Repasos({ cursoId }) {
   return (
     <section className="tarjeta" aria-labelledby="titulo-repaso">
       <h2 id="titulo-repaso">Repaso espaciado</h2>
-      <p className="tenue">
-        Cada tema vuelve justo antes de que sea probable olvidarlo. Tus evaluaciones lo programan solas;
-        al repasar, intenta recordar sin mirar y luego elige qué tan bien te fue.
-      </p>
+      <details className="ayuda-compacta">
+        <summary>¿Cómo funciona el repaso?</summary>
+        <p className="tenue">Cada tema vuelve justo antes de que sea probable olvidarlo. Tus evaluaciones lo programan solas; al repasar, intenta recordar sin mirar y luego elige qué tan bien te fue.</p>
+      </details>
       <MensajeError error={repasos.error || envio.error} />
       <p role="status" className="texto-exito">{mensaje}</p>
 
@@ -84,19 +88,11 @@ function Repasos({ cursoId }) {
         <>
           <h3>Próximos repasos</h3>
           <ul className="lista-repaso">
-            {programados.map((tema) => (
-              <li key={tema.topicId}>
-                <div>
-                  <h3>{tema.topicTitle}</h3>
-                  <p className="tenue pequeno">Toca el {fechaCorta(tema.dueAt)}</p>
-                </div>
-                <div className="memoria" title="Estimación del modelo, no una calificación">
-                  <div className="memoria-barra" aria-hidden="true"><div style={{ width: `${tema.recallPct}%` }} /></div>
-                  <span>{tema.recallPct} %</span>
-                </div>
-              </li>
-            ))}
+            {programados.slice(0, 3).map((tema) => <RepasoProgramado key={tema.topicId} tema={tema} />)}
           </ul>
+          {programados.length > 3 && <details className="ayuda-compacta"><summary>Ver todos los próximos repasos</summary><ul className="lista-repaso">
+            {programados.slice(3).map((tema) => <RepasoProgramado key={tema.topicId} tema={tema} />)}
+          </ul></details>}
         </>
       )}
       {nuevos.length > 0 && (

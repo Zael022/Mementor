@@ -72,6 +72,20 @@ const GENERAL = {
   ],
 };
 
+function agruparOpciones(opciones) {
+  const grupos = new Map();
+  for (const opcion of opciones) {
+    let grupo = 'Principal';
+    if (opcion.to.startsWith('/asistentes')) grupo = 'Inteligencia artificial';
+    else if (/^\/(foros|biblioteca|sedes)(\/|$)/.test(opcion.to)) grupo = 'Recursos';
+    else if (/^\/(admin|plataforma|auditoria|admisiones)(\/|$)/.test(opcion.to)) grupo = 'Gestión';
+    if (!grupos.has(grupo)) grupos.set(grupo, []);
+    grupos.get(grupo).push(opcion);
+  }
+  return ['Principal', 'Gestión', 'Recursos', 'Inteligencia artificial']
+    .filter((grupo) => grupos.has(grupo)).map((grupo) => [grupo, grupos.get(grupo)]);
+}
+
 // Barra lateral tipo aula: accesos generales, la lista de clases y la configuración.
 export default function BarraLateral() {
   const { usuario } = useSesion();
@@ -81,11 +95,14 @@ export default function BarraLateral() {
 
   return (
     <nav id="barra-lateral" className="barra-lateral" aria-label="Navegación principal">
-      <ul>
-        {GENERAL[usuario.role].map((opcion) => (
-          <li key={opcion.to}><NavLink to={opcion.to} end={opcion.to.endsWith('/cursos')}><Icono nombre={opcion.icono} />{opcion.texto}</NavLink></li>
-        ))}
-      </ul>
+      {agruparOpciones(GENERAL[usuario.role]).map(([titulo, opciones]) => (
+        <section key={titulo}>
+          <h2 className="barra-titulo">{titulo}</h2>
+          <ul>{opciones.map((opcion) => (
+            <li key={opcion.to}><NavLink to={opcion.to} end={opcion.to.endsWith('/cursos')}><Icono nombre={opcion.icono} />{opcion.texto}</NavLink></li>
+          ))}</ul>
+        </section>
+      ))}
 
       {conClases && (
         <>

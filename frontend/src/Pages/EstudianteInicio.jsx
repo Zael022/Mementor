@@ -60,6 +60,7 @@ export default function EstudianteInicio() {
   const nombre = nombreVisible(usuario.displayName, usuario.email, '').split(' ')[0];
   // Para «seguir donde lo dejaste»: el primer curso con paradas pendientes.
   const paraSeguir = cursos.find((curso) => curso.rank?.next) || cursos[0];
+  const tareasProximas = [...tareas].sort((a, b) => (a.dueAt ? new Date(a.dueAt).getTime() : Infinity) - (b.dueAt ? new Date(b.dueAt).getTime() : Infinity));
 
   return (
     <>
@@ -93,9 +94,9 @@ export default function EstudianteInicio() {
               <div className="titulo-con-dato"><h2>Vence pronto</h2><Link className="pequeno" to="/pendientes">Ver pendientes</Link></div>
               {tareas.length === 0 && <p className="tenue">No tienes tareas pendientes.</p>}
               <ul className="lista-simple">
-                {tareas.map((tarea) => (
+                {tareasProximas.slice(0, 3).map((tarea) => (
                   <li key={tarea.id}>
-                    <span><Link to={`/estudiante/tareas/${tarea.id}`}>{tarea.title}</Link><br /><span className="tenue pequeno">{tarea.courseTitle}</span></span>
+                    <span><Link to={`/estudiante/tareas/${tarea.id}`}>{tarea.title}</Link><br /><span className="tenue pequeno">{tarea.courseTitle} · Pendiente</span></span>
                     <span className="tenue pequeno">{tarea.dueAt ? `Entrega: ${fechaHora(tarea.dueAt)}` : 'Sin fecha límite'}</span>
                   </li>
                 ))}
@@ -103,16 +104,18 @@ export default function EstudianteInicio() {
             </section>
             <section className="tarjeta">
               <h2>Anuncios recientes</h2>
-              <Anuncios lista={anuncios} />
+              <Anuncios lista={anuncios.slice(0, 3)} />
+              {anuncios.length > 3 && <details className="inicio-mas"><summary>Ver más anuncios</summary><Anuncios lista={anuncios.slice(3)} /></details>}
             </section>
           </div>
 
           <div className="titulo-con-dato">
             <h2>Clases</h2>
+            {cursos.length > 3 && <Link className="pequeno" to="/estudiante/cursos">Ver todas las clases</Link>}
             <BotonRecorrido ref={recorrido.boton} alAbrir={recorrido.abrir} />
           </div>
           <div className="rejilla" data-recorrido="clases">
-            {cursos.map((curso) => (
+            {cursos.slice(0, 3).map((curso) => (
               <TarjetaInteractiva key={curso.id} to={`/estudiante/cursos/${curso.id}`} color={colorDeCurso(curso.id)}>
                 <span className="codigo">{curso.code}</span>
                 <h3>{curso.title}</h3>

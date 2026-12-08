@@ -138,7 +138,10 @@ export default function EstudianteCurso() {
           <ul className="meta">
             <li>Docente: {datos.teachers.map((docente) => nombreVisible(docente.displayName, docente.email, 'Docente')).join(', ') || 'sin asignar'}</li>
           </ul>
-          <RangoConSticker rango={datos.rank} alVerMapa={() => irA('trabajo', { ver: 'lecciones' })} />
+          {datos.rank && <details className="curso-avance">
+            <summary>Tu avance: {datos.rank.name}{datos.rank.total > 0 ? ` · ${datos.rank.percent} %` : ''}</summary>
+            <RangoConSticker rango={datos.rank} alVerMapa={() => irA('trabajo', { ver: 'lecciones' })} />
+          </details>}
         </div>
         <div className="acciones">
           {pendiente && <Link className="boton" to={`/estudiante/lecciones/${pendiente.id}`}>{completadas > 0 ? 'Continuar' : 'Empezar'}</Link>}
