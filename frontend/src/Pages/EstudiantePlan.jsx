@@ -28,10 +28,10 @@ function sumarDias(dia, cantidad) {
 }
 // El mediodía UTC evita que la fecha cambie al mostrarla en otra zona.
 const nombreDia = (dia) => new Date(`${dia}T12:00:00Z`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-const fechaCorta = (iso) => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' });
+const fechaRepaso = (iso) => new Date(iso).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 function RepasoProgramado({ tema }) {
-  return <li><div><h3>{tema.topicTitle}</h3><p className="tenue pequeno">Toca el {fechaCorta(tema.dueAt)}</p></div><div className="memoria" title="Estimación del modelo, no una calificación"><div className="memoria-barra" aria-hidden="true"><div style={{ width: `${tema.recallPct}%` }} /></div><span>{tema.recallPct} %</span></div></li>;
+  return <li><div><h4>{tema.topicTitle}</h4></div><div className="memoria" title="Estimación del modelo, no una calificación"><div className="memoria-barra" aria-hidden="true"><div style={{ width: `${tema.recallPct}%` }} /></div><span>{tema.recallPct} %</span></div></li>;
 }
 
 // Repasos del curso: los que tocan hoy se pueden registrar con una autoevaluación.
@@ -53,6 +53,12 @@ function Repasos({ cursoId }) {
   const tocan = lista.filter((tema) => tema.status === 'due');
   const programados = lista.filter((tema) => tema.status === 'scheduled');
   const nuevos = lista.filter((tema) => tema.status === 'new');
+  const porDia = new Map();
+  for (const tema of [...programados].sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt))) {
+    const dia = fechaRepaso(tema.dueAt);
+    if (!porDia.has(dia)) porDia.set(dia, []);
+    porDia.get(dia).push(tema);
+  }
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-repaso">
@@ -87,12 +93,14 @@ function Repasos({ cursoId }) {
       {programados.length > 0 && (
         <>
           <h3>Próximos repasos</h3>
-          <ul className="lista-repaso">
-            {programados.slice(0, 3).map((tema) => <RepasoProgramado key={tema.topicId} tema={tema} />)}
-          </ul>
-          {programados.length > 3 && <details className="ayuda-compacta"><summary>Ver todos los próximos repasos</summary><ul className="lista-repaso">
-            {programados.slice(3).map((tema) => <RepasoProgramado key={tema.topicId} tema={tema} />)}
-          </ul></details>}
+          {[...porDia].map(([dia, temas]) => (
+            <details key={dia} className="ayuda-compacta">
+              <summary>{dia} ({temas.length})</summary>
+              <ul className="lista-repaso">
+                {temas.map((tema) => <RepasoProgramado key={tema.topicId} tema={tema} />)}
+              </ul>
+            </details>
+          ))}
         </>
       )}
       {nuevos.length > 0 && (
@@ -187,7 +195,7 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
       {plan.items.length === 0 && <p className="tenue">No hay nada pendiente en este curso por ahora. ¡Buen trabajo!</p>}
       {[...porDia.entries()].map(([dia, items]) => (
         <div key={dia}>
-          <h3 className={`plan-dia${dia === plan.today ? ' hoy' : ''}`}>{nombreDia(dia)}</h3>
+          <h3 className={dia === plan.today ? 'plan-dia hoy' : 'plan-dia'}>{dia === plan.today ? 'Hoy · ' : ''}{nombreDia(dia)}</h3>
           <ul className="plan-sesiones">
             {items.map((item) => (
               <li key={item.id} className={item.status}>
@@ -200,9 +208,11 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
                 </div>
                 <span className="tenue minutos">{item.minutes} min</span>
                 {item.status !== 'done' && (
-                  <div className="acciones-compactas">
+                  <details className="sesion-acciones">
+                    <summary aria-label={`Más acciones para ${item.description}`}>Más acciones</summary>
+                    <div className="acciones-compactas">
                     <label className="pequeno">
-                      Mover a{' '}
+                      Reprogramar{' '}
                       <input type="date" value={item.scheduledDate} min={plan.today} max={plan.targetDate} disabled={envio.enviando}
                         onChange={(evento) => evento.target.value && editar(item, { scheduledDate: evento.target.value })} />
                     </label>
@@ -210,7 +220,8 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
                       onClick={() => editar(item, { status: item.status === 'skipped' ? 'pending' : 'skipped' })}>
                       {item.status === 'skipped' ? 'Recuperar' : 'Omitir'}
                     </button>
-                  </div>
+                    </div>
+                  </details>
                 )}
               </li>
             ))}

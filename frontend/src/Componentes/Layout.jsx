@@ -35,28 +35,45 @@ export default function Layout() {
   const conPausa = ROLES_CON_PAUSA.includes(usuario.role) && rutaConPausa(pathname)
     && preferencias?.showMascots !== false && !preferencias?.pausaHidden && !preferencias?.pausaHiddenToday;
   const principal = useRef(null);
+  const disparador = useRef(null);
+  const cerrar = useRef(null);
   const primeraVisita = useRef(true);
-  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [rutaMenu, setRutaMenu] = useState(null);
+  const menuAbierto = rutaMenu === pathname;
   const [barraReducida, setBarraReducida] = useState(false);
 
   // Al cambiar de página actualiza el título, cierra el menú móvil y lleva el foco al contenido.
   useEffect(() => {
     document.title = tituloDe(pathname);
-    setMenuAbierto(false);
+    setRutaMenu(null);
     if (primeraVisita.current) {
       primeraVisita.current = false;
-      return;
+      return undefined;
     }
     principal.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }, [pathname]);
 
+  const descartarMenu = () => {
+    setRutaMenu(null);
+    requestAnimationFrame(() => disparador.current?.focus());
+  };
+
+  useEffect(() => {
+    if (!menuAbierto) return undefined;
+    cerrar.current?.focus();
+    const pantalla = window.matchMedia('(max-width: 900px)');
+    const alAmpliar = (evento) => { if (!evento.matches) setRutaMenu(null); };
+    pantalla.addEventListener('change', alAmpliar);
+    return () => pantalla.removeEventListener('change', alAmpliar);
+  }, [menuAbierto]);
+
   return (
     <div className={`app aula ${menuAbierto ? 'menu-abierto' : ''} ${barraReducida ? 'barra-reducida' : ''} ${['student', 'teacher'].includes(usuario.role) ? 'con-navegacion-inferior' : ''}`}>
-      <a className="saltar" href="#contenido">Saltar al contenido</a>
-      <header className="cabecera">
-        <button type="button" className="boton-menu" aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuAbierto}
-          aria-controls="barra-lateral" onClick={() => setMenuAbierto((abierto) => !abierto)}>
+      <a inert={menuAbierto} className="saltar" href="#contenido">Saltar al contenido</a>
+      <header className="cabecera" inert={menuAbierto}>
+        <button ref={disparador} type="button" className="boton-menu" aria-label="Abrir menú" aria-expanded={menuAbierto}
+          aria-controls="barra-lateral" onClick={() => setRutaMenu(pathname)}>
           <span aria-hidden="true" />
         </button>
         <button type="button" className="boton-contraer-barra" aria-label={barraReducida ? 'Expandir navegación' : 'Contraer navegación'}
@@ -75,17 +92,17 @@ export default function Layout() {
         </div>
       </header>
       <div className="aula-cuerpo">
-        <BarraLateral />
+        <BarraLateral abierto={menuAbierto} cerrarRef={cerrar} rolVisible={ROLES[usuario.role]} alCerrar={descartarMenu} />
         <AvisoConsentimiento />
         {/* Velo que cierra el menú al tocar fuera en pantallas angostas. */}
-        <div className="velo" aria-hidden="true" onClick={() => setMenuAbierto(false)} />
-        <main id="contenido" className="contenido" key={pathname} ref={principal} tabIndex={-1}>
+        <div className="velo" aria-hidden="true" onClick={descartarMenu} />
+        <main id="contenido" className="contenido" key={pathname} ref={principal} tabIndex={-1} inert={menuAbierto}>
           {usuario.role === 'student' && preferencias && preferencias.activityNoticeSeen === false && <Suspense fallback={null}><AvisoActividad /></Suspense>}
           <LimiteErrores><Suspense fallback={<Cargando />}><Outlet /></Suspense></LimiteErrores>
         </main>
       </div>
       <NavegacionInferior rol={usuario.role} />
-      {conPausa && <Suspense fallback={null}><PausaPaseante /></Suspense>}
+      {conPausa && !menuAbierto && <Suspense fallback={null}><PausaPaseante /></Suspense>}
     </div>
   );
 }

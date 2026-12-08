@@ -191,9 +191,12 @@ export default function Biblioteca() {
         <label className="casilla"><input type="checkbox" checked={filtros.offline} onChange={(evento) => cambiar('offline')(evento.target.checked)} /> Disponible sin conexión</label>
       </form>
       </>}
-      <MensajeError error={libros.error} />
-      {libros.cargando && !datos && <Cargando forma="tarjetas" />}
-      {datos?.total === 0 && (conFiltros
+      {libros.error && <>
+        <MensajeError error={libros.error} />
+        <button type="button" className="boton secundario" onClick={libros.recargar}>Reintentar</button>
+      </>}
+      {libros.cargando && <Cargando texto="Cargando el catálogo…" forma="tarjetas" />}
+      {!libros.cargando && !libros.error && datos?.total === 0 && (conFiltros
         ? <Aviso>No hay libros con esos filtros.</Aviso>
         : <EstadoVacio titulo="La biblioteca está vacía" detalle={datos.canUpload ? 'Sube el primer libro con su licencia.' : 'Cuando la institución publique libros, aparecerán aquí.'} />)}
       {datos?.books.length > 0 && (

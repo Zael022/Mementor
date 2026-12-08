@@ -61,9 +61,18 @@ export default function Foros() {
           : 'Solo estudiantes: el personal docente y la dirección no leen esta sala.'} La dirección solo revisa un mensaje si alguien lo reporta o hay una alerta grave.</p>
       </header>
       {salas.datos.rooms.length > 1 && (
+        <>
+          <div className="filtro-seleccion-movil">
+            <Campo etiqueta="Sala" tipo="select" valor={sala} alCambiar={(slug) => navegar(`/foros/${slug}`)}
+              opciones={salas.datos.rooms.map((item) => ({ valor: item.slug, texto: item.scope === 'institution' && !catalogo ? 'Toda la institución' : item.title }))} />
+            <p className="tenue sala-actual">{salas.datos.rooms.find((item) => item.slug === sala && item.scope !== 'institution')?.title}</p>
+          </div>
+          <div className="filtro-pestanas-escritorio">
         <PestanasDesplazables etiqueta="Salas" activa={sala}>
           {salas.datos.rooms.map((item) => <NavLink key={item.slug} to={`/foros/${item.slug}`} className={sala === item.slug ? 'active' : undefined} aria-current={sala === item.slug ? 'page' : undefined} end>{item.scope === 'institution' && !catalogo ? 'Toda la institución' : item.title}</NavLink>)}
         </PestanasDesplazables>
+          </div>
+        </>
       )}
       <EstadoForo estado={estado} />
       {apoyo && <p className="aviso info" role="status">{apoyo}</p>}
@@ -76,7 +85,7 @@ export default function Foros() {
 
       {puedePublicar && (
         <Desplegable etiqueta="Nuevo tema" sugerirAbierto={temas.datos?.total === 0 && !buscar}>
-          <form className="tarjeta" onSubmit={crear}>
+          <form className="tarjeta redactar-tema" onSubmit={crear}>
             <Campo etiqueta="Título" valor={titulo} alCambiar={setTitulo} required minLength={3} maxLength={160} />
             <Campo etiqueta="Mensaje" tipo="textarea" filas={4} valor={cuerpo} alCambiar={setCuerpo} required minLength={2} maxLength={4000} />
             <button type="submit" className="boton" disabled={enviando}>Publicar</button>

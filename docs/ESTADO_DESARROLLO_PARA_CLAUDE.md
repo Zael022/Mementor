@@ -1,5 +1,24 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-08 · Recorridos móviles
+
+Rama `codex/mejoras-moviles` desde `origin/despliegue-nube` en `1837e1a`. Se preservó la copia de trabajo de `main`. Los cambios son de la aplicación y sus pruebas. La portada, el Anteproyecto y el Libro de Marca quedan fuera del alcance de esta sesión.
+
+- Mi progreso reinicia las tres consultas al elegir otro curso. Recomendaciones distingue carga, error con reintento y consulta vacía. Los temas sin evidencia se agrupan. Mi actividad vincula la consulta al curso y ofrece selección de día en el gráfico y tabla.
+- La barra inferior permite varias filas sin reducir la escala de texto. El menú móvil enfoca el botón de cierre, contiene la navegación de teclado, muestra el perfil activo y facilita el selector de perfiles autorizado. Al cambiar de ruta enfoca el contenido.
+- El calendario comparte el desplazamiento mensual entre días y fechas. Los controles cambian la semana o el mes activo y mantienen filtros y salto a fecha. En la primera pasada la página midió 330 px a 320 px de viewport y texto al 150 %.
+- Pendientes y Sala muestran selectores móviles. Inicio sitúa las entregas antes de las demás clases y de la bienvenida de regreso. Mi plan agrupa sesiones y repasos por día. Sala deja más espacio al formulario al escribir. Biblioteca distingue estados de la consulta y conserva las descargas. La tarjeta de estudiante muestra la acción de abrir el curso.
+
+[Capturas comparables y reproducción](mockups/mejoras-moviles/README.md)
+
+### Verificación de esta rama
+
+- Frontend: `npm run lint`, `npm test -- --maxWorkers=4` (221 aprobadas) y `npm run build`. Vitest usa jsdom y dobles HTTP para el cambio de curso.
+- Backend: `npm run lint` y `npm test` contra MySQL real en `mentor_movil_test`. 411 aprobadas, 0 fallidas y 1 omitida porque requiere PostgreSQL.
+- Playwright, suite general: 71 aprobadas, 9 fallidas y 2 omitidas en la ejecución anterior a los ajustes finales. Los fallos incluyeron contraste, el selector de prueba del encabezado docente, un tiempo de espera y Pausa en móvil. La repetición final de navegación, menú y reflujo aprobó 11 de 11, incluida la regresión nueva en ambos perfiles. Catálogo y Diagnóstico quedaron con hallazgos de contraste en la suite general. Pausa paseante quedó pendiente de repetir como suite propia en el perfil móvil.
+- La matriz final comprobó el reflujo de las nueve rutas a 320, 360, 390, 430 y 1280 px en temas claro y oscuro con la escala de MENTOR al 100 % y 150 %. El recorrido comprobó la cuadrícula desplazada, los destinos por rol, el foco y cierre del menú mediante teclado y toque emulado. Las capturas comparan el primer viewport de cada ruta. Faltó comprobar en dispositivos físicos el teclado virtual y los lectores de pantalla.
+- Playwright usó Chromium, Vite, el backend local, MySQL real en bases `_e2e` y dobles locales de IA e indicadores externos. No se usaron cuentas académicas reales ni se desplegó la rama.
+
 ## Sesión 2026-12-08 · Menú lateral
 
 Se corrigió la cuadrícula del aula al contraer el menú en escritorio: el contenido ocupa la columna disponible en vez de quedar en una columna de ancho cero. `frontend/e2e/menu-lateral.spec.js` comprueba el ancho y la reapertura del menú con perfiles de docente y administración en 1280 px, y su apertura y cierre en 390 px. Verificación local: lint, compilación y prueba de navegador aprobados con base MySQL temporal y proveedores de prueba. No se verificó el despliegue en línea.

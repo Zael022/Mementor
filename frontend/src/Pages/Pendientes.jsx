@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { anunciar } from '../Componentes/Anunciador.jsx';
 import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
@@ -57,7 +58,11 @@ export default function Pendientes() {
   return (
     <>
       <h1>Pendientes</h1>
-      <nav className="pestanas" aria-label="Estado del trabajo">
+      <div className="filtro-seleccion-movil">
+        <Campo etiqueta="Estado del trabajo" tipo="select" valor={pestana} alCambiar={setPestana}
+          opciones={PESTANAS.map(({ id, texto }) => ({ valor: id, texto: `${texto} (${datos[id].length})` }))} />
+      </div>
+      <nav className="pestanas filtro-pestanas-escritorio" aria-label="Estado del trabajo">
         {PESTANAS.map((opcion) => (
           <a key={opcion.id} href={`#${opcion.id}`} className={pestana === opcion.id ? 'active' : ''} aria-current={pestana === opcion.id ? 'page' : undefined}
             onClick={(evento) => { evento.preventDefault(); setPestana(opcion.id); anunciar(`${opcion.texto}: ${datos[opcion.id].length}`); }}>

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 // Panel de indicadores de dedicación (Parte B). Lo usan «Mi actividad» y el docente: así ambos ven lo mismo.
 // Lenguaje descriptivo, nunca acusatorio, y comparación solo con la semana anterior de la misma persona.
@@ -20,18 +20,22 @@ function Comparacion({ actual, previo, unidad }) {
 // Barras simples con su tabla alternativa accesible.
 function GraficoMinutos({ dias }) {
   const id = useId();
+  const [elegido, setElegido] = useState(null);
+  const activo = dias.find((dia) => dia.day === elegido);
   const maximo = Math.max(1, ...dias.map((dia) => dia.minutes));
   return (
     <figure className="grafico-minutos" aria-labelledby={`${id}-titulo`}>
       <figcaption id={`${id}-titulo`}>Minutos activos por día (últimos 14 días)</figcaption>
-      <div className="barras" aria-hidden="true">
+      <div className="barras">
         {dias.map((dia) => (
-          <div key={dia.day} className="barra-dia" title={`${diaCorto(dia.day)}: ${dia.minutes} min`}>
+          <button type="button" key={dia.day} className="barra-dia" aria-label={`${diaCorto(dia.day)}, ${dia.minutes} min`}
+            aria-pressed={elegido === dia.day} onClick={() => setElegido(dia.day)}>
             <span className="barra" style={{ height: `${Math.round((dia.minutes / maximo) * 100)}%` }} />
             <span className="barra-etiqueta">{diaCorto(dia.day).split(' ')[1]}</span>
-          </div>
+          </button>
         ))}
       </div>
+      <p role="status">{activo ? `${diaCorto(activo.day)} · ${activo.minutes} min` : 'Selecciona un día para consultar sus minutos.'}</p>
       <details>
         <summary>Ver como tabla</summary>
         <table className="tabla">

@@ -64,7 +64,6 @@ export default function EstudianteInicio() {
 
   return (
     <>
-      <BienvenidaRegreso actividad={actividad} curso={paraSeguir} />
       {proxima ? (
         <ClasePrincipal sesion={proxima} nombre={nombre} alEntrar={inicio.recargar} />
       ) : (
@@ -86,9 +85,6 @@ export default function EstudianteInicio() {
 
       {cursos.length > 0 && (
         <>
-          {otras.length > 0 && <h2>Más clases próximas</h2>}
-          {otras.map((sesion) => <TarjetaSesion key={sesion.id} sesion={sesion} alEntrar={inicio.recargar} />)}
-
           <div className="dos-columnas inicio-columnas">
             <section className="tarjeta" data-recorrido="vence-pronto">
               <div className="titulo-con-dato"><h2>Vence pronto</h2><Link className="pequeno" to="/pendientes">Ver pendientes</Link></div>
@@ -108,6 +104,10 @@ export default function EstudianteInicio() {
               {anuncios.length > 3 && <details className="inicio-mas"><summary>Ver más anuncios</summary><Anuncios lista={anuncios.slice(3)} /></details>}
             </section>
           </div>
+
+          {otras.length > 0 && <h2>Más clases próximas</h2>}
+          {otras.map((sesion) => <TarjetaSesion key={sesion.id} sesion={sesion} alEntrar={inicio.recargar} />)}
+          <BienvenidaRegreso actividad={actividad} curso={paraSeguir} />
 
           <div className="titulo-con-dato">
             <h2>Clases</h2>

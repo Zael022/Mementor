@@ -87,14 +87,35 @@ function agruparOpciones(opciones) {
 }
 
 // Barra lateral tipo aula: accesos generales, la lista de clases y la configuración.
-export default function BarraLateral() {
+export default function BarraLateral({ abierto, cerrarRef, rolVisible, alCerrar }) {
   const { usuario } = useSesion();
   const { pathname } = useLocation();
   const conClases = ['teacher', 'student', 'learner'].includes(usuario.role);
   const cursos = useDatos(conClases ? '/courses?limit=100' : null);
 
   return (
-    <nav id="barra-lateral" className="barra-lateral" aria-label="Navegación principal">
+    <div id="barra-lateral" className="barra-lateral" role={abierto ? 'dialog' : undefined}
+      aria-modal={abierto || undefined} aria-label={abierto ? 'Menú de MENTOR IA' : undefined}
+      onKeyDown={abierto ? (evento) => {
+        if (evento.key === 'Escape') { evento.preventDefault(); alCerrar(); }
+        if (evento.key !== 'Tab') return;
+        const controles = [...evento.currentTarget.querySelectorAll('button, a[href], select')].filter((control) => !control.disabled && control.getClientRects().length);
+        const extremo = evento.shiftKey ? controles[0] : controles.at(-1);
+        if (evento.target === extremo) {
+          evento.preventDefault();
+          (evento.shiftKey ? controles.at(-1) : controles[0])?.focus();
+        }
+      } : undefined}
+      onClick={abierto ? (evento) => {
+        const enlace = evento.target.closest('a[href]');
+        if (enlace && new URL(enlace.href).pathname === pathname) alCerrar();
+      } : undefined}>
+      <div className="barra-cabecera-movil">
+        <button ref={cerrarRef} type="button" className="boton secundario" onClick={alCerrar}>Cerrar menú</button>
+        <p>Perfil activo · <strong>{rolVisible}</strong></p>
+      </div>
+      <CambiarPerfil />
+      <nav aria-label="Navegación principal">
       {agruparOpciones(GENERAL[usuario.role]).map(([titulo, opciones]) => (
         <section key={titulo}>
           <h2 className="barra-titulo">{titulo}</h2>
@@ -123,11 +144,11 @@ export default function BarraLateral() {
         </>
       )}
 
-      <CambiarPerfil />
       {/* Cerrar sesión y los documentos legales están dentro de Configuración. */}
       <ul className="barra-pie">
         <li><NavLink to="/configuracion"><Icono nombre="ajustes" />Configuración</NavLink></li>
       </ul>
-    </nav>
+      </nav>
+    </div>
   );
 }

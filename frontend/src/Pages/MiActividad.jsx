@@ -9,7 +9,6 @@ export default function MiActividad() {
   const cursos = useDatos('/courses?limit=100');
   const [elegido, setElegido] = useState('');
   const curso = elegido || cursos.datos?.[0]?.id || '';
-  const actividad = useDatos(curso ? `/courses/${curso}/activity/me` : null);
   return (
     <>
       <h1>Mi actividad</h1>
@@ -23,8 +22,17 @@ export default function MiActividad() {
       {cursos.datos?.length > 0 && (
         <Campo etiqueta="Clase" tipo="select" valor={String(curso)} alCambiar={setElegido} opciones={cursos.datos.map((item) => ({ valor: String(item.id), texto: item.title }))} />
       )}
+      {curso && <ActividadDelCurso key={curso} curso={curso} />}
+    </>
+  );
+}
+
+function ActividadDelCurso({ curso }) {
+  const actividad = useDatos(`/courses/${curso}/activity/me`);
+  return (
+    <>
       <MensajeError error={actividad.error} />
-      {actividad.cargando && !actividad.datos && <Cargando forma="tarjetas" />}
+      {actividad.cargando && <Cargando forma="tarjetas" />}
       <PanelActividad datos={actividad.datos} />
     </>
   );

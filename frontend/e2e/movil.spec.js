@@ -58,15 +58,10 @@ test.describe('Navegación móvil @movil', () => {
       }).toBe(true);
       await sinDesborde();
       await page.goto('/foros');
-      const salas = page.getByRole('navigation', { name: 'Salas' });
+      const salas = page.getByLabel('Sala', { exact: true });
       await expect(salas).toBeVisible();
-      const ultimaSala = salas.getByRole('link').last();
-      await ultimaSala.click();
-      await expect(ultimaSala).toHaveAttribute('aria-current', 'page');
-      await expect.poll(async () => {
-        const [n, a] = await Promise.all([salas.boundingBox(), ultimaSala.boundingBox()]);
-        return Boolean(n && a && a.x >= n.x - 1 && a.x + a.width <= n.x + n.width + 1);
-      }).toBe(true);
+      await salas.selectOption({ index: 1 });
+      await expect(salas).not.toHaveValue('institucion');
       await sinDesborde();
       await page.goto('/estudiante/inicio');
       await expect(page.locator('main h1').first()).toBeVisible();

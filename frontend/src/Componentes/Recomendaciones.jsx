@@ -1,11 +1,9 @@
 const TIPOS = { reinforce: 'Reforzar', practice: 'Practicar', advance: 'Avanzar' };
 
 // Muestra cada recomendación junto con la evidencia que la explica.
-export default function Recomendaciones({ lista }) {
+export default function Recomendaciones({ lista, soloLista = false }) {
   if (!lista || lista.length === 0) return null;
-  return (
-    <section className="tarjeta destacada">
-      <h2>Recomendaciones para ti</h2>
+  const contenido = (
       <ul className="recomendaciones">
         {lista.map((item) => (
           <li key={item.id}>
@@ -17,6 +15,12 @@ export default function Recomendaciones({ lista }) {
           </li>
         ))}
       </ul>
+  );
+  if (soloLista) return contenido;
+  return (
+    <section className="tarjeta destacada">
+      <h2>Recomendaciones para ti</h2>
+      {contenido}
     </section>
   );
 }

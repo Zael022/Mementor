@@ -33,7 +33,7 @@
 .barra-reducida .aula-cuerpo { grid-template-columns: minmax(0, 1fr); }
 .barra-reducida .barra-lateral { display: none; }
 .aula .barra-titulo { margin-top: 8px; padding-top: 8px; }
-.aula .barra-lateral > section:first-child .barra-titulo { margin-top: 0; border-top: 0; }
+.aula .barra-lateral nav > section:first-child .barra-titulo { margin-top: 0; border-top: 0; }
 .navegacion-inferior { display: none; }
 .aula .anuncios li { justify-content: flex-start; }
 .anuncio-avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--cielo); color: var(--azul-hondo); font-weight: 700; object-fit: cover; }
@@ -72,4 +72,65 @@
   .navegacion-inferior a.active { color: var(--azul-hondo); background: var(--cielo); font-weight: 700; }
   .navegacion-inferior .icono { width: 21px; height: 21px; }
   .menu-abierto .navegacion-inferior, html[data-examen] .navegacion-inferior { display: none; }
+}
+
+.barra-cabecera-movil, .filtro-seleccion-movil { display: none; }
+.sala-actual, .nombre-tarjeta-curso, .sesion-texto { overflow-wrap: anywhere; }
+.abrir-curso { display: block; color: var(--enlace); font-weight: 700; }
+.sesion-acciones summary { cursor: pointer; color: var(--enlace); padding-block: 8px; }
+.grafico-minutos .barras { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); height: auto; }
+.grafico-minutos button.barra-dia { min-height: 76px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.grafico-minutos button.barra-dia[aria-pressed="true"] { background: var(--cielo); color: var(--azul-hondo); }
+.calendario-cabecera-mes { border-inline: 1px solid transparent; }
+
+@media (max-width: 900px) {
+  .barra-cabecera-movil { display: block; padding-inline: 16px; }
+  .barra-lateral { height: 100dvh; overscroll-behavior: contain; }
+}
+
+@media (max-width: 800px) {
+  .navegacion-inferior { flex-wrap: wrap; }
+  .navegacion-inferior a { flex-basis: 4rem; overflow-wrap: anywhere; }
+  .aula.con-navegacion-inferior .contenido { padding-bottom: calc(126px + env(safe-area-inset-bottom)); }
+  .filtro-seleccion-movil { display: block; }
+  .filtro-pestanas-escritorio { display: none; }
+  .filtro-seleccion-movil select { max-width: 100%; }
+  .recomendaciones li { display: block; overflow-wrap: anywhere; }
+  .recomendaciones li > div { margin-top: 6px; }
+  .redactar-tema :is(input, textarea, button) { scroll-margin-block: 64px 136px; }
+  .redactar-tema textarea { min-height: 6em; }
+  .aula:has(.redactar-tema :is(input, textarea):focus) .navegacion-inferior { display: none; }
+  .lista-trabajo li { overflow-wrap: anywhere; }
+  .sesion-acciones { grid-column: 1 / -1; }
+  .calendario-navegar { width: 100%; }
+  .calendario-navegar .calendario-titulo { flex: 1 1 100%; order: -1; text-align: left; }
+  .calendario-ir, .calendario-mostrar { min-inline-size: 0; max-inline-size: 100%; }
+  .calendario-ir { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .calendario-ir input { min-inline-size: 0; max-inline-size: 100%; padding-inline: 6px; }
+  .calendario-barra .campo { min-inline-size: 0; max-inline-size: 100%; }
+  .calendario-mes-desplazable { overflow-x: auto; max-inline-size: 100%; }
+  .calendario-mes-desplazable > :is(.calendario-cabecera-mes, .calendario-mes) {
+    grid-template-columns: repeat(7, minmax(56px, 1fr));
+    min-width: 394px;
+    overflow: visible;
+  }
+}
+
+.aula .aviso-actividad-movil summary { color: var(--tinta); }
+.aula .aviso-actividad .boton.secundario { transition-property: transform, box-shadow; }
+.sesion-acciones input { max-inline-size: 100%; }
+@media (max-width: 800px) {
+  .aula .clase-principal { padding: 16px; gap: 10px; margin-bottom: 12px; }
+  .aula .clase-principal h1 { overflow-wrap: anywhere; }
+  .aula .clase-principal .cuenta span { padding: 4px; }
+}
+
+@media (max-width: 800px) {
+  .contenido .calendario-barra .campo { flex: 1 1 100%; min-width: 0; }
+  .contenido .calendario-barra select { min-width: 0; width: 100%; }
+  .contenido .calendario-ir { width: 100%; grid-template-columns: minmax(0, 1fr) auto; }
+  .contenido .calendario-ir .campo { min-width: 0; }
+  .contenido .calendario-ir input { width: 100%; min-width: 0; }
+  .contenido .calendario-mostrar { width: 100%; }
+  .contenido .calendario-mostrar .casilla { white-space: normal; overflow-wrap: anywhere; }
 }
