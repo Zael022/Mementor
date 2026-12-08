@@ -53,6 +53,28 @@ test.describe('Pausa paseante @movil', () => {
     expect(resultado.violations.map((item) => item.id)).toEqual([]);
   });
 
+  test('sigue visible al desplazar Mi plan en móvil', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Comprueba la franja reservada en móvil.');
+    await entrar(page, curso.estudiante);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/estudiante/plan');
+    const pausa = page.getByRole('button', { name: 'Pausa, la mascota. Presiona para interactuar' });
+    await expect(pausa).toBeVisible();
+    await page.evaluate(() => document.documentElement.style.setProperty('--escala-texto', '1.5'));
+    const arriba = (await pausa.boundingBox()).y;
+    for (const posicion of [160, 350, 20, 0]) {
+      await page.evaluate((y) => window.scrollTo(0, y), posicion);
+      await expect(pausa).toBeVisible();
+      expect(Math.abs((await pausa.boundingBox()).y - arriba)).toBeLessThan(2);
+    }
+    expect(await page.evaluate(() => document.scrollingElement.scrollHeight)).toBeGreaterThan(640);
+    await pausa.tap();
+    await expect(page.locator('.pausa-paseante-burbuja')).toHaveClass(/visible/);
+    const franja = await page.locator('.pausa-paseante-capa').boundingBox();
+    const burbuja = await page.locator('.pausa-paseante-burbuja').boundingBox();
+    expect(burbuja.y + burbuja.height).toBeLessThanOrEqual(franja.y + franja.height);
+  });
+
   test('pasea en más páginas, baja al suelo a caminar en cuatro patas y vuelve a la barra', async ({ page, isMobile }) => {
     test.skip(isMobile, 'En móvil se queda colgado en su esquina.');
     await entrar(page, curso.estudiante);

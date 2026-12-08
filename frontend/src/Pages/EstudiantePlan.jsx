@@ -246,7 +246,7 @@ function PlanEstudio({ cursoId }) {
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-plan">
-      <h2 id="titulo-plan">Plan de estudio</h2>
+      <h2 id="titulo-plan" className="plan-salto" tabIndex={-1}>Plan de estudio</h2>
       <p className="tenue">
         Se arma con tu dominio por tema y los prerrequisitos del curso: primero lo que más te cuesta, sin pasar de los minutos que elijas.
       </p>
@@ -279,12 +279,14 @@ export default function EstudiantePlan() {
 
   return (
     <>
-      <h1>Mi plan</h1>
+      <h1 id="inicio-plan" className="plan-salto" tabIndex={-1}>Mi plan</h1>
       <Campo etiqueta="Curso" tipo="select" valor={cursoId} alCambiar={setElegido}
         opciones={cursos.datos.map((curso) => ({ valor: curso.id, texto: curso.title }))} />
+      <p><a href="#titulo-plan">Ir al plan de estudio</a></p>
       {/* La clave reinicia el estado al cambiar de curso. */}
       <Repasos key={`r${cursoId}`} cursoId={cursoId} />
       <PlanEstudio key={`p${cursoId}`} cursoId={cursoId} />
+      <p><a href="#inicio-plan">Volver arriba</a></p>
     </>
   );
 }

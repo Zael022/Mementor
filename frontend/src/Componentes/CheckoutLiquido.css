@@ -1,0 +1,54 @@
+.checkout-liquido {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+}
+.checkout-liquido-tarjeta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 12px;
+  width: min(100%, 20rem);
+  margin-inline: auto;
+  padding: 18px;
+  border: 1px solid #a9bcff;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #344cb7, #17234e 76%);
+  box-shadow: inset 0 1px 2px #d6e5ff, 0 12px 25px #0c184938;
+  color: #fff;
+  font-weight: 700;
+}
+.checkout-liquido-tarjeta::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 50% -20% -35%;
+  border-top: 2px solid #b9faff;
+  border-radius: 44% 56% 0 0;
+  background: linear-gradient(150deg, #438eaf, #283d85 60%);
+  transform: rotate(-8deg);
+  transition: translate 450ms ease;
+}
+.checkout-liquido[data-procesando] .checkout-liquido-tarjeta::before { translate: 0 -42%; }
+.checkout-liquido-chip {
+  width: 34px;
+  height: 24px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #ffeac2, #b4904a);
+}
+.checkout-liquido-panel {
+  min-inline-size: 0;
+  padding: clamp(12px, 4vw, 22px);
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 18px;
+  background: linear-gradient(155deg, var(--cielo), var(--panel) 45%);
+  overflow-wrap: anywhere;
+}
+.checkout-liquido-panel form { display: grid; gap: 12px; }
+.checkout-liquido-panel select { width: 100%; min-width: 0; }
+.checkout-liquido-panel .boton { min-height: 44px; }
+html[data-movimiento="reducido"] .checkout-liquido-tarjeta::before { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .checkout-liquido-tarjeta::before { transition: none; }
+}

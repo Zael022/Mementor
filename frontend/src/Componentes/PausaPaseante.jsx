@@ -31,7 +31,7 @@ const entre = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maxim
 function medidas(modo = 'colgado') {
   const cabecera = document.querySelector('.cabecera')?.getBoundingClientRect();
   const contenido = document.querySelector('.contenido')?.getBoundingClientRect();
-  const movil = window.innerWidth < 720;
+  const movil = window.innerWidth <= 800;
   // Píxeles por unidad del dibujo: más pequeño en pantallas angostas.
   const escala = movil ? 0.52 : 0.78;
   const vista = ESQUELETOS[modo].vista;
@@ -45,7 +45,7 @@ function medidas(modo = 'colgado') {
     ? { arriba: window.innerHeight - SUELO_MARGEN - alto, abajo: window.innerHeight - SUELO_MARGEN }
     : { arriba: borde, abajo: borde + alto + vista.y * escala };
   // En móvil va en una esquina y con poco recorrido.
-  return { movil, escala, ancho, alto, borde, franja, minimo: movil ? Math.max(izquierda, derecha - 110) : izquierda, maximo: derecha };
+  return { movil, escala, ancho, alto, borde, franja, minimo: movil ? Math.max(izquierda, derecha - 22) : izquierda, maximo: derecha };
 }
 
 export default function PausaPaseante() {
@@ -53,6 +53,7 @@ export default function PausaPaseante() {
   const pasea = preferencias?.pausaWalks !== false;
   const figura = useRef(null);
   const dibujo = useRef(null);
+  const burbuja = useRef(null);
   const pausa = useRef(null); // Pausa animado (utils/pausaAnimada.js)
   const reglas = useRef(crearEstadoPausa());
   const posicion = useRef(null);
@@ -72,49 +73,22 @@ export default function PausaPaseante() {
 
   const quieto = !pasea || prefiereMenosMovimiento();
 
-  // En móvil, una mascota decorativa se oculta mientras su dibujo o frase tapa contenido.
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!frase) return undefined;
+    const texto = burbuja.current;
     const capa = figura.current?.parentElement;
-    if (!capa) return undefined;
-    const colisiona = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    const revisar = () => {
-      if (window.innerWidth > 800) {
-        capa.removeAttribute('data-sin-espacio');
-        capa.removeAttribute('aria-hidden');
-        capa.inert = false;
-        return;
-      }
-      const cajas = [figura.current?.getBoundingClientRect()];
-      const burbuja = capa.querySelector('.pausa-paseante-burbuja.visible');
-      if (burbuja) cajas.push(burbuja.getBoundingClientRect());
-      const elementos = document.querySelectorAll('h1, h2, h3, p, label, a, button, input, select, textarea, [contenteditable="true"], main span:not(.solo-lector):not([aria-hidden="true"])');
-      const tapa = [...elementos].some((elemento) => {
-        if (capa.contains(elemento) || !elemento.getClientRects().length) return false;
-        if (elemento.tagName === 'SPAN' && !elemento.textContent.trim()) return false;
-        const caja = elemento.getBoundingClientRect();
-        if (caja.bottom <= 0 || caja.top >= window.innerHeight) return false;
-        return cajas.some((propia) => propia && propia.width > 0 && propia.height > 0 && colisiona(propia, caja));
-      });
-      if (tapa) {
-        capa.setAttribute('data-sin-espacio', '');
-        capa.setAttribute('aria-hidden', 'true');
-        capa.inert = true;
-      } else {
-        capa.removeAttribute('data-sin-espacio');
-        capa.removeAttribute('aria-hidden');
-        capa.inert = false;
-      }
-    };
-    revisar();
-    const intervalo = setInterval(revisar, 200);
-    window.addEventListener('scroll', revisar, true);
-    window.addEventListener('resize', revisar);
+    if (!texto || !capa) return undefined;
+    const medir = () => capa.style.setProperty('--pausa-frase-alto', `${texto.offsetHeight + 16}px`);
+    medir();
+    const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(medir) : null;
+    observador?.observe(texto);
+    window.addEventListener('resize', medir);
     return () => {
-      clearInterval(intervalo);
-      window.removeEventListener('scroll', revisar, true);
-      window.removeEventListener('resize', revisar);
+      observador?.disconnect();
+      window.removeEventListener('resize', medir);
+      capa.style.removeProperty('--pausa-frase-alto');
     };
-  }, [modo, frase]);
+  }, [frase]);
 
   const limpiar = useCallback((clave) => clearTimeout(temporizadores.current[clave]), []);
   const programar = useCallback((clave, ms, accion) => {
@@ -221,6 +195,7 @@ export default function PausaPaseante() {
     gsap.to(figura.current, {
       opacity: 0, y: nuevo === 'tierra' ? 24 : -24, duration: 0.6, ease: 'sine.in',
       onComplete: () => {
+        if (medidas().movil) { gsap.set(figura.current, { opacity: 1, y: 0 }); despues?.(); return; }
         modoRef.current = nuevo;
         const m = medidas(nuevo);
         pausa.current?.reiniciar({ modo: nuevo, escala: m.escala, x: entre(posicion.current ?? m.maximo, m.minimo, m.maximo) });
@@ -271,6 +246,15 @@ export default function PausaPaseante() {
   // Inicio y cambio de tamaño de la ventana.
   useEffect(() => {
     const iniciar = () => {
+      const movil = medidas();
+      if (movil.movil && modoRef.current !== 'colgado') {
+        gsap.killTweensOf(figura.current);
+        alCambiarModo.current = null;
+        modoRef.current = 'colgado';
+        setModo('colgado');
+        pausa.current?.reiniciar({ modo: 'colgado', escala: movil.escala, x: movil.maximo });
+        gsap.set(figura.current, { opacity: 1, y: 0 });
+      }
       const m = medidas(modoRef.current);
       setTam(m);
       const animado = pausa.current;
@@ -445,7 +429,7 @@ export default function PausaPaseante() {
   const subida = modo === 'tierra' ? 0 : ESQUELETOS.colgado.vista.y * tam.escala;
 
   return (
-    <div className="pausa-paseante-capa" style={modo === 'tierra' ? { bottom: `${SUELO_MARGEN}px` } : { top: `${tam.borde}px` }}
+    <div className="pausa-paseante-capa" style={modo === 'tierra' ? { bottom: `${SUELO_MARGEN}px` } : { '--pausa-borde': `${tam.borde}px` }}
       data-quieto={quieto ? '' : undefined} data-modo={modo}>
       <div className="pausa-paseante" ref={figura} style={{ width: `${tam.ancho}px` }}>
         <button type="button" className="pausa-paseante-boton" aria-label="Pausa, la mascota. Presiona para interactuar"
@@ -466,7 +450,7 @@ export default function PausaPaseante() {
           </span>
         )}
         {/* La burbuja siempre está montada para que cada frase nueva se anuncie. */}
-        <p className={`pausa-paseante-burbuja ${haciaIzquierda ? 'izquierda' : 'derecha'} ${frase ? 'visible' : ''}`} aria-live="polite">{frase}</p>
+        <p ref={burbuja} className={`pausa-paseante-burbuja ${haciaIzquierda ? 'izquierda' : 'derecha'} ${frase ? 'visible' : ''}`} aria-live="polite">{frase}</p>
       </div>
     </div>
   );

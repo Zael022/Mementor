@@ -26,8 +26,7 @@ describe('Pasarela de pruebas', () => {
     api.post.mockResolvedValue({ data: { result: 'rechazada', reason: 'Fondos insuficientes (tarjeta de prueba).' } });
     abrir();
     expect(await screen.findByText('MODO DE PRUEBAS: no se cobra dinero')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Número de tarjeta'), { target: { value: '4000 0000 0000 0002' } });
-    fireEvent.change(screen.getByLabelText('CVC'), { target: { value: '123' } });
+    fireEvent.change(screen.getByLabelText('Tarjeta de prueba'), { target: { value: '4000 0000 0000 0002' } });
     fireEvent.click(screen.getByRole('button', { name: /^Pagar/ }));
     expect(await screen.findByText(/Pago rechazado/)).toBeTruthy();
     expect(api.post).toHaveBeenCalledWith('/test-gateway/sessions/sim_1/pay', { cardNumber: '4000 0000 0000 0002' });

@@ -1,5 +1,17 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-08 · Pausa y desplazamiento móvil
+
+En la grabación de Mi plan, Pausa aparecía sobre el texto o se ocultaba al desplazar la página. La cabecera móvil ahora reserva una franja para el personaje. La franja se ajusta a la altura de sus frases y mantiene las preferencias de movimiento y visibilidad. La barra inferior del estudiante centra Inicio y reparte los accesos de ambos lados. Las barras de desplazamiento siguen la paleta del tema, el mes cabe en móvil y Mi plan ofrece enlaces para saltar al plan y volver arriba.
+
+Verificación local: lint, compilación y 221 pruebas de frontend aprobadas. La primera pasada de Chromium para Pausa, menú y reflujo aprobó 10 y omitió 3 según el perfil. La repetición móvil con la barra centrada aprobó 4 y omitió las 2 pruebas específicas de escritorio. Se comprobó Pausa en Mi plan a 320 px con desplazamiento y texto al 150 %. Se midió el centro de Inicio y el ancho de la cuadrícula mensual en 320, 360, 390 y 430 px, en ambos temas y escalas. Playwright usó el backend local, MySQL real en bases efímeras y dobles de los servicios externos. No se repitió la suite de backend ni se usaron teléfonos físicos.
+
+## Sesión 2026-12-08 · Pasarela del catálogo
+
+Se adaptó Liquid Checkout a React y CSS del proyecto para la pasarela simulada de estudiantes externos. El comercio, el curso y el importe provienen de la sesión de pago. El efecto de agua respeta «Menos movimiento». El formulario ofrece las tarjetas de prueba del servidor y conserva el flujo de rechazo, matrícula, recibo y reembolso.
+
+Verificación local: lint y compilación de frontend aprobados, 221 pruebas con jsdom y dobles de API aprobadas. Playwright aprobó el recorrido de pago, incluidos rechazo, reintento, compra, recibo y reembolso, con una comprobación de ancho y axe a 320 px. Se usaron el backend local, MySQL real en `mentor_checkout_e2e` y la pasarela simulada. La base efímera se eliminó. El backend no cambió y se conserva el resultado de su suite de la sesión anterior.
+
 ## Sesión 2026-12-08 · Recorridos móviles
 
 Rama `codex/mejoras-moviles` desde `origin/despliegue-nube` en `1837e1a`. Se preservó la copia de trabajo de `main`. Los cambios son de la aplicación y sus pruebas. La portada, el Anteproyecto y el Libro de Marca quedan fuera del alcance de esta sesión.

@@ -88,6 +88,8 @@ test('recorrido móvil con texto máximo @movil', async ({ page }) => {
       if (ancho < 800) {
         const barra = page.getByRole('navigation', { name: 'Accesos principales' });
         await expect(barra.getByRole('link', { name: 'Pendientes' })).toHaveAttribute('href', '/pendientes');
+        const inicio = await barra.getByRole('link', { name: 'Inicio', exact: true }).boundingBox();
+        expect.soft(Math.abs(inicio.x + inicio.width / 2 - ancho / 2)).toBeLessThan(1);
         const cabe = await barra.getByRole('link').evaluateAll((enlaces) => enlaces.every((enlace) => {
           const texto = enlace.querySelector('span');
           return enlace.clientWidth >= 44 && enlace.clientHeight >= 44 && texto.scrollWidth <= enlace.clientWidth;
@@ -95,6 +97,7 @@ test('recorrido móvil con texto máximo @movil', async ({ page }) => {
         expect.soft(cabe).toBe(true);
       }
       const distancia = await page.locator('.calendario-mes').evaluate((mes) => {
+        if (mes.parentElement.scrollWidth > mes.parentElement.clientWidth) return Infinity;
         mes.parentElement.scrollLeft = mes.parentElement.scrollWidth;
         const encabezados = [...document.querySelectorAll('.calendario-cabecera-mes span')];
         const fechas = [...mes.querySelectorAll('.calendario-dia')];

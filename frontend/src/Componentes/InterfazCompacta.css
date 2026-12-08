@@ -110,8 +110,8 @@
   .calendario-barra .campo { min-inline-size: 0; max-inline-size: 100%; }
   .calendario-mes-desplazable { overflow-x: auto; max-inline-size: 100%; }
   .calendario-mes-desplazable > :is(.calendario-cabecera-mes, .calendario-mes) {
-    grid-template-columns: repeat(7, minmax(56px, 1fr));
-    min-width: 394px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    min-width: 0;
     overflow: visible;
   }
 }
@@ -133,4 +133,29 @@
   .contenido .calendario-ir input { width: 100%; min-width: 0; }
   .contenido .calendario-mostrar { width: 100%; }
   .contenido .calendario-mostrar .casilla { white-space: normal; overflow-wrap: anywhere; }
+}
+
+.cabecera-contenedor, .cabecera-con-pausa { position: sticky; top: 0; z-index: 20; }
+
+:root { scrollbar-color: var(--tenue) var(--fondo); }
+.aula :is(.barra-lateral, .pestanas, .tabla-contenedor, .calendario-semana) {
+  scrollbar-color: var(--tenue) var(--panel);
+}
+.aula .plan-salto { scroll-margin-top: 70px; }
+@media (max-width: 800px) {
+  .aula .plan-salto { scroll-margin-top: 160px; }
+  .aula .calendario-mes .calendario-dia { padding-inline: 2px; }
+  .aula .calendario-mas { padding-inline: 1px; overflow-wrap: anywhere; }
+  .aula .calendario-cabecera-mes { font-size: 0.7rem; }
+}
+
+@media (max-width: 800px) {
+  .navegacion-inferior.con-inicio-central:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(52px, 20%) minmax(0, 1fr);
+  }
+  .navegacion-inferior .navegacion-grupo { display: flex; flex-wrap: wrap; min-width: 0; }
+  .menu-abierto .navegacion-inferior.con-inicio-central,
+  html[data-examen] .navegacion-inferior.con-inicio-central,
+  .aula:has(.redactar-tema :is(input, textarea):focus) .navegacion-inferior.con-inicio-central { display: none; }
 }

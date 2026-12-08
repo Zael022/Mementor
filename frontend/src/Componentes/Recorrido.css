@@ -403,7 +403,19 @@
 .pausa-paseante-burbuja.izquierda { right: calc(100% + 6px); }
 .pausa-paseante-burbuja.derecha { left: calc(100% + 6px); }
 .pausa-paseante-burbuja.visible { opacity: 1; visibility: visible; }
-.pausa-paseante-capa[data-sin-espacio], .pausa-paseante-capa[data-sin-espacio] .pausa-paseante-burbuja { visibility: hidden; }
+.pausa-paseante-capa[data-modo="colgado"] { top: var(--pausa-borde); }
+@media (max-width: 800px) {
+  .cabecera-con-pausa .pausa-paseante-capa {
+    position: relative;
+    inset: auto;
+    height: max(74px, var(--pausa-frase-alto, 0px));
+    background: var(--fondo);
+  }
+  .cabecera-con-pausa .pausa-paseante-burbuja {
+    top: 8px;
+    max-width: min(260px, calc(100vw - 148px));
+  }
+}
 /* En tierra: se arrastra sobre el borde inferior de la ventana y la frase sale por encima.
    Hacia dónde mira lo resuelve el dibujo (se da vuelta solo), no CSS. */
 .pausa-paseante-capa[data-modo="tierra"] .pausa-paseante { top: auto; bottom: 0; }
