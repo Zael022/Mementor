@@ -30,7 +30,7 @@
 .boton-contraer-barra { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: var(--tinta); background: transparent; border: 0; border-radius: var(--radio-control); font-size: 1.2rem; cursor: pointer; }
 .boton-contraer-barra:hover { background: var(--fondo); }
 .aula-cuerpo { grid-template-columns: 232px minmax(0, 1fr); background: var(--fondo); }
-.barra-reducida .aula-cuerpo { grid-template-columns: 0 minmax(0, 1fr); }
+.barra-reducida .aula-cuerpo { grid-template-columns: minmax(0, 1fr); }
 .barra-reducida .barra-lateral { display: none; }
 .aula .barra-titulo { margin-top: 8px; padding-top: 8px; }
 .aula .barra-lateral > section:first-child .barra-titulo { margin-top: 0; border-top: 0; }

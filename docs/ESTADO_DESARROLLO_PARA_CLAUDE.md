@@ -1,5 +1,9 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-08 · Menú lateral
+
+Se corrigió la cuadrícula del aula al contraer el menú en escritorio: el contenido ocupa la columna disponible en vez de quedar en una columna de ancho cero. `frontend/e2e/menu-lateral.spec.js` comprueba el ancho y la reapertura del menú con perfiles de docente y administración en 1280 px, y su apertura y cierre en 390 px. Verificación local: lint, compilación y prueba de navegador aprobados con base MySQL temporal y proveedores de prueba. No se verificó el despliegue en línea.
+
 ## Sesión 2026-12-08 · Interfaz compacta
 
 Se actualizó la estructura compartida del aula: barra lateral contraíble y agrupada, navegación inferior para estudiante y docente, escala visual compacta y cabeceras adaptables. Los anuncios tienen avatar y opciones; el inicio prioriza las próximas tareas y limita las listas con acceso al resto. El avance del curso y la ayuda de repaso se despliegan cuando se necesitan; la práctica diaria se presenta después de las tareas. El buscador mantiene el campo y la acción accesibles en móvil. No se modificó la lógica del backend ni se cargaron datos reales para las pruebas.
