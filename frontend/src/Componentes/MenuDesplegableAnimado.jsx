@@ -63,7 +63,8 @@ export function GrupoMenus({ menus, className, etiqueta, orientacion = 'horizont
       if (actual === null) setTamano(null);
       return id;
     });
-    enfocar.current = foco;
+    // Si el foco estaba en el panel, pasa al menú nuevo para no quedar en una opción que desaparece.
+    enfocar.current = foco || (panel.current?.contains(document.activeElement) ? 'primero' : null);
   }, [menus]);
 
   const cerrar = useCallback((devolverFoco = false) => {
@@ -113,8 +114,18 @@ export function GrupoMenus({ menus, className, etiqueta, orientacion = 'horizont
       if ([...disparadores.current.values()].some((nodo) => nodo?.contains(evento.target))) return;
       cerrar(false);
     };
+    // Escape cierra aunque el foco no esté dentro (por ejemplo, tras abrir otro menú pasando el puntero).
+    const escape = (evento) => {
+      if (evento.key !== 'Escape' || panel.current?.contains(evento.target)) return;
+      evento.preventDefault();
+      cerrar(true);
+    };
     document.addEventListener('pointerdown', fuera, true);
-    return () => document.removeEventListener('pointerdown', fuera, true);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', fuera, true);
+      document.removeEventListener('keydown', escape);
+    };
   }, [abierto, cerrar]);
 
   const listo = Boolean(abierto && tamano?.id === abierto && posicion);

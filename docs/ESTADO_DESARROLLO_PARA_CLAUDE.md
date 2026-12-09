@@ -1,5 +1,21 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-09 · Fase 1 de los 52 componentes (navegación)
+
+Rama local `feature/fase-1-navegacion` desde `origin/despliegue-nube` en `8fcc723`. La auditoría de fase 0 y el detalle de lo implementado están en `docs/AUDITORIA_52_COMPONENTES.md` (secciones 1–7).
+
+- 01, 13: barra estrecha de módulos y barra contextual por rol; cuenta y plegado abajo; cabecera con Atrás/Adelante reales (índice de `history.state`), notificaciones intactas.
+- 02, 03: indicadores compartidos de puntero/foco y de ruta activa (`Indicadores.jsx`, `layoutId`, resorte 380/32/0,8).
+- 04: cada clase es un submenú con sus secciones reales; en el teléfono los módulos son secciones plegables del cajón.
+- 05: completa, compacta u oculta por persona (`localStorage` con id de usuario), `inert` y movimiento reducido; el cambio a cajón es por CSS a 900 px.
+- 12: `GrupoMenus` (`MenuDesplegableAnimado.jsx`), un contenedor flotante que se transforma entre menús del grupo; menú de cuenta y módulos compactos.
+- 32: navegación por rol en `utils/navegacion.js`; `tests/NavegacionRoles.test.js` la contrasta con `Rutas.jsx`.
+- 51: `Desplazamiento.css` y `utils/desplazamiento.js`. 52: `BarraProgreso.jsx` en el rango del curso, Mi plan y el curso del aprendiz.
+
+Verificación local: lint y compilación aprobados; 247 pruebas de Vitest (21 nuevas). Playwright con backend real sobre PostgreSQL local en bases `_e2e` efímeras: 28 recorridos de menú, móvil, rediseño, acceso y accesibilidad aprobados. Capturas con datos ficticios interceptados en 360, 390, 768 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. En la suite completa fallan también en la rama base `asistencia` (contraste), `biblioteca` (el nombre «leer» coincide con el enlace de notificaciones) y `pagos` (texto del modo de pruebas): no son de esta fase. Las dos de `gobernanza-agentes` sí venían de esta fase (selector `getByLabel('Curso')` ambiguo) y se ajustaron. Sin cambios de backend ni migraciones. Nada subido ni desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` (77 commits) antes del PR de la fase; fase 2 (06, 07–08, 21).
+
 ## Sesión 2026-12-09 · Capa transparente de Pausa
 
 Se verificaron los 87 PR fusionados como ancestros de `origin/despliegue-nube` en `21ec3cf`. El PR #89 sigue abierto desde `despliegue-nube` hacia `main`. El PR #23 figura cerrado sin fusión.
