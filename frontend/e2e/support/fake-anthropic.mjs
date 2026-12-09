@@ -25,6 +25,21 @@ function agentReply(system) {
   if (s.includes('oficial de cumplimiento')) return { riskLevel: 'alto', issues: [{ type: 'cédula', detail: 'El texto incluye una cédula completa.', fix: 'Quitarla o mostrar solo las iniciales.' }], summary: 'Contiene datos personales que no deben publicarse.' };
   if (s.includes('redactor educativo')) return { title: 'Recordatorio: quiz del viernes', body: 'Hola a todos: este viernes tenemos el quiz de fracciones. Repasen la lección y practiquen en la racha diaria.', hashtags: ['#Fracciones', '#MentorAI'] };
   if (s.includes('coach de estudio')) return { plan: [{ minutes: 15, activity: 'Repasar fracciones equivalentes', why: 'Es tu tema con menor dominio' }, { minutes: 15, activity: 'Completar la práctica del día', why: 'Mantiene tu racha' }], motivation: '¡Vas muy bien! Media hora hoy suma mucho.' };
+  // Fase 5a: banco del diagnóstico (4 por nivel, la clave siempre es la primera opción), ruta y tarjetas.
+  if (s.includes('diseñador de diagnósticos')) return { questions: [1, 2, 3].flatMap((nivel) => [1, 2, 3, 4].map((n) => ({
+    type: 'single', difficulty: nivel, skill: nivel === 1 ? 'Variables' : nivel === 2 ? 'Condiciones' : 'Funciones',
+    stem: `Pregunta de nivel ${nivel} número ${n}: ¿cuál es la opción correcta?`,
+    options: ['La correcta', 'Una distractora', 'Otra distractora'], answer: 0, explanation: 'La primera opción es la correcta.',
+  }))) };
+  if (s.includes('orientador de aprendizaje')) return { title: 'Ruta para empezar con el tema', steps: [
+    { kind: 'lesson', title: 'Repasar los conceptos básicos', detail: 'Lee una introducción corta.', minutes: 30 },
+    { kind: 'exercise', title: 'Resolver ejercicios guiados', detail: 'Practica con ejemplos sencillos.', minutes: 45 },
+    { kind: 'project', title: 'Construir un proyecto pequeño', detail: 'Aplica lo aprendido.', minutes: 90 },
+  ] };
+  if (s.includes('tutor que crea tarjetas')) return { cards: [
+    { front: '¿Qué hace la fotosíntesis?', back: 'Transforma la luz en energía química.' },
+    { front: '¿Dónde ocurre la fotosíntesis?', back: 'En los cloroplastos.' },
+  ] };
   if (s.includes('tutor que sintetiza')) return { summary: 'Las fracciones representan partes de un entero.', keyPoints: ['El numerador indica las partes tomadas', 'El denominador no puede ser cero'], selfCheck: [{ question: '¿Qué indica el denominador?', answer: 'En cuántas partes iguales se divide el entero.' }] };
   return null;
 }
