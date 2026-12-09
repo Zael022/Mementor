@@ -1,0 +1,142 @@
+# Auditoría inicial (fase 0): 52 componentes de MENTOR IA
+
+- **Fecha:** 9 de diciembre de 2026.
+- **Rama auditada:** `despliegue-nube`, commit `8fcc723` («feat: agregar paneles por rol y centro de notificaciones»).
+- **Rama de trabajo local:** `auditoria-52`. Todavía no se ha subido ni se ha cambiado código.
+- **Fuente de los requisitos:** el paquete `MENTOR_IA_Contexto_y_Prompt_Maestro` (documentos 01 a 05 y referencias).
+
+## 1. Arquitectura real (lo que condiciona el plan)
+
+| Tema | Lo que hay en el código | Consecuencia para el paquete |
+|---|---|---|
+| Frontend | React 19 + Vite, solo JSX, CSS propio (`styles.css` e `InterfazCompacta.css`), React Router 7. Ya están instalados `motion` (v14, sucesor de Framer Motion), `gsap` y `@react-spring/web`. | No hace falta TypeScript, Tailwind ni shadcn. Las animaciones con `layoutId`, `LayoutGroup` y `AnimatePresence` se hacen con `motion/react`, que ya está instalado. Los ejemplos `.tsx` se adaptan a JSX. |
+| Estructura | `src/Componentes`, `src/Pages` y `src/Rutas` son obligatorias (CLAUDE.md). | Los componentes nuevos van en `src/Componentes`. |
+| Autenticación | Es propia: bcrypt, cookie httpOnly con JWT de sesión, CSRF y bloqueo tras 5 intentos (`authService.js`). **No se usa Supabase Auth.** | El login con partículas se engancha a la respuesta `401` real de `/auth/login`, sin cambiar el flujo. |
+| Autorización | Está en el backend: `requireRole`, `getCourseAccess`, aislamiento por institución y auditoría en `AuditLog`. | **Las políticas RLS no son el mecanismo de este proyecto.** Supabase solo da PostgreSQL y Storage, y únicamente los usa la API de Render: la Data API está apagada y RLS niega todo. Los «RLS» del paquete se cumplen con validación en el backend más pruebas de API directas. |
+| Base de datos | Hay 48 migraciones Sequelize. MySQL es el motor de referencia y PostgreSQL (Supabase) la nube; el CI prueba los dos. | Toda migración nueva debe funcionar en los dos motores y tener `down`. |
+| Archivos | Supabase Storage tiene un bucket privado y las descargas pasan por la API; la biblioteca usa enlaces firmados de un solo uso. | Sirve de base para el componente 11 (descargas autorizadas). |
+| Clases en vivo | `ClassSession` guarda `meetingUrl` (enlace externo de Meet, Zoom u otro), `recordingUrl` y asistencia. **No hay video dentro de la app.** | Los componentes 14, 16, 17, 18 y 19 necesitan un proveedor de medios (ver §4). |
+| IA | Hay 8 agentes en `agentRegistry.js`: tutor, generador de preguntas, retroalimentación, analista de curso, cumplimiento, anuncios, coach y resumen de lección. El tutor usa RAG por curso con citas verificadas, DeepSeek como modelo, cuotas por institución y bitácora `AgentRun`. | Los componentes de IA nuevos (39 a 42, 46 a 48) se agregan como agentes del mismo registro, con sus guardas, cuotas y bitácora. |
+| Pruebas | El backend tiene unas 400 pruebas con `node:test` en MySQL y PostgreSQL. El frontend tiene 58 archivos de Vitest. E2E con Playwright más axe. | En `despliegue-nube`, **la prueba de Playwright ya falla** desde el commit `29aaa4f` (es anterior a este trabajo). |
+
+## 2. Conflictos con el paquete que hay que decidir
+
+1. **Centro de notificaciones (exclusión explícita).** El commit `8fcc723` de hoy agregó `Pages/Notificaciones.jsx`, `NotificacionesContext.jsx`, `EnlaceNotificaciones.jsx` (campana en la cabecera) y una ruta de lectura en el backend. El paquete dice que no se implemente un centro nuevo, pero también que no se borre lo existente. Hay que decidir: ¿se conserva tal cual, se oculta con un flag o se revierte?
+2. **«Datos ficticios solo en entornos aislados».** Hoy solo existe la base de producción (Supabase) y las bases efímeras del CI. Para el componente 22 (semillas de tres instituciones y seis roles) hace falta **un entorno de pruebas separado**, por ejemplo un segundo proyecto de Supabase con un servicio de Render de pruebas. Sin ese entorno, las semillas solo pueden correr en local y en el CI.
+3. **Regla de CLAUDE.md: «No se precargan cursos».** Ya hay dos excepciones aprobadas (`DEMO_MODE` y las cuentas de revisión). Las semillas del 22 serían una tercera, limitada a `NODE_ENV=test` o `DEMO_MODE` y con una protección contra producción.
+4. **Rama de entrega.** `despliegue-nube` publica a producción en cuanto recibe un cambio. Propongo una rama por fase (`feature/fase-1-navegacion`, …) con PR hacia `develop`, y de ahí a `main` y `despliegue-nube`. La alternativa es PR directo a `despliegue-nube`, siempre revisando antes de unir.
+
+## 3. Matriz de brechas
+
+Leyenda: **E** existe · **P** parcial (se reutiliza y amplía) · **A** ausente · **B** bloqueado por una decisión de proveedor, costo o entorno.
+
+| Nº | Componente | Estado | Qué hay hoy (dónde) | Qué falta |
+|---:|---|:---:|---|---|
+| 01 | Sidebar híbrida | P | `BarraLateral.jsx`: grupos por rol (Principal, Gestión, Recursos, IA) y lista de clases | Diseño en dos barras, navegación contextual y submenús |
+| 02 | Indicador de hover | A | Fondo CSS por enlace (`.barra-lateral a:hover`) | Indicador compartido que se desliza |
+| 03 | Indicador activo | P | `NavLink` con `.active` en cada enlace | Indicador compartido independiente, ligado a la ruta |
+| 04 | Navegación anidada | A | Grupos planos y lista de clases | Submenús animados, chevrons y líneas de jerarquía |
+| 05 | Ocultamiento completo | P | `barra-reducida` (modo compacto) en `Layout.jsx`, sin guardar la preferencia | Ocultar del todo, invertir la animación, `inert` y preferencia por usuario |
+| 06 | Login con partículas | A | `Login.jsx` con error genérico | Capa Canvas que reacciona solo a un `401` real |
+| 07 | Buscador expandible | A | — | Lupa que se expande (spring y blur) |
+| 08 | Barra de acciones | P | `BuscadorCurso.jsx` (búsqueda dentro de un curso, con atajo de teclado) y `courseSearchService`; búsqueda del catálogo | Buscador global con acciones por rol y resultados remotos autorizados |
+| 09 | Selector de permisos | A | `CourseTeacher` sin rol; `Material` sin permisos | Owner, Editor, Commenter y Viewer por material (migración) |
+| 10 | Permisos de comentarios | P | `LessonComment`; moderación de foros (ocultar y reportar) | Comentarios en materiales y restricciones por publicación, grupo y estudiante |
+| 11 | Acceso y descarga | P | `GET /materials/:id/download` con control de matrícula; enlaces firmados en la biblioteca | Aplicar la regla «Viewer siempre lee y descarga», revocación y pruebas |
+| 12 | Dropdown con morphing | A | `Desplegable.jsx` es un acordeón, no un menú | Componente nuevo reutilizable |
+| 13 | Cabecera y doble barra | P | Cabecera con logo, perfil, rol e institución | Atrás y adelante reales, barra de iconos y barra contextual |
+| 14 | Espacio de videollamada | B | Enlace externo (`meetingUrl`) | Proveedor de medios dentro de la app |
+| 15 | Apuntes de reunión | A | — | Se puede hacer **sin proveedor**: notas privadas por sesión de clase |
+| 16 | Grabación automática | B | `recordingUrl` que el docente pega a mano | Proveedor, consentimiento y almacenamiento |
+| 17 | Subtítulos IA en vivo | B | — | Proveedor de voz en streaming |
+| 18 | Transcripción IA | B | — | Proveedor de voz a texto (podría procesar grabaciones subidas) |
+| 19 | Resumen IA de reunión | B | — | Depende del 18 |
+| 20 | Historial de reuniones | P | Lista de sesiones, grabación publicada y asistencia (`CursoClases`) | Biblioteca de reuniones con notas y estados |
+| 21 | Herramientas IA en teléfono | A | `Asistentes.jsx` con tarjetas verticales | Fila de iconos solo en teléfono |
+| 22 | Datos de prueba por rol | P | `DEMO_MODE` (una cuenta por rol y un curso de ejemplo), cuentas de revisión y ayudantes de prueba | Semillas de varias instituciones con casos cruzados y reinicio protegido |
+| 23 | Tutorial interactivo | P | `RecorridoGuiado.jsx` y `BotonRecorrido.jsx` (en páginas de estudiante) | Primer ingreso del aprendiz, con estado y versión guardados en el servidor |
+| 24 | Diagnóstico adaptativo | P | Diagnóstico por curso (J5a) con preguntas del docente | Diagnóstico generado por IA según intereses, con «No lo sé» y pausa |
+| 25 | Ruta personalizada | P | `/me/recommendations`, plan de estudio y recomendaciones del catálogo (J4) | Ruta editable del aprendiz basada en el diagnóstico |
+| 26 | Espacio del estudiante | E | Inicio, cursos, pendientes, plan, progreso, actividad y calendario | Integrarlo en la nueva navegación |
+| 27 | Panel de institución | P | Usuarios, cursos, consumo, dedicación, alertas y `PanelPrincipal` (nuevo) | Periodos, grupos, importación CSV y políticas |
+| 28 | Centro de auditoría | P | Bitácora, gobernanza y alertas para el auditor | Hallazgos e informes propios y alcance explícito |
+| 29 | Panel de plataforma | P | Instituciones, catálogo y CRM | Cuentas globales y soporte |
+| 30 | Feature flags | A | — | Tabla, servicio, pantalla e historial |
+| 31 | Salud del sistema | P | `/health` y `/ops/metrics` | Pantalla con varios servicios y estado «desconocido» |
+| 32 | Navegación por rol | E | `GENERAL[rol]` en `BarraLateral` y `RutaProtegida` | Adaptarla a la nueva distribución |
+| 33 | Bitácora de actividad | P | `AuditLog` (solo agregar) y `AdminAuditoria` | Línea de tiempo con filtros y resultado |
+| 34 | Uso y recursos de IA | E | `AdminConsumo`, límites por institución, `AgentRun` y `usageService` | Vista global de plataforma |
+| 35 | Informes y exportación | P | CSV de asistencia y dedicación; exportación de datos personales | Centro de informes y protección contra fórmulas en CSV |
+| 36 | Soporte e incidentes | A | Solo alertas de convivencia | Tickets con responsable y estado |
+| 37 | Analítica académica | P | `CursoAnalitica`, agente analista y dedicación | Vista institucional agregada |
+| 38 | Espacio del docente | E | Cursos, contenidos, tareas, evaluaciones, calificaciones y asistencia | Integrarlo en la nueva navegación |
+| 39 | Generador de exámenes IA | P | Agente `question_generator` | Examen completo como borrador |
+| 40 | Planificador de lecciones IA | A | — | Agente nuevo |
+| 41 | Generador de materiales IA | P | Resumen de lección y adaptaciones (J5b) | Guías y ejercicios como borrador |
+| 42 | Rúbricas y retroalimentación IA | P | Agente `feedback_assistant` | Rúbricas (modelo nuevo) |
+| 43 | Asistencia | E | `attendanceService` y `CursoAsistencia` con CSV | — |
+| 44 | Calificaciones | E | `gradeService`, política de notas y trabajo en clase | Rúbricas (con el 42) |
+| 45 | Espacio del aprendiz | P | `AprendizInicio`, catálogo, pagos y foros | Notas, metas, rutas y biblioteca personal |
+| 46 | Flashcards IA | A | — | Modelo, agente y repaso (puede reutilizar `TopicReview` y su repaso espaciado) |
+| 47 | Base de conocimiento personal (RAG) | A | RAG solo por curso (`knowledgeService`) | RAG privado por usuario |
+| 48 | Generador de proyectos IA | A | — | Agente nuevo |
+| 49 | Pomodoro | A | — | Temporizador y sesiones |
+| 50 | Metas y logros | P | Racha y rango de avance (estudiantes) | Metas del aprendiz |
+| 51 | Scrollbar adaptativa | P | `scrollbar-color` básico en `InterfazCompacta.css` | Grosor dinámico y ocultamiento automático |
+| 52 | Barra de progreso animada | P | `RangoAvance.jsx` y `EstudiantePlan.jsx` con `role=progressbar` | Componente compartido animado |
+
+**Resumen:** 6 existen, 25 están parciales, 14 faltan y 5 están bloqueados por un proveedor de medios (14, 16, 17, 18 y 19). Además, 2 dependen de otros: el 19 depende del 18 y el 20 de las notas.
+
+## 4. Decisiones de proveedor y costo (componentes 14 a 20)
+
+Hoy las clases son enlaces externos. Para grabar, subtitular y transcribir dentro de la app hace falta un servicio de video. Opciones sin compromiso:
+
+- **LiveKit Cloud o Daily:** salas WebRTC con grabación en el servidor y pistas por participante, que permiten identificar al hablante. Tienen costo por minuto.
+- **Jitsi alojado por ustedes:** gratis en licencia, pero requiere un servidor propio. Render gratuito no sirve.
+- **Seguir con enlaces externos:** solo se pueden hacer el 15 (apuntes por sesión), el 20 (historial) y una transcripción del archivo de grabación que suba el docente (18 y 19, con un servicio de voz a texto que cobra por minuto).
+
+Todo esto requiere además consentimiento y retención para menores. Sin una decisión, estas fases quedan como «bloqueado», sin simularlas.
+
+## 5. Componentes parecidos que se reutilizan (no se duplican)
+
+| Nuevo | Se construye sobre |
+|---|---|
+| 01–05, 13, 32 (navegación) | `Layout.jsx`, `BarraLateral.jsx`, `NavegacionInferior.jsx`, `Avatar.jsx`, `Logo.jsx` y `CambiarPerfil.jsx` |
+| 08 (acciones) | `BuscadorCurso.jsx` y `courseSearchService` (motor de búsqueda); `utils/busqueda.js` |
+| 12 (dropdown) | Reemplaza menús sueltos; `Desplegable.jsx` (acordeón de formularios) **se conserva**, porque es otra cosa |
+| 23 (tutorial) | `RecorridoGuiado.jsx` y `BotonRecorrido.jsx` (se amplían para el aprendiz) |
+| 24–25 | `diagnosticService` (J5a), `/me/recommendations`, `studyPlanService` y recomendaciones J4 |
+| 42 y 44 | `feedback_assistant`, `gradeService` y `CursoCalificaciones` |
+| 46 | `TopicReview` (repaso espaciado) y `PracticaDiaria` |
+| 50 | `streakService` y `progressRankService` |
+| 52 | `RangoAvance.jsx` (se unifica con la barra nueva) |
+| 10 | Moderación de foros (`forumService`: ocultar y reportar) |
+
+## 6. Plan por fases (cada fase con su rama, PR y pruebas)
+
+| Fase | Componentes | Contenido | Pruebas de salida |
+|---|---|---|---|
+| 1 | 51, 52, 12, 01–05, 13, 32 | Scrollbar y barra de progreso; dropdown con morphing; doble barra con indicadores, submenús y ocultamiento; cabecera con historial real | Vitest de componentes, Playwright en 360, 390, 768 y 1280 px, axe y movimiento reducido |
+| 2 | 06, 07–08, 21 | Login con partículas, buscador global con acciones y resultados autorizados (endpoint nuevo `/search` que reutiliza los servicios por curso), IA en teléfono | Login válido, inválido, error de red y bloqueo; aislamiento A/B en la búsqueda |
+| 3 | 22, 09–11, 33 | Semillas protegidas; permisos por material (migración más servicio), comentarios en materiales y su gestión; bitácora | Pruebas de API: Viewer descarga pero no comenta; Editor sin delegación; aislamiento entre instituciones |
+| 4 | 30, 31, 35, 36, 27–29, 37, 49, 50, 45 | Flags, salud, informes con CSV seguro, soporte, paneles por rol, Pomodoro, metas y espacio del aprendiz | Permisos por rol y exportaciones |
+| 5 | 23–25, 39–42, 46–48 | Tutorial del aprendiz, diagnóstico por intereses, ruta, agentes nuevos, flashcards y RAG personal | Guardas de IA, cuotas y modelo simulado en pruebas |
+| 6 | 15, 20 (y 14, 16–19 si se aprueba un proveedor) | Apuntes por sesión e historial; lo demás según el proveedor elegido | Notas privadas entre dos usuarios y consentimiento |
+| 7 | — | Regresión completa, responsive y documentación | Todas las suites |
+
+Cada fase deja migraciones con `down`, pruebas en MySQL y PostgreSQL, y la actualización de `ESTADO_DESARROLLO_PARA_CLAUDE.md`. Nada se despliega sin autorización.
+
+## 7. Fase 1 implementada (rama `feature/fase-1-navegacion`)
+
+| Nº | Qué quedó | Dónde |
+|---|---|---|
+| 01, 13 | Barra estrecha de módulos (64 px) + barra contextual (248 px) según módulo y rol; cuenta y plegado abajo; cabecera con plegar, **Atrás/Adelante reales** (índice de `history.state` de React Router, sin pila inventada), logo y notificaciones intactas | `Layout.jsx`, `RielModulos.jsx`, `BarraLateral.jsx`, `BotonesHistorial.jsx`, `Navegacion.css` |
+| 02, 03 | Dos indicadores compartidos e independientes con `layoutId` y resorte 380/32/0,8: el de puntero/foco se desliza y se desvanece al salir; el activo sigue a la ruta real | `Indicadores.jsx` |
+| 04 | Cada clase es un submenú con sus secciones reales (pestañas del docente, `?seccion=` del alumnado), chevron que gira, línea de jerarquía y altura animada; en el teléfono cada módulo es una sección plegable | `BarraLateral.jsx` |
+| 05 | Tres estados por persona (`localStorage` con el id de usuario): completa, compacta (solo iconos con nombre al pasar y menú flotante) y oculta (ancho 0, `inert`, sin foco); 350 ms reversibles; el botón para recuperar siempre visible; en el teléfono sigue el cajón con velo | `useNavegacionUI.js`, `Layout.jsx` |
+| 12 | `GrupoMenus`: un solo contenedor flotante que cambia posición, ancho, alto y radio entre menús del mismo grupo (resorte 300/30/1); teclado completo, Escape, clic fuera, límites de la ventana y medida del contenido real | `MenuDesplegableAnimado.jsx`, usado en el menú de cuenta y en los módulos compactos |
+| 32 | El mapa de navegación por rol vive en un solo archivo; una prueba lee `Rutas.jsx` y falla si un rol recibe un enlace que el enrutador le negaría | `utils/navegacion.js`, `tests/NavegacionRoles.test.js` |
+| 51 | Barra nativa sin flechas: 4 px en reposo, 8 px al pasar o arrastrar, más visible mientras se desplaza; nunca se oculta; alto contraste y colores forzados; sin salto de ancho en escritorio | `Desplazamiento.css`, `utils/desplazamiento.js` |
+| 52 | `BarraProgreso`: llena desde el valor que se ve (cancela la animación anterior), porcentaje sincronizado, destello de una pasada al subir, resplandor solo la primera vez que llega a 100 %, modo indeterminado con texto, ARIA con el valor real y movimiento reducido | `BarraProgreso.jsx`; usado en `RangoAvance`, Mi plan y el curso del aprendiz |
+
+Sin cambios de backend ni migraciones. El centro de notificaciones y la navegación inferior del teléfono se conservaron tal cual. El buscador global de la cabecera queda para la fase 2 (07–08).
