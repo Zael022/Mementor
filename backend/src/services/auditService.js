@@ -23,7 +23,7 @@ export async function recordAudit({ actor, institutionId, action, resourceType, 
 function filtrosDe(user, filtros = {}) {
   const where = { institutionId: user.role === 'platform_admin' ? null : user.institutionId };
   // «material.» filtra por grupo; una acción completa filtra exacta.
-  if (filtros.action) where.action = filtros.action.endsWith('.') ? { [likeOp]: `${filtros.action.replace(/[%_\\]/g, '')}%` } : filtros.action;
+  if (filtros.action) where.action = filtros.action.endsWith('.') ? { [likeOp]: `${filtros.action.replace(/[\\%_]/g, (c) => `\\${c}`)}%` } : filtros.action;
   if (filtros.resourceType) where.resourceType = filtros.resourceType;
   if (filtros.actorId) where.actorId = filtros.actorId;
   if (filtros.from || filtros.to) {

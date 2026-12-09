@@ -533,3 +533,44 @@ export const diagnosticSubmitSchema = z.object({
 export const adaptationGenerateSchema = z.object({ kind: z.enum(['summary', 'outline', 'examples', 'glossary', 'simpler']) }).strict();
 export const adaptationReviewSchema = z.object({ status: z.enum(['draft', 'approved', 'hidden']) }).strict();
 
+
+// ---------- Fase 4a: operación y paneles ----------
+const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida (AAAA-MM-DD).');
+export const flagKeySchema = z.string().regex(/^[a-z][a-z0-9_]{2,59}$/, 'Usa minúsculas, números y guiones bajos (3 a 60).');
+export const flagSchema = z.object({
+  enabled: z.boolean(),
+  description: z.string().trim().max(300).optional(),
+  institutionId: id.nullable().optional(),
+}).strict();
+export const ticketSchema = z.object({
+  subject: text(160, 4),
+  body: text(5000, 10),
+  category: z.enum(['access', 'content', 'technical', 'billing', 'other']).optional(),
+  priority: z.enum(['low', 'normal', 'high']).optional(),
+}).strict();
+export const ticketReplySchema = z.object({ body: text(5000), internal: z.boolean().optional() }).strict();
+export const ticketUpdateSchema = z.object({
+  status: z.enum(['open', 'in_progress', 'waiting', 'resolved', 'closed']).optional(),
+  priority: z.enum(['low', 'normal', 'high']).optional(),
+  assigneeId: id.nullable().optional(),
+  escalated: z.boolean().optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const findingSchema = z.object({
+  title: text(160, 4),
+  description: text(5000, 10),
+  severity: z.enum(['low', 'medium', 'high']),
+  scopeType: z.enum(['institution', 'course', 'user', 'agent', 'other']),
+  scopeRef: z.string().trim().max(120).nullable().optional(),
+  evidence: z.array(z.object({ auditLogId: id.optional(), note: z.string().trim().max(300).optional() }).strict()).max(20).optional(),
+}).strict();
+export const findingUpdateSchema = z.object({
+  title: text(160, 4).optional(),
+  description: text(5000, 10).optional(),
+  severity: z.enum(['low', 'medium', 'high']).optional(),
+  status: z.enum(['open', 'acknowledged', 'resolved']).optional(),
+  response: z.string().trim().max(5000).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const periodSchema = z.object({ name: text(80, 2), startsOn: fecha, endsOn: fecha }).strict();
+export const groupSchema = z.object({ name: text(80, 1), periodId: id.nullable().optional() }).strict();
+export const groupMembersSchema = z.object({ userIds: z.array(id).min(1).max(200) }).strict();
+export const importUsersSchema = z.object({ csv: z.string().min(1).max(200000), confirm: z.boolean().optional() }).strict();

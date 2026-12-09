@@ -13,6 +13,9 @@ import {
   MaterialPermission, MaterialComment,
 } from './Classroom.js';
 import {
+  FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember,
+} from './Operations.js';
+import {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
 } from './Knowledge.js';
 import { PasswordReset } from './PasswordReset.js';
@@ -100,6 +103,13 @@ Material.belongsTo(Lesson, { foreignKey: 'lessonId', as: 'lesson' });
 LessonComment.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
 MaterialPermission.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 MaterialComment.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+SupportTicket.belongsTo(User, { foreignKey: 'requesterId', as: 'requester' });
+SupportTicket.belongsTo(User, { foreignKey: 'assigneeId', as: 'assignee' });
+SupportTicket.belongsTo(Institution, { foreignKey: 'institutionId', as: 'institution' });
+SupportTicketMessage.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+AuditFinding.belongsTo(User, { foreignKey: 'auditorId', as: 'auditor' });
+StudentGroup.belongsTo(AcademicPeriod, { foreignKey: 'periodId', as: 'period' });
+StudentGroupMember.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 Assignment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Assignment.hasMany(AssignmentSubmission, { foreignKey: 'assignmentId', as: 'submissions' });
 AssignmentSubmission.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
@@ -197,6 +207,7 @@ export {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
   MaterialPermission, MaterialComment,
+  FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember,
   sequelize, Institution, User, UserSession, Course, CourseTeacher, Enrollment,
   Module, Topic, TopicPrerequisite, Lesson, LessonProgress,
   Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,
