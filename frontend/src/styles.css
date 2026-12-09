@@ -1408,3 +1408,85 @@ tr.fila-error td { background: var(--suave-error); }
 .apunte.fijado { border-left: 4px solid var(--azul); }
 .apunte h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .pomodoro-avance { transition: none; } }
+
+/* Fase 5a: aprendiz (recorrido, aprendizaje, diagnóstico, rutas), tarjetas de estudio y base personal. */
+.enlace-boton.peligro { color: var(--texto-error); }
+.recorrido-salidas { display: flex; gap: 12px; flex-wrap: wrap; }
+.recorrido-tarjeta .barra-progreso { margin-block: 6px 2px; }
+.aviso-recorrido { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  background: var(--cielo); color: var(--tinta); border-radius: var(--radio); padding: 10px 14px; margin-block: 8px 16px; }
+.aprendizaje-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.aprendizaje-columnas > div { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.aprendizaje-columnas h3 { margin: 0; }
+.aprendizaje-columnas .barra-progreso { align-self: stretch; }
+.lista-accesos { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.lista-accesos li { display: flex; flex-direction: column; gap: 2px; }
+.lista-accesos a { font-weight: 600; }
+.lista-diagnosticos, .lista-habilidades { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.lista-diagnosticos li, .lista-habilidades li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px;
+  padding-block: 8px; border-bottom: 1px solid var(--linea); }
+.lista-habilidades li .barra-progreso { flex: 1 1 100%; }
+.habilidades-tema h3 { margin-block: 12px 4px; }
+.lista-rutas { list-style: none; padding: 0; display: grid; gap: 12px; }
+.ruta-item { display: grid; gap: 10px; }
+.ruta-item h3 { margin: 0; }
+.ruta-item.archivada { opacity: 0.75; }
+.rutas-crear { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 12px; }
+.rutas-crear form { display: grid; gap: 10px; align-content: start; }
+.rutas-crear h3 { margin: 0; }
+.pregunta-diagnostico fieldset { border: 0; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.pregunta-diagnostico legend, .pregunta-enunciado { font-family: var(--titulos); font-size: 1.15rem; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.opcion-diagnostico { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--linea);
+  border-radius: var(--radio-control); cursor: pointer; min-height: 44px; }
+.opcion-diagnostico:hover { background: var(--fila-hover); }
+.opcion-diagnostico:has(input:checked) { border-color: var(--azul); background: var(--cielo); }
+.opcion-diagnostico input { margin-top: 3px; accent-color: var(--azul); }
+.acciones-derecha { margin-inline-start: auto; display: flex; gap: 12px; flex-wrap: wrap; }
+.retro-diagnostico { border-radius: var(--radio); padding: 14px 16px; border-inline-start: 6px solid var(--linea-fuerte); background: var(--suave-neutro); color: var(--tinta); }
+.retro-diagnostico.correct { border-color: var(--lima-hondo); background: var(--suave-exito); }
+.retro-diagnostico.partial, .retro-diagnostico.unknown { border-color: var(--texto-aviso); background: var(--suave-aviso); }
+.retro-diagnostico.incorrect { border-color: var(--error); background: var(--suave-error); }
+.historial-diagnostico summary { cursor: pointer; font-weight: 600; }
+.historial-diagnostico ol { display: grid; gap: 8px; padding-inline-start: 20px; }
+.chip-ia { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  background: var(--suave-aviso); color: var(--texto-aviso); border: 1px solid currentColor; vertical-align: middle; }
+.lista-pasos-ruta { list-style: none; padding: 0; display: grid; gap: 12px; margin-block: 16px; }
+.paso-ruta { background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px 16px; display: grid; gap: 10px; }
+.paso-ruta.done { border-inline-start: 6px solid var(--lima-hondo); }
+.paso-ruta.skipped { opacity: 0.78; }
+.paso-ruta.skipped h3 { text-decoration: line-through; }
+.paso-cabecera { display: flex; gap: 12px; align-items: flex-start; }
+.paso-cabecera h3 { margin: 2px 0; }
+.paso-cabecera p { margin: 0; }
+.paso-numero { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--cielo); color: var(--azul-hondo); font-weight: 700; }
+.paso-tipo { color: var(--tenue); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.paso-tipo .chip-ia { margin-inline-start: 0; }
+.paso-acciones { gap: 6px 14px; }
+.formulario-paso { display: grid; gap: 10px; }
+.repaso-tarjetas { display: grid; gap: 14px; justify-items: start; }
+.repaso-tarjetas .barra-progreso, .cara-tarjeta { justify-self: stretch; }
+.cara-tarjeta { border: 1px solid var(--linea); border-radius: var(--radio-grande); padding: 22px; background: var(--panel); min-height: 160px;
+  box-shadow: var(--sombra-alta); display: grid; gap: 6px; align-content: start; }
+.cara-tarjeta.volteada { border-color: var(--azul); }
+.cara-etiqueta { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tenue); font-weight: 700; }
+.cara-texto { margin: 0 0 8px; font-size: 1.15rem; }
+.notas-repaso .boton { min-width: 96px; }
+.generar-tarjetas summary { cursor: pointer; font-weight: 600; }
+.generar-tarjetas form, .propuestas-tarjetas { display: grid; gap: 10px; margin-top: 10px; }
+.propuestas-tarjetas ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.lista-tarjetas-estudio { list-style: none; padding: 0; display: grid; gap: 10px; }
+.fila-tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 12px 14px; display: grid; gap: 8px; }
+.fila-tarjeta p { margin: 0; }
+.rejilla.mazos { list-style: none; padding: 0; }
+.mazo-item h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.mazo-item .enlace-boton { font-size: inherit; text-align: start; }
+.selector-modo { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.selector-modo legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+.selector-modo label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.respuesta-personal { margin-top: 14px; display: grid; gap: 8px; }
+.respuesta-personal p { margin: 0; }
+.fuentes-personales { display: grid; gap: 8px; padding-inline-start: 20px; margin: 0; }
+@media (max-width: 639px) {
+  .acciones-derecha { margin-inline-start: 0; }
+  .notas-repaso .boton { flex: 1 1 40%; }
+}

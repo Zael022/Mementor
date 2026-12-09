@@ -26,10 +26,15 @@ const ATAJOS = {
   student: [
     { to: '/estudiante/plan', texto: 'Mi plan de estudio y recomendaciones' },
     { to: '/estudiante/progreso', texto: 'Mi progreso' },
+    { to: '/tarjetas', texto: 'Tarjetas de estudio' },
+    { to: '/mi-conocimiento', texto: 'Mi base de conocimiento' },
     { to: '/biblioteca', texto: 'Biblioteca' },
   ],
   learner: [
     { to: '/aprendiz/inicio', texto: 'Mis cursos y recomendaciones' },
+    { to: '/aprendiz/aprendizaje', texto: 'Mi aprendizaje: diagnóstico y rutas' },
+    { to: '/tarjetas', texto: 'Tarjetas de estudio' },
+    { to: '/mi-conocimiento', texto: 'Mi base de conocimiento' },
     { to: '/catalogo', texto: 'Catálogo de cursos' },
     { to: '/biblioteca', texto: 'Biblioteca' },
   ],

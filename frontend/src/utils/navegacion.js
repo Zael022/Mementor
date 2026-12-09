@@ -63,10 +63,12 @@ export const GENERAL = {
   // Partes J1 y J2: quien aprende por su cuenta tiene su página principal y el catálogo.
   learner: [
     { to: '/aprendiz/inicio', texto: 'Página principal', icono: 'inicio' },
+    { to: '/aprendiz/aprendizaje', texto: 'Mi aprendizaje', icono: 'ruta' },
     { to: '/catalogo', texto: 'Catálogo de cursos', icono: 'cursos' },
     { to: '/foros', texto: 'Sala del catálogo', icono: 'foro' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/mi-espacio', texto: 'Mi espacio', icono: 'reloj' },
+    { to: '/tarjetas', texto: 'Tarjetas de estudio', icono: 'tarjetas' },
     { to: '/aprendiz/pagos', texto: 'Mis pagos', icono: 'pendientes' },
     { to: '/soporte', texto: 'Soporte', icono: 'foro' },
   ],
@@ -78,6 +80,7 @@ export const GENERAL = {
     { to: '/estudiante/progreso', texto: 'Mi progreso', icono: 'progreso' },
     { to: '/estudiante/actividad', texto: 'Mi actividad', icono: 'actividad' },
     { to: '/mi-espacio', texto: 'Mi espacio', icono: 'reloj' },
+    { to: '/tarjetas', texto: 'Tarjetas de estudio', icono: 'tarjetas' },
     { to: '/foros', texto: 'Sala de estudiantes', icono: 'foro' },
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },

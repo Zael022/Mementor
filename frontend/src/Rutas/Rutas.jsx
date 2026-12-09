@@ -40,6 +40,11 @@ const AdminImportar = lazy(() => import('../Pages/AdminImportar.jsx'));
 const AnaliticaInstitucional = lazy(() => import('../Pages/AnaliticaInstitucional.jsx'));
 const Informes = lazy(() => import('../Pages/Informes.jsx'));
 const MiEspacio = lazy(() => import('../Pages/MiEspacio.jsx'));
+const AprendizAprendizaje = lazy(() => import('../Pages/AprendizAprendizaje.jsx'));
+const AprendizDiagnostico = lazy(() => import('../Pages/AprendizDiagnostico.jsx'));
+const AprendizRuta = lazy(() => import('../Pages/AprendizRuta.jsx'));
+const Tarjetas = lazy(() => import('../Pages/Tarjetas.jsx'));
+const BaseConocimiento = lazy(() => import('../Pages/BaseConocimiento.jsx'));
 const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
 const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
 const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
@@ -167,6 +172,8 @@ export default function Rutas() {
           </Route>
           <Route element={<RutaProtegida roles={['student', 'learner']} />}>
             <Route path="/mi-espacio" element={<MiEspacio />} />
+            <Route path="/tarjetas" element={<Tarjetas />} />
+            <Route path="/mi-conocimiento" element={<BaseConocimiento />} />
           </Route>
           <Route path="/panel" element={<PanelPrincipal />} />
           <Route element={<RutaProtegida roles={['institution_admin', 'auditor']} />}>
@@ -253,6 +260,9 @@ export default function Rutas() {
 
           <Route element={<RutaProtegida roles={['learner']} />}>
             <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
+            <Route path="/aprendiz/aprendizaje" element={<AprendizAprendizaje />} />
+            <Route path="/aprendiz/diagnosticos/:id" element={<AprendizDiagnostico />} />
+            <Route path="/aprendiz/rutas/:id" element={<AprendizRuta />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
             <Route path="/aprendiz/cursos/:id/diagnostico" element={<DiagnosticoCurso />} />
             <Route path="/aprendiz/pagos" element={<AprendizPagos />} />

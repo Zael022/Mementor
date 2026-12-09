@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import {
-  Course, LearnerDiagnostic, LearnerDiagnosticItem, LearnerProfile, LearnerSkill, LearningRoute, LearningRouteStep, sequelize,
+  CatalogListing, Course, Enrollment, LearnerDiagnostic, LearnerDiagnosticItem, LearnerProfile, LearnerSkill, LearningRoute, LearningRouteStep, sequelize,
 } from '../models/index.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { clock } from '../utils/clock.js';
@@ -238,13 +238,23 @@ export async function borrarHabilidad(user, id) {
 
 // ---------- Rutas ----------
 
-const pasoDto = (paso) => ({
+// Enlace real de cada curso: su ficha publicada del catálogo y si la persona ya está matriculada.
+async function enlacesDeCursos(user, rutas) {
+  const ids = [...new Set(rutas.flatMap((ruta) => (ruta.steps ?? []).map((paso) => paso.courseId).filter(Boolean)).map(Number))];
+  if (!ids.length) return new Map();
+  const fichas = await CatalogListing.findAll({ where: { courseId: ids, status: 'published' }, attributes: ['id', 'courseId'] });
+  const matriculas = await Enrollment.findAll({ where: { courseId: ids, studentId: user.id, status: 'active' }, attributes: ['courseId'] });
+  const inscrito = new Set(matriculas.map((fila) => Number(fila.courseId)));
+  return new Map(ids.map((id) => [id, { listingId: fichas.find((ficha) => Number(ficha.courseId) === id)?.id ?? null, enrolled: inscrito.has(id) }]));
+}
+
+const pasoDto = (paso, enlaces = new Map()) => ({
   id: paso.id, position: paso.position, kind: paso.kind, title: paso.title, detail: paso.detail, minutes: paso.minutes,
   aiGenerated: Boolean(paso.aiGenerated), status: paso.status, completedAt: paso.completedAt,
-  course: paso.course ? { id: paso.course.id, title: paso.course.title } : null,
+  course: paso.course ? { id: paso.course.id, title: paso.course.title, ...(enlaces.get(Number(paso.course.id)) ?? { listingId: null, enrolled: false }) } : null,
 });
 
-function rutaDto(ruta, pasos = ruta.steps ?? []) {
+function rutaDto(ruta, enlaces = new Map(), pasos = ruta.steps ?? []) {
   const ordenados = [...pasos].sort((a, b) => a.position - b.position);
   const contables = ordenados.filter((paso) => paso.status !== 'skipped');
   const hechos = contables.filter((paso) => paso.status === 'done').length;
@@ -252,7 +262,7 @@ function rutaDto(ruta, pasos = ruta.steps ?? []) {
     id: ruta.id, title: ruta.title, topic: ruta.topic, status: ruta.status, generatedBy: ruta.generatedBy, weeklyMinutes: ruta.weeklyMinutes,
     createdAt: ruta.createdAt, updatedAt: ruta.updatedAt,
     progress: { done: hechos, total: contables.length, percent: contables.length ? Math.round((hechos / contables.length) * 100) : 0 },
-    steps: ordenados.map(pasoDto),
+    steps: ordenados.map((paso) => pasoDto(paso, enlaces)),
   };
 }
 
@@ -267,12 +277,14 @@ async function rutaPropia(user, id, transaction) {
 export async function listarRutas(user) {
   soloAprendiz(user);
   const rutas = await LearningRoute.findAll({ where: { userId: user.id }, ...conPasos, order: [['status', 'ASC'], ['updatedAt', 'DESC']] });
-  return rutas.map((ruta) => rutaDto(ruta));
+  const enlaces = await enlacesDeCursos(user, rutas);
+  return rutas.map((ruta) => rutaDto(ruta, enlaces));
 }
 
 export async function verRuta(user, id) {
   soloAprendiz(user);
-  return rutaDto(await rutaPropia(user, id));
+  const ruta = await rutaPropia(user, id);
+  return rutaDto(ruta, await enlacesDeCursos(user, [ruta]));
 }
 
 async function comprobarCupo(user) {
@@ -334,7 +346,7 @@ export async function adaptarRuta(user, id) {
   const ruta = await rutaPropia(user, id);
   if (ruta.status !== 'active') throw conflict('ROUTE_ARCHIVED', 'Reactiva la ruta antes de adaptarla.');
   const generado = await runAgent(user, 'learner_roadmap', { topic: ruta.topic, routeId: ruta.id }, { workflow: true });
-  if (generado.status !== 'completed') return { status: 'no_evidence', message: generado.message, route: rutaDto(ruta) };
+  if (generado.status !== 'completed') return { status: 'no_evidence', message: generado.message, route: await verRuta(user, id) };
   await sequelize.transaction(async (transaction) => {
     const reemplazables = ruta.steps.filter((paso) => paso.status === 'pending' && (paso.aiGenerated || paso.kind === 'course'));
     await LearningRouteStep.destroy({ where: { id: reemplazables.map((paso) => paso.id) }, transaction });
