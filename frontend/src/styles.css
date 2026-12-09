@@ -1333,3 +1333,54 @@ html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[
 .evento-bitacora time { font-variant-numeric: tabular-nums; color: var(--tenue); padding-top: 2px; }
 .evento-bitacora p { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .evento-bitacora { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Fase 4a: soporte, salud, flags, hallazgos, organización e informes. */
+.texto-mensaje { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; }
+.soporte-filtros { margin-top: 18px; }
+.lista-soporte, .lista-flags, .lista-hallazgos, .rejilla-informes, .rejilla-salud, .conversacion-soporte, .lista-grupos, .excepciones, .evidencias { list-style: none; padding: 0; margin: 0; }
+.lista-soporte li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
+.soporte-enlace { display: flex; flex-direction: column; gap: 2px; color: var(--tinta); text-decoration: none; min-width: 0; flex: 1 1 260px; }
+.soporte-enlace strong { overflow-wrap: anywhere; }
+.soporte-enlace:hover strong, .soporte-enlace:focus-visible strong { text-decoration: underline; }
+.soporte-etiquetas { display: flex; gap: 6px; flex-wrap: wrap; }
+.conversacion-soporte { margin: 16px 0; }
+.conversacion-soporte .tarjeta p:first-child { margin: 0; }
+.conversacion-soporte .nota-interna { background: var(--suave-aviso); border-style: dashed; }
+.salud-resumen { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.salud-resumen .boton { margin-left: auto; }
+.rejilla-salud, .rejilla-informes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.rejilla-salud .tarjeta, .rejilla-informes .tarjeta { margin: 0; }
+.servicio-salud h2, .rejilla-informes h2 { font-size: 1.1rem; margin: 0 0 8px; }
+.servicio-salud { border-left: 4px solid var(--linea-fuerte); }
+.servicio-salud.estado-ok { border-left-color: var(--lima-hondo); }
+.servicio-salud.estado-degraded { border-left-color: var(--texto-aviso); }
+.servicio-salud.estado-down { border-left-color: var(--error); }
+.flag-cabecera, .hallazgo-cabecera, .grupo-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; }
+.flag-cabecera h2, .hallazgo-cabecera h2 { font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
+.casilla.interruptor { margin: 0; align-items: center; }
+.excepciones li { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--linea); }
+.hallazgo { border-left: 4px solid var(--linea-fuerte); }
+.hallazgo.gravedad-medium { border-left-color: var(--texto-aviso); }
+.hallazgo.gravedad-high { border-left-color: var(--error); }
+.evidencias { margin: 10px 0; padding-left: 12px; border-left: 2px solid var(--linea); }
+.evidencias li { margin: 4px 0; overflow-wrap: anywhere; }
+.respuesta-hallazgo, .respuesta-dada { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.lista-grupos > li { padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.lista-grupos > li:last-child { border-bottom: 0; }
+.miembros-grupo { margin: 10px 0 0; padding: 12px 14px; background: var(--fondo); border-radius: var(--radio); }
+.lista-datos { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; margin: 12px 0; }
+.lista-datos dt { color: var(--tenue); }
+.lista-datos dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.carga-csv { position: relative; }
+.carga-csv:focus-within { outline: 3px solid var(--azul); outline-offset: 2px; }
+tr.fila-error td { background: var(--suave-error); }
+@media (max-width: 560px) {
+  .salud-resumen .boton { margin-left: 0; }
+  .lista-datos { grid-template-columns: 1fr; }
+  .lista-datos dd { text-align: left; }
+}
+.grupo-cabecera { align-items: center; }
+.grupo-cabecera .acciones, .excepciones .boton { margin: 0; }
+.fila-formulario .campo:has(input[type="number"]) { flex: 0 1 260px; }
+.fila-formulario:has(> .campo > small) { align-items: flex-start; }
+.fila-formulario:has(> .campo > small) > .boton { margin-top: 30px; }

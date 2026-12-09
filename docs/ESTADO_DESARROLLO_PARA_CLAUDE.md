@@ -1,5 +1,16 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-09 · Fase 4a de los 52 componentes (operación y paneles)
+
+Rama `feature/fase-4-paneles` desde la fase 3. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 10). Migración nueva con `down`.
+
+- 30 flags, 31 salud, 35 informes CSV seguros, 36 soporte, 27 organización e importación CSV, 28 hallazgos, 29 cuentas globales, 37 analítica institucional.
+- Corregido: el filtro por grupo de acciones de la bitácora borraba los `_`.
+
+Verificación local: lint y compilación aprobados; Vitest 270; backend 436 de 436 en PostgreSQL y 435 de 435 en MySQL 8 (una prueba es solo de PostgreSQL); migración down/up en ambos motores. Playwright completo: 99 aprobadas (incluidas las 8 nuevas de la fase 4a en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente: fase 4b (Pomodoro, metas, espacio del aprendiz); sincronizar `develop` con `despliegue-nube` antes de los PR.
+
 ## Sesión 2026-12-09 · Fase 3 de los 52 componentes (permisos por material, comentarios, semillas y bitácora)
 
 Rama `feature/fase-3-permisos-materiales` desde la fase 2. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 9). Migración nueva con `down`.

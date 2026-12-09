@@ -3,6 +3,7 @@ import { conflict, invalid, notFound } from '../utils/AppError.js';
 import { leerCsv } from '../utils/csv.js';
 import { recordAudit } from './auditService.js';
 import { flagsEfectivos } from './flagService.js';
+import { limitesDeIa } from './usageService.js';
 import { createInvitedUser } from './userService.js';
 import { readRagConfig } from '../config/rag.js';
 
@@ -108,7 +109,10 @@ export async function agregarMiembros(user, groupId, { userIds }) {
 
 export async function quitarMiembro(user, groupId, userId) {
   const grupo = await cargarGrupo(user, groupId);
-  await StudentGroupMember.destroy({ where: { groupId: grupo.id, userId } });
+  await sequelize.transaction(async (transaction) => {
+    const quitados = await StudentGroupMember.destroy({ where: { groupId: grupo.id, userId }, transaction });
+    if (quitados) await recordAudit({ actor: user, action: 'group.member_removed', resourceType: 'student_group', resourceId: grupo.id, metadata: { userId }, transaction });
+  });
   return miembrosDelGrupo(user, grupo.id);
 }
 
@@ -190,7 +194,8 @@ export async function politicas(user) {
   if (!institucion) throw notFound('Institución no encontrada.');
   return {
     justificationDays: institucion.justificationDays,
-    aiDailyQuestionLimit: institucion.aiDailyQuestionLimit,
+    aiDailyQuestionLimit: limitesDeIa(institucion).perInstitution,
+    aiDailyQuestionLimitPerUser: limitesDeIa(institucion).perUser,
     maxDocuments: institucion.maxDocuments ?? readRagConfig().maxDocuments,
     flags: await flagsEfectivos(user),
   };

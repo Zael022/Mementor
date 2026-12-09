@@ -9,6 +9,7 @@ import { useDatos } from '../hooks/useDatos.js';
 const GRUPOS = {
   material: 'Materiales', material_comment: 'Comentarios de materiales', user: 'Personas', course: 'Cursos', auth: 'Acceso',
   forum_post: 'Foros', safety_alert: 'Alertas', payment: 'Pagos', agent: 'Asistentes de IA', crm: 'Admisiones', enrollment: 'Matrículas',
+  feature_flag: 'Flags de funciones', support_ticket: 'Soporte', audit_finding: 'Hallazgos', period: 'Periodos', group: 'Grupos',
 };
 const ACCIONES = {
   'material.uploaded': 'subió un material',
@@ -18,6 +19,13 @@ const ACCIONES = {
   'material.comment_policy_changed': 'cambió quién comenta un material',
   'material_comment.hidden': 'ocultó un comentario',
   'material_comment.deleted': 'borró un comentario ajeno',
+  'feature_flag.changed': 'cambió una flag de funciones',
+  'feature_flag.override_removed': 'quitó una excepción de flag',
+  'support_ticket.opened': 'abrió una solicitud de soporte',
+  'support_ticket.updated': 'gestionó una solicitud de soporte',
+  'audit_finding.created': 'registró un hallazgo',
+  'audit_finding.updated': 'actualizó un hallazgo',
+  'user.bulk_imported': 'importó personas por CSV',
 };
 const grupoDe = (accion) => accion.split('.')[0];
 const nombreGrupo = (grupo) => GRUPOS[grupo] || grupo;

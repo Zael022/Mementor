@@ -165,3 +165,22 @@ Migración `20261209000100-permisos-de-materiales` (con `down` probado en Postgr
 | 33 | Bitácora como línea de tiempo por día con filtros por acción (grupo o exacta), persona, recurso, resultado y fechas; la institución sale siempre de la sesión y los parámetros se validan (sin campos extra). Sigue siendo de solo lectura | `auditService.js`, `AdminAuditoria.jsx` |
 
 Grupos de estudiantes: el proyecto no tiene grupos dentro del curso, así que las restricciones de comentarios quedan por material y por persona.
+
+## 10. Fase 4a implementada (rama `feature/fase-4-paneles`)
+
+Migración `20261210000100-operacion-y-paneles` (con `down` probado en PostgreSQL y en MySQL 8): tablas `feature_flags`, `support_tickets`, `support_ticket_messages`, `audit_findings`, `academic_periods`, `student_groups` y `student_group_members`.
+
+| Nº | Qué quedó | Dónde |
+|---|---|---|
+| 30 | Flags con valor general y excepciones por institución; cada cambio va a la bitácora con el valor anterior y el nuevo. `GET /me/flags` da los valores efectivos de la sesión | `flagService.js`, `PlataformaBanderas.jsx` (`/plataforma/flags`) |
+| 31 | Salud de API, base de datos, IA, búsqueda de fuentes, archivos y correo. IA, fuentes y archivos quedan «sin comprobar» si están configurados, para no gastar cuota; nunca muestra claves | `healthService.js`, `PlataformaSalud.jsx` (`/plataforma/salud`) |
+| 35 | Centro de informes por rol (académico, bitácora, hallazgos y soporte) en CSV con BOM y celdas protegidas contra fórmulas | `utils/csv.js`, `reportService.js`, `Informes.jsx` (`/informes`) |
+| 36 | Soporte para todos los roles: solicitudes con tema, prioridad, estado, responsable, escalado a la plataforma y notas internas que quien pide ayuda no ve. La dirección atiende su institución; la plataforma, lo escalado o sin institución. No envía avisos: las respuestas se ven en la página, porque el centro de notificaciones se conservó tal cual | `supportService.js`, `Soporte.jsx` (`/soporte`) |
+| 27 | Organización: periodos, grupos (solo estudiantes de la institución), importación CSV de hasta 200 personas con revisión previa y confirmación en una sola transacción (invitaciones con enlace, sin correo) y políticas: el plazo de justificación ahora se edita (el endpoint existía sin pantalla) y se muestran los topes de IA vigentes | `institutionSetupService.js`, `AdminOrganizacion.jsx`, `AdminImportar.jsx` |
+| 28 | Hallazgos de auditoría con gravedad, alcance comprobado en la institución y evidencia enlazada a la bitácora; la auditoría corrige los suyos mientras están abiertos y la dirección responde y cambia el estado | `findingService.js`, `Hallazgos.jsx` |
+| 29 | Cuentas globales de solo lectura para la plataforma, sin datos sensibles, y bandeja de soporte | `platformAccountsService.js`, `PlataformaCuentas.jsx` |
+| 37 | Analítica académica institucional en agregado (avance, calificación, asistencia) por curso y por grupo; los cursos con menos de 3 estudiantes en la selección no muestran cifras | `reportService.js`, `AnaliticaInstitucional.jsx` |
+
+Cambios en piezas existentes: entradas nuevas en `utils/navegacion.js` y rutas en `Rutas.jsx`; un enlace a la importación en `AdminUsuarios.jsx`; nombres legibles de las acciones nuevas en `AdminAuditoria.jsx`; el filtro por grupo de acciones de la bitácora ahora escapa `_` y `%` en vez de borrarlos (antes `feature_flag.` no encontraba nada); quitar a alguien de un grupo queda en la bitácora.
+
+Queda para la fase 4b: Pomodoro (49), metas (50) y espacio del aprendiz (45).

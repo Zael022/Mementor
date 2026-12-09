@@ -29,6 +29,16 @@ const AprendizCurso = lazy(() => import('../Pages/AprendizCurso.jsx'));
 const CursoCatalogo = lazy(() => import('../Pages/CursoCatalogo.jsx'));
 const AdminCatalogo = lazy(() => import('../Pages/AdminCatalogo.jsx'));
 const PlataformaCatalogo = lazy(() => import('../Pages/PlataformaCatalogo.jsx'));
+// Fase 4a: operación y paneles.
+const PlataformaSalud = lazy(() => import('../Pages/PlataformaSalud.jsx'));
+const PlataformaBanderas = lazy(() => import('../Pages/PlataformaBanderas.jsx'));
+const PlataformaCuentas = lazy(() => import('../Pages/PlataformaCuentas.jsx'));
+const Soporte = lazy(() => import('../Pages/Soporte.jsx'));
+const Hallazgos = lazy(() => import('../Pages/Hallazgos.jsx'));
+const AdminOrganizacion = lazy(() => import('../Pages/AdminOrganizacion.jsx'));
+const AdminImportar = lazy(() => import('../Pages/AdminImportar.jsx'));
+const AnaliticaInstitucional = lazy(() => import('../Pages/AnaliticaInstitucional.jsx'));
+const Informes = lazy(() => import('../Pages/Informes.jsx'));
 const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
 const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
 const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
@@ -149,6 +159,11 @@ export default function Rutas() {
           <Route path="/" element={<Inicio />} />
           <Route path="/configuracion" element={<Configuracion />} />
           <Route path="/notificaciones" element={<Notificaciones />} />
+          <Route path="/soporte" element={<Soporte />} />
+          <Route path="/soporte/:id" element={<Soporte />} />
+          <Route element={<RutaProtegida roles={['institution_admin', 'auditor', 'platform_admin']} />}>
+            <Route path="/informes" element={<Informes />} />
+          </Route>
           <Route path="/panel" element={<PanelPrincipal />} />
           <Route element={<RutaProtegida roles={['institution_admin', 'auditor']} />}>
             <Route path="/admisiones" element={<CrmPanel />} />
@@ -193,6 +208,9 @@ export default function Rutas() {
             <Route path="/plataforma/crm-instituciones" element={<PlataformaCrm />} />
             <Route path="/plataforma/crm-instituciones/:id" element={<PlataformaCrm />} />
             <Route path="/plataforma/catalogo" element={<PlataformaCatalogo />} />
+            <Route path="/plataforma/salud" element={<PlataformaSalud />} />
+            <Route path="/plataforma/flags" element={<PlataformaBanderas />} />
+            <Route path="/plataforma/cuentas" element={<PlataformaCuentas />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['institution_admin', 'platform_admin']} />}>
@@ -206,10 +224,16 @@ export default function Rutas() {
             <Route path="/auditoria/gobernanza" element={<Gobernanza />} />
             <Route path="/auditoria/dedicacion" element={<DedicacionInstitucion />} />
             <Route path="/auditoria/alertas" element={<AlertasSeguridad />} />
+            <Route path="/auditoria/hallazgos" element={<Hallazgos />} />
+            <Route path="/auditoria/analitica" element={<AnaliticaInstitucional />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['institution_admin']} />}>
             <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+            <Route path="/admin/usuarios/importar" element={<AdminImportar />} />
+            <Route path="/admin/organizacion" element={<AdminOrganizacion />} />
+            <Route path="/admin/analitica" element={<AnaliticaInstitucional />} />
+            <Route path="/admin/hallazgos" element={<Hallazgos />} />
             <Route path="/admin/drive" element={<AdminDrive />} />
             <Route path="/admin/consumo" element={<AdminConsumo />} />
             <Route path="/admin/catalogo" element={<AdminCatalogo />} />

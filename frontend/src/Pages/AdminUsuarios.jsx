@@ -1,5 +1,6 @@
 import { nombreVisible } from '../utils/nombres.js';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import EnlaceInvitacion from '../Componentes/EnlaceInvitacion.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
@@ -60,6 +61,7 @@ export default function AdminUsuarios() {
     <>
       <h1>Usuarios</h1>
       <p>Invitar genera un enlace privado; la persona elige su contraseña y activa la cuenta. Invitada significa activación pendiente. Si el enlace vence, genera uno nuevo; esto invalida el anterior y no envía un correo automáticamente.</p>
+      <p><Link to="/admin/usuarios/importar">Importar varias personas desde un CSV</Link></p>
       <EnlaceInvitacion invitacion={invitacion} alCerrar={() => setInvitacion(null)} />
       <form className="tarjeta fila-formulario" onSubmit={invitar}>
         <Campo etiqueta="Correo" tipo="email" valor={formulario.email} alCambiar={cambiar('email')} required />

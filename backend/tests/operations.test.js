@@ -126,6 +126,14 @@ test('periodos, grupos e importación CSV con revisión previa', async () => {
   const miembros = await ctx.a.admin.get(`/institution/groups/${ctx.grupoId}/members`);
   assert.deepEqual(miembros.body.data.map((m) => m.email), ['ana.f4@prueba.test']);
   assert.equal((await ctx.a.teacher.post('/institution/users/import', { csv: valido })).status, 403);
+
+  // Políticas: los topes vigentes de IA (con el valor por defecto si la institución no fija uno).
+  const politicas = await ctx.a.admin.get('/institution/policies');
+  assert.equal(politicas.status, 200);
+  assert.ok(Number.isInteger(politicas.body.data.aiDailyQuestionLimit) && politicas.body.data.aiDailyQuestionLimit > 0);
+  assert.ok(Number.isInteger(politicas.body.data.aiDailyQuestionLimitPerUser));
+  assert.equal(typeof politicas.body.data.justificationDays, 'number');
+  assert.equal((await ctx.a.teacher.get('/institution/policies')).status, 403);
 });
 
 test('analítica institucional: oculta grupos pequeños; informes CSV protegidos contra fórmulas', async () => {

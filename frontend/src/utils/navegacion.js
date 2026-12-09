@@ -6,12 +6,18 @@ export const GENERAL = {
     { to: '/plataforma/instituciones', texto: 'Instituciones', icono: 'instituciones' },
     { to: '/plataforma/crm-instituciones', texto: 'Seguimiento institucional', icono: 'instituciones' },
     { to: '/plataforma/catalogo', texto: 'Moderación del catálogo', icono: 'cursos' },
+    { to: '/plataforma/cuentas', texto: 'Cuentas', icono: 'personas' },
+    { to: '/plataforma/flags', texto: 'Flags de funciones', icono: 'gobernanza' },
+    { to: '/plataforma/salud', texto: 'Salud del sistema', icono: 'actividad' },
+    { to: '/soporte', texto: 'Soporte', icono: 'foro' },
+    { to: '/informes', texto: 'Informes', icono: 'bitacora' },
     { to: '/admin/auditoria', texto: 'Auditoría', icono: 'bitacora' },
     { to: '/admin/gobernanza', texto: 'Gobernanza', icono: 'gobernanza' },
   ],
   institution_admin: [
     { to: '/admisiones', texto: 'Admisiones', icono: 'personas' },
     { to: '/admin/usuarios', texto: 'Usuarios', icono: 'personas' },
+    { to: '/admin/organizacion', texto: 'Organización', icono: 'calendario' },
     { to: '/admin/cursos', texto: 'Cursos', icono: 'cursos' },
     { to: '/admin/catalogo', texto: 'Catálogo público', icono: 'cursos' },
     { to: '/admin/ventas', texto: 'Ventas del catálogo', icono: 'consumo' },
@@ -21,19 +27,27 @@ export const GENERAL = {
     { to: '/admin/drive', texto: 'Drive', icono: 'drive' },
     { to: '/admin/consumo', texto: 'Consumo IA', icono: 'consumo' },
     { to: '/admin/dedicacion', texto: 'Dedicación', icono: 'progreso' },
+    { to: '/admin/analitica', texto: 'Analítica académica', icono: 'progreso' },
     { to: '/admin/alertas', texto: 'Alertas de convivencia', icono: 'alerta' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
     { to: '/admin/auditoria', texto: 'Auditoría', icono: 'bitacora' },
     { to: '/admin/gobernanza', texto: 'Gobernanza', icono: 'gobernanza' },
+    { to: '/admin/hallazgos', texto: 'Hallazgos de auditoría', icono: 'alerta' },
+    { to: '/informes', texto: 'Informes', icono: 'bitacora' },
+    { to: '/soporte', texto: 'Soporte', icono: 'foro' },
   ],
-  // Auditoría: solo lectura de bitácoras y gobernanza.
+  // Auditoría: lectura de bitácoras y gobernanza; solo escribe sus hallazgos.
   auditor: [
     { to: '/admisiones', texto: 'Embudo de admisiones', icono: 'progreso' },
     { to: '/auditoria/bitacora', texto: 'Bitácora', icono: 'bitacora' },
+    { to: '/auditoria/hallazgos', texto: 'Hallazgos', icono: 'alerta' },
+    { to: '/auditoria/analitica', texto: 'Analítica académica', icono: 'progreso' },
+    { to: '/informes', texto: 'Informes', icono: 'bitacora' },
     { to: '/auditoria/dedicacion', texto: 'Dedicación', icono: 'progreso' },
     { to: '/auditoria/alertas', texto: 'Alertas de convivencia', icono: 'alerta' },
     { to: '/auditoria/gobernanza', texto: 'Gobernanza', icono: 'gobernanza' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
+    { to: '/soporte', texto: 'Soporte', icono: 'foro' },
   ],
   teacher: [
     { to: '/admisiones/candidatos', texto: 'Admisiones asignadas', icono: 'personas' },
@@ -44,6 +58,7 @@ export const GENERAL = {
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
+    { to: '/soporte', texto: 'Soporte', icono: 'foro' },
   ],
   // Partes J1 y J2: quien aprende por su cuenta tiene su página principal y el catálogo.
   learner: [
@@ -52,6 +67,7 @@ export const GENERAL = {
     { to: '/foros', texto: 'Sala del catálogo', icono: 'foro' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/aprendiz/pagos', texto: 'Mis pagos', icono: 'pendientes' },
+    { to: '/soporte', texto: 'Soporte', icono: 'foro' },
   ],
   student: [
     { to: '/estudiante/inicio', texto: 'Página principal', icono: 'inicio' },
@@ -64,6 +80,7 @@ export const GENERAL = {
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/asistentes', texto: 'Asistentes IA', icono: 'asistentes' },
+    { to: '/soporte', texto: 'Soporte', icono: 'foro' },
   ],
 };
 
