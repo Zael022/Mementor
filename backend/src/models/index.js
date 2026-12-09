@@ -14,6 +14,7 @@ import {
 } from './Classroom.js';
 import {
   FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember,
+  FocusSession, LearnerGoal, PersonalNote,
 } from './Operations.js';
 import {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
@@ -110,6 +111,7 @@ SupportTicketMessage.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
 AuditFinding.belongsTo(User, { foreignKey: 'auditorId', as: 'auditor' });
 StudentGroup.belongsTo(AcademicPeriod, { foreignKey: 'periodId', as: 'period' });
 StudentGroupMember.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+for (const modelo of [FocusSession, LearnerGoal, PersonalNote]) modelo.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Assignment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Assignment.hasMany(AssignmentSubmission, { foreignKey: 'assignmentId', as: 'submissions' });
 AssignmentSubmission.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
@@ -207,7 +209,7 @@ export {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
   MaterialPermission, MaterialComment,
-  FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember,
+  FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember, FocusSession, LearnerGoal, PersonalNote,
   sequelize, Institution, User, UserSession, Course, CourseTeacher, Enrollment,
   Module, Topic, TopicPrerequisite, Lesson, LessonProgress,
   Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,

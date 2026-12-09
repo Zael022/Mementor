@@ -183,4 +183,14 @@ Migración `20261210000100-operacion-y-paneles` (con `down` probado en PostgreSQ
 
 Cambios en piezas existentes: entradas nuevas en `utils/navegacion.js` y rutas en `Rutas.jsx`; un enlace a la importación en `AdminUsuarios.jsx`; nombres legibles de las acciones nuevas en `AdminAuditoria.jsx`; el filtro por grupo de acciones de la bitácora ahora escapa `_` y `%` en vez de borrarlos (antes `feature_flag.` no encontraba nada); quitar a alguien de un grupo queda en la bitácora.
 
-Queda para la fase 4b: Pomodoro (49), metas (50) y espacio del aprendiz (45).
+### Fase 4b (misma rama)
+
+Migración `20261211000100-espacio-personal` (con `down` probado en PostgreSQL y en MySQL 8): tablas `focus_sessions`, `learner_goals` y `personal_notes`. Todo es privado de cada persona: ninguna consulta del personal lo lee.
+
+| Nº | Qué quedó | Dónde |
+|---|---|---|
+| 49 | Pomodoro con enfoque de 15 a 50 minutos y descanso de 5 a 15; pausa, terminar antes y saltar el descanso; el reloj usa la hora real (no se atrasa con la pestaña en segundo plano) y retoma un bloque abierto al recargar. El servidor nunca guarda más tiempo que el transcurrido ni que el plan; un bloque olvidado se cierra solo sin minutos; solo hay un bloque abierto a la vez. Se puede apagar con la flag `pomodoro` | `personalSpaceService.js`, `Pomodoro.jsx` |
+| 50 | Metas por minutos de enfoque o lecciones completadas (avance calculado, por semana, mes o total, de todos los cursos o de uno propio) o propias con avance a mano; se marcan logradas solas; archivar y borrar | `personalSpaceService.js`, `MiEspacio.jsx` |
+| 45 | «Mi espacio» (`/mi-espacio`) para estudiantes y aprendices: temporizador, resumen de enfoque, metas, apuntes privados con búsqueda, fijado y curso opcional, y atajos a lo que ya existía (plan y recomendaciones, progreso, catálogo, biblioteca) | `MiEspacio.jsx` |
+
+No se modificaron `AprendizInicio`, la racha (`streakService`), el rango de avance (`progressRankService`) ni la dedicación (`activityService`): la dedicación es un registro automático que ve el docente; el Pomodoro es voluntario y privado, por eso van aparte.

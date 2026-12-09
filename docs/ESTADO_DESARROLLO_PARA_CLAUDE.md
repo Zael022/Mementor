@@ -9,7 +9,9 @@ Rama `feature/fase-4-paneles` desde la fase 3. Detalle en `docs/AUDITORIA_52_COM
 
 Verificación local: lint y compilación aprobados; Vitest 270; backend 436 de 436 en PostgreSQL y 435 de 435 en MySQL 8 (una prueba es solo de PostgreSQL); migración down/up en ambos motores. Playwright completo: 99 aprobadas (incluidas las 8 nuevas de la fase 4a en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
 
-Pendiente: fase 4b (Pomodoro, metas, espacio del aprendiz); sincronizar `develop` con `despliegue-nube` antes de los PR.
+Fase 4b en la misma rama (migración `20261211000100-espacio-personal` con `down`): Pomodoro (49), metas (50) y «Mi espacio» (45) para estudiantes y aprendices, todo privado. Pruebas nuevas: 5 del backend, 5 de Vitest y 2 E2E (escritorio y teléfono).
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 5.
 
 ## Sesión 2026-12-09 · Fase 3 de los 52 componentes (permisos por material, comentarios, semillas y bitácora)
 

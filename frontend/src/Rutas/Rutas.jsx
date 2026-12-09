@@ -39,6 +39,7 @@ const AdminOrganizacion = lazy(() => import('../Pages/AdminOrganizacion.jsx'));
 const AdminImportar = lazy(() => import('../Pages/AdminImportar.jsx'));
 const AnaliticaInstitucional = lazy(() => import('../Pages/AnaliticaInstitucional.jsx'));
 const Informes = lazy(() => import('../Pages/Informes.jsx'));
+const MiEspacio = lazy(() => import('../Pages/MiEspacio.jsx'));
 const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
 const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
 const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
@@ -163,6 +164,9 @@ export default function Rutas() {
           <Route path="/soporte/:id" element={<Soporte />} />
           <Route element={<RutaProtegida roles={['institution_admin', 'auditor', 'platform_admin']} />}>
             <Route path="/informes" element={<Informes />} />
+          </Route>
+          <Route element={<RutaProtegida roles={['student', 'learner']} />}>
+            <Route path="/mi-espacio" element={<MiEspacio />} />
           </Route>
           <Route path="/panel" element={<PanelPrincipal />} />
           <Route element={<RutaProtegida roles={['institution_admin', 'auditor']} />}>

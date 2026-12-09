@@ -70,3 +70,39 @@ export const StudentGroupMember = sequelize.define('StudentGroupMember', {
   groupId: ref(),
   userId: ref(),
 }, { tableName: 'student_group_members', underscored: true });
+
+// Fase 4b: espacio personal (Pomodoro, metas y apuntes). Solo los ve su dueño.
+export const FocusSession = sequelize.define('FocusSession', {
+  id: id(),
+  userId: ref(),
+  courseId: ref(true),
+  label: { type: DataTypes.STRING(120), allowNull: true },
+  plannedMinutes: { type: DataTypes.INTEGER, allowNull: false },
+  focusSeconds: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  completed: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  startedAt: { type: DataTypes.DATE, allowNull: false },
+  endedAt: { type: DataTypes.DATE, allowNull: true },
+}, { tableName: 'focus_sessions', underscored: true });
+
+export const LearnerGoal = sequelize.define('LearnerGoal', {
+  id: id(),
+  userId: ref(),
+  courseId: ref(true),
+  title: { type: DataTypes.STRING(160), allowNull: false },
+  metric: { type: DataTypes.ENUM('focus_minutes', 'lessons', 'custom'), allowNull: false },
+  period: { type: DataTypes.ENUM('week', 'month', 'total'), allowNull: false, defaultValue: 'week' },
+  target: { type: DataTypes.INTEGER, allowNull: false },
+  manualProgress: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  dueOn: { type: DataTypes.DATEONLY, allowNull: true },
+  status: { type: DataTypes.ENUM('active', 'achieved', 'archived'), allowNull: false, defaultValue: 'active' },
+  achievedAt: { type: DataTypes.DATE, allowNull: true },
+}, { tableName: 'learner_goals', underscored: true });
+
+export const PersonalNote = sequelize.define('PersonalNote', {
+  id: id(),
+  userId: ref(),
+  courseId: ref(true),
+  title: { type: DataTypes.STRING(160), allowNull: false },
+  body: { type: DataTypes.TEXT, allowNull: false },
+  pinned: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+}, { tableName: 'personal_notes', underscored: true });

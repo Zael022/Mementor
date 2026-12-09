@@ -574,3 +574,38 @@ export const periodSchema = z.object({ name: text(80, 2), startsOn: fecha, endsO
 export const groupSchema = z.object({ name: text(80, 1), periodId: id.nullable().optional() }).strict();
 export const groupMembersSchema = z.object({ userIds: z.array(id).min(1).max(200) }).strict();
 export const importUsersSchema = z.object({ csv: z.string().min(1).max(200000), confirm: z.boolean().optional() }).strict();
+
+// Fase 4b: espacio personal.
+export const focusStartSchema = z.object({
+  plannedMinutes: z.number().int().min(5).max(90),
+  courseId: id.nullable().optional(),
+  label: z.string().trim().max(120).nullable().optional(),
+}).strict();
+export const focusFinishSchema = z.object({ focusSeconds: z.number().int().min(0).max(5400), completed: z.boolean().optional() }).strict();
+export const goalSchema = z.object({
+  title: text(160, 3),
+  metric: z.enum(['focus_minutes', 'lessons', 'custom']),
+  period: z.enum(['week', 'month', 'total']).optional().default('week'),
+  target: z.number().int().min(1).max(100000),
+  courseId: id.nullable().optional(),
+  dueOn: fecha.nullable().optional(),
+}).strict();
+export const goalUpdateSchema = z.object({
+  title: text(160, 3).optional(),
+  target: z.number().int().min(1).max(100000).optional(),
+  manualProgress: z.number().int().min(0).max(100000).optional(),
+  dueOn: fecha.nullable().optional(),
+  status: z.enum(['active', 'achieved', 'archived']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const noteSchema = z.object({
+  title: text(160, 1),
+  body: z.string().max(20000),
+  courseId: id.nullable().optional(),
+  pinned: z.boolean().optional(),
+}).strict();
+export const noteUpdateSchema = z.object({
+  title: text(160, 1).optional(),
+  body: z.string().max(20000).optional(),
+  courseId: id.nullable().optional(),
+  pinned: z.boolean().optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
