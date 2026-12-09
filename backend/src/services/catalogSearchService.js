@@ -280,6 +280,20 @@ export async function recommendations(user) {
   return { results: propuestas.slice(0, 6).map((propuesta) => { const copia = { ...propuesta }; delete copia.puntaje; return copia; }), needsInterests: !intereses.length };
 }
 
+// Fase 5a (25): cursos publicados del catálogo que tratan un tema, para que la ruta solo recomiende cursos reales.
+// Prefiere el idioma y el nivel de la persona sin descartar el resto.
+export async function cursosParaTema(tema, { language = null, level = null, limite = 6 } = {}) {
+  const terminos = palabras(tema);
+  if (!terminos.length) return [];
+  const { fichas } = await catalogoPublicado();
+  return fichas
+    .map((ficha) => ({ ficha, puntaje: puntuar(ficha, terminos).puntaje + (language && ficha.language === language ? 0.5 : 0) + (level && ficha.level === level ? 0.5 : 0) }))
+    .filter(({ puntaje }) => puntaje >= 1)
+    .sort((a, b) => b.puntaje - a.puntaje || b.ficha.id - a.ficha.id)
+    .slice(0, limite)
+    .map(({ ficha }) => tarjeta(ficha));
+}
+
 // ---------- Plataforma y conservación ----------
 
 export async function searchMisses() {

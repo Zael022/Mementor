@@ -39,6 +39,22 @@
     "version": "1.0.0",
     "sha256": "45058c990770154e595f0331e40d91ac8bd078c54a2a237a735022e20538e89a"
   },
+  "diagnostic_generator": {
+    "version": "1.0.0",
+    "sha256": "ee9fa82e588421a9e5b130b5aef1a136b23b06c915fc4a9433b5c5838b0332ae"
+  },
+  "learner_roadmap": {
+    "version": "1.0.0",
+    "sha256": "2dbdf4a365366d79a95e76750112b2eaccadb15383566939b0da55bf541a1f8c"
+  },
+  "flashcard_generator": {
+    "version": "1.0.0",
+    "sha256": "d918cfcd2bf3843c39ebcdf608b9434268209f262a461b04e1eb3ba26d11a253"
+  },
+  "personal_tutor": {
+    "version": "1.0.0",
+    "sha256": "54c1ace438911fd76ad63d416cfe17366e130e32eb7bc2ce4bbea492945b47fa"
+  },
   "catalog_search": {
     "version": "1.0.0",
     "sha256": "769bee0ea49d141fd3cb4640c06e7256feb8705028b980255c9afd131f14ceed"

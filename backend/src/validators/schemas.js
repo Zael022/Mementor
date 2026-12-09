@@ -609,3 +609,54 @@ export const noteUpdateSchema = z.object({
   courseId: id.nullable().optional(),
   pinned: z.boolean().optional(),
 }).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+
+// Fase 5a: aprendiz (recorrido, perfil, diagnóstico, rutas), tarjetas y base personal.
+const nivelSchema = z.enum(['beginner', 'intermediate', 'advanced']);
+const tema = text(120, 2);
+export const onboardingSchema = z.object({ status: z.enum(['in_progress', 'paused', 'completed', 'skipped']), step: z.number().int().min(0).max(50) }).strict();
+export const learnerProfileSchema = z.object({
+  interests: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
+  goals: z.string().trim().max(500).optional(),
+  level: z.union([nivelSchema, z.literal('')]).optional(),
+  language: z.union([z.enum(['es', 'en']), z.literal('')]).optional(),
+  weeklyMinutes: z.number().int().min(15).max(3000).nullable().optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const diagnosticStartSchema = z.object({ topic: tema }).strict();
+export const diagnosticAnswerSchema = z.object({
+  dontKnow: z.boolean().optional(),
+  value: z.union([z.number().int(), z.boolean(), z.array(z.number().int()).max(6), z.string().max(1500)]).optional(),
+}).strict().refine((data) => data.dontKnow === true || data.value !== undefined, 'Responde o elige «No lo sé».');
+export const diagnosticSelfSchema = z.object({ outcome: z.enum(['correct', 'partial', 'incorrect']) }).strict();
+export const diagnosticStatusSchema = z.object({ status: z.enum(['paused', 'postponed', 'in_progress', 'abandoned']) }).strict();
+export const skillsManualSchema = z.object({
+  topic: tema,
+  skills: z.array(z.object({ skill: text(80, 2), level: nivelSchema }).strict()).min(1).max(15),
+}).strict();
+export const routeGenerateSchema = z.object({ topic: tema }).strict();
+export const routeCreateSchema = z.object({ title: text(160, 3), topic: tema }).strict();
+export const routeUpdateSchema = z.object({ title: text(160, 3).optional(), status: z.enum(['active', 'archived']).optional() }).strict()
+  .refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+const minutosPaso = z.number().int().min(5).max(600).nullable();
+export const routeStepSchema = z.object({
+  kind: z.enum(['lesson', 'exercise', 'project', 'assessment', 'custom']).optional(),
+  title: text(200, 3), detail: z.string().trim().max(800).nullable().optional(), minutes: minutosPaso.optional(),
+}).strict();
+export const routeStepUpdateSchema = z.object({
+  title: text(200, 3).optional(), detail: z.string().trim().max(800).nullable().optional(), minutes: minutosPaso.optional(),
+  status: z.enum(['pending', 'done', 'skipped']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const routeOrderSchema = z.object({ order: z.array(id).min(1).max(30) }).strict();
+export const deckSchema = z.object({ title: text(120, 1), topic: z.string().trim().max(120).nullable().optional() }).strict();
+export const deckUpdateSchema = z.object({ title: text(120, 1).optional(), topic: z.string().trim().max(120).nullable().optional() }).strict()
+  .refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+const tarjeta = z.object({ front: text(400, 1), back: text(800, 1), aiGenerated: z.boolean().optional() }).strict();
+export const cardsSchema = z.object({ cards: z.array(tarjeta).min(1).max(50) }).strict();
+export const cardUpdateSchema = z.object({ front: text(400, 1).optional(), back: text(800, 1).optional() }).strict()
+  .refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const cardReviewSchema = z.object({ grade: z.number().int().min(1).max(4) }).strict();
+export const cardsGenerateSchema = z.object({
+  noteId: id.optional(), documentId: id.optional(), text: z.string().trim().max(12000).optional(),
+  count: z.number().int().min(1).max(20).optional().default(8),
+}).strict().refine((data) => [data.noteId, data.documentId, data.text].filter((valor) => valor !== undefined && valor !== '').length === 1, 'Elige una sola fuente: un apunte, un documento o un texto.');
+export const knowledgeTextSchema = z.object({ title: text(160, 1), text: z.string().min(1).max(60000) }).strict();
+export const knowledgeAskSchema = z.object({ question: text(500, 3) }).strict();

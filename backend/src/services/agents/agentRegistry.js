@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { admissionsAgent } from './admissionsAgent.js';
+import { LEARNER_AGENTS } from './learnerAgents.js';
 import {
   Assignment, AssignmentSubmission, CourseStreak, Lesson, Topic, TopicMastery,
 } from '../../models/index.js';
@@ -320,6 +321,8 @@ export const AGENTS = {
       selfCheck: z.array(z.object({ question: z.string().max(300), answer: z.string().max(500) })).max(5),
     }),
   },
+  // Fase 5a: agentes del aprendiz (solo desde sus pantallas; no aparecen en el catálogo general).
+  ...LEARNER_AGENTS,
 };
 
 export { detectPersonalData };

@@ -17,6 +17,10 @@ import {
   FocusSession, LearnerGoal, PersonalNote,
 } from './Operations.js';
 import {
+  OnboardingState, LearnerProfile, LearnerDiagnostic, LearnerDiagnosticItem, LearnerSkill,
+  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument,
+} from './Learner.js';
+import {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
 } from './Knowledge.js';
 import { PasswordReset } from './PasswordReset.js';
@@ -112,6 +116,11 @@ AuditFinding.belongsTo(User, { foreignKey: 'auditorId', as: 'auditor' });
 StudentGroup.belongsTo(AcademicPeriod, { foreignKey: 'periodId', as: 'period' });
 StudentGroupMember.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 for (const modelo of [FocusSession, LearnerGoal, PersonalNote]) modelo.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+// Fase 5a: diagnóstico con sus preguntas, rutas con sus pasos y mazos con sus tarjetas.
+LearnerDiagnostic.hasMany(LearnerDiagnosticItem, { foreignKey: 'diagnosticId', as: 'items' });
+LearningRoute.hasMany(LearningRouteStep, { foreignKey: 'routeId', as: 'steps' });
+LearningRouteStep.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+FlashcardDeck.hasMany(Flashcard, { foreignKey: 'deckId', as: 'cards' });
 Assignment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Assignment.hasMany(AssignmentSubmission, { foreignKey: 'assignmentId', as: 'submissions' });
 AssignmentSubmission.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
@@ -210,6 +219,8 @@ export {
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
   MaterialPermission, MaterialComment,
   FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember, FocusSession, LearnerGoal, PersonalNote,
+  OnboardingState, LearnerProfile, LearnerDiagnostic, LearnerDiagnosticItem, LearnerSkill,
+  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument,
   sequelize, Institution, User, UserSession, Course, CourseTeacher, Enrollment,
   Module, Topic, TopicPrerequisite, Lesson, LessonProgress,
   Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,
