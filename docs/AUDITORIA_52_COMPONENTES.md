@@ -140,3 +140,14 @@ Cada fase deja migraciones con `down`, pruebas en MySQL y PostgreSQL, y la actua
 | 52 | `BarraProgreso`: llena desde el valor que se ve (cancela la animación anterior), porcentaje sincronizado, destello de una pasada al subir, resplandor solo la primera vez que llega a 100 %, modo indeterminado con texto, ARIA con el valor real y movimiento reducido | `BarraProgreso.jsx`; usado en `RangoAvance`, Mi plan y el curso del aprendiz |
 
 Sin cambios de backend ni migraciones. El centro de notificaciones y la navegación inferior del teléfono se conservaron tal cual. El buscador global de la cabecera queda para la fase 2 (07–08).
+
+## 8. Fase 2 implementada (rama `feature/fase-2-busqueda-login`)
+
+| Nº | Qué quedó | Dónde |
+|---|---|---|
+| 06 | Capa Canvas sobre el formulario de acceso: solo con un `401 UNAUTHENTICATED` real se borra la contraseña, se enfoca el campo y caen tantas partículas como caracteres tenía (máx. 24) con gravedad, rebote y choque contra los campos; nunca lee el texto de la clave. Con `429`, `503` o errores de red la contraseña se conserva y no hay animación; con movimiento reducido solo se borra | `ParticulasContrasena.jsx`, `Login.jsx` |
+| 07 | Lupa circular de 44 px en la cabecera que se expande (resorte 300/30 y desenfoque 12 px) a una caja de búsqueda; `Ctrl/⌘+K`; Escape devuelve el foco a la lupa; un solo anillo de foco | `BuscadorGlobal.jsx`, `BuscadorGlobal.css` |
+| 08 | Combobox con acciones por rol y resultados remotos de `GET /api/v1/search` (cursos e ítems de los cursos que la persona ya puede ver; el estudiante solo ve lo publicado de sus matrículas; aislamiento por institución; 1–100 caracteres; límite 90/min). Sin la búsqueda dentro del curso duplicada: `BuscadorCurso` sigue igual | `globalSearchService.js`, `searchController.js`, `searchRoutes.js`, `utils/enlacesCurso.js` |
+| 21 | Solo en teléfono (≤560 px): fila de iconos de las herramientas de IA disponibles para el rol, a la izquierda de un título que cambia con la herramienta activa o señalada; indicador animado con `layoutId`. En tableta y escritorio no se dibuja | `HerramientasTelefono.jsx`, `Asistentes.jsx`, `Asistente.jsx` |
+
+Sin migraciones. El endpoint nuevo solo lee lo que los servicios existentes ya autorizan.

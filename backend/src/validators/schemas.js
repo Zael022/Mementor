@@ -261,6 +261,11 @@ export const notifiedSchema = z.object({ status: z.enum(['sent', 'failed']) });
 const idTexto = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const diaTexto = z.string().refine(isCalendarDate, 'Fecha no válida (AAAA-MM-DD).');
 const TIPOS_BUSQUEDA = ['announcement', 'material', 'lesson', 'assignment', 'session', 'recording', 'assessment', 'quiz', 'document'];
+// Búsqueda global de la cabecera: solo el texto, acotado.
+export const globalSearchSchema = z.object({
+  q: z.string().trim().min(1, 'Escribe qué buscar.').max(100, 'La búsqueda admite hasta 100 caracteres.'),
+}).strict();
+
 export const courseSearchSchema = z.object({
   q: z.string().trim().max(100, 'La búsqueda admite hasta 100 caracteres.').default(''),
   types: z.string().max(200).optional()

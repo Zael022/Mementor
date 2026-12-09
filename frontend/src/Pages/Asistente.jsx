@@ -7,6 +7,7 @@ import Campo from '../Componentes/Campo.jsx';
 import ElegirEntrega from '../Componentes/ElegirEntrega.jsx';
 import { Aviso, Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import Icono from '../Componentes/Iconos.jsx';
+import HerramientasTelefono from '../Componentes/HerramientasTelefono.jsx';
 import IconoAsistente from '../Componentes/IconoAsistente.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
@@ -289,6 +290,7 @@ function PaginaAsistente({ clave }) {
   return (
     <div className={`pagina-asistente acento-${estilo.color}`}>
       <Volver />
+      <HerramientasTelefono catalogo={catalogo.datos} activa={clave} />
       <header className="asistente-hero">
         <span className="agente-icono grande"><IconoAsistente nombre={estilo.icono} tamano={34} /></span>
         <div>

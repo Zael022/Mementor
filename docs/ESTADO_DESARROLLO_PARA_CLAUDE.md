@@ -1,5 +1,17 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-09 · Fase 2 de los 52 componentes (búsqueda, acceso y herramientas IA)
+
+Rama `feature/fase-2-busqueda-login` desde la fase 1. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 8).
+
+- 06: partículas en el login solo ante un `401` real (`ParticulasContrasena.jsx`).
+- 07–08: buscador global en la cabecera con `GET /api/v1/search` autorizado por rol e institución.
+- 21: fila de iconos de herramientas de IA solo en teléfono (`HerramientasTelefono.jsx`).
+
+Verificación local: lint y compilación aprobados; Vitest 257 aprobadas; backend 418 aprobadas (3 nuevas de búsqueda); Playwright completo 87 aprobadas y las 3 fallas previas de la rama base (`asistencia`, `biblioteca`, `pagos`). La revisión de axe en el buscador encontró poco contraste en la opción activa y se corrigió. Capturas en 360, 390, 768 y 1280 px, claro y oscuro, sin errores ni violaciones. Sin migraciones. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 3.
+
 ## Sesión 2026-12-09 · Fase 1 de los 52 componentes (navegación)
 
 Rama local `feature/fase-1-navegacion` desde `origin/despliegue-nube` en `8fcc723`. La auditoría de fase 0 y el detalle de lo implementado están en `docs/AUDITORIA_52_COMPONENTES.md` (secciones 1–7).

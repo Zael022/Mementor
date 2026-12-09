@@ -1277,3 +1277,22 @@ html[data-examen] .aviso-actividad, html[data-examen] .bienvenida-regreso, html[
 .version-gestion { border: 1px solid var(--linea); border-radius: 8px; padding: 12px; }
 .citas-version { font-size: 0.9rem; margin-top: 8px; }
 
+
+/* Login: capa de partículas de la contraseña (componente 06), por encima del formulario y sin recibir eventos. */
+.formulario-acceso { position: relative; }
+.particulas-contrasena { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+/* Herramientas de IA en teléfono: fila de iconos a la izquierda del título dinámico. */
+.herramientas-telefono { display: none; }
+@media (max-width: 560px) {
+  .herramientas-telefono { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 6px; border: 1px solid var(--linea); border-radius: 999px; background: var(--panel); }
+  .herramientas-fila { display: flex; gap: 2px; min-width: 0; flex: 1 1 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
+  .herramientas-fila::-webkit-scrollbar { display: none; }
+  .herramienta-boton { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 999px; color: var(--acento-texto); text-decoration: none; }
+  .herramienta-boton:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; }
+  .herramienta-indicador { position: absolute; inset: 2px; border-radius: 999px; background: var(--acento); }
+  .herramienta-icono { position: relative; display: inline-grid; place-items: center; }
+  .herramienta-boton.activa .herramienta-icono { color: #fff; }
+  .herramientas-titulo { flex: 0 0 42%; min-width: 0; margin: 0; padding: 4px 10px 4px 12px; border-left: 1px solid var(--linea); font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .herramientas-titulo span { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+}

@@ -25,6 +25,7 @@ import libraryRoutes from './libraryRoutes.js';
 import catalogRoutes from './catalogRoutes.js';
 import paymentRoutes from './paymentRoutes.js';
 import diagnosticRoutes from './diagnosticRoutes.js';
+import searchRoutes from './searchRoutes.js';
 
 // Reúne todas las rutas de la API.
 const router = Router();
@@ -32,6 +33,7 @@ router.use(healthRoutes);
 router.use('/auth', authRoutes);
 router.use(adminRoutes);
 router.use(courseRoutes);
+router.use(searchRoutes);
 router.use(learningRoutes);
 router.use(classroomRoutes);
 router.use(knowledgeRoutes);

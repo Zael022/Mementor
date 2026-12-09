@@ -99,6 +99,8 @@ export const ICONOS = {
     trazo: 'M14 4.5h3.5A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5H14M10 8l-4 4 4 4M6 12h9',
   },
   pizarra: { trazo: 'M4 4.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zM8 20l4-4 4 4M7 9h6M7 12h4', tono: 'M4 4.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z' },
+  enviar: { trazo: 'M4 12 20 4l-4 16-4-7-8-1zM12 13l8-9' },
+  cerrar: { trazo: 'M6 6l12 12M18 6 6 18' },
   atras: { trazo: 'M19 12H5M11 6l-6 6 6 6' },
   adelante: { trazo: 'M5 12h14M13 6l6 6-6 6' },
   panel: { trazo: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 5v14', tono: 'M4 5h5v14H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' },

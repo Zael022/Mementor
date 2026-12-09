@@ -16,6 +16,7 @@ import { useMenosMovimiento, usePantallaAngosta, usePreferenciaNavegacion } from
 import RielModulos from './RielModulos.jsx';
 import BotonesHistorial from './BotonesHistorial.jsx';
 import MenuPerfil from './MenuPerfil.jsx';
+import BuscadorGlobal from './BuscadorGlobal.jsx';
 import { ROLES_CON_PAUSA, rutaConPausa } from '../utils/rutasPausa.js';
 import Icono from './Iconos.jsx';
 import './InterfazCompacta.css';
@@ -102,6 +103,7 @@ export default function Layout() {
         <BotonesHistorial />
         <Logo como={Link} to="/" aria-label="MENTOR IA, ir al inicio" />
         <div className="perfil">
+          <BuscadorGlobal />
           <EnlaceNotificaciones />
           {/* En escritorio la cuenta vive abajo en la barra de iconos; aquí aparece si esa barra no se ve. */}
           {(esMovil || oculta) && <MenuPerfil rolVisible={ROLES[usuario.role]} />}
