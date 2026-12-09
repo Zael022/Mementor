@@ -8,6 +8,7 @@ import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { confirmarAccion } from '../services/confirmacion.js';
 
 const ROLES = [
   { valor: 'student', texto: 'Estudiante' },
@@ -88,7 +89,7 @@ export default function AdminUsuarios() {
                   <td className="acciones">
                     {persona.status === 'invited' && <button type="button" disabled={enviando} className="boton secundario" onClick={() => renovar(persona)}>Nuevo enlace</button>}
                     {persona.status === 'active' && persona.id !== usuario.id && (
-                      <button type="button" disabled={enviando} className="boton secundario" onClick={() => window.confirm('La cuenta perderá el acceso y se cerrarán sus sesiones. ¿Deshabilitar?') && cambiarEstado(persona, 'disabled')}>Deshabilitar</button>
+                      <button type="button" disabled={enviando} className="boton secundario" onClick={async () => { if (await confirmarAccion('La cuenta perderá el acceso y se cerrarán sus sesiones. ¿Deshabilitar?')) cambiarEstado(persona, 'disabled'); }}>Deshabilitar</button>
                     )}
                     {persona.status === 'disabled' && <button type="button" disabled={enviando} className="boton secundario" onClick={() => cambiarEstado(persona, 'active')}>Habilitar</button>}
                   </td>

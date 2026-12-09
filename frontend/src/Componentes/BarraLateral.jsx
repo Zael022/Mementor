@@ -116,6 +116,7 @@ export default function BarraLateral({ abierto, cerrarRef, rolVisible, alCerrar 
       </div>
       <CambiarPerfil />
       <nav aria-label="Navegación principal">
+      <ul><li><NavLink to="/panel"><Icono nombre="inicio" />Panel principal</NavLink></li></ul>
       {agruparOpciones(GENERAL[usuario.role]).map(([titulo, opciones]) => (
         <section key={titulo}>
           <h2 className="barra-titulo">{titulo}</h2>

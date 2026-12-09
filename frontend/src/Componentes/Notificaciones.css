@@ -1,0 +1,34 @@
+.notificaciones-enlace { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--radio-control); color: var(--tinta); text-decoration: none; }
+.notificaciones-enlace:hover { background: var(--fondo); }
+.notificaciones-enlace svg, .notificaciones-campana svg { width: 22px; height: 22px; }
+.notificaciones-enlace > span { position: absolute; top: 1px; right: 0; min-width: 19px; padding: 1px 4px; border-radius: 12px; background: var(--naranja-boton); color: white; font-size: .65rem; font-weight: 800; text-align: center; }
+.notificaciones-pagina { max-width: 680px; }
+.notificaciones-centro { padding: 24px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); }
+.notificaciones-cabecera, .notificaciones-titulo { display: flex; align-items: flex-start; gap: 12px; }
+.notificaciones-cabecera { justify-content: space-between; flex-wrap: wrap; }
+.notificaciones-titulo { min-width: 0; }
+.notificaciones-titulo h2 { margin: 0; font-size: 1.13rem; }
+.notificaciones-titulo p { margin: 4px 0 0; color: var(--tenue); font-size: .87rem; }
+.notificaciones-campana { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--cielo); color: var(--azul-hondo); }
+.notificaciones-marcar { border: 0; border-radius: 8px; padding: 8px; background: transparent; color: var(--enlace); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.notificaciones-marcar:disabled { opacity: .5; cursor: default; }
+.notificaciones-filtros { display: inline-flex; gap: 3px; margin: 20px 0 16px; padding: 4px; border-radius: 10px; background: var(--fondo); }
+.notificaciones-filtros button { padding: 8px 11px; border: 0; border-radius: 7px; background: transparent; color: var(--tenue); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.notificaciones-filtros button[aria-selected='true'] { background: var(--cielo); color: var(--azul-hondo); }
+.notificaciones-filtros span { padding: 2px 6px; border-radius: 9px; background: var(--panel); font-size: .7rem; }
+.notificaciones-lista { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.notificaciones-lista li { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--panel); }
+.notificaciones-lista li.no-leida { background: var(--cielo); }
+.notificaciones-avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--suave-neutro); color: var(--texto-neutro); }
+.notificaciones-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
+.notificaciones-texto p { margin: 3px 0; color: var(--tenue); font-size: .85rem; }
+.notificaciones-texto small, .notificaciones-acciones time { color: var(--tenue); font-size: .75rem; }
+.notificaciones-punto { display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--enlace); vertical-align: middle; }
+.notificaciones-acciones { display: grid; justify-items: end; flex: none; }
+.notificaciones-acciones button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--tinta); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.notificaciones-acciones button:hover, .notificaciones-marcar:hover:not(:disabled) { background: var(--fondo); }
+.notificaciones-vacio { padding: 25px 12px; text-align: center; color: var(--tenue); }
+.notificaciones-deshacer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--cielo); font-size: .85rem; }
+.notificaciones-deshacer button { border: 0; background: none; color: var(--enlace); font: inherit; font-weight: 800; cursor: pointer; }
+.notificaciones-nota { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--tenue); font-size: .76rem; }
+@media (max-width: 520px) { .notificaciones-centro { padding: 16px; }.notificaciones-lista li { gap: 8px; padding: 10px; }.notificaciones-acciones time { font-size: .68rem; } }

@@ -38,6 +38,8 @@ const CursoDiagnostico = lazy(() => import('../Pages/CursoDiagnostico.jsx'));
 const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
 const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
+const Notificaciones = lazy(() => import('../Pages/Notificaciones.jsx'));
+const PanelPrincipal = lazy(() => import('../Pages/PanelPrincipal.jsx'));
 const PlataformaInstituciones = lazy(() => import('../Pages/PlataformaInstituciones.jsx'));
 const PlataformaCrm = lazy(() => import('../Pages/PlataformaCrm.jsx'));
 const AdminUsuarios = lazy(() => import('../Pages/AdminUsuarios.jsx'));
@@ -146,6 +148,8 @@ export default function Rutas() {
         <Route element={<Layout />}>
           <Route path="/" element={<Inicio />} />
           <Route path="/configuracion" element={<Configuracion />} />
+          <Route path="/notificaciones" element={<Notificaciones />} />
+          <Route path="/panel" element={<PanelPrincipal />} />
           <Route element={<RutaProtegida roles={['institution_admin', 'auditor']} />}>
             <Route path="/admisiones" element={<CrmPanel />} />
           </Route>

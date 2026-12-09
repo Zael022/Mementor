@@ -5,6 +5,8 @@ import AvisoConsentimiento from './AvisoConsentimiento.jsx';
 import Logo from './Logo.jsx';
 import BarraLateral from './BarraLateral.jsx';
 import NavegacionInferior from './NavegacionInferior.jsx';
+import EnlaceNotificaciones from './EnlaceNotificaciones.jsx';
+import { NotificacionesProvider } from '../context/NotificacionesContext.jsx';
 import { Cargando } from './Estados.jsx';
 import LimiteErrores from './LimiteErrores.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
@@ -69,7 +71,7 @@ export default function Layout() {
   }, [menuAbierto]);
 
   return (
-    <div className={`app aula ${menuAbierto ? 'menu-abierto' : ''} ${barraReducida ? 'barra-reducida' : ''} ${['student', 'teacher'].includes(usuario.role) ? 'con-navegacion-inferior' : ''}`}>
+    <NotificacionesProvider key={usuario.id} usuario={usuario}><div className={`app aula ${menuAbierto ? 'menu-abierto' : ''} ${barraReducida ? 'barra-reducida' : ''} ${['student', 'teacher'].includes(usuario.role) ? 'con-navegacion-inferior' : ''}`}>
       <a inert={menuAbierto} className="saltar" href="#contenido">Saltar al contenido</a>
       <header className="cabecera" inert={menuAbierto}>
         <button ref={disparador} type="button" className="boton-menu" aria-label="Abrir menú" aria-expanded={menuAbierto}
@@ -82,6 +84,7 @@ export default function Layout() {
         </button>
         <Logo como={Link} to="/" aria-label="MENTOR IA, ir al inicio" />
         <div className="perfil">
+          <EnlaceNotificaciones />
           <Link to="/configuracion" className="perfil-enlace" aria-label="Configuración de tu perfil">
             <Avatar nombre={nombreVisible(usuario.displayName, usuario.email)} url={usuario.avatarUrl} className="perfil-inicial" />
           </Link>
@@ -103,6 +106,6 @@ export default function Layout() {
       </div>
       <NavegacionInferior rol={usuario.role} />
       {conPausa && !menuAbierto && <Suspense fallback={null}><PausaPaseante /></Suspense>}
-    </div>
+    </div></NotificacionesProvider>
   );
 }
