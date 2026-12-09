@@ -515,7 +515,9 @@ html[data-celebraciones="discretas"] .confeti { display: none; }
 .menu-abierto .boton-menu span::after { transform: translateY(-6px) rotate(-45deg); }
 .aula .cabecera .perfil { margin-left: auto; }
 
-.aula-cuerpo { display: grid; grid-template-columns: 264px minmax(0, 1fr); flex: 1; background: linear-gradient(to right, var(--panel) 263px, var(--linea) 263px 264px, transparent 264px); }
+.aula-cuerpo { display: grid; grid-template-columns: 232px minmax(0, 1fr); flex: 1; min-width: 0; background: var(--fondo); }
+.barra-reducida .aula-cuerpo { grid-template-columns: minmax(0, 1fr); }
+.barra-reducida .barra-lateral { display: none; }
 .barra-lateral { position: sticky; top: 63px; align-self: start; height: calc(100vh - 63px); overflow-y: auto; padding: 12px 12px 24px 0; border-right: 1px solid var(--linea); background: var(--panel); display: flex; flex-direction: column; }
 .barra-lateral ul { list-style: none; margin: 0; padding: 0; }
 .barra-lateral a { display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 22px; border-radius: 0 999px 999px 0; color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: background 0.2s, color 0.2s; }
@@ -538,10 +540,11 @@ html[data-celebraciones="discretas"] .confeti { display: none; }
 
 @media (max-width: 900px) {
   .boton-menu { display: grid; }
-  .aula-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .aula-cuerpo, .barra-reducida .aula-cuerpo { grid-template-columns: minmax(0, 1fr); }
   .aula-cuerpo { background: none; }
   /* Cerrada queda oculta también para el teclado y el lector de pantalla. */
   .barra-lateral { position: fixed; z-index: 40; top: 0; left: 0; height: 100vh; width: min(300px, 86vw); padding-top: 20px; transform: translateX(-105%); visibility: hidden; transition: transform 0.3s var(--suave), visibility 0s 0.3s; }
+  .barra-reducida .barra-lateral { display: flex; }
   .menu-abierto .barra-lateral { transform: none; visibility: visible; box-shadow: var(--sombra-alta); transition: transform 0.3s var(--suave); }
   .menu-abierto .velo { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(20, 25, 61, 0.35); }
   .aula .perfil-nombre, .aula .perfil .boton { display: none; }
