@@ -151,3 +151,17 @@ Sin cambios de backend ni migraciones. El centro de notificaciones y la navegaci
 | 21 | Solo en teléfono (≤560 px): fila de iconos de las herramientas de IA disponibles para el rol, a la izquierda de un título que cambia con la herramienta activa o señalada; indicador animado con `layoutId`. En tableta y escritorio no se dibuja | `HerramientasTelefono.jsx`, `Asistentes.jsx`, `Asistente.jsx` |
 
 Sin migraciones. El endpoint nuevo solo lee lo que los servicios existentes ya autorizan.
+
+## 9. Fase 3 implementada (rama `feature/fase-3-permisos-materiales`)
+
+Migración `20261209000100-permisos-de-materiales` (con `down` probado en PostgreSQL y en MySQL 8): columna `materials.comment_policy` y tablas `material_permissions` y `material_comments`.
+
+| Nº | Qué quedó | Dónde |
+|---|---|---|
+| 09 | Rol efectivo por material: **Dueño** (quien lo subió y la dirección), **Editor** (docentes del curso por defecto), **Comentarista** (estudiantado por defecto) y **Lector**. Solo se guardan excepciones por persona, y solo para miembros del curso; un estudiante nunca puede ser editor. **Sin delegación**: el editor ve los permisos pero no los cambia. Ventana «Permisos» en cada material | `materialAccessService.js`, `MaterialPermisos.jsx` |
+| 10 | Comentarios en materiales con respuestas de un nivel, filtro de datos personales, insultos y enlaces sospechosos (el mismo de los foros), y política por material: todo el curso, solo personas autorizadas o cerrados. El dueño y los editores moderan (ocultar sin borrar y borrar), con registro en la bitácora | `materialAccessService.js`, `MaterialPermisos.jsx` |
+| 11 | «El lector siempre lee y descarga»: la descarga sigue exigiendo solo acceso al curso; revocar devuelve a la persona a su rol por defecto, nunca por debajo de lector. Un docente limitado a lector no puede editar ni quitar el material | `courseBoardService.js` |
+| 22 | `npm run semillas` crea tres instituciones ficticias (A y B con el mismo código de curso; C vacía) con todos los roles, estudiante sin matrícula, lección en borrador y materiales con los tres modos de comentarios y permisos explícitos. Protección: solo con `NODE_ENV` test o development, base terminada en `_test`, `_e2e` o `_semillas` y nunca en servidores gestionados (Supabase, Render, RDS); el reinicio exige `--reiniciar --confirmar`. Las cuentas usan `is_demo` y solo entran con `DEMO_MODE=on` | `seedService.js`, `scripts/semillas.js` |
+| 33 | Bitácora como línea de tiempo por día con filtros por acción (grupo o exacta), persona, recurso, resultado y fechas; la institución sale siempre de la sesión y los parámetros se validan (sin campos extra). Sigue siendo de solo lectura | `auditService.js`, `AdminAuditoria.jsx` |
+
+Grupos de estudiantes: el proyecto no tiene grupos dentro del curso, así que las restricciones de comentarios quedan por material y por persona.

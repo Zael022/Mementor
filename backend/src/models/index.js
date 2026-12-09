@@ -10,6 +10,7 @@ import { Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,
 import { TopicMastery, LearningRecommendation, AiThread, AiMessage, AuditLog } from './Learning.js';
 import {
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
+  MaterialPermission, MaterialComment,
 } from './Classroom.js';
 import {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
@@ -97,6 +98,8 @@ Announcement.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Announcement.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
 Material.belongsTo(Lesson, { foreignKey: 'lessonId', as: 'lesson' });
 LessonComment.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+MaterialPermission.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+MaterialComment.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
 Assignment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Assignment.hasMany(AssignmentSubmission, { foreignKey: 'assignmentId', as: 'submissions' });
 AssignmentSubmission.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
@@ -193,6 +196,7 @@ export {
   UserPreference, TopicReview, TopicReviewLog, StudyPlan, StudyPlanItem,
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
+  MaterialPermission, MaterialComment,
   sequelize, Institution, User, UserSession, Course, CourseTeacher, Enrollment,
   Module, Topic, TopicPrerequisite, Lesson, LessonProgress,
   Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,

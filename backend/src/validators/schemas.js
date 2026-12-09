@@ -107,6 +107,13 @@ export const updateSessionSchema = z.object({
 export const announcementSchema = z.object({ title: text(180, 2), body: text(5000) });
 export const materialLinkSchema = z.object({ title: text(180, 2), url: httpsUrl, lessonId: optionalId });
 export const commentSchema = z.object({ body: text(4000), parentId: optionalId });
+// Fase 3: permisos por material, política de comentarios y comentarios del material.
+export const materialPermissionSchema = z.object({ role: z.enum(['editor', 'commenter', 'viewer']) }).strict();
+export const updateMaterialSchema = z.object({
+  title: text(180, 2).optional(),
+  commentPolicy: z.enum(['course', 'restricted', 'closed']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const materialCommentSchema = z.object({ body: text(2000), parentId: optionalId }).strict();
 
 const assignmentFields = {
   title: text(180, 2),
@@ -345,6 +352,17 @@ export const forumTopicSchema = z.object({ title: text(160, 3), body: text(4000,
 export const forumPostSchema = z.object({ body: text(4000, 2) }).strict();
 export const forumTopicsQuerySchema = z.object({ q: z.string().trim().max(100).optional(), page: z.coerce.number().int().min(1).max(1000).optional() });
 export const forumModeratorSchema = z.object({ email }).strict();
+// Filtros de la bitácora (componente 33); la paginación se lee aparte.
+export const auditQuerySchema = z.object({
+  page: z.string().regex(/^\d{1,6}$/).optional(),
+  limit: z.string().regex(/^\d{1,3}$/).optional(),
+  action: z.string().trim().regex(/^[a-z_]+(\.[a-z_]*)?$/, 'Acción no válida.').max(80).optional(),
+  resourceType: z.string().trim().regex(/^[a-z_]+$/, 'Tipo no válido.').max(60).optional(),
+  actorId: z.coerce.number().int().positive().optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  outcome: z.enum(['success', 'failure']).optional(),
+}).strict();
 export const alertsQuerySchema = z.object({ status: z.enum(['open', 'in_review', 'closed']).optional() });
 export const alertOpenSchema = z.object({ reason: text(500, 10), revealIdentity: z.boolean().optional() }).strict();
 export const alertActionSchema = z.object({

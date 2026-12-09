@@ -4,6 +4,7 @@ import { useBaseGestion } from './EncabezadoCurso.jsx';
 import Campo from './Campo.jsx';
 import CargaArchivo from './CargaArchivo.jsx';
 import { Cargando, Insignia, MensajeError } from './Estados.jsx';
+import { AccionesMaterial } from './MaterialPermisos.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
@@ -27,12 +28,13 @@ export function ListaMateriales({ cursoId, leccionId, vacio = 'No hay materiales
   return (
     <ul className="lista-simple">
       {materiales.datos.map((material) => (
-        <li key={material.id}>
+        <li key={material.id} className="material-con-acciones">
           <span><span className="icono-material">{material.kind === 'link' ? 'Enlace' : 'Archivo'}</span> <EnlaceMaterial material={material} /></span>
           <span className="tenue pequeno">
             {mostrarLeccion && material.lessonTitle ? `${material.lessonTitle} · ` : ''}
             {material.kind === 'file' ? `${material.fileName} · ${tamanoArchivo(material.sizeBytes)}` : 'Se abre en otra pestaña'}
           </span>
+          <AccionesMaterial material={material} alCambiar={materiales.recargar} />
         </li>
       ))}
     </ul>
@@ -106,12 +108,15 @@ export function GestorMateriales({ cursoId, leccionId = null }) {
       {propios.length === 0 && !materiales.cargando && <p className="tenue">No hay materiales todavía.</p>}
       <ul className="lista-simple">
         {propios.map((material) => (
-          <li key={material.id}>
+          <li key={material.id} className="material-con-acciones">
             <span>
               <span className="icono-material">{material.kind === 'link' ? 'Enlace' : 'Archivo'}</span> <EnlaceMaterial material={material} />
               {material.kind === 'file' && <EstadoIndexacion knowledge={material.knowledge} cursoId={cursoId} />}
             </span>
-            <button type="button" className="boton peligro" onClick={() => eliminar(material.id)}>Quitar</button>
+            {material.canModerate !== false && (
+              <button type="button" className="boton peligro" onClick={() => eliminar(material.id)}>Quitar <span className="solo-lector">{material.title}</span></button>
+            )}
+            <AccionesMaterial material={material} alCambiar={materiales.recargar} />
           </li>
         ))}
       </ul>

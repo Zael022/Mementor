@@ -1,5 +1,18 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-09 · Fase 3 de los 52 componentes (permisos por material, comentarios, semillas y bitácora)
+
+Rama `feature/fase-3-permisos-materiales` desde la fase 2. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 9). Migración nueva con `down`.
+
+- 09–11: roles por material (dueño, editor, comentarista, lector), sin delegación; el lector siempre lee y descarga.
+- 10: comentarios moderables por material con política (curso, restringida, cerrada).
+- 22: `npm run semillas` en bases aisladas, con reinicio protegido.
+- 33: bitácora con filtros y línea de tiempo.
+
+Verificación local: lint y compilación aprobados; Vitest 263; backend 429 de 429 en PostgreSQL; en MySQL 8 la suite completa pasa (la prueba de migraciones up/down/up necesitó un usuario con permisos de root, como en el CI). Hay 8 pruebas nuevas de permisos y bitácora y 3 de semillas. Playwright completo: aprobadas salvo las 3 fallas previas de la rama base (`asistencia`, `biblioteca`, `pagos`); `comunidad` se ajustó porque la bitácora ahora tiene filtros. Capturas en 360, 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 4.
+
 ## Sesión 2026-12-09 · Fase 2 de los 52 componentes (búsqueda, acceso y herramientas IA)
 
 Rama `feature/fase-2-busqueda-login` desde la fase 1. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 8).

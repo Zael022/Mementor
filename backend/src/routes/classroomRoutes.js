@@ -4,7 +4,8 @@ import { requireAuth, requireRole } from '../middlewares/auth.js';
 import { limiter, validateBody } from '../middlewares/common.js';
 import { receiveFile } from '../middlewares/upload.js';
 import {
-  announcementSchema, assignmentSchema, commentSchema, gradeSchema, materialLinkSchema, sessionSchema,
+  announcementSchema, assignmentSchema, commentSchema, gradeSchema, materialCommentSchema, materialLinkSchema,
+  materialPermissionSchema, sessionSchema, updateMaterialSchema,
   submissionSchema, updateAssignmentSchema, updateSessionSchema,
 } from '../validators/schemas.js';
 
@@ -30,6 +31,16 @@ router.post('/courses/:courseId/materials', staff, validateBody(materialLinkSche
 router.post('/courses/:courseId/materials/upload', staff, writeLimiter, receiveFile, classroom.uploadMaterial);
 router.get('/materials/:materialId/download', requireAuth, classroom.downloadMaterial);
 router.delete('/materials/:materialId', staff, classroom.deleteMaterial);
+// Permisos por material: el rol efectivo se decide en el servicio (dueño, editor, comentarista o lector).
+router.patch('/materials/:materialId', staff, writeLimiter, validateBody(updateMaterialSchema), classroom.updateMaterial);
+router.get('/materials/:materialId/permissions', staff, classroom.listMaterialPermissions);
+router.get('/materials/:materialId/members', staff, classroom.listMaterialMembers);
+router.put('/materials/:materialId/permissions/:userId', staff, writeLimiter, validateBody(materialPermissionSchema), classroom.grantMaterialPermission);
+router.delete('/materials/:materialId/permissions/:userId', staff, writeLimiter, classroom.revokeMaterialPermission);
+router.get('/materials/:materialId/comments', requireAuth, classroom.listMaterialComments);
+router.post('/materials/:materialId/comments', requireAuth, writeLimiter, validateBody(materialCommentSchema), classroom.createMaterialComment);
+router.post('/material-comments/:commentId/hide', staff, writeLimiter, classroom.hideMaterialComment);
+router.delete('/material-comments/:commentId', requireAuth, classroom.deleteMaterialComment);
 
 router.get('/lessons/:lessonId/comments', requireAuth, classroom.listComments);
 router.post('/lessons/:lessonId/comments', requireAuth, writeLimiter, validateBody(commentSchema), classroom.createComment);

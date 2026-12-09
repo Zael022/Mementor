@@ -56,4 +56,4 @@
 :root[data-contraste="alto"] .buscador-global-dock { background: var(--panel); border-color: var(--linea-fuerte); }
 /* En la opción activa el fondo es más claro: el texto secundario sube de contraste. */
 .buscador-global-opcion.activa .buscador-global-texto span,
-.buscador-global-opcion.activa .buscador-global-categoria { color: var(--texto); }
+.buscador-global-opcion.activa .buscador-global-categoria { color: var(--tinta); }

@@ -9,6 +9,9 @@ import { recordAudit } from './auditService.js';
 import { removeStoredFiles } from './fileCleanup.js';
 import { matchesSignature } from '../utils/fileSignature.js';
 import { isIndexableMaterial, materialKnowledgeStates, retireMaterialSource, syncMaterialSource } from './knowledgeService.js';
+import {
+  cargarConRol, cuentasDeComentarios, puedeAdministrar, puedeComentar, puedeModerar, rolEfectivo, rolesExplicitos,
+} from './materialAccessService.js';
 
 // ---------- Anuncios ----------
 const announcementDto = (row) => ({
@@ -64,7 +67,17 @@ const materialDto = (row, knowledge) => ({
   url: row.kind === 'link' ? row.url : null,
   fileName: row.fileName,
   sizeBytes: row.sizeBytes,
+  commentPolicy: row.commentPolicy ?? 'course',
   createdAt: row.createdAt,
+});
+
+// Lo que la persona puede hacer con el material (componentes 09–11).
+const capacidades = (rol, politica, comentarios = 0) => ({
+  myRole: rol,
+  canComment: puedeComentar(rol, politica),
+  canModerate: puedeModerar(rol),
+  canManage: puedeAdministrar(rol),
+  commentCount: comentarios,
 });
 
 // Verifica que la lección sea del curso y devuelve su id (o null si es material general).
@@ -82,7 +95,7 @@ export async function listMaterials(user, courseId, { lessonId } = {}) {
   if (lessonId) where.lessonId = lessonId;
   const rows = await Material.findAll({
     where,
-    attributes: ['id', 'courseId', 'lessonId', 'title', 'kind', 'url', 'fileName', 'sizeBytes', 'mimeType', 'createdAt'],
+    attributes: ['id', 'courseId', 'lessonId', 'title', 'kind', 'url', 'fileName', 'sizeBytes', 'mimeType', 'uploadedBy', 'commentPolicy', 'createdAt'],
     include: [{ model: Lesson, as: 'lesson', attributes: ['id', 'title', 'status'] }],
     order: [['id', 'ASC']],
     raw: true,
@@ -91,8 +104,11 @@ export async function listMaterials(user, courseId, { lessonId } = {}) {
   const visible = rows.filter((row) => canEdit || !row.lessonId || row.lesson?.status === 'published');
   // El estado de indexación solo lo ve quien gestiona el curso.
   const states = canEdit ? await materialKnowledgeStates(visible.filter(isIndexableMaterial).map((row) => row.id)) : null;
+  const ids = visible.map((row) => row.id);
+  const [explicitos, comentarios] = await Promise.all([rolesExplicitos(user.id, ids), cuentasDeComentarios(ids)]);
   return visible.map((row) => ({
     ...materialDto(row, canEdit ? (isIndexableMaterial(row) ? states.get(row.id) || { state: 'not_indexed' } : { state: 'not_indexable' }) : undefined),
+    ...capacidades(rolEfectivo(user, row, { canEdit, explicito: explicitos.get(row.id) }), row.commentPolicy, comentarios.get(row.id) ?? 0),
     lessonTitle: row.lesson?.title ?? null,
   }));
 }
@@ -117,7 +133,7 @@ export async function createLinkMaterial(user, courseId, { title, url, lessonId 
     await avisarMaterial(created, transaction);
     return created;
   });
-  return materialDto(row);
+  return { ...materialDto(row), ...capacidades(rolEfectivo(user, row, { canEdit: true }), row.commentPolicy) };
 }
 
 // Guarda un archivo ya recibido en tres pasos: original duradero, registro y auditoría en una transacción,
@@ -164,7 +180,7 @@ export async function createFileMaterial(user, courseId, { title, lessonId, file
         knowledge = { state: 'error', errorCode: 'INDEX_FAILED' };
       }
     }
-    return materialDto(row, knowledge);
+    return { ...materialDto(row, knowledge), ...capacidades(rolEfectivo(user, row, { canEdit: true }), row.commentPolicy) };
   } catch (error) {
     if (file?.filename && !committed) await discardUpload('materials', file.filename);
     throw error;
@@ -187,11 +203,20 @@ export async function getMaterialFile(user, materialId) {
   return { buffer, fileName: row.fileName, mimeType: row.mimeType, sha256: row.contentSha256 };
 }
 
+// Quitar el material exige poder editarlo (dueño, dirección o editor); un docente limitado a lector no puede.
 export async function deleteMaterial(user, materialId) {
-  const row = await loadMaterial(user, materialId, { write: true });
+  await getCourseAccessForWrite(user, materialId);
+  const { material: row, rol } = await cargarConRol(user, materialId);
+  if (!puedeModerar(rol)) throw forbidden('No puedes quitar este material.');
   await retireMaterialSource(row, 'material_deleted', { actor: user });
   await row.destroy();
   if (row.kind === 'file') await removeStoredFiles([row.storedName]);
+}
+
+async function getCourseAccessForWrite(user, materialId) {
+  const row = materialId ? await Material.findByPk(materialId, { attributes: ['courseId'] }) : null;
+  if (!row) throw notFound('Material no encontrado.');
+  await getCourseAccess(user, row.courseId, { write: true });
 }
 
 // Revisa el tope de documentos antes de guardar un archivo que el tutor indexará.
