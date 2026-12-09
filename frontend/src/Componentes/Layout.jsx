@@ -71,31 +71,26 @@ export default function Layout() {
   return (
     <div className={`app aula ${menuAbierto ? 'menu-abierto' : ''} ${barraReducida ? 'barra-reducida' : ''} ${['student', 'teacher'].includes(usuario.role) ? 'con-navegacion-inferior' : ''}`}>
       <a inert={menuAbierto} className="saltar" href="#contenido">Saltar al contenido</a>
-      <div className={conPausa ? "cabecera-con-pausa" : "cabecera-contenedor"} inert={menuAbierto}>
-        <header className="cabecera">
-          <button ref={disparador} type="button" className="boton-menu" aria-label="Abrir menú" aria-expanded={menuAbierto}
-            aria-controls="barra-lateral" onClick={() => setRutaMenu(pathname)}>
-            <span aria-hidden="true" />
-          </button>
-          <button type="button" className="boton-contraer-barra" aria-label={barraReducida ? 'Expandir navegación' : 'Contraer navegación'}
-            aria-expanded={!barraReducida} aria-controls="barra-lateral" onClick={() => setBarraReducida((reducida) => !reducida)}>
-            <span aria-hidden="true">☰</span>
-          </button>
-          <Logo como={Link} to="/" aria-label="MENTOR IA, ir al inicio" />
-          <div className="perfil">
-            <Link to="/configuracion" className="perfil-enlace" aria-label="Configuración de tu perfil">
-              <Avatar nombre={nombreVisible(usuario.displayName, usuario.email)} url={usuario.avatarUrl} className="perfil-inicial" />
-            </Link>
-            <div className="perfil-nombre">
-              <strong>{nombreVisible(usuario.displayName, usuario.email)}</strong>
-              <span>{ROLES[usuario.role]}{usuario.institutionName ? `, ${usuario.institutionName}` : ''}</span>
-            </div>
+      <header className="cabecera" inert={menuAbierto}>
+        <button ref={disparador} type="button" className="boton-menu" aria-label="Abrir menú" aria-expanded={menuAbierto}
+          aria-controls="barra-lateral" onClick={() => setRutaMenu(pathname)}>
+          <span aria-hidden="true" />
+        </button>
+        <button type="button" className="boton-contraer-barra" aria-label={barraReducida ? 'Expandir navegación' : 'Contraer navegación'}
+          aria-expanded={!barraReducida} aria-controls="barra-lateral" onClick={() => setBarraReducida((reducida) => !reducida)}>
+          <span aria-hidden="true">☰</span>
+        </button>
+        <Logo como={Link} to="/" aria-label="MENTOR IA, ir al inicio" />
+        <div className="perfil">
+          <Link to="/configuracion" className="perfil-enlace" aria-label="Configuración de tu perfil">
+            <Avatar nombre={nombreVisible(usuario.displayName, usuario.email)} url={usuario.avatarUrl} className="perfil-inicial" />
+          </Link>
+          <div className="perfil-nombre">
+            <strong>{nombreVisible(usuario.displayName, usuario.email)}</strong>
+            <span>{ROLES[usuario.role]}{usuario.institutionName ? `, ${usuario.institutionName}` : ''}</span>
           </div>
-        </header>
-        {conPausa && !menuAbierto && (
-          <Suspense fallback={null}><PausaPaseante /></Suspense>
-        )}
-      </div>
+        </div>
+      </header>
       <div className="aula-cuerpo">
         <BarraLateral abierto={menuAbierto} cerrarRef={cerrar} rolVisible={ROLES[usuario.role]} alCerrar={descartarMenu} />
         <AvisoConsentimiento />
@@ -107,6 +102,7 @@ export default function Layout() {
         </main>
       </div>
       <NavegacionInferior rol={usuario.role} />
+      {conPausa && !menuAbierto && <Suspense fallback={null}><PausaPaseante /></Suspense>}
     </div>
   );
 }

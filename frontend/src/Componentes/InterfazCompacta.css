@@ -130,7 +130,6 @@
   .contenido .calendario-mostrar .casilla { white-space: normal; overflow-wrap: anywhere; }
 }
 
-.cabecera-contenedor, .cabecera-con-pausa { position: sticky; top: 0; z-index: 20; }
 
 :root { scrollbar-color: var(--tenue) var(--fondo); }
 .aula :is(.barra-lateral, .pestanas, .tabla-contenedor, .calendario-semana) {

@@ -54,7 +54,7 @@ test.describe('Pausa paseante @movil', () => {
   });
 
   test('sigue visible al desplazar Mi plan en móvil', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Comprueba la franja reservada en móvil.');
+    test.skip(!isMobile, 'Comprueba la capa superpuesta en móvil.');
     await entrar(page, curso.estudiante);
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/estudiante/plan');
@@ -72,11 +72,12 @@ test.describe('Pausa paseante @movil', () => {
     await expect(page.locator('.pausa-paseante-burbuja')).toHaveClass(/visible/);
     const franja = await page.locator('.pausa-paseante-capa').boundingBox();
     const burbuja = await page.locator('.pausa-paseante-burbuja').boundingBox();
-    expect(burbuja.y + burbuja.height).toBeLessThanOrEqual(franja.y + franja.height);
+    expect(franja.height).toBe(0);
+    expect(burbuja.x).toBeGreaterThanOrEqual(0);
+    await expect(page.locator('.pausa-paseante-capa')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   });
 
-  test('pasea en más páginas, baja al suelo a caminar en cuatro patas y vuelve a la barra', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'En móvil se queda colgado en su esquina.');
+  test('pasea en más páginas, baja al suelo a caminar en cuatro patas y vuelve a la barra', async ({ page }) => {
     await entrar(page, curso.estudiante);
     // Reloj del navegador controlado: así no hay que esperar sus descansos de 20 a 40 segundos.
     await page.clock.install();
@@ -94,7 +95,9 @@ test.describe('Pausa paseante @movil', () => {
     await page.clock.runFor(1500);
     // En el suelo: el dibujo arrastrándose sobre el borde inferior de la ventana.
     await expect(page.locator('.pausa-paseante-boton svg.pausa-tierra')).toBeVisible();
-    const alto = page.viewportSize().height;
+    const barra = page.locator('.navegacion-inferior');
+    const alto = await barra.isVisible() ? (await barra.boundingBox()).y : page.viewportSize().height;
+    await expect(capa).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     const caja = await figura.boundingBox();
     expect(Math.abs(caja.y + caja.height - alto)).toBeLessThan(20);
     // Se arrastra: avanza y las patas cambian de lugar.

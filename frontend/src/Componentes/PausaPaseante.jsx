@@ -41,11 +41,13 @@ function medidas(modo = 'colgado') {
   const izquierda = Math.max(8, contenido?.left ?? 8);
   const derecha = Math.min(window.innerWidth, contenido?.right ?? window.innerWidth) - ancho - 8;
   // Franja de la pantalla que ocupa: bajo la barra superior (las garras quedan encima del borde) o sobre el borde inferior.
+  const barraInferior = document.querySelector('.navegacion-inferior');
+  const piso = SUELO_MARGEN + (barraInferior?.offsetHeight ?? 0);
   const franja = modo === 'tierra'
-    ? { arriba: window.innerHeight - SUELO_MARGEN - alto, abajo: window.innerHeight - SUELO_MARGEN }
+    ? { arriba: window.innerHeight - piso - alto, abajo: window.innerHeight - piso }
     : { arriba: borde, abajo: borde + alto + vista.y * escala };
   // En móvil va en una esquina y con poco recorrido.
-  return { movil, escala, ancho, alto, borde, franja, minimo: movil ? Math.max(izquierda, derecha - 22) : izquierda, maximo: derecha };
+  return { movil, escala, ancho, alto, borde, piso, franja, minimo: movil && modo === 'colgado' ? Math.max(izquierda, derecha - 22) : izquierda, maximo: derecha };
 }
 
 export default function PausaPaseante() {
@@ -53,7 +55,6 @@ export default function PausaPaseante() {
   const pasea = preferencias?.pausaWalks !== false;
   const figura = useRef(null);
   const dibujo = useRef(null);
-  const burbuja = useRef(null);
   const pausa = useRef(null); // Pausa animado (utils/pausaAnimada.js)
   const reglas = useRef(crearEstadoPausa());
   const posicion = useRef(null);
@@ -72,23 +73,6 @@ export default function PausaPaseante() {
   const [modo, setModo] = useState('colgado');
 
   const quieto = !pasea || prefiereMenosMovimiento();
-
-  useLayoutEffect(() => {
-    if (!frase) return undefined;
-    const texto = burbuja.current;
-    const capa = figura.current?.parentElement;
-    if (!texto || !capa) return undefined;
-    const medir = () => capa.style.setProperty('--pausa-frase-alto', `${texto.offsetHeight + 16}px`);
-    medir();
-    const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(medir) : null;
-    observador?.observe(texto);
-    window.addEventListener('resize', medir);
-    return () => {
-      observador?.disconnect();
-      window.removeEventListener('resize', medir);
-      capa.style.removeProperty('--pausa-frase-alto');
-    };
-  }, [frase]);
 
   const limpiar = useCallback((clave) => clearTimeout(temporizadores.current[clave]), []);
   const programar = useCallback((clave, ms, accion) => {
@@ -195,7 +179,6 @@ export default function PausaPaseante() {
     gsap.to(figura.current, {
       opacity: 0, y: nuevo === 'tierra' ? 24 : -24, duration: 0.6, ease: 'sine.in',
       onComplete: () => {
-        if (medidas().movil) { gsap.set(figura.current, { opacity: 1, y: 0 }); despues?.(); return; }
         modoRef.current = nuevo;
         const m = medidas(nuevo);
         pausa.current?.reiniciar({ modo: nuevo, escala: m.escala, x: entre(posicion.current ?? m.maximo, m.minimo, m.maximo) });
@@ -236,8 +219,7 @@ export default function PausaPaseante() {
         const m = medidas(modoRef.current);
         viajar(elegirDestino({ desde: posicion.current, minimo: m.minimo, maximo: m.maximo, ancho: m.ancho, zonas: zonasOcupadas(m) }), descansar);
       };
-      // En pantallas anchas, a veces baja al suelo o vuelve a la barra antes de pasear.
-      if (!medidas().movil && Math.random() < PROBABILIDAD_CAMBIO) cambiarModo(pasear);
+      if (Math.random() < PROBABILIDAD_CAMBIO) cambiarModo(pasear);
       else pasear();
       return undefined;
     });
@@ -246,15 +228,6 @@ export default function PausaPaseante() {
   // Inicio y cambio de tamaño de la ventana.
   useEffect(() => {
     const iniciar = () => {
-      const movil = medidas();
-      if (movil.movil && modoRef.current !== 'colgado') {
-        gsap.killTweensOf(figura.current);
-        alCambiarModo.current = null;
-        modoRef.current = 'colgado';
-        setModo('colgado');
-        pausa.current?.reiniciar({ modo: 'colgado', escala: movil.escala, x: movil.maximo });
-        gsap.set(figura.current, { opacity: 1, y: 0 });
-      }
       const m = medidas(modoRef.current);
       setTam(m);
       const animado = pausa.current;
@@ -268,9 +241,12 @@ export default function PausaPaseante() {
       if (andaba && !quieto) descansar();
     };
     if (!quieto) descansar();
+    const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(iniciar) : null;
+    for (const barra of document.querySelectorAll('.cabecera, .navegacion-inferior')) observador?.observe(barra);
     window.addEventListener('resize', iniciar);
     const timers = temporizadores.current;
     return () => {
+      observador?.disconnect();
       window.removeEventListener('resize', iniciar);
       Object.values(timers).forEach(clearTimeout);
     };
@@ -429,7 +405,7 @@ export default function PausaPaseante() {
   const subida = modo === 'tierra' ? 0 : ESQUELETOS.colgado.vista.y * tam.escala;
 
   return (
-    <div className="pausa-paseante-capa" style={modo === 'tierra' ? { bottom: `${SUELO_MARGEN}px` } : { '--pausa-borde': `${tam.borde}px` }}
+    <div className="pausa-paseante-capa" style={modo === 'tierra' ? { bottom: `${tam.piso}px` } : { '--pausa-borde': `${tam.borde}px` }}
       data-quieto={quieto ? '' : undefined} data-modo={modo}>
       <div className="pausa-paseante" ref={figura} style={{ width: `${tam.ancho}px` }}>
         <button type="button" className="pausa-paseante-boton" aria-label="Pausa, la mascota. Presiona para interactuar"
@@ -450,7 +426,7 @@ export default function PausaPaseante() {
           </span>
         )}
         {/* La burbuja siempre está montada para que cada frase nueva se anuncie. */}
-        <p ref={burbuja} className={`pausa-paseante-burbuja ${haciaIzquierda ? 'izquierda' : 'derecha'} ${frase ? 'visible' : ''}`} aria-live="polite">{frase}</p>
+        <p className={`pausa-paseante-burbuja ${haciaIzquierda ? 'izquierda' : 'derecha'} ${frase ? 'visible' : ''}`} aria-live="polite">{frase}</p>
       </div>
     </div>
   );

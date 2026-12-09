@@ -68,19 +68,8 @@ test.describe('Navegación móvil @movil', () => {
       expect(await page.locator('main h1').first().innerText()).not.toMatch(/[@+]/);
       const pausa = page.locator('.pausa-paseante-capa');
       await pausa.waitFor({ state: 'attached' });
-      await expect.poll(async () => {
-        if (!await pausa.isVisible()) return true;
-        return page.evaluate(() => {
-          const capa = document.querySelector('.pausa-paseante-capa');
-          const mascota = capa?.querySelector('.pausa-paseante')?.getBoundingClientRect();
-          if (!mascota) return true;
-          return ![...document.querySelectorAll('main h1, main h2, main h3, main p, main label, main a, main button, main input, main select, main textarea')].some((el) => {
-            if (!el.getClientRects().length) return false;
-            const b = el.getBoundingClientRect();
-            return b.bottom > 0 && b.top < innerHeight && mascota.left < b.right && mascota.right > b.left && mascota.top < b.bottom && mascota.bottom > b.top;
-          });
-        });
-      }).toBe(true);
+      await expect(pausa).toHaveCSS('pointer-events', 'none');
+      await expect(pausa).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     });
   }
 

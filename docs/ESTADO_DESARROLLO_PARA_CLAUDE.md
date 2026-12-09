@@ -1,5 +1,13 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-09 · Capa transparente de Pausa
+
+Se verificaron los 87 PR fusionados como ancestros de `origin/despliegue-nube` en `21ec3cf`. El PR #89 sigue abierto desde `despliegue-nube` hacia `main`. El PR #23 figura cerrado sin fusión.
+
+Pausa vuelve a estar superpuesto con una capa transparente de altura cero. Conserva su posición al desplazar Mi plan y puede caminar en el piso de la pantalla. En móvil reserva distancia sobre los accesos inferiores mediante la altura medida de la barra, sin agregar espacio al contenido. Se mantienen los controles de visibilidad y de movimiento.
+
+Verificación local: lint, compilación y 221 pruebas de frontend aprobadas. Playwright aprobó 17 recorridos dirigidos y omitió dos por el tipo de dispositivo, con Chromium y MySQL real en una base efímera. Se comprobó el desplazamiento de Mi plan y el paseo por el piso en móvil y escritorio. El backend no cambió.
+
 ## Sesión 2026-12-08 · Pausa y desplazamiento móvil
 
 En la grabación de Mi plan, Pausa aparecía sobre el texto o se ocultaba al desplazar la página. La cabecera móvil ahora reserva una franja para el personaje. La franja se ajusta a la altura de sus frases y mantiene las preferencias de movimiento y visibilidad. La barra inferior del estudiante centra Inicio y reparte los accesos de ambos lados. Las barras de desplazamiento siguen la paleta del tema, el mes cabe en móvil y Mi plan ofrece enlaces para saltar al plan y volver arriba.
