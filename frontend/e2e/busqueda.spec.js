@@ -28,6 +28,11 @@ test.describe('Búsqueda del curso y calendario de publicaciones @movil', () => 
     const resultado = page.locator('.resultado-busqueda', { hasText: 'Rúbrica del proyecto final' });
     await expect(resultado).toBeVisible();
     await expect(resultado.locator('.resultado-titulo mark')).toHaveText('Rúbrica');
+    // axe mide los colores finales: sin puntero encima y con las animaciones de aparición terminadas.
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((animacion) => animacion.effect?.getComputedTiming().iterations !== Infinity)
+      .map((animacion) => animacion.finished.catch(() => null))));
     const accesibilidad = await new AxeBuilder({ page }).include('.buscador-curso').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(accesibilidad.violations.map((item) => item.id)).toEqual([]);
 

@@ -9,7 +9,7 @@ Rama `feature/fase-4-paneles` desde la fase 3. Detalle en `docs/AUDITORIA_52_COM
 
 Verificación local: lint y compilación aprobados; Vitest 270; backend 436 de 436 en PostgreSQL y 435 de 435 en MySQL 8 (una prueba es solo de PostgreSQL); migración down/up en ambos motores. Playwright completo: 99 aprobadas (incluidas las 8 nuevas de la fase 4a en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
 
-Fase 4b en la misma rama (migración `20261211000100-espacio-personal` con `down`): Pomodoro (49), metas (50) y «Mi espacio» (45) para estudiantes y aprendices, todo privado. Pruebas nuevas: 5 del backend, 5 de Vitest y 2 E2E (escritorio y teléfono).
+Fase 4b en la misma rama (migración `20261211000100-espacio-personal` con `down`): Pomodoro (49), metas (50) y «Mi espacio» (45) para estudiantes y aprendices, todo privado. Pruebas nuevas: 5 del backend, 5 de Vitest y 2 E2E (escritorio y teléfono). Verificación al cerrar la fase 4: lint y compilación aprobados; Vitest 275; backend 441 de 441 en PostgreSQL y 440 de 440 en MySQL 8; migración down/up en ambos motores; Playwright completo con 102 aprobadas y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). La prueba `busqueda` fallaba a veces por contraste medido a mitad de una animación: ahora espera a que terminen antes de revisar la accesibilidad (6 de 6 corridas aprobadas). Capturas de «Mi espacio» sin errores ni violaciones de axe. Nada desplegado.
 
 Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 5.
 
