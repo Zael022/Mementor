@@ -1,5 +1,29 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-10 · Fase 6 de los 52 componentes (reuniones)
+
+Rama `feature/fase-6-reuniones` desde la fase 5. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 13) y guía en `docs/VIDEO_LIVEKIT.md`. Migración `20261214000100-reuniones` con `down`.
+
+- 15 apuntes privados por clase: extiende `PersonalNote`, así que también salen en «Mi espacio».
+- 20 historial de reuniones en `/reuniones`.
+- 14 sala de video propia con LiveKit para pruebas:
+  - detrás de la flag `video_livekit` (apagada) y de `LIVEKIT_URL`, `LIVEKIT_API_KEY` y `LIVEKIT_API_SECRET`, que solo van en el servidor;
+  - el token se firma en la API y vale solo para esa sala;
+  - sin grabación.
+- `vercel.json` ahora permite cámara, micrófono y pantalla solo en el propio sitio, y la conexión a `*.livekit.cloud`. Necesita autorización antes de publicarse.
+- 16 a 19 siguen bloqueados (consentimiento, almacenamiento y costo de voz a texto).
+
+Verificación local:
+- Lint y compilación aprobados.
+- Vitest: 292 (5 nuevas en `Reuniones6.test.jsx`, con `livekit-client` simulado).
+- Backend: 458 de 458 en PostgreSQL; en MySQL 8, 457 aprobadas y 1 omitida (solo de PostgreSQL). Las 3 pruebas nuevas están en `meetings.test.js`: privacidad entre personas e instituciones, filtros y token limitado.
+- Migración down/up en ambos motores.
+- Playwright completo: 122 aprobadas, incluidas las 4 nuevas de `fase-6-reuniones` (escritorio y teléfono, con axe). Fallaron `biblioteca` y `pagos`, que ya fallaban antes.
+- La conexión real con LiveKit no se probó, porque no hay cuenta ni red hacia `livekit.cloud`.
+- Nada desplegado.
+
+Pendiente: fase 7 (regresión y documentación); probar la sala con una cuenta real de LiveKit; sincronizar `develop` con `despliegue-nube` antes de los PR.
+
 ## Sesión 2026-12-10 · Fase 5b de los 52 componentes (docente con IA y proyectos del aprendiz)
 
 Misma rama `feature/fase-5-ia-aprendiz`. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 12). Migración `20261213000100-docente-ia` con `down`.
@@ -19,7 +43,7 @@ Verificación local:
 - Playwright completo: 118 aprobadas, incluidas las 8 nuevas de `fase-5b-docente` (escritorio y teléfono, con axe y sin desborde). Fallaron `biblioteca` y `pagos`, que ya fallaban en la rama base; `asistencia` esta vez pasó.
 - Nada desplegado.
 
-Pendiente: fase 6 (15, 20 y costos/opciones gratuitas de videollamadas), fase 7 (regresión y documentación); sincronizar `develop` con `despliegue-nube` antes de los PR.
+Pendiente (fase 6 resuelta en la sesión siguiente): fase 7 (regresión y documentación); sincronizar `develop` con `despliegue-nube` antes de los PR.
 
 ## Sesión 2026-12-10 · Fase 5a de los 52 componentes (aprendiz con IA)
 

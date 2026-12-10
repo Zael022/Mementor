@@ -238,3 +238,26 @@ Cambios en piezas existentes, extendidas en lugar de duplicarlas:
 - `EstudianteTarea`: «Cómo se evalúa».
 - `AprendizAprendizaje`: sección «Mis proyectos».
 - `utils/navegacion.js`: pestaña «Planificación».
+
+## 13. Fase 6 implementada (rama `feature/fase-6-reuniones`)
+
+Migración `20261214000100-reuniones` (con `down` probado en PostgreSQL y en MySQL 8):
+- `personal_notes.session_id`, único por persona y clase. Si la clase se borra, el apunte se conserva.
+- `class_sessions.video_provider`: `external` o `livekit`.
+- La flag global `video_livekit`, apagada.
+
+| Nº | Qué quedó | Dónde |
+|---|---|---|
+| 15 | **Apuntes de reunión.** Un apunte privado por clase para cualquier persona con acceso al curso: estudiante, aprendiz, docente o administración. Nadie más lo ve, ni el docente ni la administración. Se extendió `PersonalNote` (fase 4b) en lugar de crear otra tabla, así que el apunte también aparece en «Mi espacio» | `meetingService.js`, `ApunteClase.jsx` |
+| 20 | **Historial de reuniones** en `/reuniones`. Muestra las clases de mis cursos (según `listCourses`, sin permisos nuevos) con filtros: próximas o pasadas, curso, búsqueda y «solo con mis apuntes». Incluye el estado, la asistencia (propia o el conteo para el docente), la grabación y los apuntes. El enlace externo nunca viaja en el historial: se entrega al pulsar «Entrar», como antes | `meetingService.js`, `Reuniones.jsx`, entrada «Reuniones» en la navegación |
+| 14 | **Sala de video propia con LiveKit**, para pruebas. Detrás de la flag `video_livekit` y de tres variables de entorno del servidor. El token lo firma la API y queda limitado a la sala y a la duración de la clase. La interfaz es propia y en español: cámara y micrófono apagados por defecto, compartir pantalla, aviso si el navegador bloquea el sonido y apuntes al costado. Sin grabación. Guía en `docs/VIDEO_LIVEKIT.md` | `videoService.js`, `sessionService.js`, `SalaClase.jsx`, `CursoClases.jsx`, `ClasesEnVivo.jsx` |
+
+Cambios en piezas existentes:
+- `sessionService`: proveedor de video y token al entrar.
+- `ClasesEnVivo`: «Entrar a la sala» navega dentro de la app.
+- `CursoClases`: elección de proveedor y «Abrir la sala».
+- `personalSpaceService`: `sessionId` en el apunte.
+- `vercel.json`: cámara, micrófono y pantalla solo en el propio sitio, y `connect-src` a `*.livekit.cloud`. **Este cambio requiere autorización antes de publicarse.**
+- `pwa.config.js`: la sala no se precarga sin conexión.
+
+Siguen bloqueados el 16 (grabación), el 17 (subtítulos), el 18 (transcripción) y el 19 (resumen). Necesitan consentimiento, almacenamiento y voz a texto con costo propio. Los costos están en la sección 4 y en `docs/VIDEO_LIVEKIT.md`.
