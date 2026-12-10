@@ -27,7 +27,8 @@ export default function Login() {
     setPassword('');
     const campo = formulario.current?.querySelector('input[autocomplete="current-password"]');
     if (!prefiereMenosMovimiento()) {
-      particulas.current?.lanzar({ campo, cantidad, obstaculos: [...formulario.current.querySelectorAll('button[type="submit"], .campo input')] });
+      // Sin obstáculos: los puntos caen hasta el fondo del formulario, se acumulan ahí y se disipan.
+      particulas.current?.lanzar({ campo, cantidad });
     }
     campo?.focus();
   }
