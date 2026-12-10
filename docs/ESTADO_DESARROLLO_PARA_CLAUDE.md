@@ -1,5 +1,26 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-10 · Fase 5b de los 52 componentes (docente con IA y proyectos del aprendiz)
+
+Misma rama `feature/fase-5-ia-aprendiz`. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 12). Migración `20261213000100-docente-ia` con `down`.
+
+- 39 examen completo con IA, con fuentes por pregunta y revisión obligatoria antes de publicar.
+- 40 planificador de clases (tiempos que cuadran, solo recursos reales del curso) que se convierte en lección en borrador.
+- 41 guía de estudio y ejercicios con soluciones como versiones de la lección.
+- 42 rúbricas por tarea que suman el puntaje y deben aprobarse; la retroalimentación sugiere un nivel por criterio y la nota la pone el docente.
+- 48 proyectos prácticos del aprendiz con hitos.
+- Se extendieron piezas existentes en lugar de duplicarlas (lista en la sección 12).
+
+Verificación local:
+- Lint y compilación aprobados.
+- Vitest: 287 (5 nuevas en `Docente5b.test.jsx`).
+- Backend: 455 de 455 en PostgreSQL; en MySQL 8, 454 aprobadas y 1 omitida (solo de PostgreSQL). Las 7 pruebas nuevas están en `teachingAi.test.js`.
+- Migración down/up en ambos motores.
+- Playwright completo: 118 aprobadas, incluidas las 8 nuevas de `fase-5b-docente` (escritorio y teléfono, con axe y sin desborde). Fallaron `biblioteca` y `pagos`, que ya fallaban en la rama base; `asistencia` esta vez pasó.
+- Nada desplegado.
+
+Pendiente: fase 6 (15, 20 y costos/opciones gratuitas de videollamadas), fase 7 (regresión y documentación); sincronizar `develop` con `despliegue-nube` antes de los PR.
+
 ## Sesión 2026-12-10 · Fase 5a de los 52 componentes (aprendiz con IA)
 
 Rama `feature/fase-5-ia-aprendiz` desde la fase 4. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 11). Migración `20261212000100-aprendiz-ia` con `down`.
@@ -9,7 +30,7 @@ Rama `feature/fase-5-ia-aprendiz` desde la fase 4. Detalle en `docs/AUDITORIA_52
 
 Verificación local: lint y compilación aprobados; Vitest 282 (7 nuevas); backend 448 de 448 en PostgreSQL y 447 de 447 en MySQL 8 (7 pruebas nuevas en `learnerAi.test.js`; `tests/evals/router.test.js` ahora incluye los niveles de los agentes nuevos); migración down/up en ambos motores. Playwright completo: 109 aprobadas (incluidas las 6 nuevas de `fase-5a-aprendiz` en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
 
-Pendiente: fase 5b (39 examen borrador, 40 planificador de clases, 41 guías y ejercicios, 42 rúbricas, 48 proyectos); sincronizar `develop` con `despliegue-nube` antes de los PR.
+Pendiente (resuelto en la sesión siguiente): fase 5b; sincronizar `develop` con `despliegue-nube` antes de los PR.
 
 ## Sesión 2026-12-09 · Fase 4a de los 52 componentes (operación y paneles)
 

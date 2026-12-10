@@ -210,3 +210,31 @@ Los cuatro agentes nuevos (`diagnostic_generator`, `learner_roadmap`, `flashcard
 | 47 | Base de conocimiento personal detrás de la flag `personal_rag` (apagada): texto o archivo (PDF, DOCX, TXT, MD, 5 MB) del que solo se guarda el texto; preguntas respondidas solo con los documentos propios y con citas comprobadas; la bitácora registra tamaños, no contenido | `personalKnowledgeService.js`, `BaseConocimiento.jsx` (`/mi-conocimiento`) |
 
 Cambios en piezas existentes: `RecorridoGuiado` (props opcionales y elección del primer objetivo visible); tarjeta «Mi aprendizaje» y aviso para retomar el recorrido en `AprendizInicio`; entradas nuevas en `utils/navegacion.js`, rutas en `Rutas.jsx`, dos íconos, atajos en `MiEspacio`; `cursosParaTema` en la búsqueda del catálogo; `catalogFor` ahora oculta los agentes con `catalog: false`.
+
+## 12. Fase 5b implementada (rama `feature/fase-5-ia-aprendiz`)
+
+Migración `20261213000100-docente-ia` (con `down` probado en PostgreSQL y en MySQL 8):
+- `assessments` gana `ai_generated`, `ai_reviewed_at` y `ai_reviewed_by`; `questions` gana `citations_json`.
+- `lesson_adaptations.kind` admite `study_guide` y `exercises`.
+- Tablas nuevas `lesson_plans`, `rubrics` (una por tarea) y `learner_projects`.
+
+Agentes nuevos, solo de flujo y con instrucción versionada (hash en `prompts.lock.json`): `exam_generator`, `lesson_planner`, `rubric_generator` y `project_generator`. `feedback_assistant` sube a 1.1.0 y `adaptacion` a 1.1.0. Sin clave de IA responden con un error claro, y sin material suficiente no se llama al modelo.
+
+| Nº | Qué quedó | Dónde |
+|---|---|---|
+| 39 | **Examen completo con IA.** Se arma solo con el material del curso: hacen falta al menos 2 fragmentos. Cada pregunta cita su fuente; el servidor descarta las preguntas sin cita válida, repetidas o con explicaciones que la fuente no respalda. Queda en borrador y no se puede publicar (409 `AI_REVIEW_REQUIRED`) hasta que el docente confirme la revisión. Las fuentes y la revisión solo las ve el personal | `teachingAgents.js`, `teachingService.js`, `assessmentService.js`, `GenerarExamen.jsx`, `EditorEvaluacion.jsx`, `CursoEvaluaciones.jsx` |
+| 40 | **Planificador de clases.** Plan con objetivos, secuencia inicio/desarrollo/cierre y una forma de comprobar lo aprendido. Los tiempos deben sumar la duración (el servidor los cuadra y valida). Los recursos solo pueden ser lecciones o materiales reales del curso (M1…Mn); uno inventado se descarta. Se edita a mano y se convierte en una lección en borrador, una sola vez | `teachingAgents.js`, `teachingService.js`, `CursoPlanificacion.jsx`, `PlanClase.jsx` (pestaña «Planificación») |
+| 41 | **Guía de estudio y ejercicios con soluciones** como dos tipos nuevos de versión de la lección. Usan el mismo servicio de adaptación con citas verificadas | `adaptationService.js`, `prompts/adaptacion.js`, `VersionesLeccion.jsx` |
+| 42 | **Rúbricas analíticas por tarea.** La IA propone y el docente edita. La suma de los máximos debe igualar el puntaje de la tarea, y la propuesta se escala a ese puntaje. Cualquier edición la devuelve a borrador; el estudiante solo ve la rúbrica aprobada de una tarea publicada. Con rúbrica aprobada, el asistente de retroalimentación sugiere un nivel por criterio y los puntos salen de esos niveles; la nota nunca se pone sola | `utils/rubricas.js`, `teachingService.js`, `agentRegistry.js`, `RubricaTarea.jsx`, `CursoTareas.jsx`, `EstudianteTarea.jsx`, `Asistente.jsx` |
+| 48 | **Proyectos prácticos del aprendiz.** La IA los propone según su nivel y su tiempo; también se pueden escribir a mano. Hitos que se marcan a mano, con estado automático (en curso o terminado), archivado, y opción de sumarlo como paso de una ruta activa. Son privados de cada aprendiz | `learnerAgents.js`, `learnerProjectService.js`, `ProyectosAprendiz.jsx`, `AprendizProyecto.jsx` (`/aprendiz/proyectos/:id`) |
+
+Cambios en piezas existentes, extendidas en lugar de duplicarlas:
+- `assessmentService`: campos de IA y bloqueo de publicación.
+- `EditorEvaluacion`: panel de revisión y fuente por pregunta.
+- `CursoEvaluaciones`: generador y chip «Propuesto por IA».
+- `adaptationService` y `VersionesLeccion`: dos tipos nuevos.
+- `feedback_assistant` y `Asistente.jsx`: criterios de la rúbrica.
+- `CursoTareas`: desplegable «Rúbrica».
+- `EstudianteTarea`: «Cómo se evalúa».
+- `AprendizAprendizaje`: sección «Mis proyectos».
+- `utils/navegacion.js`: pestaña «Planificación».
