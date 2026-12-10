@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-10 · Prueba de biblioteca en Playwright
+
+`e2e/biblioteca.spec.js` fallaba en `despliegue-nube` y en el PR #90 porque `getByRole('link', { name: 'Leer' })` coincidía también con la campana «Notificaciones, 0 sin leer» (el nombre se compara como texto parcial). Se agregó `exact: true` a los dos enlaces «Leer». La aplicación no cambió.
+
+Verificación: no se ejecutó Playwright localmente porque el entorno no tenía MySQL; el resultado queda a cargo del job «Navegador (Playwright)» del CI.
+
 ## Sesión 2026-12-09 · Capa transparente de Pausa
 
 Se verificaron los 87 PR fusionados como ancestros de `origin/despliegue-nube` en `21ec3cf`. El PR #89 sigue abierto desde `despliegue-nube` hacia `main`. El PR #23 figura cerrado sin fusión.
