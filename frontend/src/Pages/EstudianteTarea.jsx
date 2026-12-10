@@ -5,6 +5,7 @@ import Celebracion from '../Componentes/Celebracion.jsx';
 import { Contador } from '../Componentes/Animaciones.jsx';
 import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import Markdown from '../Componentes/Markdown.jsx';
+import { RubricaEstudiante } from '../Componentes/RubricaTarea.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
@@ -61,6 +62,7 @@ export default function EstudianteTarea() {
         <p className="tenue">{datos.dueAt ? `Entrega: ${fechaHora(datos.dueAt)}` : 'Sin fecha límite'} · {datos.maxPoints} puntos</p>
         <Markdown texto={datos.instructions} />
       </article>
+      <RubricaEstudiante tareaId={datos.id} />
 
       {calificada && (
         <section className="tarjeta destacada">

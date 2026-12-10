@@ -43,6 +43,7 @@ const MiEspacio = lazy(() => import('../Pages/MiEspacio.jsx'));
 const AprendizAprendizaje = lazy(() => import('../Pages/AprendizAprendizaje.jsx'));
 const AprendizDiagnostico = lazy(() => import('../Pages/AprendizDiagnostico.jsx'));
 const AprendizRuta = lazy(() => import('../Pages/AprendizRuta.jsx'));
+const AprendizProyecto = lazy(() => import('../Pages/AprendizProyecto.jsx'));
 const Tarjetas = lazy(() => import('../Pages/Tarjetas.jsx'));
 const BaseConocimiento = lazy(() => import('../Pages/BaseConocimiento.jsx'));
 const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
@@ -72,6 +73,8 @@ const EstudianteInicio = lazy(() => import('../Pages/EstudianteInicio.jsx'));
 const EstudianteTarea = lazy(() => import('../Pages/EstudianteTarea.jsx'));
 const CursoClases = lazy(() => import('../Pages/CursoClases.jsx'));
 const CursoTareas = lazy(() => import('../Pages/CursoTareas.jsx'));
+const CursoPlanificacion = lazy(() => import('../Pages/CursoPlanificacion.jsx'));
+const PlanClase = lazy(() => import('../Pages/PlanClase.jsx'));
 const CursoAnuncios = lazy(() => import('../Pages/CursoAnuncios.jsx'));
 const EstudianteEvaluacion = lazy(() => import('../Pages/EstudianteEvaluacion.jsx'));
 const EstudianteResultado = lazy(() => import('../Pages/EstudianteResultado.jsx'));
@@ -115,6 +118,8 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/clases`} element={<CursoClases />} />
       <Route path={`${base}/cursos/:id/tareas`} element={<CursoTareas />} />
       <Route path={`${base}/cursos/:id/evaluaciones`} element={<CursoEvaluaciones />} />
+      <Route path={`${base}/cursos/:id/planificacion`} element={<CursoPlanificacion />} />
+      <Route path={`${base}/planes/:id`} element={<PlanClase />} />
       <Route path={`${base}/cursos/:id/anuncios`} element={<CursoAnuncios />} />
       <Route path={`${base}/cursos/:id/fuentes`} element={<CursoFuentes />} />
       <Route path={`${base}/lecciones/:id`} element={<Leccion />} />
@@ -263,6 +268,7 @@ export default function Rutas() {
             <Route path="/aprendiz/aprendizaje" element={<AprendizAprendizaje />} />
             <Route path="/aprendiz/diagnosticos/:id" element={<AprendizDiagnostico />} />
             <Route path="/aprendiz/rutas/:id" element={<AprendizRuta />} />
+            <Route path="/aprendiz/proyectos/:id" element={<AprendizProyecto />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
             <Route path="/aprendiz/cursos/:id/diagnostico" element={<DiagnosticoCurso />} />
             <Route path="/aprendiz/pagos" element={<AprendizPagos />} />

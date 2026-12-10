@@ -5,6 +5,7 @@ import BarraProgreso from '../Componentes/BarraProgreso.jsx';
 import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Aviso, Cargando, MensajeError } from '../Componentes/Estados.jsx';
+import ProyectosAprendiz from '../Componentes/ProyectosAprendiz.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
@@ -191,7 +192,7 @@ function Rutas({ rutas, intereses, alCambiar }) {
   );
 }
 
-// Página «Mi aprendizaje»: perfil, diagnósticos, habilidades y rutas del aprendiz. Nada de esto es una nota.
+// Página «Mi aprendizaje»: perfil, diagnósticos, habilidades, rutas y proyectos del aprendiz. Nada de esto es una nota.
 export default function AprendizAprendizaje() {
   const perfil = useDatos('/me/learning/profile');
   const diagnosticos = useDatos('/me/learning/diagnostics');
@@ -250,6 +251,11 @@ export default function AprendizAprendizaje() {
         <MensajeError error={rutas.error} />
         {rutas.datos?.length === 0 && <EstadoVacio titulo="Todavía no tienes rutas" ilustracion="libro" detalle="Pídele una a la IA o arma la tuya paso a paso." />}
         {rutas.datos && <Rutas rutas={rutas.datos} intereses={intereses} alCambiar={rutas.recargar} />}
+      </section>
+
+      <section className="tarjeta" id="proyectos" aria-labelledby="titulo-proyectos">
+        <h2 id="titulo-proyectos">Mis proyectos</h2>
+        <ProyectosAprendiz intereses={intereses} />
       </section>
     </>
   );

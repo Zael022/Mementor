@@ -1490,3 +1490,28 @@ tr.fila-error td { background: var(--suave-error); }
   .acciones-derecha { margin-inline-start: 0; }
   .notas-repaso .boton { flex: 1 1 40%; }
 }
+
+/* Fase 5b: herramientas docentes con IA y proyectos del aprendiz */
+.enlace-boton.peligro { color: var(--error); }
+.aviso-ia { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--linea); border-left: 5px solid var(--azul); border-radius: var(--radio); background: var(--cielo); }
+.aviso-ia h2, .aviso-ia h3 { font-size: 1.05rem; margin: 0 0 6px; }
+.aviso-ia p { margin: 0 0 10px; }
+.tabla-rubrica { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.tabla-rubrica th, .tabla-rubrica td { text-align: start; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--linea); }
+.niveles-rubrica { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.criterio-rubrica { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.nivel-rubrica { padding-inline-start: 16px; }
+.lista-planes, .criterios-sugeridos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plan-item h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.secuencia-plan { display: grid; gap: 12px; padding-inline-start: 22px; }
+.paso-plan { padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--radio-control); background: var(--panel); }
+.fila-lista { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.fila-lista > :first-child { flex: 1 1 260px; }
+.nuevo-proyecto { margin-bottom: 16px; }
+.hitos-proyecto { display: grid; gap: 8px; padding-inline-start: 22px; }
+.hitos-proyecto li.hecho strong { text-decoration: line-through; color: var(--tenue); }
+.hito-editor { padding: 10px 0; border-bottom: 1px solid var(--linea); }
+@media (max-width: 639px) {
+  .tabla-rubrica { display: block; overflow-x: auto; }
+  .nivel-rubrica { padding-inline-start: 0; }
+}

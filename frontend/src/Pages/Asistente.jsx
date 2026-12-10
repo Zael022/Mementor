@@ -186,6 +186,18 @@ function Resultado({ agente, datos, valores }) {
       {agente === 'feedback_assistant' && (
         <>
           <p><strong>Nota sugerida:</strong> {r.suggestedPoints} de {r.maxPoints} (orientativa; la decides tú en la pestaña Tareas)</p>
+          {/* Fase 5b (42): con rúbrica aprobada, un nivel sugerido por criterio; los puntos salen de la rúbrica. */}
+          {r.criteria?.length > 0 && (
+            <>
+              <h4>Según la rúbrica</h4>
+              {!r.rubricComplete && <p className="aviso pequeno">La IA no eligió un nivel válido en todos los criterios: complétalos tú al calificar.</p>}
+              <ul className="criterios-sugeridos">
+                {r.criteria.map((criterio) => (
+                  <li key={criterio.ref}><strong>{criterio.name}:</strong> {criterio.level ? `${criterio.level} (${criterio.points} de ${criterio.maxPoints})` : 'sin nivel sugerido'}{criterio.reason && <span className="tenue"> — {criterio.reason}</span>}</li>
+                ))}
+              </ul>
+            </>
+          )}
           <h4>Fortalezas</h4><ul>{r.strengths.map((texto) => <li key={texto}>{texto}</li>)}</ul>
           <h4>Por mejorar</h4><ul>{r.improvements.map((texto) => <li key={texto}>{texto}</li>)}</ul>
           <h4>Retroalimentación para el estudiante</h4><p className="cita-bloque">{r.feedback}</p>

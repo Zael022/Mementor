@@ -93,6 +93,7 @@ export const GENERAL = {
 export const PESTANAS_GESTION = [
   ['anuncios', 'Novedades'],
   ['contenidos', 'Trabajo en clase'],
+  ['planificacion', 'Planificación'],
   ['tareas', 'Tareas'],
   ['evaluaciones', 'Evaluaciones'],
   ['quizzes', 'Quizzes'],
