@@ -3,6 +3,7 @@ import { useState } from 'react';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, MensajeError, Paginacion } from '../Componentes/Estados.jsx';
 import { useDatos } from '../hooks/useDatos.js';
+import { fechaHoraCompleta } from '../utils/fechas.js';
 
 // Muestra la bitácora de acciones sensibles.
 export default function AdminAuditoria() {
@@ -22,7 +23,7 @@ export default function AdminAuditoria() {
             <tbody>
               {registros.datos.map((registro) => (
                 <tr key={registro.id}>
-                  <td>{new Date(registro.createdAt).toLocaleString()}</td>
+                  <td>{fechaHoraCompleta(registro.createdAt)}</td>
                   <td>{nombreVisible(registro.actor?.displayName, registro.actor?.email, 'Sistema')}</td>
                   <td><code>{registro.action}</code></td>
                   <td>{registro.resourceType}{registro.resourceId ? ` #${registro.resourceId}` : ''}</td>
