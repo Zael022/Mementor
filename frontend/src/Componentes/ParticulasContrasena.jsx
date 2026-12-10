@@ -55,16 +55,25 @@ const ParticulasContrasena = forwardRef(function ParticulasContrasena({ contened
       const ctx = canvas?.getContext?.('2d');
       if (!marco || !campo || !ctx || !cantidad) return;
       detener();
-      const base = marco.getBoundingClientRect();
       const escala = window.devicePixelRatio || 1;
-      canvas.width = Math.round(base.width * escala);
-      canvas.height = Math.round(base.height * escala);
-      canvas.style.width = `${base.width}px`;
-      canvas.style.height = `${base.height}px`;
-      ctx.setTransform(escala, 0, 0, escala, 0, 0);
+      let base = null;
+      // Ajusta el lienzo al formulario; se repite en cada cuadro porque el aviso de error lo alarga y el suelo baja.
+      const medir = () => {
+        const actual = marco.getBoundingClientRect();
+        if (!base || actual.width !== base.width || actual.height !== base.height) {
+          canvas.width = Math.round(actual.width * escala);
+          canvas.height = Math.round(actual.height * escala);
+          canvas.style.width = `${actual.width}px`;
+          canvas.style.height = `${actual.height}px`;
+          ctx.setTransform(escala, 0, 0, escala, 0, 0);
+        }
+        base = actual;
+      };
+      medir();
 
       const origen = rectRelativo(campo, base);
-      const rects = obstaculos.filter(Boolean).map((nodo) => rectRelativo(nodo, base));
+      // El propio campo no es obstáculo: los puntos nacen dentro de él y, si lo fuera, quedarían apoyados encima.
+      const nodos = obstaculos.filter((nodo) => nodo && nodo !== campo && !nodo.contains(campo));
       const color = getComputedStyle(campo).color || '#181b3e';
       const total = Math.min(cantidad, MAX_PARTICULAS);
       // Los puntos nacen donde se veían los caracteres enmascarados.
@@ -81,6 +90,9 @@ const ParticulasContrasena = forwardRef(function ParticulasContrasena({ contened
         const dt = Math.min((ahora - anterior) / 1000, 1 / 30);
         anterior = ahora;
         const transcurrido = ahora - inicio;
+        medir();
+        // Se miden en cada cuadro: el aviso de error aparece después y desplaza el botón.
+        const rects = nodos.map((nodo) => rectRelativo(nodo, base));
         for (const p of particulas) {
           p.vy += GRAVEDAD * dt;
           p.x += p.vx * dt;
