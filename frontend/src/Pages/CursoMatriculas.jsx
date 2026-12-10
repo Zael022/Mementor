@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
@@ -35,7 +36,7 @@ export default function CursoMatriculas() {
   async function retirar(matricula) {
     setAviso('');
     if (await ejecutar(() => api.delete(`/courses/${id}/enrollments/${matricula.id}`))) {
-      setAviso(`${matricula.student.displayName} fue retirado del curso. Puedes reintegrarlo cuando quieras.`);
+      setAviso(`${nombreVisible(matricula.student.displayName, matricula.student.email)} fue retirado del curso. Puedes reintegrarlo cuando quieras.`);
       recargar();
     }
   }
@@ -44,7 +45,7 @@ export default function CursoMatriculas() {
   async function reintegrar(matricula) {
     setAviso('');
     if (await ejecutar(() => api.post(`/courses/${id}/enrollments`, { studentId: matricula.student.id }))) {
-      setAviso(`${matricula.student.displayName} fue reintegrado al curso con su historial.`);
+      setAviso(`${nombreVisible(matricula.student.displayName, matricula.student.email)} fue reintegrado al curso con su historial.`);
       recargar();
     }
   }
@@ -60,7 +61,7 @@ export default function CursoMatriculas() {
         {disponibles.datos?.length > 0 ? (
           <form className="fila-formulario" onSubmit={matricular}>
             <Campo etiqueta="Estudiante" tipo="select" valor={elegido} alCambiar={setElegido}
-              opciones={[{ valor: '', texto: 'Selecciona un estudiante' }, ...disponibles.datos.map((persona) => ({ valor: persona.id, texto: `${persona.displayName} (${persona.email})` }))]} />
+              opciones={[{ valor: '', texto: 'Selecciona un estudiante' }, ...disponibles.datos.map((persona) => ({ valor: persona.id, texto: `${nombreVisible(persona.displayName, persona.email)} (${persona.email})` }))]} />
             <button type="submit" className="boton">Matricular</button>
           </form>
         ) : (
@@ -80,17 +81,17 @@ export default function CursoMatriculas() {
             <tbody>
               {matriculas.datos.map((matricula) => (
                 <tr key={matricula.id}>
-                  <td>{matricula.student.displayName}</td>
+                  <td>{nombreVisible(matricula.student.displayName, matricula.student.email)}</td>
                   <td>{matricula.student.email}</td>
                   <td><Insignia estado={matricula.status} /></td>
                   <td>
                     {matricula.status === 'active' && (
                       <button type="button" className="boton secundario" disabled={enviando} onClick={() => retirar(matricula)}
-                        aria-label={`Retirar a ${matricula.student.displayName}`}>Retirar</button>
+                        aria-label={`Retirar a ${nombreVisible(matricula.student.displayName, matricula.student.email)}`}>Retirar</button>
                     )}
                     {matricula.status === 'withdrawn' && matricula.student.status !== 'disabled' && (
                       <button type="button" className="boton secundario" disabled={enviando} onClick={() => reintegrar(matricula)}
-                        aria-label={`Reintegrar a ${matricula.student.displayName}`}>Reintegrar</button>
+                        aria-label={`Reintegrar a ${nombreVisible(matricula.student.displayName, matricula.student.email)}`}>Reintegrar</button>
                     )}
                     {matricula.status === 'withdrawn' && matricula.student.status === 'disabled' && (
                       <span className="tenue pequeno">Cuenta deshabilitada: la administración debe reactivarla primero.</span>

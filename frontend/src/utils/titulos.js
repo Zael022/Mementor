@@ -11,6 +11,8 @@ const TITULOS = [
   [/^\/calendario$/, 'Calendario'],
   [/^\/pendientes$/, 'Pendientes'],
   [/^\/configuracion$/, 'Configuración'],
+  [/^\/notificaciones$/, 'Notificaciones'],
+  [/^\/panel$/, 'Panel principal'],
   [/gobernanza$/, 'Gobernanza de datos'],
   [/bitacora$/, 'Bitácora'],
   [/^\/asistentes$/, 'Asistentes de IA'],

@@ -11,6 +11,8 @@ const DAY_MS = 24 * 3600000;
 const COUNTED = ['reserved', 'completed', 'no_citations', 'invalid_format', 'cancelled', 'guard_blocked'];
 const userLimit = () => Number(process.env.AI_DAILY_LIMIT_PER_USER || 40);
 const institutionDefault = () => Number(process.env.AI_DAILY_LIMIT_PER_INSTITUTION || 2000);
+// Topes vigentes para mostrarlos en las políticas (los mismos que aplica reserveQuestion).
+export const limitesDeIa = (institution) => ({ perUser: userLimit(), perInstitution: institution?.aiDailyQuestionLimit ?? institutionDefault() });
 
 // Reserva una consulta dentro de una transacción con bloqueo: dos pedidos simultáneos no superan el límite.
 export async function reserveQuestion(user, courseId, { streamed = false, promptVersion = null, modelTier = null } = {}) {

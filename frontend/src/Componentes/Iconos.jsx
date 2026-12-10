@@ -1,9 +1,35 @@
 // Íconos propios de MENTOR IA: retícula de 24 px, trazo redondeado de 1,75 px y un tono suave de relleno.
 // «trazo» dibuja la línea; «tono» es la superficie que se rellena con el color actual al 16 %.
 export const ICONOS = {
+  buscar: {
+    trazo: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3 20 20',
+  },
+  ojo: {
+    trazo: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  },
+  ojoCerrado: {
+    trazo: 'M3 3l18 18M10.5 6.1c.5-.1 1-.1 1.5-.1 6 0 9.5 6 9.5 6a14.4 14.4 0 0 1-3.1 3.5M6.3 7.5A15.7 15.7 0 0 0 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  },
   inicio: {
     tono: 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z',
     trazo: 'M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z',
+  },
+  reloj: {
+    tono: 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 1 0 0-15z',
+    trazo: 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 1 0 0-15zM12 8.5V12l2.5 2M10 2.5h4',
+  },
+  // Fase 5a: tarjetas de estudio (dos cartas) y ruta de aprendizaje (camino con hitos).
+  tarjetas: {
+    tono: 'M8 7.5h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 18 19.5H8A1.5 1.5 0 0 1 6.5 18V9A1.5 1.5 0 0 1 8 7.5z',
+    trazo: 'M8 7.5h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 18 19.5H8A1.5 1.5 0 0 1 6.5 18V9A1.5 1.5 0 0 1 8 7.5zM4.5 15.5V6A1.5 1.5 0 0 1 6 4.5h9.5M10 12h6M10 15h4',
+  },
+  ruta: {
+    tono: 'M6 17.5a2 2 0 1 0 0 .01zM18 6.5a2 2 0 1 0 0 .01z',
+    trazo: 'M6 15.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM18 4.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM8 17.5h7.5a2.5 2.5 0 0 0 0-5h-7a2.5 2.5 0 0 1 0-5H16',
+  },
+  video: {
+    tono: 'M5.5 6.5h8A2.5 2.5 0 0 1 16 9v6a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 15V9a2.5 2.5 0 0 1 2.5-2.5z',
+    trazo: 'M5.5 6.5h8A2.5 2.5 0 0 1 16 9v6a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 15V9a2.5 2.5 0 0 1 2.5-2.5zM16 10.5l4.2-2.6a.5.5 0 0 1 .8.4v7.4a.5.5 0 0 1-.8.4L16 13.5',
   },
   calendario: {
     tono: 'M6.5 5.5h11A2.5 2.5 0 0 1 20 8v2H4V8a2.5 2.5 0 0 1 2.5-2.5z',
@@ -24,6 +50,9 @@ export const ICONOS = {
   progreso: {
     tono: 'M8 15l3.5-4 3 2.5L19 8v12H8z',
     trazo: 'M4 4v15a1 1 0 0 0 1 1h15M8 15l3.5-4 3 2.5L19 8M15.5 8H19v3.5',
+  },
+  actividad: {
+    trazo: 'M3.5 12h3l2.2-5 3.1 10 2.7-7 1.7 2H20.5M12 3a9 9 0 1 0 9 9',
   },
   asistentes: {
     tono: 'M11 4.5c.8 4.4 2.6 6.2 7 7-4.4.8-6.2 2.6-7 7-.8-4.4-2.6-6.2-7-7 4.4-.8 6.2-2.6 7-7z',
@@ -86,6 +115,12 @@ export const ICONOS = {
   salir: {
     trazo: 'M14 4.5h3.5A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5H14M10 8l-4 4 4 4M6 12h9',
   },
+  pizarra: { trazo: 'M4 4.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zM8 20l4-4 4 4M7 9h6M7 12h4', tono: 'M4 4.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z' },
+  enviar: { trazo: 'M4 12 20 4l-4 16-4-7-8-1zM12 13l8-9' },
+  cerrar: { trazo: 'M6 6l12 12M18 6 6 18' },
+  atras: { trazo: 'M19 12H5M11 6l-6 6 6 6' },
+  adelante: { trazo: 'M5 12h14M13 6l6 6-6 6' },
+  panel: { trazo: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 5v14', tono: 'M4 5h5v14H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' },
   subir: {
     trazo: 'M4 15.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5M7.5 8.5 12 4l4.5 4.5M12 4v11',
   },

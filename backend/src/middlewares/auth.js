@@ -1,5 +1,5 @@
 import { findSession } from '../services/authService.js';
-import { forbidden, unauthenticated } from '../utils/AppError.js';
+import { AppError, forbidden, unauthenticated } from '../utils/AppError.js';
 import { safeEqual } from '../utils/security.js';
 
 export const SESSION_COOKIE = 'mentor_session';
@@ -39,7 +39,7 @@ export function csrfProtection(allowedOrigins) {
     const origin = req.get('origin');
     if (origin && !allowedOrigins.includes(origin)) throw forbidden('Origen no permitido.');
     if (req.session && !safeEqual(req.get('x-csrf-token'), req.session.csrfToken)) {
-      throw forbidden('Token CSRF inválido o ausente.');
+      throw new AppError(403, 'CSRF_INVALID', 'Tu sesión necesita actualizarse. Vuelve a intentarlo.');
     }
     next();
   };

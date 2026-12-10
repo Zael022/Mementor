@@ -20,6 +20,18 @@ test.describe('Navegación dentro de la plataforma', () => {
   // eslint-disable-next-line no-empty-pattern
   test.beforeAll(async ({}) => { curso = await prepararCurso('Navegacion'); });
 
+  test('confirmar o cancelar el cierre de sesión', async ({ page }) => {
+    await entrar(page, curso.estudiante);
+    await page.goto('/configuracion');
+    await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+    const dialogo = page.getByRole('dialog', { name: 'Confirmar acción' });
+    await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page).toHaveURL(/configuracion/);
+    await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+    await dialogo.getByRole('button', { name: 'Aceptar' }).click();
+    await expect(page).toHaveURL(/login/);
+  });
+
   test('una dirección inexistente muestra «no encontrada» con el menú y el título de la pestaña cambia por sección', async ({ page }) => {
     await entrar(page, curso.estudiante);
     await expect(page).toHaveTitle('Inicio · MENTOR IA');

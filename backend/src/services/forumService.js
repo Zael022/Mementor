@@ -5,6 +5,7 @@ import {
 import { AppError, conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { clock } from '../utils/clock.js';
 import { APOYO, revisarTexto } from '../utils/communityFilter.js';
+import { likeOp } from '../utils/sql.js';
 import { recordAudit } from './auditService.js';
 import { getCourseAccess, institucionesDelAprendiz } from './accessService.js';
 import { createAlert } from './safetyService.js';
@@ -196,8 +197,8 @@ export async function listTopics(user, slug, { q, page = 1 } = {}) {
   const texto = String(q ?? '').trim();
   if (texto) {
     const patron = `%${texto.replace(/[\\%_]/g, (letra) => `\\${letra}`)}%`;
-    const enMensajes = await ForumPost.findAll({ where: { roomId: sala.id, ...visible, body: { [Op.like]: patron } }, attributes: ['topicId'], limit: 500 });
-    where[Op.or] = [{ title: { [Op.like]: patron } }, { id: [...new Set(enMensajes.map((fila) => fila.topicId))] }];
+    const enMensajes = await ForumPost.findAll({ where: { roomId: sala.id, ...visible, body: { [likeOp]: patron } }, attributes: ['topicId'], limit: 500 });
+    where[Op.or] = [{ title: { [likeOp]: patron } }, { id: [...new Set(enMensajes.map((fila) => fila.topicId))] }];
   }
   const { rows, count } = await ForumTopic.findAndCountAll({
     where, order: [['lastPostAt', 'DESC'], ['id', 'DESC']], limit: POR_PAGINA, offset: (Math.max(Number(page) || 1, 1) - 1) * POR_PAGINA,

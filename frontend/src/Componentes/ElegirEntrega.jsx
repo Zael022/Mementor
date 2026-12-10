@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import Campo from './Campo.jsx';
 import { Cargando, MensajeError } from './Estados.jsx';
@@ -13,7 +14,7 @@ function TrabajoDelEstudiante({ cursoId, estudiante, alElegir, alVolver }) {
   return (
     <>
       <button type="button" className="boton secundario pequeno" onClick={alVolver}>← Otros estudiantes</button>
-      <h3 className="elegir-entrega-nombre">{estudiante.displayName}</h3>
+      <h3 className="elegir-entrega-nombre">{nombreVisible(estudiante.displayName, estudiante.email)}</h3>
       {trabajo.cargando && <Cargando />}
       <MensajeError error={trabajo.error} />
       {datos && (
@@ -28,7 +29,7 @@ function TrabajoDelEstudiante({ cursoId, estudiante, alElegir, alVolver }) {
                     <strong>{item.title}</strong>
                     <span className="tenue pequeno"> · {fechaHora(item.submittedAt)} · {item.gradePoints === null ? 'Por revisar' : `Calificada: ${item.gradePoints} de ${item.maxPoints}`}</span>
                   </span>
-                  <button type="button" className="boton pequeno" onClick={() => alElegir({ submissionId: item.submissionId, texto: `${item.title} · ${estudiante.displayName}` })}>
+                  <button type="button" className="boton pequeno" onClick={() => alElegir({ submissionId: item.submissionId, texto: `${item.title} · ${nombreVisible(estudiante.displayName, estudiante.email)}` })}>
                     Usar con la IA<span className="solo-lector">: {item.title}</span>
                   </button>
                 </li>
@@ -84,7 +85,7 @@ export default function ElegirEntrega({ cursos, porRevisar, alElegir, alCerrar }
             {activos.map((item) => (
               <li key={item.id}>
                 <button type="button" className="boton secundario" onClick={() => setEstudiante(item)}>
-                  {item.displayName}
+                  {nombreVisible(item.displayName, item.email)}
                   {pendientes(item.id) > 0 && <span className="insignia">{pendientes(item.id)} por revisar</span>}
                 </button>
               </li>

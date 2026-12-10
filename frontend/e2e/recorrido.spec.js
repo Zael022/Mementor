@@ -24,6 +24,7 @@ test.describe('Mapa del curso y rango de avance @movil', () => {
   test('al completar una lección, el mapa y el rango avanzan', async ({ page }, testInfo) => {
     await entrar(page, curso.estudiante);
     await page.goto(`/estudiante/cursos/${curso.cursoId}?seccion=trabajo&ver=lecciones`);
+    await page.getByText(/^Tu avance:/).click();
     const rango = page.getByRole('region', { name: 'Tu rango en este curso' });
     await expect(rango.getByText('Destello', { exact: true })).toBeVisible();
     await expect(rango.getByText('Te falta 1 lección para Brillo.')).toBeVisible();
@@ -47,6 +48,7 @@ test.describe('Mapa del curso y rango de avance @movil', () => {
     await expect(page.locator('.celebracion')).toHaveCount(0);
 
     await page.getByRole('link', { name: 'Ver mi avance en el mapa' }).click();
+    await page.getByText(/^Tu avance:/).click();
     await expect(mapa.getByRole('link', { name: 'Lección 1. Fracciones. Completada' })).toBeVisible();
     await expect(mapa.getByRole('link', { name: 'Lección 2. Fracciones equivalentes. Continúa aquí' })).toBeVisible();
     await expect(rango.getByText('Brillo', { exact: true })).toBeVisible();

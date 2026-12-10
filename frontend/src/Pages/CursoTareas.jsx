@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import EncabezadoCurso from '../Componentes/EncabezadoCurso.jsx';
 import Desplegable from '../Componentes/Desplegable.jsx';
+import RubricaTarea from '../Componentes/RubricaTarea.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import CasillaAviso from '../Componentes/CasillaAviso.jsx';
@@ -147,6 +148,10 @@ export default function CursoTareas() {
           </div>
           <Desplegable etiqueta="Editar tarea">
             <EditarTarea tarea={tarea} alGuardar={tareas.recargar} />
+          </Desplegable>
+          {/* Fase 5b (42): rúbrica de la tarea, propuesta por IA o escrita a mano. */}
+          <Desplegable etiqueta="Rúbrica">
+            <RubricaTarea tarea={tarea} />
           </Desplegable>
           {abierta === tarea.id && <RevisionTarea tareaId={tarea.id} alCalificar={tareas.recargar} />}
         </article>

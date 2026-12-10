@@ -8,8 +8,26 @@ import { MensajeError } from '../Componentes/Estados.jsx';
 import Mascota from '../Componentes/Mascota.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
+import { api } from '../services/api.js';
 import { zonaDelNavegador } from '../services/preferencias.js';
 import { mensajeMovimiento } from '../utils/mensajesMascota.js';
+
+// Fase 5a (23): el aprendiz puede reiniciar el recorrido de bienvenida; se abre en su página principal.
+function ReiniciarBienvenida() {
+  const navegar = useNavigate();
+  const { enviando, error, ejecutar } = useEnvio();
+  async function reiniciar() {
+    if (await ejecutar(() => api.post('/me/onboarding/restart'))) navegar('/aprendiz/inicio');
+  }
+  return (
+    <section className="tarjeta" aria-labelledby="titulo-bienvenida">
+      <h2 id="titulo-bienvenida">Recorrido de bienvenida</h2>
+      <p className="tenue">Vuelve a ver, desde el primer paso, dónde está cada herramienta. Se abre en tu página principal.</p>
+      <MensajeError error={error} />
+      <button type="button" className="boton secundario" disabled={enviando} onClick={reiniciar}>Reiniciar el recorrido</button>
+    </section>
+  );
+}
 
 const ROLES = {
   platform_admin: 'Administración de plataforma',
@@ -49,6 +67,7 @@ const AVISOS = [
 ];
 
 const AJUSTES_PAUSA = [
+  { campo: 'pausaHidden', base: false, texto: 'Ocultar a Pausa', ayuda: 'Oculta a Pausa en tus dispositivos hasta que desactives esta opción.' },
   { campo: 'pausaWalks', base: true, texto: 'Pausa puede pasear por la pantalla', ayuda: 'Se cuelga de la barra de arriba y avanza muy despacio en tu inicio, tus cursos y Parejas. Apagado, se queda quieto en una esquina.' },
   { campo: 'pausaHiddenToday', base: false, texto: 'Esconder a Pausa por hoy', ayuda: 'Vuelve solo mañana. Nunca aparece en evaluaciones ni en el tutor.' },
 ];
@@ -119,8 +138,8 @@ export default function Configuracion() {
 
   async function salir() {
     setSaliendo(true);
-    await cerrarSesion();
-    navegar('/login');
+    if (await cerrarSesion()) navegar('/login');
+    else setSaliendo(false);
   }
 
   return (
@@ -167,7 +186,7 @@ export default function Configuracion() {
               alCambiar={(valor) => cambiar({ [ajuste.campo]: valor })} />
           ))}
           {/* Pausa paseante: solo acompaña a estudiantes y depende de «Mostrar mascotas». */}
-          {usuario.role === 'student' && preferencias.showMascots !== false && AJUSTES_PAUSA.map((ajuste) => (
+          {['student', 'learner'].includes(usuario.role) && preferencias.showMascots !== false && AJUSTES_PAUSA.map((ajuste) => (
             <Interruptor key={ajuste.campo} texto={ajuste.texto} ayuda={ajuste.ayuda} activo={Boolean(preferencias[ajuste.campo] ?? ajuste.base)}
               alCambiar={(valor) => cambiar({ [ajuste.campo]: valor })} />
           ))}
@@ -214,6 +233,8 @@ export default function Configuracion() {
           ))}
         </section>
       )}
+
+      {usuario.role === 'learner' && <ReiniciarBienvenida />}
 
       <PrivacidadDatos />
 

@@ -28,15 +28,18 @@ describe('quiz, racha y nota', () => {
 
   it('la racha en riesgo invita a salvarla y una cumplida ya no muestra el botón', () => {
     const { rerender } = render(
-      <MemoryRouter><TarjetaRacha racha={{ current: 4, best: 6, completedToday: false, atRisk: true }} enlace="/racha" valorDia={0.09} /></MemoryRouter>,
+      <MemoryRouter><TarjetaRacha racha={{ current: 4, best: 6, completedToday: false, atRisk: true }} enlace="/racha" valorDia={0.09} topeBono={1} /></MemoryRouter>,
     );
     expect(screen.getByText(/en riesgo/)).toBeTruthy();
-    expect(screen.getByText(/suma 0,09 a tu nota/)).toBeTruthy();
+    expect(screen.getByText(/puede sumar 0,09 a tu nota/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Salvar mi racha' }).getAttribute('href')).toBe('/racha');
 
     rerender(<MemoryRouter><TarjetaRacha racha={{ current: 5, best: 6, completedToday: true, atRisk: false }} enlace="/racha" /></MemoryRouter>);
     expect(screen.getByText('¡Listo por hoy! Vuelve mañana para seguir sumando.')).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByText(/a tu nota/)).toBeNull();
+    rerender(<MemoryRouter><TarjetaRacha racha={{ current: 5, best: 6 }} valorDia={0.09} topeBono={0} /></MemoryRouter>);
+    expect(screen.queryByText(/a tu nota/)).toBeNull();
   });
 
   it('la nota explica cuándo se llegó al tope del bono', () => {

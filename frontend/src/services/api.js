@@ -1,3 +1,5 @@
+import { confirmarAccion } from './confirmacion.js';
+
 // Error de la API con su código para mostrar mensajes útiles.
 export class ApiError extends Error {
   constructor(status, code, message, details) {
@@ -9,6 +11,7 @@ export class ApiError extends Error {
 }
 
 let csrfToken = null;
+let csrfUserId = null;
 
 const SIN_SERVICIO = 'El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.';
 
@@ -28,12 +31,14 @@ function errorDeRespuesta(response, payload, path) {
 }
 
 // Guarda el token CSRF que entrega el backend al iniciar sesión.
-export function setCsrfToken(token) {
+export function setCsrfToken(token, userId = null) {
   csrfToken = token;
+  csrfUserId = token ? userId : null;
 }
 
 // Consulta la API y comunica posibles errores.
-async function request(method, path, body, { signal } = {}) {
+async function request(method, path, body, { signal } = {}, reintentado = false) {
+  const usuarioInicial = csrfUserId;
   const headers = {};
   const esArchivo = body instanceof FormData;
   if (body !== undefined && !esArchivo) headers['content-type'] = 'application/json';
@@ -61,6 +66,22 @@ async function request(method, path, body, { signal } = {}) {
     // Una página de error del proxy (HTML) o un cuerpo vacío: la API no está respondiendo.
     if (!response.ok) throw errorDeRespuesta(response, null, path);
     throw new ApiError(response.status, 'SERVICE_UNAVAILABLE', SIN_SERVICIO);
+  }
+  if (!response.ok && response.status === 403 && payload?.error?.code === 'CSRF_INVALID' && !reintentado) {
+    // El middleware rechazó la operación antes de llegar a la ruta. Solo se repite si la cuenta sigue siendo la misma.
+    try {
+      const actual = await fetch('/api/v1/auth/me', { credentials: 'include', signal });
+      const sesion = actual.ok ? (await actual.json())?.data : null;
+      const mismaCuenta = usuarioInicial != null && String(sesion?.user?.id) === String(usuarioInicial) && String(csrfUserId) === String(usuarioInicial);
+      const loginSinSesionConocida = path === '/auth/login' && usuarioInicial == null && csrfUserId == null;
+      if (sesion?.csrfToken && sesion?.user?.id != null && (mismaCuenta || loginSinSesionConocida)) {
+        setCsrfToken(sesion.csrfToken, sesion.user.id);
+        return request(method, path, body, { signal }, true);
+      }
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+    }
+    throw new ApiError(403, 'CSRF_INVALID', 'No se pudo actualizar tu sesión. Recarga la página e inténtalo de nuevo.');
   }
   if (!response.ok) throw errorDeRespuesta(response, payload, path);
   return payload;
@@ -137,6 +158,9 @@ export const api = {
   post: (path, body = {}, options) => request('POST', path, body, options),
   patch: (path, body = {}) => request('PATCH', path, body),
   put: (path, body = {}) => request('PUT', path, body),
-  delete: (path) => request('DELETE', path),
+  delete: async (path) => {
+    if (!await confirmarAccion('¿Deseas eliminar o quitar este elemento?')) return undefined;
+    return request('DELETE', path);
+  },
   upload: (path, formData) => request('POST', path, formData),
 };

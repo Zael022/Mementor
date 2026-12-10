@@ -1,15 +1,16 @@
-import { Op } from 'sequelize';
+import { Op, Sequelize } from 'sequelize';
 import {
   Announcement, Assessment, Assignment, ClassSession, KnowledgeSource, Lesson, Material, Module, QuickQuiz, SourceVersion, Topic, User, UserPreference,
 } from '../models/index.js';
 import { invalid, notFound } from '../utils/AppError.js';
 import { appTimeZone, dayKey } from '../utils/clock.js';
 import { getCourseAccess } from './accessService.js';
+import { isPostgres } from '../config/database.js';
 
 // Búsqueda del curso (Parte D): encuentra lo publicado en un curso y alimenta el calendario de publicaciones.
 // El texto de cada curso es acotado, así que título, descripción y nombre de archivo se comparan en memoria
 // con la misma normalización (sin tildes ni mayúsculas) que usa el resaltado del navegador. El texto de los
-// documentos indexados puede ser largo: se filtra primero en la base con LIKE (con comodines escapados).
+// documentos indexados puede ser largo: se filtra primero en la base con LIKE (ILIKE en PostgreSQL), con comodines escapados.
 
 export const TIPOS_BUSQUEDA = ['announcement', 'material', 'lesson', 'assignment', 'session', 'recording', 'assessment', 'quiz', 'document'];
 const LARGO_FRAGMENTO = 180;
@@ -59,6 +60,16 @@ export function fragmento(texto, terminos) {
 }
 
 const escaparLike = (texto) => texto.replace(/[\\%_]/g, (letra) => `\\${letra}`);
+
+// El término ya viene sin tildes y en minúsculas. MySQL compara así por su intercalación (ai_ci);
+// PostgreSQL no: se quitan tildes y mayúsculas del texto con translate(lower(...)) antes de comparar.
+const CON_TILDE = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+const SIN_TILDE = 'aaaaaeeeeiiiiooooouuuunc';
+function contieneTermino(termino) {
+  const patron = `%${escaparLike(termino)}%`;
+  if (!isPostgres) return { textContent: { [Op.like]: patron } };
+  return Sequelize.where(Sequelize.fn('translate', Sequelize.fn('lower', Sequelize.col('text_content')), CON_TILDE, SIN_TILDE), { [Op.like]: patron });
+}
 
 async function zonaDe(user) {
   const fila = await UserPreference.findOne({ where: { userId: user.id }, attributes: ['timeZone'] });
@@ -123,7 +134,7 @@ async function buscarEnDocumentos(courseId, terminos, { staff }) {
   const versiones = await SourceVersion.findAll({
     where: {
       id: visibles.map((fuente) => fuente.activeVersionId), courseId, state: 'ready', textPurgedAt: null,
-      [Op.and]: utiles.map((termino) => ({ textContent: { [Op.like]: `%${escaparLike(termino)}%` } })),
+      [Op.and]: utiles.map((termino) => contieneTermino(termino)),
     },
     attributes: ['id', 'sourceId', 'textContent'],
     limit: MAX_DOCUMENTOS,

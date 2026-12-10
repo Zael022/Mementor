@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { mensajeRango } from '../utils/mensajesMascota.js';
 import { useMascotasVisibles } from './Mascota.jsx';
 import OrbiSticker from './OrbiSticker.jsx';
+import BarraProgreso from './BarraProgreso.jsx';
 import './Recorrido.css';
 
 const ESTRELLA = 'M20 6.5l3.9 8.3 9 1.1-6.6 6.2 1.7 8.9L20 26.6 12 31l1.7-8.9-6.6-6.2 9-1.1z';
@@ -52,11 +53,8 @@ export default function RangoAvance({ rango, variante = 'tarjeta', children }) {
         </p>
         {!sinRango && variante !== 'tabla' && (
           // Dentro de una tarjeta enlazada la barra es una imagen con texto; fuera, una barra de progreso.
-          <div className="barra-avance" {...(variante === 'tarjeta'
-            ? { role: 'img', 'aria-label': `Avance del curso: ${rango.percent} por ciento` }
-            : { role: 'progressbar', 'aria-label': 'Avance del curso', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': rango.percent, 'aria-valuetext': `${rango.percent} % del curso` })}>
-            <div style={{ width: `${rango.percent}%` }} />
-          </div>
+          <BarraProgreso valor={rango.percent} etiqueta="Avance del curso" textoValor={`${rango.percent} % del curso`}
+            decorativa={variante === 'tarjeta'} tono={variante === 'tarjeta' ? 'azul' : 'lima'} />
         )}
         {variante !== 'tabla' && <p className="rango-falta">{mensajeRango(rango)}</p>}
         {variante === 'banner' && !sinRango && (

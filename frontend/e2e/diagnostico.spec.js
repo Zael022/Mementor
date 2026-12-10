@@ -14,12 +14,12 @@ test('diagnóstico inicial: el docente lo activa y el estudiante recibe su plan'
   await entrar(docente, base.docente);
   await docente.goto(`/docente/cursos/${base.cursoId}/diagnostico`);
   await docente.getByRole('button', { name: 'Activar el diagnóstico' }).click();
-  await expect(docente.getByText('El diagnóstico está activo.')).toBeVisible();
+  await expect(docente.locator('main').getByText('El diagnóstico está activo.')).toBeVisible();
   await docente.getByLabel('Nueva pregunta').fill('¿Qué indica el denominador de una fracción?');
   await docente.getByLabel('Opción 1').fill('En cuántas partes iguales se divide el entero');
   await docente.getByLabel('Opción 2').fill('Cuántas partes se toman');
   await docente.getByRole('button', { name: 'Agregar pregunta' }).click();
-  await expect(docente.getByText('Pregunta agregada.')).toBeVisible();
+  await expect(docente.locator('main').getByText('Pregunta agregada.')).toBeVisible();
   const accesibilidadDocente = await new AxeBuilder({ page: docente }).include('main').withTags(AXE).analyze();
   expect(accesibilidadDocente.violations.map((item) => item.id)).toEqual([]);
   await contextoDocente.close();

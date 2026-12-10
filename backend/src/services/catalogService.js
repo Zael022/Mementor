@@ -5,6 +5,7 @@ import {
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { clock } from '../utils/clock.js';
 import { pageMeta } from '../utils/http.js';
+import { likeOp } from '../utils/sql.js';
 import { getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { exigirCuentaHabilitada } from './publicAccountService.js';
@@ -67,7 +68,7 @@ export async function publicList({ q, level, language, modality, price, page = 1
   const include = visiblePublico.include.map((item) => ({ ...item }));
   if (q) {
     const patron = `%${q.replace(/[\\%_]/g, (letra) => `\\${letra}`)}%`;
-    where[Op.or] = [{ summary: { [Op.like]: patron } }, { '$course.title$': { [Op.like]: patron } }, { '$institution.name$': { [Op.like]: patron } }];
+    where[Op.or] = [{ summary: { [likeOp]: patron } }, { '$course.title$': { [likeOp]: patron } }, { '$institution.name$': { [likeOp]: patron } }];
   }
   const { rows, count } = await CatalogListing.findAndCountAll({
     where, include, order: [['publishedAt', 'DESC'], ['id', 'DESC']], limit: POR_PAGINA, offset: (page - 1) * POR_PAGINA, subQuery: false, distinct: true,

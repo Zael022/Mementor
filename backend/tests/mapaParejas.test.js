@@ -229,6 +229,7 @@ test('Pausa paseante: pasea por defecto y «esconder por hoy» vuelve sola al d�
   try {
     const inicial = (await ctx.a.student.get('/me/preferences')).body.data;
     assert.equal(inicial.pausaWalks, true);
+    assert.equal(inicial.pausaHidden, false);
     assert.equal(inicial.pausaHiddenToday, false);
     // Hoy a las 23:00 (hora de Costa Rica) se esconde; mañana a las 08:00 vuelve.
     clock.now = () => new Date('2026-12-01T05:00:00Z');
@@ -238,6 +239,9 @@ test('Pausa paseante: pasea por defecto y «esconder por hoy» vuelve sola al d�
     assert.equal(oculta.body.data.pausaWalks, false);
     clock.now = () => new Date('2026-12-01T14:00:00Z');
     assert.equal((await ctx.a.student.get('/me/preferences')).body.data.pausaHiddenToday, false);
+    assert.equal((await ctx.a.student.patch('/me/preferences', { pausaHidden: true })).body.data.pausaHidden, true);
+    assert.equal((await ctx.a.student.get('/me/preferences')).body.data.pausaHidden, true);
+    assert.equal((await ctx.a.student.patch('/me/preferences', { pausaHidden: false })).body.data.pausaHidden, false);
     // Volver a mostrarla el mismo día también se puede.
     clock.now = () => new Date('2026-12-01T05:00:00Z');
     await ctx.a.student.patch('/me/preferences', { pausaHiddenToday: true });
@@ -375,4 +379,20 @@ test('migración de mascotas y Parejas: up/down/up', async () => {
   await migration.up(q, Sequelize);
   assert.ok((await q.showAllTables()).includes('memory_games'));
   assert.ok((await q.describeTable('user_preferences')).show_big_celebrations);
+});
+
+test('la migración para ocultar a Pausa conserva las demás preferencias', async () => {
+  const migration = require('../database/migrations/20261207000100-preferencia-ocultar-pausa.js');
+  const q = sequelize.getQueryInterface();
+  const antes = (await ctx.a.student.get('/me/preferences')).body.data;
+  await migration.down(q, Sequelize);
+  try {
+    assert.equal((await q.describeTable('user_preferences')).pausa_hidden, undefined);
+  } finally {
+    await migration.up(q, Sequelize);
+  }
+  const despues = (await ctx.a.student.get('/me/preferences')).body.data;
+  assert.equal(despues.pausaHidden, false);
+  assert.equal(despues.theme, antes.theme);
+  assert.equal(despues.pausaWalks, antes.pausaWalks);
 });

@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import BarraProgreso from '../Componentes/BarraProgreso.jsx';
 import AvisoDiagnostico from '../Componentes/AvisoDiagnostico.jsx';
 import { TarjetaSesion } from '../Componentes/ClasesEnVivo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
@@ -9,6 +10,7 @@ import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { fechaHora } from '../utils/fechas.js';
+import { nombreVisible } from '../utils/nombres.js';
 
 function estadoTarea(tarea) {
   if (tarea.gradePoints !== null) return `Calificada: ${tarea.gradePoints} de ${tarea.maxPoints}`;
@@ -36,7 +38,6 @@ export default function AprendizCurso() {
   const vigentes = (sesiones.datos || []).filter((sesion) => sesion.state === 'upcoming' || sesion.state === 'live');
 
   async function salir() {
-    if (!window.confirm('¿Salir del curso? Podrás volver a matricularte desde el catálogo mientras haya cupo.')) return;
     if (await ejecutar(() => api.delete(`/catalog/enrollments/${id}`))) navegar('/aprendiz/inicio');
   }
 
@@ -44,8 +45,10 @@ export default function AprendizCurso() {
     <>
       <Link to="/aprendiz/inicio" className="volver">← Mis cursos</Link>
       <h1>{datos.title}</h1>
-      {datos.teachers.length > 0 && <p className="tenue">Docentes: {datos.teachers.map((docente) => docente.displayName).join(', ')}</p>}
-      <p><progress max={lecciones.length || 1} value={hechas} aria-label="Avance del curso" /> {hechas} de {lecciones.length} lecciones completadas</p>
+      {datos.teachers.length > 0 && <p className="tenue">Docentes: {datos.teachers.map((docente) => nombreVisible(docente.displayName, docente.email, 'Docente')).join(', ')}</p>}
+      <BarraProgreso valor={lecciones.length ? Math.round((hechas / lecciones.length) * 100) : 0} etiqueta="Avance del curso"
+        textoValor={`${hechas} de ${lecciones.length} lecciones completadas`} mostrarPorcentaje />
+      <p>{hechas} de {lecciones.length} lecciones completadas</p>
       <AvisoDiagnostico cursoId={id} base="/aprendiz" />
       <p className="acciones">
         <Link className="boton secundario" to={`/aprendiz/tutor/${id}`}>Preguntar al tutor IA</Link>

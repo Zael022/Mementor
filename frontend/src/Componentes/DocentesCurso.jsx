@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import Campo from './Campo.jsx';
 import { MensajeError } from './Estados.jsx';
@@ -33,7 +34,7 @@ export default function DocentesCurso({ curso, alCambiar }) {
       <ul className="lista-simple">
         {curso.teachers.map((docente) => (
           <li key={docente.id}>
-            <span>{docente.displayName} · {docente.email}</span>
+            <span>{nombreVisible(docente.displayName, docente.email)} · {docente.email}</span>
             <button type="button" className="boton secundario" onClick={() => quitar(docente.id)}>Quitar</button>
           </li>
         ))}
@@ -41,7 +42,7 @@ export default function DocentesCurso({ curso, alCambiar }) {
       {disponibles.length > 0 ? (
         <form className="fila-formulario" onSubmit={asignar}>
           <Campo etiqueta="Docente" tipo="select" valor={elegido} alCambiar={setElegido}
-            opciones={[{ valor: '', texto: 'Selecciona un docente' }, ...disponibles.map((docente) => ({ valor: docente.id, texto: `${docente.displayName} (${docente.email})` }))]} />
+            opciones={[{ valor: '', texto: 'Selecciona un docente' }, ...disponibles.map((docente) => ({ valor: docente.id, texto: `${nombreVisible(docente.displayName, docente.email)} (${docente.email})` }))]} />
           <button type="submit" className="boton secundario">Asignar</button>
         </form>
       ) : (

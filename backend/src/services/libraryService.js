@@ -1,6 +1,7 @@
 import path from 'node:path';
 import jwt from 'jsonwebtoken';
-import { Op } from 'sequelize';
+import { Op, Sequelize } from 'sequelize';
+import { isPostgres } from '../config/database.js';
 import {
   Course, CourseTeacher, Enrollment, LibraryBook, LibraryCourseReading, LibraryReadingDaily, LibraryReadingProgress, User, sequelize,
 } from '../models/index.js';
@@ -24,6 +25,9 @@ export const NOMBRE_LICENCIA = {
   institutional_license: 'Licencia institucional',
 };
 const ENLACE_SEGUNDOS = 300;
+const CON_TILDE = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+const SIN_TILDE = 'aaaaaeeeeiiiiooooouuuunc';
+const sinTildes = (texto) => texto.toLowerCase().split('').map((letra) => { const i = CON_TILDE.indexOf(letra); return i === -1 ? letra : SIN_TILDE[i]; }).join('');
 const MAX_LATIDO = 60;
 const MAX_DIA = 12 * 3600;
 
@@ -69,9 +73,12 @@ export async function listBooks(user, filtros = {}) {
   const where = { institutionId: { [Op.in]: instituciones }, ...visibles(user, filtros.status) };
   const condiciones = [];
   if (filtros.q) {
-    // La intercalación de MySQL ya ignora tildes y mayúsculas.
-    const patron = `%${filtros.q.replace(/[\\%_]/g, (letra) => `\\${letra}`)}%`;
-    condiciones.push({ [Op.or]: [{ title: { [Op.like]: patron } }, { authors: { [Op.like]: patron } }, { subject: { [Op.like]: patron } }, { description: { [Op.like]: patron } }] });
+    // MySQL ignora tildes y mayúsculas por su intercalación; PostgreSQL no: se comparan con translate(lower(...)).
+    const patron = `%${sinTildes(filtros.q).replace(/[\\%_]/g, (letra) => `\\${letra}`)}%`;
+    const campos = ['title', 'authors', 'subject', 'description'];
+    condiciones.push({ [Op.or]: isPostgres
+      ? campos.map((campo) => Sequelize.where(Sequelize.fn('translate', Sequelize.fn('lower', Sequelize.col(`LibraryBook.${campo}`)), CON_TILDE, SIN_TILDE), { [Op.like]: patron }))
+      : campos.map((campo) => ({ [campo]: { [Op.like]: patron } })) });
   }
   for (const campo of ['subject', 'level', 'language', 'format', 'license']) if (filtros[campo]) where[campo] = filtros[campo];
   if (filtros.offline) where.allowDownload = true;

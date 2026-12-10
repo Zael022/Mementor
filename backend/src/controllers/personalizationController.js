@@ -9,6 +9,11 @@ export async function getPreferences(req, res) {
   res.json({ data: await preferenceService.getPreferences(req.user) });
 }
 
+export async function myNotifications(req, res) {
+  res.set('Cache-Control', 'no-store');
+  res.json({ data: await notificationService.listMyNotifications(req.user) });
+}
+
 export async function updatePreferences(req, res) {
   res.json({ data: await preferenceService.updatePreferences(req.user, req.body) });
 }

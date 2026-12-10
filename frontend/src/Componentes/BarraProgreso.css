@@ -1,0 +1,24 @@
+/* ===== Barra de progreso animada (componente 52) ===== */
+.barra-progreso { display: flex; align-items: center; gap: 10px; }
+.barra-progreso-pista { position: relative; flex: 1; height: 8px; border-radius: 999px; background: var(--cielo); overflow: hidden; }
+.barra-progreso-relleno { position: relative; height: 100%; border-radius: inherit; background: var(--lima); overflow: hidden; }
+.tono-azul .barra-progreso-relleno { background: var(--azul); }
+.barra-progreso-valor { flex: none; min-width: 3.2em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+/* Destello de una sola pasada al avanzar. */
+.barra-progreso-destello { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%); transform: translateX(-100%); animation: progreso-destello 1.1s 0.2s var(--suave) forwards; }
+@keyframes progreso-destello { to { transform: translateX(100%); } }
+/* Resplandor breve la primera vez que se completa. */
+.barra-progreso-pista.resplandor { animation: progreso-resplandor 1.2s ease-out 0.8s 1; }
+@keyframes progreso-resplandor { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lima) 80%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+/* Sin porcentaje real: una franja que recorre la pista y el estado en texto. */
+.indeterminada .barra-progreso-relleno { width: 35%; animation: progreso-indeterminado 1.4s ease-in-out infinite; }
+@keyframes progreso-indeterminado { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+:is(.banner, .banner-rango, .clase-principal) .barra-progreso-pista { background: rgba(255, 255, 255, 0.28); }
+.rango .barra-progreso { margin: 6px 0 4px; }
+.banner .barra-progreso { max-width: 360px; margin: 12px 0 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .barra-progreso-destello, .barra-progreso-pista.resplandor { animation: none; display: none; }
+  .indeterminada .barra-progreso-relleno { animation: none; width: 100%; opacity: 0.45; }
+}
+html[data-movimiento="reducido"] .indeterminada .barra-progreso-relleno { width: 100%; opacity: 0.45; }
+:root[data-contraste="alto"] .barra-progreso-pista { outline: 1px solid var(--linea-fuerte); }

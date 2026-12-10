@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { nombreVisible } from '../utils/nombres.js';
 import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import OpcionesQuiz, { useRetroalimentacion } from '../Componentes/OpcionesQuiz.jsx';
 import { useDatos } from '../hooks/useDatos.js';
@@ -156,7 +157,7 @@ export default function JugarQuiz() {
           {resultado.leaderboard.map((fila) => (
             <li key={fila.position} className={fila.isMe ? 'mia' : ''} style={{ '--i': fila.position }}>
               <span className="posicion">{fila.position}</span>
-              <span>{fila.displayName}{fila.isMe && ' (tú)'}</span>
+              <span>{nombreVisible(fila.displayName, fila.email)}{fila.isMe && ' (tú)'}</span>
               <strong>{fila.score}</strong>
             </li>
           ))}

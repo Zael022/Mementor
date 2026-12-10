@@ -18,9 +18,10 @@ export default function EstudianteCursos() {
       <div className="rejilla">
         {cursos.datos?.map((curso) => (
           <TarjetaInteractiva key={curso.id} to={`/estudiante/cursos/${curso.id}`}>
+            <h3 className="nombre-tarjeta-curso">{curso.title}</h3>
             <span className="codigo">{curso.code}</span>
-            <h3>{curso.title}</h3>
             {curso.description && <p className="tenue">{curso.description}</p>}
+            <span className="abrir-curso">Abrir curso</span>
           </TarjetaInteractiva>
         ))}
       </div>

@@ -1,0 +1,111 @@
+/* ===== Navegación de doble barra (componentes 01–05, 12, 13 y 32) =====
+   Colores del sistema: cielo para lo activo, fondo para el paso del puntero, azul hondo para el texto marcado. */
+.aula { --alto-cabecera: 57px; }
+
+/* Cabecera compacta */
+.aula .cabecera .perfil { margin-left: auto; gap: 6px; }
+.boton-contraer-barra .icono, .boton-icono .icono { width: 22px; height: 22px; }
+.botones-historial { display: flex; gap: 2px; }
+.boton-icono { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: var(--radio-control); background: transparent; color: var(--tinta); cursor: pointer; }
+.boton-icono:hover:not(:disabled) { background: var(--fondo); }
+.boton-icono:disabled { color: var(--tenue); opacity: 0.45; cursor: default; }
+.boton-perfil { display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.boton-perfil[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--cielo); }
+@media (max-width: 560px) { .botones-historial { display: none; } }
+
+/* Cuerpo: barra de iconos + barra contextual + contenido que se ensancha al plegarlas. */
+/* Prefijo .aula: styles.css se carga después y trae la rejilla antigua. */
+.aula .aula-cuerpo { display: flex; align-items: stretch; }
+.aula .aula-cuerpo > .contenido { flex: 1 1 auto; min-width: 0; }
+.riel-marco, .barra-lateral-marco {
+  flex: none; position: sticky; top: var(--alto-cabecera); align-self: flex-start;
+  height: calc(100vh - var(--alto-cabecera)); overflow: hidden; background: var(--panel);
+  visibility: visible; transition: visibility 0s;
+}
+/* Plegada: deja de verse y de recibir foco cuando termina de cerrarse (se puede invertir a medio camino). */
+.riel-marco[data-plegada], .barra-lateral-marco[data-plegada] { visibility: hidden; transition: visibility 0s 0.35s; }
+.riel-marco { border-right: 1px solid var(--linea); }
+@media (min-width: 901px) { .barra-lateral-marco .barra-lateral { position: static; width: 248px; height: 100%; } }
+
+/* Barra de iconos */
+.riel-modulos { width: 64px; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 10px 0; }
+.riel-modulos > nav, .riel-lista { width: 100%; }
+.riel-lista { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.riel-pie { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--linea); width: 100%; }
+.boton-modulo {
+  position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 12px; background: transparent; color: var(--tinta); cursor: pointer;
+}
+.boton-modulo .icono { width: 22px; height: 22px; }
+.boton-modulo.activo, .boton-modulo:has(> .indicador-activo:not([hidden])) { color: var(--azul-hondo); }
+.boton-modulo.elegido::after { content: ''; position: absolute; left: -10px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--azul-hondo); }
+.boton-modulo[aria-expanded="true"]:not([aria-controls="barra-lateral"]) { background: var(--fondo); }
+/* Nombre del módulo al pasar el puntero o con el foco del teclado. */
+.boton-modulo[data-etiqueta]:is(:hover, :focus-visible):not([aria-expanded="true"])::before {
+  content: attr(data-etiqueta); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); z-index: 60;
+  padding: 5px 10px; border-radius: 8px; background: var(--oscuro); color: #fff; font-size: 0.8rem; font-weight: 600; white-space: nowrap; pointer-events: none;
+}
+
+/* Indicadores compartidos: van detrás del texto, con la forma del enlace. */
+.indicador-puntero, .indicador-activo { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.indicador-puntero { background: var(--fondo); }
+.indicador-activo { background: var(--cielo); }
+.indicador-activo.estatico[hidden] { display: none; }
+.barra-lateral .enlace-nav { position: relative; isolation: isolate; }
+.barra-lateral a.enlace-nav:hover, .barra-lateral a.enlace-nav.active { background: transparent; }
+.barra-lateral a.enlace-nav.active { color: var(--azul-hondo); }
+.barra-lateral nav { flex: 1; display: flex; flex-direction: column; }
+.barra-titulo-modulo { border-top: 0 !important; margin-top: 4px !important; padding-top: 0 !important; }
+
+/* Submenús: chevron, línea de jerarquía y sección marcada. */
+.submenu, .seccion-movil { overflow: hidden; }
+.fila-curso { display: flex; align-items: center; }
+.fila-curso .enlace-nav { flex: 1; min-width: 0; }
+.boton-submenu { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--tenue); cursor: pointer; }
+.boton-submenu:hover { background: var(--fondo); color: var(--tinta); }
+.submenu-jerarquia { position: relative; margin: 2px 0 6px 36px !important; }
+.submenu-jerarquia::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--linea); }
+.barra-lateral .submenu-jerarquia a { padding: 7px 14px 7px 16px; font-size: 0.88rem; font-weight: 500; }
+.barra-lateral .submenu-jerarquia a.active { font-weight: 700; }
+.curso-navegable.contiene-activo > .fila-curso .nombre-curso { font-weight: 700; }
+.chevron { flex: none; }
+.barra-titulo-boton { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; padding: 0 12px 0 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+
+/* Menú desplegable con transformación (componente 12) */
+.menu-animado {
+  z-index: 70; overflow: hidden; background: var(--panel); color: var(--tinta);
+  border: 1px solid var(--linea); box-shadow: var(--sombra-alta); transform-origin: top left;
+}
+.menu-animado-medida { position: relative; width: max-content; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; }
+.menu-animado-contenido { padding: 6px; }
+.menu-animado-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.menu-animado-opcion {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--tinta); font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer;
+}
+.menu-animado-opcion:is(:hover, :focus-visible) { background: var(--fondo); }
+.menu-animado-opcion.actual { background: var(--cielo); color: var(--azul-hondo); }
+.menu-animado-opcion.peligro { color: var(--error); }
+.menu-animado-titulo { margin: 4px 12px 6px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tenue); }
+.menu-animado-nota { margin: 8px 12px; max-width: 30ch; }
+.menu-modulo { min-width: 220px; max-width: 300px; }
+.menu-perfil-contenido { width: 270px; }
+.menu-perfil-cabecera { display: flex; gap: 10px; align-items: center; padding: 8px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--linea); }
+.menu-perfil-cabecera p { margin: 0; display: grid; line-height: 1.3; min-width: 0; }
+.menu-perfil-cabecera strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-perfil-cabecera span { color: var(--tenue); font-size: 0.82rem; }
+
+/* Pantallas angostas: un solo cajón, sin barra de iconos (no se fuerzan dos barras en el teléfono). */
+/* Con CSS, no solo con JS: el cambio es inmediato al girar o redimensionar la pantalla. */
+@media (max-width: 900px) {
+  .barra-lateral-marco { display: contents; }
+  .riel-marco { display: none; }
+}
+
+/* Alto contraste: el indicador activo lleva borde además del fondo. */
+:root[data-contraste="alto"] .indicador-activo { outline: 2px solid var(--azul-hondo); outline-offset: -2px; }
+@media (forced-colors: active) {
+  .indicador-activo { outline: 2px solid Highlight; outline-offset: -2px; }
+  .indicador-puntero { outline: 1px dashed CanvasText; outline-offset: -2px; }
+}
+

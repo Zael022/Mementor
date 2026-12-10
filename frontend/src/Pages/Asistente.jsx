@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Revelar } from '../Componentes/Animaciones.jsx';
@@ -6,6 +7,7 @@ import Campo from '../Componentes/Campo.jsx';
 import ElegirEntrega from '../Componentes/ElegirEntrega.jsx';
 import { Aviso, Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import Icono from '../Componentes/Iconos.jsx';
+import HerramientasTelefono from '../Componentes/HerramientasTelefono.jsx';
 import IconoAsistente from '../Componentes/IconoAsistente.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
@@ -47,7 +49,7 @@ function SelectorLeccion({ cursoId, valor, alCambiar }) {
 function FormularioRetro({ valores, cambiar, cursos, porRevisar }) {
   const [abierta, setAbierta] = useState(false);
   const [elegida, setElegida] = useState(null);
-  const opciones = porRevisar.map((item) => ({ valor: item.submissionId, texto: `${item.assignmentTitle} · ${item.studentName} · ${item.courseTitle}` }));
+  const opciones = porRevisar.map((item) => ({ valor: item.submissionId, texto: `${item.assignmentTitle} · ${nombreVisible(item.studentName)} · ${item.courseTitle}` }));
   // Una entrega ya calificada, elegida en la ventana, no está entre las pendientes: se agrega a la lista.
   if (elegida && !opciones.some((item) => String(item.valor) === String(elegida.submissionId))) opciones.unshift({ valor: elegida.submissionId, texto: elegida.texto });
   return (
@@ -184,6 +186,18 @@ function Resultado({ agente, datos, valores }) {
       {agente === 'feedback_assistant' && (
         <>
           <p><strong>Nota sugerida:</strong> {r.suggestedPoints} de {r.maxPoints} (orientativa; la decides tú en la pestaña Tareas)</p>
+          {/* Fase 5b (42): con rúbrica aprobada, un nivel sugerido por criterio; los puntos salen de la rúbrica. */}
+          {r.criteria?.length > 0 && (
+            <>
+              <h4>Según la rúbrica</h4>
+              {!r.rubricComplete && <p className="aviso pequeno">La IA no eligió un nivel válido en todos los criterios: complétalos tú al calificar.</p>}
+              <ul className="criterios-sugeridos">
+                {r.criteria.map((criterio) => (
+                  <li key={criterio.ref}><strong>{criterio.name}:</strong> {criterio.level ? `${criterio.level} (${criterio.points} de ${criterio.maxPoints})` : 'sin nivel sugerido'}{criterio.reason && <span className="tenue"> — {criterio.reason}</span>}</li>
+                ))}
+              </ul>
+            </>
+          )}
           <h4>Fortalezas</h4><ul>{r.strengths.map((texto) => <li key={texto}>{texto}</li>)}</ul>
           <h4>Por mejorar</h4><ul>{r.improvements.map((texto) => <li key={texto}>{texto}</li>)}</ul>
           <h4>Retroalimentación para el estudiante</h4><p className="cita-bloque">{r.feedback}</p>
@@ -288,6 +302,7 @@ function PaginaAsistente({ clave }) {
   return (
     <div className={`pagina-asistente acento-${estilo.color}`}>
       <Volver />
+      <HerramientasTelefono catalogo={catalogo.datos} activa={clave} />
       <header className="asistente-hero">
         <span className="agente-icono grande"><IconoAsistente nombre={estilo.icono} tamano={34} /></span>
         <div>

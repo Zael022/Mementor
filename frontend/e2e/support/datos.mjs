@@ -62,7 +62,7 @@ export async function prepararCurso(nombre, { claseEnMs = null } = {}) {
 export async function entrar(page, email) {
   await page.goto('/login');
   await page.getByLabel('Correo').fill(email);
-  await page.getByLabel('Contraseña').fill(CLAVE);
+  await page.getByLabel('Contraseña', { exact: true }).fill(CLAVE);
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
 }

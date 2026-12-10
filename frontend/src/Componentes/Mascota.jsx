@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSesion } from '../context/SesionContext.jsx';
 import { FRASE_DESPIERTA, FRASES_TOQUE } from '../utils/mensajesMascota.js';
 import './Recorrido.css';
@@ -31,7 +31,8 @@ export function useToqueMascota(personaje, estado) {
     clearTimeout(temporizador.current);
     temporizador.current = setTimeout(() => setFrase(null), FRASE_MS);
   }
-  return { toque, frase, tocar };
+  const cerrarFrase = useCallback(() => { clearTimeout(temporizador.current); setFrase(null); }, []);
+  return { toque, frase, tocar, cerrarFrase };
 }
 
 // Envoltorio común de Orbi y Pausa: dibujo decorativo, burbuja de texto y preferencia de ocultar.
@@ -39,10 +40,23 @@ export function useToqueMascota(personaje, estado) {
 // Con «interactiva», la mascota es un botón: mira al puntero, se mueve en reposo y responde al tocarla.
 export default function Mascota({
   personaje = 'orbi', estado, mensaje, tamano = 'mediano', anunciar = false, animacion = 0, siOculta = null, className = '', alTerminar, rama = true,
-  interactiva = false,
+  interactiva = false, mensajeTemporal = false,
 }) {
   const visible = useMascotasVisibles();
-  const { toque, frase, tocar } = useToqueMascota(personaje, estado);
+  const { toque, frase, tocar, cerrarFrase } = useToqueMascota(personaje, estado);
+  const contenedor = useRef(null);
+  const [mensajeVisible, setMensajeVisible] = useState(true);
+  useEffect(() => {
+    if (!mensajeTemporal) return undefined;
+    const cerrar = (evento) => {
+      if (evento && contenedor.current?.contains(evento.target)) return;
+      setMensajeVisible(false);
+      cerrarFrase();
+    };
+    const temporizador = setTimeout(cerrar, 5000);
+    document.addEventListener('pointerdown', cerrar);
+    return () => { clearTimeout(temporizador); document.removeEventListener('pointerdown', cerrar); };
+  }, [mensajeTemporal, cerrarFrase]);
   // Pausa cuelga de una rama ancha: se dibuja un poco más grande para que el personaje mida lo mismo que Orbi.
   const ancho = Math.round((TAMANOS_MASCOTA[tamano] || TAMANOS_MASCOTA.mediano) * (personaje === 'pausa' ? 1.35 : 1));
 
@@ -59,9 +73,9 @@ export default function Mascota({
     <Dibujo estado={estado} ancho={ancho} animacion={animacion} alTerminar={alTerminar} viva={interactiva} toque={toque}
       {...(personaje === 'pausa' ? { rama } : {})} />
   );
-  const texto = frase ?? mensaje;
+  const texto = frase ?? (mensajeVisible ? mensaje : null);
   return (
-    <div className={`mascota mascota-${tamano} ${interactiva ? 'mascota-interactiva' : ''} ${className}`.replace(/\s+/g, ' ').trim()} data-personaje={personaje}>
+    <div ref={contenedor} className={`mascota mascota-${tamano} ${interactiva ? 'mascota-interactiva' : ''} ${className}`.replace(/\s+/g, ' ').trim()} data-personaje={personaje}>
       {interactiva
         ? <button type="button" className="mascota-toque" onClick={tocar} aria-label={`Saludar a ${NOMBRES[personaje]}`}>{dibujo}</button>
         : dibujo}

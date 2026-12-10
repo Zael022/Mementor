@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { prefiereMenosMovimiento } from '../hooks/useMovimiento.js';
+import BarraProgreso from './BarraProgreso.jsx';
 import Mascota from './Mascota.jsx';
 
 const MARGEN = 8;
 const ESPERA_MAXIMA = 2000;
 
+// Un elemento sirve si se ve: no está oculto, ni inerte (menú plegado), ni con display o visibility que lo escondan.
+function visible(elemento) {
+  if (elemento.closest('[hidden], [inert]')) return false;
+  return typeof elemento.checkVisibility !== 'function' || elemento.checkVisibility({ visibilityProperty: true });
+}
+
 // Espera a que el elemento del paso exista (por ejemplo, después de cambiar de pestaña).
+// El selector puede nombrar varias opciones (escritorio y teléfono): se usa la primera que se ve.
 function esperarElemento(selector, cancelado) {
   return new Promise((listo) => {
     const inicio = performance.now();
     const buscar = () => {
       if (cancelado()) return listo(null);
-      const elemento = document.querySelector(selector);
-      if (elemento && !elemento.closest('[hidden]')) return listo(elemento);
+      const elemento = [...document.querySelectorAll(selector)].find(visible);
+      if (elemento) return listo(elemento);
       if (performance.now() - inicio > ESPERA_MAXIMA) return listo(null);
       requestAnimationFrame(buscar);
       return undefined;
@@ -23,8 +31,11 @@ function esperarElemento(selector, cancelado) {
 }
 
 // Recorrido guiado: resalta una función de la página y explica cómo ayuda a estudiar.
-// No bloquea la página; Escape lo cierra y las flechas avanzan o retroceden.
-export default function RecorridoGuiado({ pasos, abierto, alCerrar, alPrepararPaso }) {
+// No bloquea la página; Escape lo cierra (o lo pausa, si se puede pausar) y las flechas avanzan o retroceden.
+// Opcional (fase 5a): empezar en un paso, avisar cada cambio de paso y distinguir pausar, saltar y terminar.
+export default function RecorridoGuiado({
+  pasos, abierto, alCerrar, alPrepararPaso, indiceInicial = 0, alCambiarPaso, alPausar, alSaltar, alTerminar, conProgreso = false,
+}) {
   const [indice, setIndice] = useState(0);
   const [caja, setCaja] = useState(null);
   const [visibles, setVisibles] = useState(pasos);
@@ -35,10 +46,16 @@ export default function RecorridoGuiado({ pasos, abierto, alCerrar, alPrepararPa
   const idTexto = useId();
   const menos = prefiereMenosMovimiento();
 
-  // Vuelve al primer paso cada vez que se abre.
+  // Vuelve al primer paso (o al indicado) cada vez que se abre.
   useEffect(() => {
-    if (abierto) { setIndice(0); setVisibles(pasos); }
-  }, [abierto, pasos]);
+    if (abierto) { setIndice(Math.min(Math.max(0, indiceInicial), pasos.length - 1)); setVisibles(pasos); }
+  }, [abierto, pasos, indiceInicial]);
+
+  // Informa el paso en curso según la lista completa (así se retoma igual en otra pantalla).
+  const pasoActual = visibles[indice];
+  useEffect(() => {
+    if (abierto && pasoActual) alCambiarPaso?.(pasos.indexOf(pasoActual));
+  }, [abierto, pasoActual, pasos, alCambiarPaso]);
 
   const medir = useCallback(() => {
     if (!elemento.current) return setCaja(null);
@@ -79,8 +96,15 @@ export default function RecorridoGuiado({ pasos, abierto, alCerrar, alPrepararPa
 
   const total = visibles.length;
   const ultimo = indice >= total - 1;
-  const cerrar = useCallback(() => { elemento.current = null; setCaja(null); alCerrar(); }, [alCerrar]);
-  const siguiente = useCallback(() => (ultimo ? cerrar() : setIndice((valor) => valor + 1)), [ultimo, cerrar]);
+  const salirCon = useCallback((accion) => {
+    elemento.current = null; setCaja(null);
+    const indiceCompleto = pasos.indexOf(visibles[indice]);
+    (accion ?? alCerrar)(indiceCompleto);
+  }, [alCerrar, pasos, visibles, indice]);
+  const cerrar = useCallback(() => salirCon(alPausar ?? alCerrar), [salirCon, alPausar, alCerrar]);
+  const saltar = useCallback(() => salirCon(alSaltar ?? alCerrar), [salirCon, alSaltar, alCerrar]);
+  const terminar = useCallback(() => salirCon(alTerminar ?? alCerrar), [salirCon, alTerminar, alCerrar]);
+  const siguiente = useCallback(() => (ultimo ? terminar() : setIndice((valor) => valor + 1)), [ultimo, terminar]);
   const anterior = useCallback(() => setIndice((valor) => Math.max(0, valor - 1)), []);
 
   useEffect(() => {
@@ -123,9 +147,13 @@ export default function RecorridoGuiado({ pasos, abierto, alCerrar, alPrepararPa
             <h2 id={idTitulo} ref={titulo} tabIndex={-1}>{paso.titulo}</h2>
           </div>
         </div>
+        {conProgreso && <BarraProgreso valor={Math.round(((indice + 1) / total) * 100)} etiqueta="Avance del recorrido" textoValor={`Paso ${indice + 1} de ${total}`} />}
         <p id={idTexto}>{paso.texto}</p>
         <div className="recorrido-acciones">
-          <button type="button" className="enlace-boton" onClick={cerrar}>Saltar recorrido</button>
+          <span className="recorrido-salidas">
+            <button type="button" className="enlace-boton" onClick={saltar}>Saltar recorrido</button>
+            {alPausar && <button type="button" className="enlace-boton" onClick={cerrar}>Pausar</button>}
+          </span>
           <span className="recorrido-flechas">
             {indice > 0 && <button type="button" className="boton secundario" onClick={anterior}>Anterior</button>}
             <button type="button" className="boton" onClick={siguiente}>{ultimo ? 'Terminar' : 'Siguiente'}</button>

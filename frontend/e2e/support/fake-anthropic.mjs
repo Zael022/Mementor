@@ -16,6 +16,32 @@ function answerFor(body) {
 function agentReply(system) {
   const s = String(system || '');
   if (s.includes('borradores de admisiones')) return { texto: 'Consulta las condiciones autorizadas de tu convocatoria y confirma el siguiente paso con la administración.', faltantes: [] };
+  // Fase 5b: examen completo, plan de clase, rúbrica y proyecto práctico.
+  if (s.includes('Armas un examen completo')) return { questions: [
+    ['¿Qué representa una fracción?', ['Partes iguales de un entero', 'Un número negativo', 'Una suma de enteros']],
+    ['¿Qué indica el denominador?', ['En cuántas partes se divide el entero', 'Cuántas partes se toman', 'El resultado de la suma']],
+    ['¿Cuándo son equivalentes dos fracciones?', ['Cuando representan la misma parte del entero', 'Cuando tienen el mismo numerador', 'Cuando suman uno']],
+    ['¿Cómo se comparan fracciones con igual denominador?', ['Mirando el numerador', 'Mirando el denominador', 'Sumando ambos']],
+    ['¿Qué fracción es mayor si el denominador es igual?', ['La de numerador más grande', 'La de numerador más pequeño', 'Ninguna']],
+  ].map(([prompt, options]) => ({ prompt, options, correctIndex: 0, explanation: 'Así lo explica la lección.', citations: ['S1'] })) };
+  if (s.includes('asesor pedagógico')) return {
+    title: 'Fracciones equivalentes en la práctica', objectives: ['Reconocer fracciones equivalentes', 'Comparar fracciones con igual denominador'],
+    sequence: [
+      { phase: 'inicio', minutes: 10, activity: 'Pregunta disparadora con una pizza dividida', purpose: 'Activar saberes previos' },
+      { phase: 'desarrollo', minutes: 25, activity: 'Trabajo en parejas con tiras de papel', purpose: 'Construir la idea de equivalencia' },
+      { phase: 'cierre', minutes: 10, activity: 'Puesta en común y síntesis', purpose: 'Consolidar' },
+    ],
+    resources: ['M1', 'M9'], check: 'Ticket de salida con dos pares de fracciones', differentiation: 'Tiras ya marcadas para quien lo necesite',
+  };
+  if (s.includes('diseña rúbricas analíticas')) return { criteria: [
+    { name: 'Explicación del concepto', description: 'Explica qué es una fracción equivalente', levels: [{ label: 'Logrado', points: 6, descriptor: 'Explica con sus palabras y un ejemplo' }, { label: 'En proceso', points: 3, descriptor: 'Explica sin ejemplo' }] },
+    { name: 'Ejemplos', description: 'Da ejemplos correctos', levels: [{ label: 'Logrado', points: 4, descriptor: 'Dos ejemplos correctos' }, { label: 'En proceso', points: 2, descriptor: 'Un ejemplo correcto' }] },
+  ] };
+  if (s.includes('proyectos prácticos')) return {
+    title: 'Presupuesto personal en una hoja de cálculo', brief: 'Arma una hoja para registrar ingresos y gastos de un mes con datos inventados por ti.',
+    deliverable: 'Una hoja con totales y un gráfico',
+    milestones: [{ title: 'Diseñar las columnas', detail: 'Fecha, concepto, categoría y monto' }, { title: 'Cargar datos de ejemplo', detail: 'Al menos 20 filas inventadas' }, { title: 'Agregar totales y un gráfico', detail: null }],
+  };
   if (s.includes('diseñador de evaluaciones')) return { questions: [
     { prompt: '¿Por qué el denominador no puede ser cero?', options: ['Porque no se divide un entero en cero partes', 'Porque siempre es par', 'Porque es negativo'], correctIndex: 0, explanation: 'Así lo explica la lección.', citations: ['S1'] },
     { prompt: '¿Qué indica el numerador?', options: ['Cuántas partes se toman', 'En cuántas partes se divide'], correctIndex: 0, explanation: 'Definición de la lección.', citations: ['S1'] },
@@ -25,6 +51,21 @@ function agentReply(system) {
   if (s.includes('oficial de cumplimiento')) return { riskLevel: 'alto', issues: [{ type: 'cédula', detail: 'El texto incluye una cédula completa.', fix: 'Quitarla o mostrar solo las iniciales.' }], summary: 'Contiene datos personales que no deben publicarse.' };
   if (s.includes('redactor educativo')) return { title: 'Recordatorio: quiz del viernes', body: 'Hola a todos: este viernes tenemos el quiz de fracciones. Repasen la lección y practiquen en la racha diaria.', hashtags: ['#Fracciones', '#MentorAI'] };
   if (s.includes('coach de estudio')) return { plan: [{ minutes: 15, activity: 'Repasar fracciones equivalentes', why: 'Es tu tema con menor dominio' }, { minutes: 15, activity: 'Completar la práctica del día', why: 'Mantiene tu racha' }], motivation: '¡Vas muy bien! Media hora hoy suma mucho.' };
+  // Fase 5a: banco del diagnóstico (4 por nivel, la clave siempre es la primera opción), ruta y tarjetas.
+  if (s.includes('diseñador de diagnósticos')) return { questions: [1, 2, 3].flatMap((nivel) => [1, 2, 3, 4].map((n) => ({
+    type: 'single', difficulty: nivel, skill: nivel === 1 ? 'Variables' : nivel === 2 ? 'Condiciones' : 'Funciones',
+    stem: `Pregunta de nivel ${nivel} número ${n}: ¿cuál es la opción correcta?`,
+    options: ['La correcta', 'Una distractora', 'Otra distractora'], answer: 0, explanation: 'La primera opción es la correcta.',
+  }))) };
+  if (s.includes('orientador de aprendizaje')) return { title: 'Ruta para empezar con el tema', steps: [
+    { kind: 'lesson', title: 'Repasar los conceptos básicos', detail: 'Lee una introducción corta.', minutes: 30 },
+    { kind: 'exercise', title: 'Resolver ejercicios guiados', detail: 'Practica con ejemplos sencillos.', minutes: 45 },
+    { kind: 'project', title: 'Construir un proyecto pequeño', detail: 'Aplica lo aprendido.', minutes: 90 },
+  ] };
+  if (s.includes('tutor que crea tarjetas')) return { cards: [
+    { front: '¿Qué hace la fotosíntesis?', back: 'Transforma la luz en energía química.' },
+    { front: '¿Dónde ocurre la fotosíntesis?', back: 'En los cloroplastos.' },
+  ] };
   if (s.includes('tutor que sintetiza')) return { summary: 'Las fracciones representan partes de un entero.', keyPoints: ['El numerador indica las partes tomadas', 'El denominador no puede ser cero'], selfCheck: [{ question: '¿Qué indica el denominador?', answer: 'En cuántas partes iguales se divide el entero.' }] };
   return null;
 }

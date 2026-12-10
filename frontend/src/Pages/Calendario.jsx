@@ -83,7 +83,7 @@ export default function Calendario() {
   const [ancla, setAncla] = useState(() => new Date());
   const [curso, setCurso] = useState('');
   const [ocultos, setOcultos] = useState([]);
-  const [irAFecha, setIrAFecha] = useState('');
+  const [irAFecha, setIrAFecha] = useState(() => diaLocal());
   // Días que la persona abrió para ver todos sus eventos.
   const [diaAbierto, setDiaAbierto] = useState(null);
 
@@ -135,11 +135,9 @@ export default function Calendario() {
 
       <div className="calendario-controles">
         <div className="calendario-navegar">
-          <button type="button" className="boton secundario" aria-label="Mes anterior" onClick={() => mover(-1, 'mes')}>«</button>
-          {vista === 'semana' && <button type="button" className="boton secundario" aria-label="Semana anterior" onClick={() => mover(-1, 'semana')}>‹</button>}
+          <button type="button" className="boton secundario" aria-label={vista === 'mes' ? 'Mes anterior' : 'Semana anterior'} onClick={() => mover(-1, vista)}>‹</button>
           <span className="calendario-titulo" aria-live="polite">{titulo}</span>
-          {vista === 'semana' && <button type="button" className="boton secundario" aria-label="Semana siguiente" onClick={() => mover(1, 'semana')}>›</button>}
-          <button type="button" className="boton secundario" aria-label="Mes siguiente" onClick={() => mover(1, 'mes')}>»</button>
+          <button type="button" className="boton secundario" aria-label={vista === 'mes' ? 'Mes siguiente' : 'Semana siguiente'} onClick={() => mover(1, vista)}>›</button>
           <button type="button" className="boton-texto" onClick={() => setAncla(new Date())}>Hoy</button>
           {inicioCurso && <button type="button" className="boton-texto" onClick={() => setAncla(new Date(inicioCurso))}>Inicio del curso</button>}
         </div>
@@ -161,6 +159,9 @@ export default function Calendario() {
 
       <MensajeError error={calendario.error} />
       {calendario.cargando && !calendario.datos && <Cargando texto="Cargando el calendario…" />}
+      <div className={vista === 'mes' ? 'calendario-mes-desplazable' : undefined}
+        role={vista === 'mes' ? 'region' : undefined} aria-label={vista === 'mes' ? 'Cuadrícula mensual' : undefined}
+        tabIndex={vista === 'mes' ? 0 : undefined}>
       {vista === 'mes' && (
         <div className="calendario-cabecera-mes" aria-hidden="true">
           {dias.slice(0, 7).map((dia) => <span key={dia.toISOString()}>{dia.toLocaleDateString('es', { weekday: 'short' })}</span>)}
@@ -191,6 +192,7 @@ export default function Calendario() {
             </section>
           );
         })}
+      </div>
       </div>
       {calendario.datos && eventos.length === 0 && <p className="tenue">No hay entregas, clases ni publicaciones en {vista === 'semana' ? 'esta semana' : 'este mes'}.</p>}
       {diaAbierto && (

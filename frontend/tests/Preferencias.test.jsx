@@ -61,6 +61,11 @@ describe('Aplicar preferencias', () => {
 });
 
 describe('Configuración', () => {
+  it('permite guardar la preferencia de ocultar a Pausa', () => {
+    render(<MemoryRouter><Configuracion /></MemoryRouter>);
+    fireEvent.click(screen.getByLabelText('Ocultar a Pausa'));
+    expect(sesion.guardarPreferencias).toHaveBeenCalledWith({ pausaHidden: true });
+  });
   it('cambiar el tema y un ajuste de accesibilidad guarda solo ese campo', async () => {
     render(<MemoryRouter><Configuracion /></MemoryRouter>);
     fireEvent.click(screen.getByLabelText('Oscuro'));

@@ -34,7 +34,7 @@ test('ausencia, justificación, rechazo con motivo y totales', async ({ browser 
   await estudiante.getByLabel('Motivo').fill('Tuve una cita médica.');
   await estudiante.getByLabel(/Comprobante/).setInputFiles({ name: 'cita.pdf', mimeType: 'application/pdf', buffer: PDF });
   await estudiante.getByRole('button', { name: 'Enviar justificación' }).click();
-  await expect(estudiante.getByText(/Justificación enviada/)).toBeVisible();
+  await expect(estudiante.locator('main').getByText(/Justificación enviada/)).toBeVisible();
   await expect(estudiante.locator('.resumen-asistencia')).toContainText('0 ausencias');
   await expect(estudiante.locator('.tabla-asistencia')).toContainText('Justificada, en revisión');
 

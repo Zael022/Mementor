@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import Campo from '../Componentes/Campo.jsx';
 import EnlaceInvitacion from '../Componentes/EnlaceInvitacion.jsx';
@@ -30,7 +31,7 @@ function InvitarAdmin({ institucion, alInvitar }) {
       {admins.cargando && <Cargando />}
       {admins.datos?.length === 0 && <p className="tenue">Esta institución aún no tiene administradores.</p>}
       <ul className="lista-simple">
-        {admins.datos?.map((admin) => <li key={admin.id}>{admin.displayName} · {admin.email} <Insignia estado={admin.status} /></li>)}
+        {admins.datos?.map((admin) => <li key={admin.id}>{nombreVisible(admin.displayName, admin.email)} · {admin.email} <Insignia estado={admin.status} /></li>)}
       </ul>
       <form className="fila-formulario" onSubmit={enviar}>
         <Campo etiqueta="Correo" tipo="email" valor={email} alCambiar={setEmail} required />

@@ -8,7 +8,7 @@ test('plataforma configura una ficha y registra un contacto @movil', async ({ pa
   await operator.post('/institutions', { name });
   await page.goto('/login');
   await page.getByLabel('Correo').fill('operador@e2e.test');
-  await page.getByLabel('Contraseña').fill('OperadorE2E2026');
+  await page.getByLabel('Contraseña', { exact: true }).fill('OperadorE2E2026');
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
   const consent = page.getByRole('dialog', { name: 'Antes de continuar' });

@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AccesoRapido from '../Componentes/AccesoRapido.jsx';
 import Campo from '../Componentes/Campo.jsx';
+import Icono from '../Componentes/Iconos.jsx';
 import { Aviso, MensajeError } from '../Componentes/Estados.jsx';
 import Portada from '../Componentes/Portada.jsx';
+import ParticulasContrasena from '../Componentes/ParticulasContrasena.jsx';
+import { prefiereMenosMovimiento } from '../hooks/useMovimiento.js';
 import { rutaInicial, useSesion } from '../context/SesionContext.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 
@@ -13,13 +16,35 @@ export default function Login() {
   const navegar = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mostrarPassword, setMostrarPassword] = useState(false);
   const { enviando, error, ejecutar } = useEnvio();
+  const formulario = useRef(null);
+  const particulas = useRef(null);
+
+  // Credenciales incorrectas (respuesta real 401, no un error de red): se borra la contraseña y sus puntos caen.
+  // Solo se usa cuántos caracteres tenía; el valor no se guarda en ninguna parte.
+  function alRechazar(cantidad) {
+    setPassword('');
+    const campo = formulario.current?.querySelector('input[autocomplete="current-password"]');
+    if (!prefiereMenosMovimiento()) {
+      particulas.current?.lanzar({ campo, cantidad, obstaculos: [...formulario.current.querySelectorAll('button[type="submit"], .campo input')] });
+    }
+    campo?.focus();
+  }
 
   if (usuario) return <Navigate to={rutaInicial(usuario.role)} replace />;
 
   async function enviar(evento) {
     evento.preventDefault();
-    const sesion = await ejecutar(() => iniciarSesion(email, password));
+    const cantidad = password.length;
+    const sesion = await ejecutar(async () => {
+      try {
+        return await iniciarSesion(email, password);
+      } catch (fallo) {
+        if (fallo?.status === 401 && fallo?.code === 'UNAUTHENTICATED') alRechazar(cantidad);
+        throw fallo;
+      }
+    });
     if (sesion) navegar(rutaInicial(sesion.role));
   }
 
@@ -30,10 +55,13 @@ export default function Login() {
 
   return (
     <Portada titulo="Iniciar sesión">
-      <form onSubmit={enviar}>
+      <form onSubmit={enviar} ref={formulario} className="formulario-acceso">
+        <ParticulasContrasena ref={particulas} contenedor={formulario} />
         {vencida && <Aviso tipo="error">Tu sesión venció. Vuelve a ingresar para continuar.</Aviso>}
         <Campo etiqueta="Correo" tipo="email" valor={email} alCambiar={setEmail} autoComplete="username" required />
-        <Campo etiqueta="Contraseña" tipo="password" valor={password} alCambiar={setPassword} autoComplete="current-password" required />
+        <Campo etiqueta="Contraseña" tipo={mostrarPassword ? 'text' : 'password'} valor={password} alCambiar={setPassword} autoComplete="current-password" required
+          accesorio={<button type="button" className="campo-accesorio" aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={mostrarPassword} onClick={() => setMostrarPassword((visible) => !visible)}><Icono nombre={mostrarPassword ? 'ojoCerrado' : 'ojo'} /></button>} />
         <MensajeError error={error} />
         <button type="submit" className="boton" disabled={enviando} aria-busy={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
         <p className="pequeno"><Link className="enlace-tactil" to="/recuperar">¿Olvidaste tu contraseña?</Link></p>

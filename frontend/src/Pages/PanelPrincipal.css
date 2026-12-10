@@ -1,0 +1,22 @@
+.panel-resumen { max-width: 1120px; }
+.panel-resumen-etiqueta { margin-bottom: 8px; color: var(--enlace); font-size: .72rem; font-weight: 800; letter-spacing: .09em; }
+.panel-resumen h1 { margin-bottom: 8px; }
+.panel-resumen-tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
+.panel-resumen-tarjeta { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); color: var(--tinta); text-decoration: none; }
+.panel-resumen-tarjeta:hover { border-color: var(--linea-fuerte); background: var(--fila-hover); }
+.panel-resumen-icono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--cielo); color: var(--azul-hondo); }
+.panel-resumen-valor { margin-top: 8px; font-family: var(--titulos); font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.panel-resumen-estado { font-family: var(--texto); font-size: .85rem; }
+.panel-resumen-detalle { color: var(--tenue); font-size: .86rem; }
+.panel-resumen-detalles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel-resumen-seccion { min-width: 0; padding: 20px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); }
+.panel-resumen-seccion-cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.panel-resumen-seccion h2 { font-size: 1.05rem; }
+.panel-resumen-seccion-cabecera a { flex: none; font-size: .8rem; }
+.panel-resumen-seccion ul { list-style: none; padding: 0; margin: 0; }
+.panel-resumen-seccion li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.panel-resumen-seccion li:last-child { border-bottom: 0; padding-bottom: 0; }
+.panel-resumen-seccion li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.panel-resumen-seccion small { display: block; margin-top: 3px; color: var(--tenue); }
+.panel-resumen-fecha { flex: none; color: var(--enlace); font-size: .78rem; }
+@media (max-width: 680px) { .panel-resumen-tarjetas, .panel-resumen-detalles { grid-template-columns: 1fr; gap: 10px; }.panel-resumen-tarjeta { display: grid; grid-template-columns: 44px auto 1fr; align-items: center; gap: 6px 12px; padding: 14px; }.panel-resumen-valor { margin: 0; }.panel-resumen-detalle { grid-column: 2 / -1; }.panel-resumen-seccion li { flex-wrap: wrap; } }

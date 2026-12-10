@@ -31,7 +31,7 @@ const entre = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maxim
 function medidas(modo = 'colgado') {
   const cabecera = document.querySelector('.cabecera')?.getBoundingClientRect();
   const contenido = document.querySelector('.contenido')?.getBoundingClientRect();
-  const movil = window.innerWidth < 720;
+  const movil = window.innerWidth <= 800;
   // Píxeles por unidad del dibujo: más pequeño en pantallas angostas.
   const escala = movil ? 0.52 : 0.78;
   const vista = ESQUELETOS[modo].vista;
@@ -41,11 +41,13 @@ function medidas(modo = 'colgado') {
   const izquierda = Math.max(8, contenido?.left ?? 8);
   const derecha = Math.min(window.innerWidth, contenido?.right ?? window.innerWidth) - ancho - 8;
   // Franja de la pantalla que ocupa: bajo la barra superior (las garras quedan encima del borde) o sobre el borde inferior.
+  const barraInferior = document.querySelector('.navegacion-inferior');
+  const piso = SUELO_MARGEN + (barraInferior?.offsetHeight ?? 0);
   const franja = modo === 'tierra'
-    ? { arriba: window.innerHeight - SUELO_MARGEN - alto, abajo: window.innerHeight - SUELO_MARGEN }
+    ? { arriba: window.innerHeight - piso - alto, abajo: window.innerHeight - piso }
     : { arriba: borde, abajo: borde + alto + vista.y * escala };
   // En móvil va en una esquina y con poco recorrido.
-  return { movil, escala, ancho, alto, borde, franja, minimo: movil ? Math.max(izquierda, derecha - 110) : izquierda, maximo: derecha };
+  return { movil, escala, ancho, alto, borde, piso, franja, minimo: movil && modo === 'colgado' ? Math.max(izquierda, derecha - 22) : izquierda, maximo: derecha };
 }
 
 export default function PausaPaseante() {
@@ -139,6 +141,15 @@ export default function PausaPaseante() {
     programar('frase', FRASE_MS, () => setFrase(''));
   };
 
+  useEffect(() => {
+    if (!frase) return undefined;
+    const cerrarFuera = (evento) => {
+      if (!figura.current?.contains(evento.target)) setFrase('');
+    };
+    document.addEventListener('pointerdown', cerrarFuera);
+    return () => document.removeEventListener('pointerdown', cerrarFuera);
+  }, [frase]);
+
   // Los corazones salen de la cabeza, esté donde esté dentro del dibujo.
   const mostrarCorazones = () => {
     const cabeza = pausa.current?.cabezaEnPantalla();
@@ -208,8 +219,7 @@ export default function PausaPaseante() {
         const m = medidas(modoRef.current);
         viajar(elegirDestino({ desde: posicion.current, minimo: m.minimo, maximo: m.maximo, ancho: m.ancho, zonas: zonasOcupadas(m) }), descansar);
       };
-      // En pantallas anchas, a veces baja al suelo o vuelve a la barra antes de pasear.
-      if (!medidas().movil && Math.random() < PROBABILIDAD_CAMBIO) cambiarModo(pasear);
+      if (Math.random() < PROBABILIDAD_CAMBIO) cambiarModo(pasear);
       else pasear();
       return undefined;
     });
@@ -231,9 +241,12 @@ export default function PausaPaseante() {
       if (andaba && !quieto) descansar();
     };
     if (!quieto) descansar();
+    const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(iniciar) : null;
+    for (const barra of document.querySelectorAll('.cabecera, .navegacion-inferior')) observador?.observe(barra);
     window.addEventListener('resize', iniciar);
     const timers = temporizadores.current;
     return () => {
+      observador?.disconnect();
       window.removeEventListener('resize', iniciar);
       Object.values(timers).forEach(clearTimeout);
     };
@@ -392,7 +405,7 @@ export default function PausaPaseante() {
   const subida = modo === 'tierra' ? 0 : ESQUELETOS.colgado.vista.y * tam.escala;
 
   return (
-    <div className="pausa-paseante-capa" style={modo === 'tierra' ? { bottom: `${SUELO_MARGEN}px` } : { top: `${tam.borde}px` }}
+    <div className="pausa-paseante-capa" style={modo === 'tierra' ? { bottom: `${tam.piso}px` } : { '--pausa-borde': `${tam.borde}px` }}
       data-quieto={quieto ? '' : undefined} data-modo={modo}>
       <div className="pausa-paseante" ref={figura} style={{ width: `${tam.ancho}px` }}>
         <button type="button" className="pausa-paseante-boton" aria-label="Pausa, la mascota. Presiona para interactuar"

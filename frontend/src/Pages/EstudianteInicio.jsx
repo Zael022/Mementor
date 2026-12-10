@@ -15,6 +15,7 @@ import { useRecorrido } from '../hooks/useRecorrido.js';
 import { colorDeCurso } from '../utils/cursos.js';
 import { fechaHora } from '../utils/fechas.js';
 import { RECORRIDO_INICIO } from '../utils/pasosRecorrido.js';
+import { nombreVisible } from '../utils/nombres.js';
 
 // La próxima clase ocupa el lugar principal de la página.
 function ClasePrincipal({ sesion, nombre, alEntrar }) {
@@ -23,7 +24,8 @@ function ClasePrincipal({ sesion, nombre, alEntrar }) {
   return (
     <section className="clase-principal">
       <div>
-        <p className="saludo">Hola, {nombre}. Tu próxima clase:</p>
+        <p className="saludo">Hola{nombre ? `, ${nombre}` : ''}. Tu próxima clase:</p>
+        {!nombre && <p>Agrega tu nombre en <Link to="/configuracion">Configuración</Link>.</p>}
         <h1>{sesion.title}</h1>
         <ul className="meta">
           <li>{sesion.courseTitle}</li>
@@ -55,19 +57,20 @@ export default function EstudianteInicio() {
   if (inicio.error) return <MensajeError error={inicio.error} />;
   const { courses: cursos, sessions: sesiones, assignments: tareas, announcements: anuncios, activity: actividad } = inicio.datos;
   const [proxima, ...otras] = sesiones;
-  const nombre = usuario.displayName.split(' ')[0];
+  const nombre = nombreVisible(usuario.displayName, usuario.email, '').split(' ')[0];
   // Para «seguir donde lo dejaste»: el primer curso con paradas pendientes.
   const paraSeguir = cursos.find((curso) => curso.rank?.next) || cursos[0];
+  const tareasProximas = [...tareas].sort((a, b) => (a.dueAt ? new Date(a.dueAt).getTime() : Infinity) - (b.dueAt ? new Date(b.dueAt).getTime() : Infinity));
 
   return (
     <>
-      <BienvenidaRegreso actividad={actividad} curso={paraSeguir} />
       {proxima ? (
         <ClasePrincipal sesion={proxima} nombre={nombre} alEntrar={inicio.recargar} />
       ) : (
         <section className="banner">
           <div>
-            <h1>Hola, {nombre}</h1>
+            <h1>Hola{nombre ? `, ${nombre}` : ''}</h1>
+            {!nombre && <p>Agrega tu nombre en <Link to="/configuracion">Configuración</Link>.</p>}
             <p>{cursos.length === 0 ? 'Aún no tienes cursos asignados.' : 'No tienes clases en vivo programadas por ahora.'}</p>
           </div>
           <div className="acciones">
@@ -82,17 +85,14 @@ export default function EstudianteInicio() {
 
       {cursos.length > 0 && (
         <>
-          {otras.length > 0 && <h2>Más clases próximas</h2>}
-          {otras.map((sesion) => <TarjetaSesion key={sesion.id} sesion={sesion} alEntrar={inicio.recargar} />)}
-
           <div className="dos-columnas inicio-columnas">
             <section className="tarjeta" data-recorrido="vence-pronto">
               <div className="titulo-con-dato"><h2>Vence pronto</h2><Link className="pequeno" to="/pendientes">Ver pendientes</Link></div>
               {tareas.length === 0 && <p className="tenue">No tienes tareas pendientes.</p>}
               <ul className="lista-simple">
-                {tareas.map((tarea) => (
+                {tareasProximas.slice(0, 3).map((tarea) => (
                   <li key={tarea.id}>
-                    <span><Link to={`/estudiante/tareas/${tarea.id}`}>{tarea.title}</Link><br /><span className="tenue pequeno">{tarea.courseTitle}</span></span>
+                    <span><Link to={`/estudiante/tareas/${tarea.id}`}>{tarea.title}</Link><br /><span className="tenue pequeno">{tarea.courseTitle} · Pendiente</span></span>
                     <span className="tenue pequeno">{tarea.dueAt ? `Entrega: ${fechaHora(tarea.dueAt)}` : 'Sin fecha límite'}</span>
                   </li>
                 ))}
@@ -100,16 +100,22 @@ export default function EstudianteInicio() {
             </section>
             <section className="tarjeta">
               <h2>Anuncios recientes</h2>
-              <Anuncios lista={anuncios} />
+              <Anuncios lista={anuncios.slice(0, 3)} />
+              {anuncios.length > 3 && <details className="inicio-mas"><summary>Ver más anuncios</summary><Anuncios lista={anuncios.slice(3)} /></details>}
             </section>
           </div>
 
+          {otras.length > 0 && <h2>Más clases próximas</h2>}
+          {otras.map((sesion) => <TarjetaSesion key={sesion.id} sesion={sesion} alEntrar={inicio.recargar} />)}
+          <BienvenidaRegreso actividad={actividad} curso={paraSeguir} />
+
           <div className="titulo-con-dato">
             <h2>Clases</h2>
+            {cursos.length > 3 && <Link className="pequeno" to="/estudiante/cursos">Ver todas las clases</Link>}
             <BotonRecorrido ref={recorrido.boton} alAbrir={recorrido.abrir} />
           </div>
           <div className="rejilla" data-recorrido="clases">
-            {cursos.map((curso) => (
+            {cursos.slice(0, 3).map((curso) => (
               <TarjetaInteractiva key={curso.id} to={`/estudiante/cursos/${curso.id}`} color={colorDeCurso(curso.id)}>
                 <span className="codigo">{curso.code}</span>
                 <h3>{curso.title}</h3>

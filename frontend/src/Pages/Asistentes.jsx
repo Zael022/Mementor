@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import Icono from '../Componentes/Iconos.jsx';
+import HerramientasTelefono from '../Componentes/HerramientasTelefono.jsx';
 import IconoAsistente from '../Componentes/IconoAsistente.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
@@ -49,6 +50,7 @@ export default function Asistentes() {
 
   return (
     <>
+      <HerramientasTelefono catalogo={catalogo.datos} />
       <header className="asistentes-hero acento-violeta">
         <div>
           <h1>Asistentes de IA</h1>

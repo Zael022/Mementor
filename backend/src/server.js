@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { createRequire } from 'node:module';
 import app from './app.js';
 import { sequelize } from './config/database.js';
 import { startBackgroundJobs } from './services/backgroundJobs.js';
@@ -6,7 +7,10 @@ import { ensureDemoAccounts } from './services/demoService.js';
 import { ensureDemoCourse } from './services/demoCourseService.js';
 import { demoEnabled } from './utils/demo.js';
 import { ensureReviewerAccounts, parseReviewerEmails } from './services/reviewerService.js';
+import { reviewModeEnabled } from './utils/reviewMode.js';
 import { jwtSecret } from './utils/jwt.js';
+
+const { protegerEsquema } = createRequire(import.meta.url)('../database/compat.cjs');
 
 // Inicia el servidor después de validar la base de datos.
 const port = Number(process.env.PORT || 3001);
@@ -15,6 +19,8 @@ try {
   jwtSecret();
   if (process.env.NODE_ENV === 'production' && !process.env.FRONTEND_ORIGIN) throw new Error('Configura FRONTEND_ORIGIN con la URL pública del frontend.');
   await sequelize.authenticate();
+  // En Supabase (PostgreSQL), las tablas nuevas también quedan fuera de la Data API (ADR 0012).
+  await protegerEsquema(sequelize);
   // Modo de prueba: crea o repara las cuentas de prueba y lo avisa en la consola.
   if (demoEnabled()) {
     await ensureDemoAccounts();
@@ -27,11 +33,12 @@ try {
   // Cuentas de revisión (REVIEWER_EMAILS): crea las que falten e invita por correo. Corre ya con el servidor escuchando
   // (armar los cursos de ejemplo tarda) y un error no lo detiene.
   const revisores = parseReviewerEmails(process.env.REVIEWER_EMAILS);
-  if (revisores.length) {
+  if (revisores.length && reviewModeEnabled()) {
     ensureReviewerAccounts(revisores)
       .then((lista) => lista.forEach((r) => console.log(`Cuenta de revisión ${r.email}: ${r.status}${r.invited ? ' (invitación enviada)' : ''}${r.course ? `, curso de ejemplo: ${r.course}` : ''}${r.reason ? ` — ${r.reason}` : ''}`)))
       .catch((error) => console.error('No se pudieron preparar las cuentas de revisión:', error.message));
   }
+  if (revisores.length && !reviewModeEnabled()) console.warn('REVIEWER_EMAILS está configurado, pero las cuentas de revisión están apagadas: falta REVIEW_MODE=on.');
   // Al apagar, se libera el turno de tareas para que otra instancia lo tome sin esperar.
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, async () => {
