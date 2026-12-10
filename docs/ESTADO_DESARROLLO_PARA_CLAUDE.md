@@ -1,5 +1,16 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-10 · Fase 5a de los 52 componentes (aprendiz con IA)
+
+Rama `feature/fase-5-ia-aprendiz` desde la fase 4. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 11). Migración `20261212000100-aprendiz-ia` con `down`.
+
+- 23 recorrido de bienvenida con pausa (extiende `RecorridoGuiado`), 24 diagnóstico adaptativo, 25 rutas editables con cursos reales del catálogo, 46 tarjetas con repaso espaciado, 47 base de conocimiento personal detrás de la flag `personal_rag` (apagada).
+- Cuatro agentes nuevos solo de flujo (no salen en el catálogo del panel de IA), con instrucción versionada y hash en `prompts.lock.json`.
+
+Verificación local: lint y compilación aprobados; Vitest 282 (7 nuevas); backend 448 de 448 en PostgreSQL y 447 de 447 en MySQL 8 (7 pruebas nuevas en `learnerAi.test.js`; `tests/evals/router.test.js` ahora incluye los niveles de los agentes nuevos); migración down/up en ambos motores. Playwright completo: 109 aprobadas (incluidas las 6 nuevas de `fase-5a-aprendiz` en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente: fase 5b (39 examen borrador, 40 planificador de clases, 41 guías y ejercicios, 42 rúbricas, 48 proyectos); sincronizar `develop` con `despliegue-nube` antes de los PR.
+
 ## Sesión 2026-12-09 · Fase 4a de los 52 componentes (operación y paneles)
 
 Rama `feature/fase-4-paneles` desde la fase 3. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 10). Migración nueva con `down`.
