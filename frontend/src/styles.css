@@ -204,6 +204,10 @@ input[type='file'] { font: inherit; padding: 8px 0; }
 fieldset { border: 1.5px solid var(--linea); border-radius: var(--radio); margin: 0 0 14px; padding: 14px 16px; }
 .fila-formulario { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
 .fila-formulario .boton { margin-bottom: 14px; }
+/* Transiciones del embudo: etiqueta y dos campos alineados en columnas iguales. */
+.fila-formulario.fila-transicion { display: grid; grid-template-columns: minmax(180px, 1.3fr) 1fr 1fr; align-items: end; }
+.fila-formulario.fila-transicion > strong { align-self: center; }
+@media (max-width: 720px) { .fila-formulario.fila-transicion { grid-template-columns: 1fr; } }
 .acciones { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
 .boton { display: inline-block; background: var(--naranja-boton); color: #fff; border: 2px solid var(--naranja-boton); border-radius: 999px; padding: 9px 22px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; transition: transform 0.18s var(--suave), box-shadow 0.18s, background 0.18s, color 0.18s, border-color 0.18s; }
 .boton:hover:not(:disabled), .boton:focus-visible:not(:disabled) { background: var(--naranja-boton-hondo); border-color: var(--naranja-boton-hondo); transform: translateY(-2px); box-shadow: 0 10px 20px -8px rgba(194, 65, 12, 0.7); }
@@ -327,6 +331,8 @@ tbody tr:hover { background: var(--fila-hover); }
 .recomendaciones { list-style: none; padding: 0; margin: 0; }
 .recomendaciones li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; }
 .recomendaciones p { margin: 0; }
+/* La insignia conserva su ancho: en móvil se comprimía letra por letra. */
+.recomendaciones li > .insignia { flex-shrink: 0; white-space: nowrap; }
 
 /* ===== Aula: clases, comentarios, anuncios, tareas ===== */
 .sesion.destacada { background: var(--panel); border: 2px solid var(--naranja); }

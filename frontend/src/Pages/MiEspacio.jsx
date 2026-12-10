@@ -166,7 +166,7 @@ function Apunte({ nota, enviando, alGuardar, alBorrar, alFijar }) {
         {nota.pinned && <span className="insignia pending">Fijado</span>}
       </div>
       <p className="texto-mensaje">{nota.body}</p>
-      <p className="tenue pequeno">{nota.course ? `${nota.course.title} · ` : ''}Editado el {new Date(nota.updatedAt).toLocaleDateString()}</p>
+      <p className="tenue pequeno">{nota.course ? `${nota.course.title} · ` : ''}Editado el {new Date(nota.updatedAt).toLocaleDateString('es')}</p>
       <div className="acciones">
         <button type="button" className="boton secundario" onClick={() => setEditando(true)}>Editar</button>
         <button type="button" className="boton secundario" disabled={enviando} onClick={alFijar}>{nota.pinned ? 'Desfijar' : 'Fijar'}</button>

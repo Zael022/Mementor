@@ -6,6 +6,7 @@ import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import MedidorDominio, { porcentajeDominio } from '../Componentes/MedidorDominio.jsx';
 import Recomendaciones from '../Componentes/Recomendaciones.jsx';
 import { useDatos } from '../hooks/useDatos.js';
+import { fechaHoraCompleta } from '../utils/fechas.js';
 
 // Muestra el dominio por tema y el historial de intentos del estudiante.
 export default function EstudianteProgreso() {
@@ -84,7 +85,7 @@ function ProgresoDelCurso({ cursoId }) {
                     <td data-etiqueta="Evaluación">{intento.assessmentTitle}</td>
                     <td data-etiqueta="Puntaje">{intento.scorePct} %</td>
                     <td data-etiqueta="Resultado">{intento.passed ? 'Aprobado' : 'No aprobado'}</td>
-                    <td data-etiqueta="Fecha">{new Date(intento.submittedAt).toLocaleString()}</td>
+                    <td data-etiqueta="Fecha">{fechaHoraCompleta(intento.submittedAt)}</td>
                     <td><Link to={`/estudiante/resultados/${intento.attemptId}`}>Ver revisión</Link></td>
                   </tr>
                 ))}
