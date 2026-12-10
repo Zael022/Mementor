@@ -5,6 +5,9 @@ import { CLAVE, entrar } from './support/datos.mjs';
 
 // Fase 5a: recorrido de bienvenida con pausa, diagnóstico adaptativo, ruta editable y tarjetas con repaso.
 const revisarAccesibilidad = async (page) => {
+  // Se revisa la página ya cargada: un indicador «Cargando…» a medio aparecer da un contraste intermedio.
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(page.locator('.cargando')).toHaveCount(0);
   await page.mouse.move(0, 0);
   await page.evaluate(() => Promise.all(document.getAnimations()
     .filter((animacion) => animacion.effect?.getComputedTiming().iterations !== Infinity)
