@@ -92,6 +92,8 @@ const sessionFields = {
   modality: z.enum(['virtual', 'in_person', 'hybrid']).default('virtual'),
   classroomId: optionalId,
   topicId: optionalId,
+  // Fase 6 (14): sala propia con LiveKit en lugar del enlace externo (sin valor por defecto: el servicio decide).
+  videoProvider: z.enum(['external', 'livekit']).optional(),
 };
 export const sessionSchema = z.object(sessionFields);
 export const updateSessionSchema = z.object({
@@ -706,3 +708,12 @@ export const projectUpdateSchema = z.object({
 }).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
 export const projectMilestoneSchema = z.object({ done: z.boolean() }).strict();
 export const projectRouteSchema = z.object({ routeId: id }).strict();
+
+// Fase 6: historial de reuniones y apunte privado de una clase.
+export const meetingsQuerySchema = z.object({
+  when: z.enum(['all', 'past', 'upcoming']).default('all'),
+  courseId: z.coerce.number().int().positive().optional(),
+  q: z.string().trim().max(100).optional(),
+  withNotes: z.enum(['true', 'false']).optional().transform((valor) => valor === 'true'),
+});
+export const sessionNoteSchema = z.object({ body: z.string().trim().min(1).max(20000) }).strict();

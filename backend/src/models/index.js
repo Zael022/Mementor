@@ -117,6 +117,7 @@ AuditFinding.belongsTo(User, { foreignKey: 'auditorId', as: 'auditor' });
 StudentGroup.belongsTo(AcademicPeriod, { foreignKey: 'periodId', as: 'period' });
 StudentGroupMember.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 for (const modelo of [FocusSession, LearnerGoal, PersonalNote]) modelo.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+PersonalNote.belongsTo(ClassSession, { foreignKey: 'sessionId', as: 'session' });
 // Fase 5a: diagnóstico con sus preguntas, rutas con sus pasos y mazos con sus tarjetas.
 LearnerDiagnostic.hasMany(LearnerDiagnosticItem, { foreignKey: 'diagnosticId', as: 'items' });
 LearningRoute.hasMany(LearningRouteStep, { foreignKey: 'routeId', as: 'steps' });

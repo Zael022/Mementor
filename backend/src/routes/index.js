@@ -28,6 +28,7 @@ import diagnosticRoutes from './diagnosticRoutes.js';
 import searchRoutes from './searchRoutes.js';
 import operationsRoutes from './operationsRoutes.js';
 import personalSpaceRoutes from './personalSpaceRoutes.js';
+import meetingRoutes from './meetingRoutes.js';
 import learnerRoutes from './learnerRoutes.js';
 import teachingRoutes from './teachingRoutes.js';
 
@@ -40,6 +41,7 @@ router.use(courseRoutes);
 router.use(searchRoutes);
 router.use(operationsRoutes);
 router.use(personalSpaceRoutes);
+router.use(meetingRoutes);
 router.use(learnerRoutes);
 router.use(teachingRoutes);
 router.use(learningRoutes);

@@ -208,7 +208,7 @@ export async function borrarMeta(user, id) {
 
 // ---------- 45: Apuntes ----------
 const apunteDto = (n) => ({
-  id: n.id, title: n.title, body: n.body, pinned: Boolean(n.pinned), courseId: n.courseId,
+  id: n.id, title: n.title, body: n.body, pinned: Boolean(n.pinned), courseId: n.courseId, sessionId: n.sessionId ?? null,
   course: n.course ? { id: n.course.id, title: n.course.title } : null, createdAt: n.createdAt, updatedAt: n.updatedAt,
 });
 

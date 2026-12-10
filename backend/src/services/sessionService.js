@@ -4,6 +4,7 @@ import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { esAlumno, getCourseAccess } from './accessService.js';
 import { recordAudit } from './auditService.js';
 import { INCLUIR_AULA, exigirAulaDelCurso, ubicacionDto } from './campusService.js';
+import { exigirVideoPropio, tokenDeSala } from './videoService.js';
 
 const OPEN_BEFORE_MINUTES = 15;
 
@@ -41,6 +42,7 @@ export function sessionDto(session, { canEdit, attended, attendanceCount } = {})
     recordingUrl: session.recordingUrl,
     // Parte E: modalidad y lugar (aula, edificio y sede) para las clases presenciales o híbridas.
     modality: session.modality ?? 'virtual',
+    videoProvider: session.videoProvider ?? 'external',
     classroomId: session.classroomId ?? null,
     location: session.modality !== 'virtual' ? ubicacionDto(session.classroom) : null,
     ...(canEdit ? { meetingUrl: session.meetingUrl, attendanceCount: attendanceCount ?? 0 } : { attended: Boolean(attended) }),
@@ -75,8 +77,18 @@ export async function listSessions(user, courseId) {
 }
 
 // Reglas de modalidad: virtual con enlace, presencial con aula (sin enlace) e híbrida con ambos.
-async function normalizarModalidad(final, courseId) {
+// Con sala propia (LiveKit) no hace falta enlace: la sala la da MENTOR.
+async function normalizarModalidad(final, courseId, user) {
   const modalidad = final.modality ?? 'virtual';
+  const proveedor = modalidad === 'in_person' ? 'external' : (final.videoProvider ?? 'external');
+  if (proveedor === 'livekit') {
+    if (final.videoProviderCambia) await exigirVideoPropio(user);
+    if (modalidad !== 'virtual') {
+      if (!final.classroomId) throw invalid('Elige el aula de la clase presencial.');
+      await exigirAulaDelCurso(final.classroomId, courseId);
+    }
+    return { modality: modalidad, videoProvider: 'livekit', meetingUrl: null, classroomId: modalidad === 'virtual' ? null : final.classroomId };
+  }
   if (modalidad !== 'in_person' && !final.meetingUrl) throw invalid('Agrega el enlace de la clase.');
   if (modalidad !== 'virtual') {
     if (!final.classroomId) throw invalid('Elige el aula de la clase presencial.');
@@ -84,6 +96,7 @@ async function normalizarModalidad(final, courseId) {
   }
   return {
     modality: modalidad,
+    videoProvider: 'external',
     meetingUrl: modalidad === 'in_person' ? null : final.meetingUrl,
     classroomId: modalidad === 'virtual' ? null : final.classroomId,
   };
@@ -98,7 +111,7 @@ async function conAula(session) {
 export async function createSession(user, courseId, data) {
   const { course } = await getCourseAccess(user, courseId, { write: true });
   await assertTopic(data.topicId, course.id);
-  const modalidad = await normalizarModalidad(data, course.id);
+  const modalidad = await normalizarModalidad({ ...data, videoProviderCambia: data.videoProvider === 'livekit' }, course.id, user);
   const session = await ClassSession.create({ ...data, ...modalidad, topicId: data.topicId || null, courseId: course.id, createdBy: user.id });
   await conAula(session);
   await recordAudit({ actor: user, action: 'session.created', resourceType: 'class_session', resourceId: session.id });
@@ -111,8 +124,11 @@ export async function updateSession(user, sessionId, { notify, ...changes }) {
   const { session } = await loadSession(user, sessionId, { write: true });
   if (changes.topicId) await assertTopic(changes.topicId, session.courseId);
   const previo = { startsAt: session.startsAt.getTime(), status: session.status, recordingPublishedAt: session.recordingPublishedAt, classroomId: session.classroomId, modality: session.modality };
-  if (['modality', 'meetingUrl', 'classroomId'].some((campo) => campo in changes)) {
-    Object.assign(changes, await normalizarModalidad({ modality: session.modality, meetingUrl: session.meetingUrl, classroomId: session.classroomId, ...changes }, session.courseId));
+  if (['modality', 'meetingUrl', 'classroomId', 'videoProvider'].some((campo) => campo in changes)) {
+    Object.assign(changes, await normalizarModalidad({
+      modality: session.modality, meetingUrl: session.meetingUrl, classroomId: session.classroomId, videoProvider: session.videoProvider, ...changes,
+      videoProviderCambia: changes.videoProvider === 'livekit' && session.videoProvider !== 'livekit',
+    }, session.courseId, user));
   }
   await session.update(changes);
   await conAula(session);
@@ -138,10 +154,17 @@ export async function deleteSession(user, sessionId) {
   await session.destroy();
 }
 
-// Registra la asistencia del estudiante y le entrega el enlace de la reunión.
+// Registra la asistencia del estudiante y le entrega el enlace de la reunión (o el token de la sala propia).
 export async function joinSession(user, sessionId) {
   const { session, canEdit } = await loadSession(user, sessionId);
-  if (canEdit) return { meetingUrl: session.meetingUrl, attendanceRecorded: false };
+  const propia = session.videoProvider === 'livekit' && session.modality !== 'in_person';
+  if (canEdit) {
+    if (!propia) return { meetingUrl: session.meetingUrl, attendanceRecorded: false };
+    // Quien gestiona entra como moderador; también aplica la ventana para no dejar salas abiertas sin fin.
+    if (session.status === 'cancelled') throw conflict('SESSION_NOT_OPEN', 'Esta clase fue cancelada.');
+    await exigirVideoPropio(user);
+    return { ...tokenDeSala({ session, user, moderador: true }), attendanceRecorded: false };
+  }
   if (!esAlumno(user)) throw forbidden();
   if (session.modality === 'in_person') throw conflict('SESSION_IN_PERSON', 'Esta clase es presencial: no tiene enlace.');
   if (!isOpen(session)) {
@@ -149,10 +172,12 @@ export async function joinSession(user, sessionId) {
       ? 'Esta clase fue cancelada.'
       : `La clase solo se puede abrir desde ${OPEN_BEFORE_MINUTES} minutos antes hasta que termina.`);
   }
+  if (propia) await exigirVideoPropio(user);
   await SessionAttendance.findOrCreate({
     where: { sessionId: session.id, studentId: user.id },
     defaults: { joinedAt: new Date() },
   });
+  if (propia) return { ...tokenDeSala({ session, user, moderador: false }), attendanceRecorded: true };
   return { meetingUrl: session.meetingUrl, attendanceRecorded: true };
 }
 

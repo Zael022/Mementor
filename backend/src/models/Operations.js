@@ -105,4 +105,6 @@ export const PersonalNote = sequelize.define('PersonalNote', {
   title: { type: DataTypes.STRING(160), allowNull: false },
   body: { type: DataTypes.TEXT, allowNull: false },
   pinned: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  // Fase 6 (15): apunte de una clase en vivo; solo lo ve quien lo escribe.
+  sessionId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
 }, { tableName: 'personal_notes', underscored: true });

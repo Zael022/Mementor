@@ -22,6 +22,8 @@ export const ClassSession = sequelize.define('ClassSession', {
   recordingUrl: { type: DataTypes.STRING(500), allowNull: true },
   recordingPublishedAt: { type: DataTypes.DATE, allowNull: true },
   status: { type: DataTypes.ENUM('scheduled', 'cancelled'), allowNull: false, defaultValue: 'scheduled' },
+  // Fase 6 (14): enlace externo o sala propia con LiveKit.
+  videoProvider: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'external', validate: { isIn: [['external', 'livekit']] } },
   createdBy: ref(),
 }, { tableName: 'class_sessions', underscored: true });
 registrarGrabacion(ClassSession);
