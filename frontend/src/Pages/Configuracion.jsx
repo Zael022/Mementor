@@ -8,8 +8,26 @@ import { MensajeError } from '../Componentes/Estados.jsx';
 import Mascota from '../Componentes/Mascota.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
+import { api } from '../services/api.js';
 import { zonaDelNavegador } from '../services/preferencias.js';
 import { mensajeMovimiento } from '../utils/mensajesMascota.js';
+
+// Fase 5a (23): el aprendiz puede reiniciar el recorrido de bienvenida; se abre en su página principal.
+function ReiniciarBienvenida() {
+  const navegar = useNavigate();
+  const { enviando, error, ejecutar } = useEnvio();
+  async function reiniciar() {
+    if (await ejecutar(() => api.post('/me/onboarding/restart'))) navegar('/aprendiz/inicio');
+  }
+  return (
+    <section className="tarjeta" aria-labelledby="titulo-bienvenida">
+      <h2 id="titulo-bienvenida">Recorrido de bienvenida</h2>
+      <p className="tenue">Vuelve a ver, desde el primer paso, dónde está cada herramienta. Se abre en tu página principal.</p>
+      <MensajeError error={error} />
+      <button type="button" className="boton secundario" disabled={enviando} onClick={reiniciar}>Reiniciar el recorrido</button>
+    </section>
+  );
+}
 
 const ROLES = {
   platform_admin: 'Administración de plataforma',
@@ -215,6 +233,8 @@ export default function Configuracion() {
           ))}
         </section>
       )}
+
+      {usuario.role === 'learner' && <ReiniciarBienvenida />}
 
       <PrivacidadDatos />
 

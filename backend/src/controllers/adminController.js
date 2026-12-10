@@ -1,6 +1,6 @@
 import * as institutionService from '../services/institutionService.js';
 import * as userService from '../services/userService.js';
-import { listAudit } from '../services/auditService.js';
+import { listAudit, auditFilters } from '../services/auditService.js';
 import { readId, readPagination } from '../utils/http.js';
 
 // --- Instituciones (administrador de plataforma) ---
@@ -40,5 +40,10 @@ export async function renewInvitation(req, res) {
 
 // --- Auditoría ---
 export async function auditLogs(req, res) {
-  res.json(await listAudit(req.user, readPagination(req.query)));
+  const { page, limit, ...filtros } = req.validQuery ?? {};
+  res.json(await listAudit(req.user, readPagination({ page, limit }), filtros));
+}
+
+export async function auditLogFilters(req, res) {
+  res.json({ data: await auditFilters(req.user) });
 }

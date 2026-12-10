@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import * as admin from '../controllers/adminController.js';
 import { requireRole } from '../middlewares/auth.js';
-import { validateBody } from '../middlewares/common.js';
-import { institutionSchema, inviteAdminSchema, inviteUserSchema, updateUserSchema } from '../validators/schemas.js';
+import { validateBody, validateQuery } from '../middlewares/common.js';
+import { auditQuerySchema, institutionSchema, inviteAdminSchema, inviteUserSchema, updateUserSchema } from '../validators/schemas.js';
 
 // Organiza las rutas de administración.
 const router = Router();
@@ -20,5 +20,7 @@ router.patch('/users/:userId', requireRole('institution_admin', 'platform_admin'
 router.post('/users/:userId/invitation', requireRole('institution_admin', 'platform_admin'), admin.renewInvitation);
 
 // La auditoría tiene acceso de solo lectura a la bitácora de su institución.
-router.get('/audit-logs', requireRole('institution_admin', 'platform_admin', 'auditor'), admin.auditLogs);
+const bitacora = requireRole('institution_admin', 'platform_admin', 'auditor');
+router.get('/audit-logs', bitacora, validateQuery(auditQuerySchema), admin.auditLogs);
+router.get('/audit-logs/filters', bitacora, admin.auditLogFilters);
 export default router;

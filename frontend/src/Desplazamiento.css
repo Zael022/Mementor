@@ -1,0 +1,32 @@
+/* ===== Barra de desplazamiento adaptativa (componente 51) =====
+   Scroll nativo, sin flechas: fina y tenue en reposo, más ancha y visible al pasar el puntero o al desplazar.
+   Nunca desaparece del todo y respeta alto contraste y los colores forzados del sistema. */
+:root {
+  --pulgar-reposo: color-mix(in srgb, var(--tenue) 38%, transparent);
+  --pulgar-activo: color-mix(in srgb, var(--tenue) 78%, transparent);
+}
+/* Sin salto de ancho al aparecer la barra: solo en escritorio con ratón (en táctil la barra flota). */
+@media (min-width: 901px) and (pointer: fine) { html { scrollbar-gutter: stable; } }
+
+/* Chrome, Edge y Safari: 12 px de área táctil; el pulgar se ve de 4 px y crece a 8 px. */
+::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--pulgar-reposo); background-clip: padding-box;
+  border: 4px solid transparent; border-radius: 999px; min-height: 36px;
+}
+:hover::-webkit-scrollbar-thumb, [data-desplazando]::-webkit-scrollbar-thumb { background-color: var(--pulgar-activo); }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 2px; background-color: var(--tenue); }
+
+/* Firefox y navegadores sin los seudoelementos de WebKit: la versión estándar. */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--pulgar-reposo) transparent; }
+  :hover, [data-desplazando] { scrollbar-color: var(--pulgar-activo) transparent; }
+}
+
+:root[data-contraste="alto"] { --pulgar-reposo: var(--linea-fuerte); --pulgar-activo: var(--tinta); }
+@media (forced-colors: active) {
+  ::-webkit-scrollbar-thumb { background-color: CanvasText; }
+  * { scrollbar-color: auto; }
+}

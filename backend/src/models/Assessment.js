@@ -22,6 +22,10 @@ export const Assessment = sequelize.define('Assessment', {
   exitScale: { type: DataTypes.JSON, allowNull: true },
   exitFullscreen: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   exitPenaltyCapPct: { type: DataTypes.SMALLINT, allowNull: false, defaultValue: 50 },
+  // Fase 5b (39): examen propuesto por la IA; no se publica hasta que el docente confirma su revisión.
+  aiGenerated: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  aiReviewedAt: { type: DataTypes.DATE, allowNull: true },
+  aiReviewedBy: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true },
 }, { tableName: 'assessments', underscored: true });
 registrarPublicacion(Assessment, ['published', 'closed']);
 
@@ -34,6 +38,8 @@ export const Question = sequelize.define('Question', {
   explanation: { type: DataTypes.TEXT, allowNull: true },
   points: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
   position: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
+  // Fuentes del curso que respaldan una pregunta generada con IA (solo las ve el personal).
+  citationsJson: { type: DataTypes.TEXT, allowNull: true },
 }, { tableName: 'questions', underscored: true });
 
 // Guarda cada opción; la clave correcta nunca sale del backend antes de tiempo.

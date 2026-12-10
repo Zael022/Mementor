@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Insignia, MensajeError } from './Estados.jsx';
 import { useAhora } from '../hooks/useAhora.js';
 import { useEstadoClase } from '../hooks/useEstadoClase.js';
@@ -31,9 +32,15 @@ export function CuentaRegresiva({ fecha }) {
 // Abre la reunión y registra la asistencia del estudiante.
 export function useEntrarClase(sesion, alEntrar) {
   const { enviando, error, ejecutar } = useEnvio();
+  const navegar = useNavigate();
 
   // La pestaña se abre en el mismo clic para que el navegador no la bloquee.
   async function entrar() {
+    // Fase 6 (14): la sala propia se abre dentro de MENTOR; la página de la sala registra la asistencia.
+    if (sesion.videoProvider === 'livekit') {
+      navegar(`/clases/${sesion.id}/sala`);
+      return;
+    }
     const ventana = window.open('', '_blank');
     const respuesta = await ejecutar(() => api.post(`/sessions/${sesion.id}/join`));
     if (!respuesta) {
@@ -78,7 +85,7 @@ export function TarjetaSesion({ sesion, alEntrar, destacada = false }) {
         {(estado === 'upcoming' || estado === 'live') && <CuentaRegresiva fecha={sesion.startsAt} />}
       </div>
       <div className="acciones">
-        {puedeEntrar && !presencial && <button type="button" className="boton" disabled={enviando} onClick={entrar}>{sesion.modality === 'hybrid' ? 'Entrar en línea' : 'Entrar a la clase'}</button>}
+        {puedeEntrar && !presencial && <button type="button" className="boton" disabled={enviando} onClick={entrar}>{sesion.videoProvider === 'livekit' ? 'Entrar a la sala' : sesion.modality === 'hybrid' ? 'Entrar en línea' : 'Entrar a la clase'}</button>}
         {sesion.location && estado !== 'ended' && <button type="button" className="boton secundario" aria-expanded={verLugar} onClick={() => setVerLugar(!verLugar)}>{verLugar ? 'Ocultar lugar' : 'Ver lugar y cómo llegar'}</button>}
         {estado === 'upcoming' && !puedeEntrar && !presencial && <span className="tenue pequeno">El botón para entrar se activa 15 minutos antes.</span>}
         {sesion.recordingUrl && <a className="boton secundario" href={sesion.recordingUrl} target="_blank" rel="noopener noreferrer">Ver grabación</a>}

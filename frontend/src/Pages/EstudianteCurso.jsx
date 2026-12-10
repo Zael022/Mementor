@@ -27,16 +27,9 @@ import { fechaHora } from '../utils/fechas.js';
 import { nombreVisible } from '../utils/nombres.js';
 import { RECORRIDO_CURSO } from '../utils/pasosRecorrido.js';
 import { useLatidoActividad } from '../hooks/useLatidoActividad.js';
+import { SECCIONES_ESTUDIANTE } from '../utils/navegacion.js';
 
-// Pestañas de la clase, como en un aula virtual.
-const PESTANAS = [
-  { id: 'novedades', texto: 'Novedades' },
-  { id: 'trabajo', texto: 'Trabajo en clase' },
-  { id: 'quizzes', texto: 'Quizzes y racha' },
-  { id: 'calificaciones', texto: 'Calificaciones' },
-  { id: 'asistencia', texto: 'Mi asistencia' },
-  { id: 'personas', texto: 'Personas' },
-];
+const PESTANAS = SECCIONES_ESTUDIANTE;
 
 // Filtros dentro de «Trabajo en clase».
 const FILTROS = [

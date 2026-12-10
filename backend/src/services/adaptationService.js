@@ -17,12 +17,13 @@ import { preferredFormats } from './diagnosticService.js';
 // más sencilla SOLO con fragmentos de la lección, con citas que se verifican. Sin material suficiente no se
 // llama al modelo. Quien cursa solo ve lo que el docente aprobó, y si la lección cambió, se oculta hasta regenerar.
 
-export const TIPOS = ['summary', 'outline', 'examples', 'glossary', 'simpler'];
+// Fase 5b (41): guía de estudio y ejercicios con soluciones, con el mismo flujo de revisión.
+export const TIPOS = ['summary', 'outline', 'examples', 'glossary', 'simpler', 'study_guide', 'exercises'];
 const VERSION = `${LESSON_ADAPTATION_PROMPT.id}@${LESSON_ADAPTATION_PROMPT.version}`;
 const MINIMO_CARACTERES = 80;
 const LIMITE_DIARIO = () => Number(process.env.ADAPTATION_DAILY_LIMIT_PER_USER || 20);
 // Qué versiones se ofrecen primero según los formatos que la persona prefiere (todas siguen disponibles).
-const ORDEN_POR_FORMATO = { summary: ['summary', 'outline'], examples: ['examples'], text: ['simpler', 'glossary'], video: [], audio: [] };
+const ORDEN_POR_FORMATO = { summary: ['summary', 'outline', 'study_guide'], examples: ['examples', 'exercises'], text: ['simpler', 'glossary'], video: [], audio: [] };
 
 const huella = (texto) => createHash('sha256').update(String(texto || '')).digest('hex');
 const esquema = z.object({ content: z.string().min(20).max(6000), citedSourceIds: z.array(z.string().regex(/^S\d{1,2}$/)).max(40) });
@@ -63,7 +64,7 @@ export async function generate(user, lessonId, kind) {
   }
   const contexto = fuentes.map((fuente) => `<fuente id="${fuente.sourceId}">\n${fuente.text}\n</fuente>`).join('\n');
   const respuesta = await completeWithProvider({
-    tier: 'avanzado', maxTokens: 1400, timeoutMs: 45000,
+    tier: 'avanzado', maxTokens: ['study_guide', 'exercises'].includes(kind) ? 2400 : 1400, timeoutMs: 45000,
     system: LESSON_ADAPTATION_PROMPT.text.system,
     messages: [{ role: 'user', content: `${LESSON_ADAPTATION_PROMPT.text.kinds[kind]}\nLección: «${leccion.title}».\n${contexto}` }],
   });

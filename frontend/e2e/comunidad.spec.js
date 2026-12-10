@@ -73,7 +73,7 @@ test('reporte en la sala de estudiantes y apertura auditada', async ({ browser }
   await expect(admin.getByText('Nadie quiere estudiar contigo, no vengas.')).toBeVisible();
 
   await admin.goto('/admin/auditoria');
-  await expect(admin.getByText(/safety_alert\.opened|Apertura de alerta/).first()).toBeVisible();
+  await expect(admin.locator('.linea-tiempo').getByText(/safety_alert\.opened|Apertura de alerta/).first()).toBeVisible();
   await contextoEstudiante.close();
   await contextoAdmin.close();
 });

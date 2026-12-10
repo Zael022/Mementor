@@ -1,5 +1,6 @@
 import * as sessionService from '../services/sessionService.js';
 import * as board from '../services/courseBoardService.js';
+import * as materiales from '../services/materialAccessService.js';
 import * as assignmentService from '../services/assignmentService.js';
 import { getStudentHome } from '../services/homeService.js';
 import { readId } from '../utils/http.js';
@@ -125,4 +126,35 @@ export async function gradeSubmission(req, res) {
 // --- Inicio del estudiante ---
 export async function studentHome(req, res) {
   res.json({ data: await getStudentHome(req.user) });
+}
+
+// --- Permisos y comentarios de materiales (fase 3) ---
+const materialId = (req) => readId(req.params.materialId);
+export async function updateMaterial(req, res) {
+  res.json({ data: await materiales.actualizarMaterial(req.user, materialId(req), req.body) });
+}
+export async function listMaterialPermissions(req, res) {
+  res.json({ data: await materiales.listarPermisos(req.user, materialId(req)) });
+}
+export async function listMaterialMembers(req, res) {
+  res.json({ data: await materiales.miembrosDelCurso(req.user, materialId(req)) });
+}
+export async function grantMaterialPermission(req, res) {
+  res.json({ data: await materiales.otorgarPermiso(req.user, materialId(req), readId(req.params.userId), req.body) });
+}
+export async function revokeMaterialPermission(req, res) {
+  res.json({ data: await materiales.revocarPermiso(req.user, materialId(req), readId(req.params.userId)) });
+}
+export async function listMaterialComments(req, res) {
+  res.json({ data: await materiales.listarComentarios(req.user, materialId(req)) });
+}
+export async function createMaterialComment(req, res) {
+  res.status(201).json({ data: await materiales.comentar(req.user, materialId(req), req.body) });
+}
+export async function hideMaterialComment(req, res) {
+  res.json({ data: await materiales.ocultarComentario(req.user, readId(req.params.commentId)) });
+}
+export async function deleteMaterialComment(req, res) {
+  await materiales.borrarComentario(req.user, readId(req.params.commentId));
+  res.status(204).end();
 }

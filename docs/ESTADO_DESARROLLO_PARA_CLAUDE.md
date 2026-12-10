@@ -1,5 +1,121 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-10 · Prueba de biblioteca en Playwright
+
+`e2e/biblioteca.spec.js` fallaba en `despliegue-nube` y en el PR #90 porque `getByRole('link', { name: 'Leer' })` coincidía también con la campana «Notificaciones, 0 sin leer» (el nombre se compara como texto parcial). Se agregó `exact: true` a los dos enlaces «Leer». La aplicación no cambió.
+
+Verificación: no se ejecutó Playwright localmente porque el entorno no tenía MySQL; el resultado queda a cargo del job «Navegador (Playwright)» del CI.
+
+## Sesión 2026-12-10 · Fase 6 de los 52 componentes (reuniones)
+
+Rama `feature/fase-6-reuniones` desde la fase 5. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 13) y guía en `docs/VIDEO_LIVEKIT.md`. Migración `20261214000100-reuniones` con `down`.
+
+- 15 apuntes privados por clase: extiende `PersonalNote`, así que también salen en «Mi espacio».
+- 20 historial de reuniones en `/reuniones`.
+- 14 sala de video propia con LiveKit para pruebas:
+  - detrás de la flag `video_livekit` (apagada) y de `LIVEKIT_URL`, `LIVEKIT_API_KEY` y `LIVEKIT_API_SECRET`, que solo van en el servidor;
+  - el token se firma en la API y vale solo para esa sala;
+  - sin grabación.
+- `vercel.json` ahora permite cámara, micrófono y pantalla solo en el propio sitio, y la conexión a `*.livekit.cloud`. Necesita autorización antes de publicarse.
+- 16 a 19 siguen bloqueados (consentimiento, almacenamiento y costo de voz a texto).
+
+Verificación local:
+- Lint y compilación aprobados.
+- Vitest: 292 (5 nuevas en `Reuniones6.test.jsx`, con `livekit-client` simulado).
+- Backend: 458 de 458 en PostgreSQL; en MySQL 8, 457 aprobadas y 1 omitida (solo de PostgreSQL). Las 3 pruebas nuevas están en `meetings.test.js`: privacidad entre personas e instituciones, filtros y token limitado.
+- Migración down/up en ambos motores.
+- Playwright completo: 122 aprobadas, incluidas las 4 nuevas de `fase-6-reuniones` (escritorio y teléfono, con axe). Fallaron `biblioteca` y `pagos`, que ya fallaban antes.
+- La conexión real con LiveKit no se probó, porque no hay cuenta ni red hacia `livekit.cloud`.
+- Nada desplegado.
+
+Pendiente: fase 7 (regresión y documentación); probar la sala con una cuenta real de LiveKit; sincronizar `develop` con `despliegue-nube` antes de los PR.
+
+## Sesión 2026-12-10 · Fase 5b de los 52 componentes (docente con IA y proyectos del aprendiz)
+
+Misma rama `feature/fase-5-ia-aprendiz`. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 12). Migración `20261213000100-docente-ia` con `down`.
+
+- 39 examen completo con IA, con fuentes por pregunta y revisión obligatoria antes de publicar.
+- 40 planificador de clases (tiempos que cuadran, solo recursos reales del curso) que se convierte en lección en borrador.
+- 41 guía de estudio y ejercicios con soluciones como versiones de la lección.
+- 42 rúbricas por tarea que suman el puntaje y deben aprobarse; la retroalimentación sugiere un nivel por criterio y la nota la pone el docente.
+- 48 proyectos prácticos del aprendiz con hitos.
+- Se extendieron piezas existentes en lugar de duplicarlas (lista en la sección 12).
+
+Verificación local:
+- Lint y compilación aprobados.
+- Vitest: 287 (5 nuevas en `Docente5b.test.jsx`).
+- Backend: 455 de 455 en PostgreSQL; en MySQL 8, 454 aprobadas y 1 omitida (solo de PostgreSQL). Las 7 pruebas nuevas están en `teachingAi.test.js`.
+- Migración down/up en ambos motores.
+- Playwright completo: 118 aprobadas, incluidas las 8 nuevas de `fase-5b-docente` (escritorio y teléfono, con axe y sin desborde). Fallaron `biblioteca` y `pagos`, que ya fallaban en la rama base; `asistencia` esta vez pasó.
+- Nada desplegado.
+
+Pendiente (fase 6 resuelta en la sesión siguiente): fase 7 (regresión y documentación); sincronizar `develop` con `despliegue-nube` antes de los PR.
+
+## Sesión 2026-12-10 · Fase 5a de los 52 componentes (aprendiz con IA)
+
+Rama `feature/fase-5-ia-aprendiz` desde la fase 4. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 11). Migración `20261212000100-aprendiz-ia` con `down`.
+
+- 23 recorrido de bienvenida con pausa (extiende `RecorridoGuiado`), 24 diagnóstico adaptativo, 25 rutas editables con cursos reales del catálogo, 46 tarjetas con repaso espaciado, 47 base de conocimiento personal detrás de la flag `personal_rag` (apagada).
+- Cuatro agentes nuevos solo de flujo (no salen en el catálogo del panel de IA), con instrucción versionada y hash en `prompts.lock.json`.
+
+Verificación local: lint y compilación aprobados; Vitest 282 (7 nuevas); backend 448 de 448 en PostgreSQL y 447 de 447 en MySQL 8 (7 pruebas nuevas en `learnerAi.test.js`; `tests/evals/router.test.js` ahora incluye los niveles de los agentes nuevos); migración down/up en ambos motores. Playwright completo: 109 aprobadas (incluidas las 6 nuevas de `fase-5a-aprendiz` en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente (resuelto en la sesión siguiente): fase 5b; sincronizar `develop` con `despliegue-nube` antes de los PR.
+
+## Sesión 2026-12-09 · Fase 4a de los 52 componentes (operación y paneles)
+
+Rama `feature/fase-4-paneles` desde la fase 3. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 10). Migración nueva con `down`.
+
+- 30 flags, 31 salud, 35 informes CSV seguros, 36 soporte, 27 organización e importación CSV, 28 hallazgos, 29 cuentas globales, 37 analítica institucional.
+- Corregido: el filtro por grupo de acciones de la bitácora borraba los `_`.
+
+Verificación local: lint y compilación aprobados; Vitest 270; backend 436 de 436 en PostgreSQL y 435 de 435 en MySQL 8 (una prueba es solo de PostgreSQL); migración down/up en ambos motores. Playwright completo: 99 aprobadas (incluidas las 8 nuevas de la fase 4a en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Fase 4b en la misma rama (migración `20261211000100-espacio-personal` con `down`): Pomodoro (49), metas (50) y «Mi espacio» (45) para estudiantes y aprendices, todo privado. Pruebas nuevas: 5 del backend, 5 de Vitest y 2 E2E (escritorio y teléfono). Verificación al cerrar la fase 4: lint y compilación aprobados; Vitest 275; backend 441 de 441 en PostgreSQL y 440 de 440 en MySQL 8; migración down/up en ambos motores; Playwright completo con 102 aprobadas y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). La prueba `busqueda` fallaba a veces por contraste medido a mitad de una animación: ahora espera a que terminen antes de revisar la accesibilidad (6 de 6 corridas aprobadas). Capturas de «Mi espacio» sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 5.
+
+## Sesión 2026-12-09 · Fase 3 de los 52 componentes (permisos por material, comentarios, semillas y bitácora)
+
+Rama `feature/fase-3-permisos-materiales` desde la fase 2. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 9). Migración nueva con `down`.
+
+- 09–11: roles por material (dueño, editor, comentarista, lector), sin delegación; el lector siempre lee y descarga.
+- 10: comentarios moderables por material con política (curso, restringida, cerrada).
+- 22: `npm run semillas` en bases aisladas, con reinicio protegido.
+- 33: bitácora con filtros y línea de tiempo.
+
+Verificación local: lint y compilación aprobados; Vitest 263; backend 429 de 429 en PostgreSQL; en MySQL 8 la suite completa pasa (la prueba de migraciones up/down/up necesitó un usuario con permisos de root, como en el CI). Hay 8 pruebas nuevas de permisos y bitácora y 3 de semillas. Playwright completo: aprobadas salvo las 3 fallas previas de la rama base (`asistencia`, `biblioteca`, `pagos`); `comunidad` se ajustó porque la bitácora ahora tiene filtros. Capturas en 360, 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 4.
+
+## Sesión 2026-12-09 · Fase 2 de los 52 componentes (búsqueda, acceso y herramientas IA)
+
+Rama `feature/fase-2-busqueda-login` desde la fase 1. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 8).
+
+- 06: partículas en el login solo ante un `401` real (`ParticulasContrasena.jsx`).
+- 07–08: buscador global en la cabecera con `GET /api/v1/search` autorizado por rol e institución.
+- 21: fila de iconos de herramientas de IA solo en teléfono (`HerramientasTelefono.jsx`).
+
+Verificación local: lint y compilación aprobados; Vitest 257 aprobadas; backend 418 aprobadas (3 nuevas de búsqueda); Playwright completo 87 aprobadas y las 3 fallas previas de la rama base (`asistencia`, `biblioteca`, `pagos`). La revisión de axe en el buscador encontró poco contraste en la opción activa y se corrigió. Capturas en 360, 390, 768 y 1280 px, claro y oscuro, sin errores ni violaciones. Sin migraciones. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 3.
+
+## Sesión 2026-12-09 · Fase 1 de los 52 componentes (navegación)
+
+Rama local `feature/fase-1-navegacion` desde `origin/despliegue-nube` en `8fcc723`. La auditoría de fase 0 y el detalle de lo implementado están en `docs/AUDITORIA_52_COMPONENTES.md` (secciones 1–7).
+
+- 01, 13: barra estrecha de módulos y barra contextual por rol; cuenta y plegado abajo; cabecera con Atrás/Adelante reales (índice de `history.state`), notificaciones intactas.
+- 02, 03: indicadores compartidos de puntero/foco y de ruta activa (`Indicadores.jsx`, `layoutId`, resorte 380/32/0,8).
+- 04: cada clase es un submenú con sus secciones reales; en el teléfono los módulos son secciones plegables del cajón.
+- 05: completa, compacta u oculta por persona (`localStorage` con id de usuario), `inert` y movimiento reducido; el cambio a cajón es por CSS a 900 px.
+- 12: `GrupoMenus` (`MenuDesplegableAnimado.jsx`), un contenedor flotante que se transforma entre menús del grupo; menú de cuenta y módulos compactos.
+- 32: navegación por rol en `utils/navegacion.js`; `tests/NavegacionRoles.test.js` la contrasta con `Rutas.jsx`.
+- 51: `Desplazamiento.css` y `utils/desplazamiento.js`. 52: `BarraProgreso.jsx` en el rango del curso, Mi plan y el curso del aprendiz.
+
+Verificación local: lint y compilación aprobados; 247 pruebas de Vitest (21 nuevas). Playwright con backend real sobre PostgreSQL local en bases `_e2e` efímeras: 28 recorridos de menú, móvil, rediseño, acceso y accesibilidad aprobados. Capturas con datos ficticios interceptados en 360, 390, 768 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. En la suite completa fallan también en la rama base `asistencia` (contraste), `biblioteca` (el nombre «leer» coincide con el enlace de notificaciones) y `pagos` (texto del modo de pruebas): no son de esta fase. Las dos de `gobernanza-agentes` sí venían de esta fase (selector `getByLabel('Curso')` ambiguo) y se ajustaron. Sin cambios de backend ni migraciones. Nada subido ni desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` (77 commits) antes del PR de la fase; fase 2 (06, 07–08, 21).
+
 ## Sesión 2026-12-09 · Capa transparente de Pausa
 
 Se verificaron los 87 PR fusionados como ancestros de `origin/despliegue-nube` en `21ec3cf`. El PR #89 sigue abierto desde `despliegue-nube` hacia `main`. El PR #23 figura cerrado sin fusión.

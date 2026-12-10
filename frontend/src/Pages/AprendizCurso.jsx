@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import BarraProgreso from '../Componentes/BarraProgreso.jsx';
 import AvisoDiagnostico from '../Componentes/AvisoDiagnostico.jsx';
 import { TarjetaSesion } from '../Componentes/ClasesEnVivo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
@@ -45,7 +46,9 @@ export default function AprendizCurso() {
       <Link to="/aprendiz/inicio" className="volver">← Mis cursos</Link>
       <h1>{datos.title}</h1>
       {datos.teachers.length > 0 && <p className="tenue">Docentes: {datos.teachers.map((docente) => nombreVisible(docente.displayName, docente.email, 'Docente')).join(', ')}</p>}
-      <p><progress max={lecciones.length || 1} value={hechas} aria-label="Avance del curso" /> {hechas} de {lecciones.length} lecciones completadas</p>
+      <BarraProgreso valor={lecciones.length ? Math.round((hechas / lecciones.length) * 100) : 0} etiqueta="Avance del curso"
+        textoValor={`${hechas} de ${lecciones.length} lecciones completadas`} mostrarPorcentaje />
+      <p>{hechas} de {lecciones.length} lecciones completadas</p>
       <AvisoDiagnostico cursoId={id} base="/aprendiz" />
       <p className="acciones">
         <Link className="boton secundario" to={`/aprendiz/tutor/${id}`}>Preguntar al tutor IA</Link>

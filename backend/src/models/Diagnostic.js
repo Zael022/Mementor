@@ -31,7 +31,7 @@ export const DiagnosticResponse = sequelize.define('DiagnosticResponse', {
 
 // Parte J5b: versión complementaria de una lección generada con IA a partir del material del docente.
 export const LessonAdaptation = sequelize.define('LessonAdaptation', {
-  id, lessonId: ref(), kind: { type: DataTypes.ENUM('summary', 'outline', 'examples', 'glossary', 'simpler'), allowNull: false },
+  id, lessonId: ref(), kind: { type: DataTypes.ENUM('summary', 'outline', 'examples', 'glossary', 'simpler', 'study_guide', 'exercises'), allowNull: false },
   content: { type: DataTypes.TEXT, allowNull: false }, citationsJson: { type: DataTypes.TEXT, allowNull: false },
   status: { type: DataTypes.ENUM('draft', 'approved', 'hidden'), allowNull: false, defaultValue: 'draft' },
   sourceHash: { type: DataTypes.STRING(64), allowNull: false }, promptVersion: { type: DataTypes.STRING(80), allowNull: false },

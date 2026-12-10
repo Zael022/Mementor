@@ -6,7 +6,8 @@ import { Aviso, MensajeError } from './Estados.jsx';
 import Markdown from './Markdown.jsx';
 
 // Parte J5b: versiones complementarias de una lección, generadas con IA SOLO a partir del material del docente.
-export const NOMBRES_VERSION = { summary: 'Resumen', outline: 'Esquema', examples: 'Más ejemplos', glossary: 'Glosario', simpler: 'Explicación más sencilla' };
+// Fase 5b (41): guía de estudio y ejercicios con soluciones se revisan igual que las demás versiones.
+export const NOMBRES_VERSION = { summary: 'Resumen', outline: 'Esquema', examples: 'Más ejemplos', glossary: 'Glosario', simpler: 'Explicación más sencilla', study_guide: 'Guía de estudio', exercises: 'Ejercicios con soluciones' };
 const ESTADOS = { draft: 'Borrador (no visible)', approved: 'Aprobada (visible)', hidden: 'Oculta' };
 // Las marcas [S2] se muestran como referencias legibles al párrafo de la lección.
 const conReferencias = (texto) => String(texto).replace(/\s*\[S(\d{1,2})\]/g, ' (párrafo $1)');

@@ -1,6 +1,6 @@
 import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import CasillaAviso from '../Componentes/CasillaAviso.jsx';
 import { CuentaRegresiva } from '../Componentes/ClasesEnVivo.jsx';
@@ -15,7 +15,7 @@ import { aIso, fechaHora } from '../utils/fechas.js';
 import { MODALIDADES } from '../utils/mapas.js';
 import UbicacionClase from '../Componentes/UbicacionClase.jsx';
 
-const VACIO = { title: '', description: '', startsAt: '', durationMinutes: 60, meetingUrl: '', modality: 'virtual', classroomId: '' };
+const VACIO = { title: '', description: '', startsAt: '', durationMinutes: 60, meetingUrl: '', modality: 'virtual', classroomId: '', videoProvider: 'external' };
 
 // Aulas de todas las sedes como opciones legibles («Aula 204 · Edificio B · Sede Central»).
 function opcionesDeAulas(sedes) {
@@ -101,6 +101,9 @@ export default function CursoClases() {
   const sesiones = useDatos(`/courses/${id}/sessions`);
   // Parte E: si la institución tiene sedes, la clase puede ser presencial o híbrida.
   const sedes = useDatos('/campuses');
+  // Fase 6 (14): la sala de MENTOR solo se ofrece si la plataforma la activó y el servidor tiene sus claves.
+  const video = useDatos('/video/status');
+  const salaDisponible = Boolean(video.datos?.available);
   const aulas = opcionesDeAulas(sedes.datos);
   const [lugar, setLugar] = useState(null);
   const [formulario, setFormulario] = useState(VACIO);
@@ -126,7 +129,9 @@ export default function CursoClases() {
       startsAt: aIso(formulario.startsAt),
       durationMinutes: Number(formulario.durationMinutes),
       modality: formulario.modality,
-      meetingUrl: formulario.modality === 'in_person' ? undefined : formulario.meetingUrl,
+      ...(salaDisponible && formulario.modality !== 'in_person' && formulario.videoProvider === 'livekit'
+        ? { videoProvider: 'livekit' }
+        : { meetingUrl: formulario.modality === 'in_person' ? undefined : formulario.meetingUrl }),
       classroomId: formulario.modality === 'virtual' ? undefined : Number(formulario.classroomId),
     }));
     if (respuesta) setFormulario(VACIO);
@@ -151,7 +156,12 @@ export default function CursoClases() {
             </div>
           )}
           {sedes.datos?.length === 0 && <p className="tenue pequeno">Para clases presenciales, la administración debe registrar primero una sede con sus aulas.</p>}
-          {formulario.modality !== 'in_person' && (
+          {salaDisponible && formulario.modality !== 'in_person' && (
+            <Campo etiqueta="Dónde será la reunión" tipo="select" valor={formulario.videoProvider} alCambiar={cambiar('videoProvider')}
+              opciones={[{ valor: 'external', texto: 'Enlace externo (Meet, Zoom, Teams…)' }, { valor: 'livekit', texto: 'Sala de MENTOR (pruebas, sin grabación)' }]}
+              ayuda="La sala de MENTOR se abre dentro de la plataforma; la asistencia se registra igual al entrar." />
+          )}
+          {formulario.modality !== 'in_person' && !(salaDisponible && formulario.videoProvider === 'livekit') && (
             <Campo etiqueta="Enlace de la reunión (Meet, Zoom, Teams…)" tipo="url" valor={formulario.meetingUrl} alCambiar={cambiar('meetingUrl')}
               placeholder="https://" required ayuda="Los estudiantes solo lo reciben al pulsar Entrar, desde 15 minutos antes; ahí se registra su asistencia." />
           )}
@@ -174,12 +184,16 @@ export default function CursoClases() {
                 <li>{sesion.durationMinutes} min</li>
                 <li>{sesion.attendanceCount} asistencia(s) registrada(s)</li>
                 {sesion.modality !== 'virtual' && <li>{MODALIDADES[sesion.modality]}{sesion.location ? ` · ${sesion.location.label}` : ' · sin aula'}</li>}
+                {sesion.videoProvider === 'livekit' && <li>Sala de MENTOR</li>}
               </ul>
               {sesion.description && <p>{sesion.description}</p>}
             </div>
             {(sesion.state === 'upcoming' || sesion.state === 'live') && <CuentaRegresiva fecha={sesion.startsAt} />}
           </div>
           <div className="acciones">
+            {sesion.videoProvider === 'livekit' && (sesion.state === 'upcoming' || sesion.state === 'live') && (
+              <Link className={sesion.canJoin ? 'boton' : 'boton secundario'} to={`/clases/${sesion.id}/sala`}>Abrir la sala</Link>
+            )}
             {(sesion.state === 'upcoming' || sesion.state === 'live') && sesion.meetingUrl && (
               <a className={sesion.canJoin ? 'boton' : 'boton secundario'} href={sesion.meetingUrl} target="_blank" rel="noopener noreferrer">Abrir reunión</a>
             )}
