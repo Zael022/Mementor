@@ -23,7 +23,7 @@ export function tierFor(agent) {
 // Catálogo visible para un rol (sin detalles internos).
 export function catalogFor(user) {
   return Object.values(AGENTS)
-    .filter((agent) => agent.roles.includes(user.role))
+    .filter((agent) => agent.catalog !== false && agent.roles.includes(user.role))
     .map(({ key, name, purpose, roles, inputs, provider, privacy, link }) => ({ key, name, purpose, roles, inputs, provider, privacy, link: link ?? null }));
 }
 
@@ -63,7 +63,9 @@ async function reserve(user, agent, courseId, inputChars, trace) {
       },
       transaction,
     });
-    if (shared >= Number(process.env.AGENT_DAILY_LIMIT_PER_INSTITUTION || 500)) throw new AppError(429, 'INSTITUTION_QUOTA', 'La institución alcanzó su límite diario de asistentes de IA.');
+    // Sin institución (aprendices independientes) la cuota compartida es la de todos ellos, con su propio límite.
+    if (!user.institutionId && shared >= Number(process.env.AGENT_DAILY_LIMIT_INDEPENDENT || 500)) throw new AppError(429, 'INSTITUTION_QUOTA', 'Se alcanzó el límite diario de IA para aprendices independientes. Intenta mañana.');
+    if (user.institutionId && shared >= Number(process.env.AGENT_DAILY_LIMIT_PER_INSTITUTION || 500)) throw new AppError(429, 'INSTITUTION_QUOTA', 'La institución alcanzó su límite diario de asistentes de IA.');
     return AgentRun.create({ institutionId: user.institutionId, userId: user.id, courseId, agent, inputChars, ...trace }, { transaction });
   });
 }

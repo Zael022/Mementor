@@ -42,7 +42,7 @@ test.describe('Gobernanza y asistentes de IA @movil', () => {
     // «Usar» abre la página del asistente en la misma pestaña.
     await page.locator('.tarjeta-agente', { hasText: 'Generador de preguntas' }).getByRole('link', { name: /^Usar/ }).click();
     await expect(page).toHaveURL(/\/asistentes\/question_generator$/);
-    await page.getByLabel('Curso').selectOption(String(curso.cursoId));
+    await page.getByLabel('Curso', { exact: true }).selectOption(String(curso.cursoId));
     await page.getByLabel('Tema o enfoque').fill('denominador de las fracciones');
     await page.getByRole('button', { name: 'Generar' }).click();
     await expect(page.locator('#contenido').getByText('¿Por qué el denominador no puede ser cero?')).toBeVisible();
@@ -57,7 +57,7 @@ test.describe('Gobernanza y asistentes de IA @movil', () => {
     await expect(page.getByRole('heading', { name: 'Generador de preguntas' })).toHaveCount(0);
     await page.locator('.tarjeta-agente', { hasText: 'Resumen de lección' }).getByRole('link', { name: /^Usar/ }).click();
     await expect(page).toHaveURL(/\/asistentes\/lesson_summarizer$/);
-    await page.getByLabel('Curso').selectOption(String(curso.cursoId));
+    await page.getByLabel('Curso', { exact: true }).selectOption(String(curso.cursoId));
     await page.getByLabel('Lección', { exact: true }).selectOption({ label: 'Fracciones' });
     await page.getByRole('button', { name: 'Generar' }).click();
     await expect(page.getByText('El denominador no puede ser cero')).toBeVisible();

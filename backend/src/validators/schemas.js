@@ -92,6 +92,8 @@ const sessionFields = {
   modality: z.enum(['virtual', 'in_person', 'hybrid']).default('virtual'),
   classroomId: optionalId,
   topicId: optionalId,
+  // Fase 6 (14): sala propia con LiveKit en lugar del enlace externo (sin valor por defecto: el servicio decide).
+  videoProvider: z.enum(['external', 'livekit']).optional(),
 };
 export const sessionSchema = z.object(sessionFields);
 export const updateSessionSchema = z.object({
@@ -107,6 +109,13 @@ export const updateSessionSchema = z.object({
 export const announcementSchema = z.object({ title: text(180, 2), body: text(5000) });
 export const materialLinkSchema = z.object({ title: text(180, 2), url: httpsUrl, lessonId: optionalId });
 export const commentSchema = z.object({ body: text(4000), parentId: optionalId });
+// Fase 3: permisos por material, política de comentarios y comentarios del material.
+export const materialPermissionSchema = z.object({ role: z.enum(['editor', 'commenter', 'viewer']) }).strict();
+export const updateMaterialSchema = z.object({
+  title: text(180, 2).optional(),
+  commentPolicy: z.enum(['course', 'restricted', 'closed']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const materialCommentSchema = z.object({ body: text(2000), parentId: optionalId }).strict();
 
 const assignmentFields = {
   title: text(180, 2),
@@ -261,6 +270,11 @@ export const notifiedSchema = z.object({ status: z.enum(['sent', 'failed']) });
 const idTexto = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const diaTexto = z.string().refine(isCalendarDate, 'Fecha no válida (AAAA-MM-DD).');
 const TIPOS_BUSQUEDA = ['announcement', 'material', 'lesson', 'assignment', 'session', 'recording', 'assessment', 'quiz', 'document'];
+// Búsqueda global de la cabecera: solo el texto, acotado.
+export const globalSearchSchema = z.object({
+  q: z.string().trim().min(1, 'Escribe qué buscar.').max(100, 'La búsqueda admite hasta 100 caracteres.'),
+}).strict();
+
 export const courseSearchSchema = z.object({
   q: z.string().trim().max(100, 'La búsqueda admite hasta 100 caracteres.').default(''),
   types: z.string().max(200).optional()
@@ -340,6 +354,17 @@ export const forumTopicSchema = z.object({ title: text(160, 3), body: text(4000,
 export const forumPostSchema = z.object({ body: text(4000, 2) }).strict();
 export const forumTopicsQuerySchema = z.object({ q: z.string().trim().max(100).optional(), page: z.coerce.number().int().min(1).max(1000).optional() });
 export const forumModeratorSchema = z.object({ email }).strict();
+// Filtros de la bitácora (componente 33); la paginación se lee aparte.
+export const auditQuerySchema = z.object({
+  page: z.string().regex(/^\d{1,6}$/).optional(),
+  limit: z.string().regex(/^\d{1,3}$/).optional(),
+  action: z.string().trim().regex(/^[a-z_]+(\.[a-z_]*)?$/, 'Acción no válida.').max(80).optional(),
+  resourceType: z.string().trim().regex(/^[a-z_]+$/, 'Tipo no válido.').max(60).optional(),
+  actorId: z.coerce.number().int().positive().optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  outcome: z.enum(['success', 'failure']).optional(),
+}).strict();
 export const alertsQuerySchema = z.object({ status: z.enum(['open', 'in_review', 'closed']).optional() });
 export const alertOpenSchema = z.object({ reason: text(500, 10), revealIdentity: z.boolean().optional() }).strict();
 export const alertActionSchema = z.object({
@@ -507,6 +532,188 @@ export const diagnosticSubmitSchema = z.object({
 }).strict();
 
 // Versiones adaptadas de una lección (Parte J5b).
-export const adaptationGenerateSchema = z.object({ kind: z.enum(['summary', 'outline', 'examples', 'glossary', 'simpler']) }).strict();
+export const adaptationGenerateSchema = z.object({ kind: z.enum(['summary', 'outline', 'examples', 'glossary', 'simpler', 'study_guide', 'exercises']) }).strict();
 export const adaptationReviewSchema = z.object({ status: z.enum(['draft', 'approved', 'hidden']) }).strict();
 
+
+// ---------- Fase 4a: operación y paneles ----------
+const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida (AAAA-MM-DD).');
+export const flagKeySchema = z.string().regex(/^[a-z][a-z0-9_]{2,59}$/, 'Usa minúsculas, números y guiones bajos (3 a 60).');
+export const flagSchema = z.object({
+  enabled: z.boolean(),
+  description: z.string().trim().max(300).optional(),
+  institutionId: id.nullable().optional(),
+}).strict();
+export const ticketSchema = z.object({
+  subject: text(160, 4),
+  body: text(5000, 10),
+  category: z.enum(['access', 'content', 'technical', 'billing', 'other']).optional(),
+  priority: z.enum(['low', 'normal', 'high']).optional(),
+}).strict();
+export const ticketReplySchema = z.object({ body: text(5000), internal: z.boolean().optional() }).strict();
+export const ticketUpdateSchema = z.object({
+  status: z.enum(['open', 'in_progress', 'waiting', 'resolved', 'closed']).optional(),
+  priority: z.enum(['low', 'normal', 'high']).optional(),
+  assigneeId: id.nullable().optional(),
+  escalated: z.boolean().optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const findingSchema = z.object({
+  title: text(160, 4),
+  description: text(5000, 10),
+  severity: z.enum(['low', 'medium', 'high']),
+  scopeType: z.enum(['institution', 'course', 'user', 'agent', 'other']),
+  scopeRef: z.string().trim().max(120).nullable().optional(),
+  evidence: z.array(z.object({ auditLogId: id.optional(), note: z.string().trim().max(300).optional() }).strict()).max(20).optional(),
+}).strict();
+export const findingUpdateSchema = z.object({
+  title: text(160, 4).optional(),
+  description: text(5000, 10).optional(),
+  severity: z.enum(['low', 'medium', 'high']).optional(),
+  status: z.enum(['open', 'acknowledged', 'resolved']).optional(),
+  response: z.string().trim().max(5000).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const periodSchema = z.object({ name: text(80, 2), startsOn: fecha, endsOn: fecha }).strict();
+export const groupSchema = z.object({ name: text(80, 1), periodId: id.nullable().optional() }).strict();
+export const groupMembersSchema = z.object({ userIds: z.array(id).min(1).max(200) }).strict();
+export const importUsersSchema = z.object({ csv: z.string().min(1).max(200000), confirm: z.boolean().optional() }).strict();
+
+// Fase 4b: espacio personal.
+export const focusStartSchema = z.object({
+  plannedMinutes: z.number().int().min(5).max(90),
+  courseId: id.nullable().optional(),
+  label: z.string().trim().max(120).nullable().optional(),
+}).strict();
+export const focusFinishSchema = z.object({ focusSeconds: z.number().int().min(0).max(5400), completed: z.boolean().optional() }).strict();
+export const goalSchema = z.object({
+  title: text(160, 3),
+  metric: z.enum(['focus_minutes', 'lessons', 'custom']),
+  period: z.enum(['week', 'month', 'total']).optional().default('week'),
+  target: z.number().int().min(1).max(100000),
+  courseId: id.nullable().optional(),
+  dueOn: fecha.nullable().optional(),
+}).strict();
+export const goalUpdateSchema = z.object({
+  title: text(160, 3).optional(),
+  target: z.number().int().min(1).max(100000).optional(),
+  manualProgress: z.number().int().min(0).max(100000).optional(),
+  dueOn: fecha.nullable().optional(),
+  status: z.enum(['active', 'achieved', 'archived']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const noteSchema = z.object({
+  title: text(160, 1),
+  body: z.string().max(20000),
+  courseId: id.nullable().optional(),
+  pinned: z.boolean().optional(),
+}).strict();
+export const noteUpdateSchema = z.object({
+  title: text(160, 1).optional(),
+  body: z.string().max(20000).optional(),
+  courseId: id.nullable().optional(),
+  pinned: z.boolean().optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+
+// Fase 5a: aprendiz (recorrido, perfil, diagnóstico, rutas), tarjetas y base personal.
+const nivelSchema = z.enum(['beginner', 'intermediate', 'advanced']);
+const tema = text(120, 2);
+export const onboardingSchema = z.object({ status: z.enum(['in_progress', 'paused', 'completed', 'skipped']), step: z.number().int().min(0).max(50) }).strict();
+export const learnerProfileSchema = z.object({
+  interests: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
+  goals: z.string().trim().max(500).optional(),
+  level: z.union([nivelSchema, z.literal('')]).optional(),
+  language: z.union([z.enum(['es', 'en']), z.literal('')]).optional(),
+  weeklyMinutes: z.number().int().min(15).max(3000).nullable().optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const diagnosticStartSchema = z.object({ topic: tema }).strict();
+export const diagnosticAnswerSchema = z.object({
+  dontKnow: z.boolean().optional(),
+  value: z.union([z.number().int(), z.boolean(), z.array(z.number().int()).max(6), z.string().max(1500)]).optional(),
+}).strict().refine((data) => data.dontKnow === true || data.value !== undefined, 'Responde o elige «No lo sé».');
+export const diagnosticSelfSchema = z.object({ outcome: z.enum(['correct', 'partial', 'incorrect']) }).strict();
+export const diagnosticStatusSchema = z.object({ status: z.enum(['paused', 'postponed', 'in_progress', 'abandoned']) }).strict();
+export const skillsManualSchema = z.object({
+  topic: tema,
+  skills: z.array(z.object({ skill: text(80, 2), level: nivelSchema }).strict()).min(1).max(15),
+}).strict();
+export const routeGenerateSchema = z.object({ topic: tema }).strict();
+export const routeCreateSchema = z.object({ title: text(160, 3), topic: tema }).strict();
+export const routeUpdateSchema = z.object({ title: text(160, 3).optional(), status: z.enum(['active', 'archived']).optional() }).strict()
+  .refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+const minutosPaso = z.number().int().min(5).max(600).nullable();
+export const routeStepSchema = z.object({
+  kind: z.enum(['lesson', 'exercise', 'project', 'assessment', 'custom']).optional(),
+  title: text(200, 3), detail: z.string().trim().max(800).nullable().optional(), minutes: minutosPaso.optional(),
+}).strict();
+export const routeStepUpdateSchema = z.object({
+  title: text(200, 3).optional(), detail: z.string().trim().max(800).nullable().optional(), minutes: minutosPaso.optional(),
+  status: z.enum(['pending', 'done', 'skipped']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const routeOrderSchema = z.object({ order: z.array(id).min(1).max(30) }).strict();
+export const deckSchema = z.object({ title: text(120, 1), topic: z.string().trim().max(120).nullable().optional() }).strict();
+export const deckUpdateSchema = z.object({ title: text(120, 1).optional(), topic: z.string().trim().max(120).nullable().optional() }).strict()
+  .refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+const tarjeta = z.object({ front: text(400, 1), back: text(800, 1), aiGenerated: z.boolean().optional() }).strict();
+export const cardsSchema = z.object({ cards: z.array(tarjeta).min(1).max(50) }).strict();
+export const cardUpdateSchema = z.object({ front: text(400, 1).optional(), back: text(800, 1).optional() }).strict()
+  .refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const cardReviewSchema = z.object({ grade: z.number().int().min(1).max(4) }).strict();
+export const cardsGenerateSchema = z.object({
+  noteId: id.optional(), documentId: id.optional(), text: z.string().trim().max(12000).optional(),
+  count: z.number().int().min(1).max(20).optional().default(8),
+}).strict().refine((data) => [data.noteId, data.documentId, data.text].filter((valor) => valor !== undefined && valor !== '').length === 1, 'Elige una sola fuente: un apunte, un documento o un texto.');
+export const knowledgeTextSchema = z.object({ title: text(160, 1), text: z.string().min(1).max(60000) }).strict();
+export const knowledgeAskSchema = z.object({ question: text(500, 3) }).strict();
+
+// ---------- Fase 5b: herramientas de IA del docente y proyectos del aprendiz ----------
+export const examGenerateSchema = z.object({
+  topicId: id, focus: text(200, 3), count: z.number().int().min(5).max(20).optional().default(10),
+  title: z.string().trim().max(180).optional(), passingScore: z.number().int().min(0).max(100).optional(),
+}).strict();
+const pasoPlan = z.object({
+  phase: z.enum(['inicio', 'desarrollo', 'cierre']), minutes: z.number().int().min(1).max(240),
+  activity: text(600, 3), purpose: z.string().trim().max(300).nullable().optional(),
+}).strict();
+const planContenido = z.object({
+  objectives: z.array(text(300, 3)).min(1).max(8), sequence: z.array(pasoPlan).min(1).max(15),
+  check: text(600, 3), differentiation: z.string().trim().max(600).nullable().optional(),
+}).strict();
+export const lessonPlanGenerateSchema = z.object({
+  topicId: id.nullable().optional(), title: text(180, 3), objectives: z.string().trim().max(800).nullable().optional(),
+  minutes: z.number().int().min(15).max(240), notes: z.string().trim().max(600).nullable().optional(),
+}).strict();
+export const lessonPlanCreateSchema = z.object({
+  topicId: id.nullable().optional(), title: text(180, 3), minutes: z.number().int().min(15).max(240), plan: planContenido.optional(),
+}).strict();
+export const lessonPlanUpdateSchema = z.object({
+  topicId: id.nullable().optional(), title: text(180, 3).optional(), minutes: z.number().int().min(15).max(240).optional(),
+  plan: planContenido.optional(), status: z.enum(['draft', 'ready']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const lessonFromPlanSchema = z.object({ topicId: id.optional() }).strict();
+const nivelRubrica = z.object({ label: text(60, 1), points: z.number().int().min(0).max(1000), descriptor: z.string().trim().max(400).optional().default('') }).strict();
+export const rubricSchema = z.object({
+  criteria: z.array(z.object({
+    name: text(120, 2), description: z.string().trim().max(400).optional().default(''), levels: z.array(nivelRubrica).min(2).max(5),
+  }).strict()).min(2).max(8),
+  aiGenerated: z.boolean().optional(),
+}).strict();
+const hito = z.object({ title: text(200, 3), detail: z.string().trim().max(600).nullable().optional(), done: z.boolean().optional() }).strict();
+export const projectGenerateSchema = z.object({ topic: text(120, 2), idea: z.string().trim().max(400).nullable().optional() }).strict();
+export const projectCreateSchema = z.object({
+  topic: text(120, 2), title: text(160, 3), brief: text(2000, 10), deliverable: z.string().trim().max(500).nullable().optional(),
+  milestones: z.array(hito).max(15).optional(),
+}).strict();
+export const projectUpdateSchema = z.object({
+  topic: text(120, 2).optional(), title: text(160, 3).optional(), brief: text(2000, 10).optional(),
+  deliverable: z.string().trim().max(500).nullable().optional(), milestones: z.array(hito).max(15).optional(),
+  status: z.enum(['active', 'completed', 'archived']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const projectMilestoneSchema = z.object({ done: z.boolean() }).strict();
+export const projectRouteSchema = z.object({ routeId: id }).strict();
+
+// Fase 6: historial de reuniones y apunte privado de una clase.
+export const meetingsQuerySchema = z.object({
+  when: z.enum(['all', 'past', 'upcoming']).default('all'),
+  courseId: z.coerce.number().int().positive().optional(),
+  q: z.string().trim().max(100).optional(),
+  withNotes: z.enum(['true', 'false']).optional().transform((valor) => valor === 'true'),
+});
+export const sessionNoteSchema = z.object({ body: z.string().trim().min(1).max(20000) }).strict();

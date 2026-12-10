@@ -10,7 +10,17 @@ import { Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,
 import { TopicMastery, LearningRecommendation, AiThread, AiMessage, AuditLog } from './Learning.js';
 import {
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
+  MaterialPermission, MaterialComment,
 } from './Classroom.js';
+import {
+  FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember,
+  FocusSession, LearnerGoal, PersonalNote,
+} from './Operations.js';
+import {
+  OnboardingState, LearnerProfile, LearnerDiagnostic, LearnerDiagnosticItem, LearnerSkill,
+  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument, LearnerProject,
+} from './Learner.js';
+import { LessonPlan, Rubric } from './Teaching.js';
 import {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
 } from './Knowledge.js';
@@ -97,6 +107,25 @@ Announcement.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Announcement.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
 Material.belongsTo(Lesson, { foreignKey: 'lessonId', as: 'lesson' });
 LessonComment.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+MaterialPermission.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+MaterialComment.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+SupportTicket.belongsTo(User, { foreignKey: 'requesterId', as: 'requester' });
+SupportTicket.belongsTo(User, { foreignKey: 'assigneeId', as: 'assignee' });
+SupportTicket.belongsTo(Institution, { foreignKey: 'institutionId', as: 'institution' });
+SupportTicketMessage.belongsTo(User, { foreignKey: 'authorId', as: 'author' });
+AuditFinding.belongsTo(User, { foreignKey: 'auditorId', as: 'auditor' });
+StudentGroup.belongsTo(AcademicPeriod, { foreignKey: 'periodId', as: 'period' });
+StudentGroupMember.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+for (const modelo of [FocusSession, LearnerGoal, PersonalNote]) modelo.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+PersonalNote.belongsTo(ClassSession, { foreignKey: 'sessionId', as: 'session' });
+// Fase 5a: diagnóstico con sus preguntas, rutas con sus pasos y mazos con sus tarjetas.
+LearnerDiagnostic.hasMany(LearnerDiagnosticItem, { foreignKey: 'diagnosticId', as: 'items' });
+LearningRoute.hasMany(LearningRouteStep, { foreignKey: 'routeId', as: 'steps' });
+LearningRouteStep.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
+FlashcardDeck.hasMany(Flashcard, { foreignKey: 'deckId', as: 'cards' });
+// Fase 5b: planes de clase y rúbricas.
+LessonPlan.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
+Rubric.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
 Assignment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Assignment.hasMany(AssignmentSubmission, { foreignKey: 'assignmentId', as: 'submissions' });
 AssignmentSubmission.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
@@ -193,6 +222,10 @@ export {
   UserPreference, TopicReview, TopicReviewLog, StudyPlan, StudyPlanItem,
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
   ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
+  MaterialPermission, MaterialComment,
+  FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember, FocusSession, LearnerGoal, PersonalNote,
+  OnboardingState, LearnerProfile, LearnerDiagnostic, LearnerDiagnosticItem, LearnerSkill,
+  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument, LearnerProject, LessonPlan, Rubric,
   sequelize, Institution, User, UserSession, Course, CourseTeacher, Enrollment,
   Module, Topic, TopicPrerequisite, Lesson, LessonProgress,
   Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,

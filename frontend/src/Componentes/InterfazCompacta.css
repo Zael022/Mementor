@@ -131,10 +131,7 @@
 }
 
 
-:root { scrollbar-color: var(--tenue) var(--fondo); }
-.aula :is(.barra-lateral, .pestanas, .tabla-contenedor, .calendario-semana) {
-  scrollbar-color: var(--tenue) var(--panel);
-}
+/* La barra de desplazamiento se define en Desplazamiento.css (componente 51). */
 .aula .plan-salto { scroll-margin-top: 70px; }
 @media (max-width: 800px) {
   .aula .plan-salto { scroll-margin-top: 160px; }

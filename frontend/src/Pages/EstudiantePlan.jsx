@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import BarraProgreso from '../Componentes/BarraProgreso.jsx';
 import { Link } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
@@ -183,9 +184,7 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
         <li>{plan.minutesPerSession} min por día</li>
         <li>{plan.doneMinutes} de {plan.totalMinutes} min hechos ({avance} %)</li>
       </ul>
-      <div className="medidor-barra" role="progressbar" aria-valuenow={avance} aria-valuemin={0} aria-valuemax={100} aria-label="Avance del plan">
-        <div style={{ width: `${avance}%` }} />
-      </div>
+      <BarraProgreso valor={avance} etiqueta="Avance del plan" textoValor={`${plan.doneMinutes} de ${plan.totalMinutes} minutos (${avance} %)`} />
       {plan.unscheduledMinutes > 0 && (
         <Aviso tipo="error">
           No caben {plan.unscheduledMinutes} minutos antes de la fecha objetivo. Elige una fecha posterior, más días o más minutos y rehaz el plan.

@@ -4,6 +4,7 @@ import { colorDeCurso } from '../utils/cursos.js';
 import PestanasDesplazables from './PestanasDesplazables.jsx';
 import BuscadorCurso from './BuscadorCurso.jsx';
 import { Insignia } from './Estados.jsx';
+import { PESTANAS_GESTION, PESTANAS_SOLO_DOCENTE } from '../utils/navegacion.js';
 
 // Devuelve la ruta base de gestión según el rol.
 export function useBaseGestion() {
@@ -11,22 +12,6 @@ export function useBaseGestion() {
   return usuario.role === 'teacher' ? '/docente' : '/admin';
 }
 
-// Pestañas de la clase para quien la gestiona; las de estudiante viven en su propia vista.
-const PESTANAS = [
-  ['anuncios', 'Novedades'],
-  ['contenidos', 'Trabajo en clase'],
-  ['tareas', 'Tareas'],
-  ['evaluaciones', 'Evaluaciones'],
-  ['quizzes', 'Quizzes'],
-  ['clases', 'Clases en vivo'],
-  ['matriculas', 'Personas'],
-  ['calificaciones', 'Calificaciones'],
-  ['asistencia', 'Asistencia'],
-  ['fuentes', 'Fuentes del tutor'],
-  ['analitica', 'Analítica'],
-  ['diagnostico', 'Diagnóstico'],
-  ['catalogo', 'Catálogo público'],
-];
 
 // Banner con el color de la clase y las pestañas de gestión.
 export default function EncabezadoCurso({ curso }) {
@@ -49,7 +34,7 @@ export default function EncabezadoCurso({ curso }) {
       <BuscadorCurso cursoId={curso.id} rol={usuario.role} />
       <PestanasDesplazables etiqueta="Secciones de la clase" activa={pathname}>
         {/* «Dedicación» y «Retroalimentación» solo para el docente del curso (la administración no las ve). */}
-        {[...PESTANAS, ...(usuario.role === 'teacher' ? [['dedicacion', 'Dedicación'], ['retroalimentacion', 'Retroalimentación']] : [])].map(([ruta, texto]) => <NavLink key={ruta} to={`${raiz}/${ruta}`}>{texto}</NavLink>)}
+        {[...PESTANAS_GESTION, ...(usuario.role === 'teacher' ? PESTANAS_SOLO_DOCENTE : [])].map(([ruta, texto]) => <NavLink key={ruta} to={`${raiz}/${ruta}`}>{texto}</NavLink>)}
       </PestanasDesplazables>
     </header>
   );

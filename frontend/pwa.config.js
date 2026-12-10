@@ -22,6 +22,8 @@ export const opcionesPwa = {
   },
   workbox: {
     globPatterns: ['**/*.{js,css,html,png,svg,woff2,mjs}'],
+    // La sala de video (cliente de LiveKit) solo sirve con conexión: no se precarga para todos.
+    globIgnores: ['**/SalaClase-*.js'],
     // El lector de PDF trae un archivo grande (el worker de pdf.js).
     maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
     navigateFallback: '/index.html',

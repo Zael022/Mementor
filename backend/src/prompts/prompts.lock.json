@@ -12,8 +12,8 @@
     "sha256": "fdafd59f1ab880d223d9a75dc333e14cabdfa4831340a43f77e66cdcb7a7975d"
   },
   "feedback_assistant": {
-    "version": "1.0.0",
-    "sha256": "c82c68d891aa9fda062d29b313f6ca72645d8d3bd1d72294d4b151645541e6ab"
+    "version": "1.1.0",
+    "sha256": "9bc7cadfdc15add0bcdf33391184b845d5cd125f3c064711d94c14c41c4049e1"
   },
   "course_analyst": {
     "version": "1.0.0",
@@ -39,12 +39,44 @@
     "version": "1.0.0",
     "sha256": "45058c990770154e595f0331e40d91ac8bd078c54a2a237a735022e20538e89a"
   },
+  "diagnostic_generator": {
+    "version": "1.0.0",
+    "sha256": "ee9fa82e588421a9e5b130b5aef1a136b23b06c915fc4a9433b5c5838b0332ae"
+  },
+  "learner_roadmap": {
+    "version": "1.0.0",
+    "sha256": "2dbdf4a365366d79a95e76750112b2eaccadb15383566939b0da55bf541a1f8c"
+  },
+  "flashcard_generator": {
+    "version": "1.0.0",
+    "sha256": "d918cfcd2bf3843c39ebcdf608b9434268209f262a461b04e1eb3ba26d11a253"
+  },
+  "personal_tutor": {
+    "version": "1.0.0",
+    "sha256": "54c1ace438911fd76ad63d416cfe17366e130e32eb7bc2ce4bbea492945b47fa"
+  },
+  "exam_generator": {
+    "version": "1.0.0",
+    "sha256": "a966d31a189bf2790a0849b3063119d442e14674e0f3ce956bce382530870790"
+  },
+  "lesson_planner": {
+    "version": "1.0.0",
+    "sha256": "1b1353bcae843e76aed1c69d3e7baaa27bea2f1a3a00ccb6351f0d851e5b44e2"
+  },
+  "rubric_generator": {
+    "version": "1.0.0",
+    "sha256": "dd2613fce591836ccf1e0f492f3ee2f7d6f1b605c519bc93fcc270f1d891656f"
+  },
+  "project_generator": {
+    "version": "1.0.0",
+    "sha256": "643340c337ee07e40fa842a147bb3f193a017753731260562203ac921b485d97"
+  },
   "catalog_search": {
     "version": "1.0.0",
     "sha256": "769bee0ea49d141fd3cb4640c06e7256feb8705028b980255c9afd131f14ceed"
   },
   "lesson_adaptation": {
-    "version": "1.0.0",
-    "sha256": "642da7585150416f5af3d95ab70e21aa82556cb630dde531df8fd65f5fd0e171"
+    "version": "1.1.0",
+    "sha256": "92e2e785a6e32d3a881cce5bb62e8aaaaa7a7befc81b52811d71ad488b487e6f"
   }
 }
