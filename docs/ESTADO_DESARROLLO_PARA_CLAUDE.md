@@ -1,5 +1,15 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-10 · Revisión visual con Playwright
+
+Se recorrieron con Chromium las 48 pantallas de `capturas/pantallas.spec.js` y todos los enlaces internos del menú de estudiante, docente, administración y operación de plataforma, en escritorio (1440 px) y móvil (Pixel 7), sobre `despliegue-nube` con las fases 5b y 6. En cada pantalla se midió desbordamiento horizontal, imágenes rotas, errores de la API y de la página.
+
+Arreglos: la insignia «Reforzar» de Mi progreso se comprimía letra por letra en móvil; las transiciones de Convocatorias quedaban escalonadas; varias fechas (auditoría, progreso, analítica, invitaciones, soporte, salud, cuentas, hallazgos, organización, Mi espacio, importación) usaban el idioma del navegador y salían en formato inglés; Gobernanza mostraba «No tienes permisos» a la operación de plataforma. El script de capturas usa el selector exacto de Contraseña.
+
+Sin desbordamiento horizontal en ninguna ruta. Pausa paseante puede quedar sobre el título del aviso de actividad al detenerse (diseño actual, no se cambió). Los mensajes de validación nativos y los campos de fecha siguen el idioma del navegador.
+
+Verificación local con PostgreSQL 16 en bases efímeras: frontend lint, 292 pruebas y compilación aprobados; backend lint y 458 pruebas aprobadas; Playwright 123 aprobadas, 2 omitidas y 1 fallo intermitente de contraste de axe en `asistencia.spec.js` que pasó dos veces al repetirlo solo (en la corrida previa ocurrió lo mismo con `busqueda.spec.js`).
+
 ## Sesión 2026-12-10 · Prueba de biblioteca en Playwright
 
 `e2e/biblioteca.spec.js` fallaba en `despliegue-nube` y en el PR #90 porque `getByRole('link', { name: 'Leer' })` coincidía también con la campana «Notificaciones, 0 sin leer» (el nombre se compara como texto parcial). Se agregó `exact: true` a los dos enlaces «Leer». La aplicación no cambió.
