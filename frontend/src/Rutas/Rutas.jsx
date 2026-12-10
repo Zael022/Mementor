@@ -44,6 +44,8 @@ const AprendizAprendizaje = lazy(() => import('../Pages/AprendizAprendizaje.jsx'
 const AprendizDiagnostico = lazy(() => import('../Pages/AprendizDiagnostico.jsx'));
 const AprendizRuta = lazy(() => import('../Pages/AprendizRuta.jsx'));
 const AprendizProyecto = lazy(() => import('../Pages/AprendizProyecto.jsx'));
+const Reuniones = lazy(() => import('../Pages/Reuniones.jsx'));
+const SalaClase = lazy(() => import('../Pages/SalaClase.jsx'));
 const Tarjetas = lazy(() => import('../Pages/Tarjetas.jsx'));
 const BaseConocimiento = lazy(() => import('../Pages/BaseConocimiento.jsx'));
 const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
@@ -204,6 +206,12 @@ export default function Rutas() {
             <Route path="/biblioteca" element={<Biblioteca />} />
             <Route path="/biblioteca/descargados" element={<LibrosDescargados />} />
             <Route path="/biblioteca/libros/:id/leer" element={<LectorLibro />} />
+          </Route>
+
+          {/* Fase 6: historial de reuniones con apuntes privados y sala de video propia (LiveKit, detrás de flag). */}
+          <Route element={<RutaProtegida roles={['institution_admin', 'teacher', 'student', 'learner']} />}>
+            <Route path="/reuniones" element={<Reuniones />} />
+            <Route path="/clases/:id/sala" element={<SalaClase />} />
           </Route>
 
           {/* Vistas de trabajo diario para quien tiene clases. */}

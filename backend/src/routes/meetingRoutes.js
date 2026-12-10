@@ -8,6 +8,7 @@ import { meetingsQuerySchema, sessionNoteSchema } from '../validators/schemas.js
 const router = Router();
 const escribir = limiter({ name: 'apuntes-clase', windowMinutes: 1, max: 60 });
 
+router.get('/video/status', requireAuth, reuniones.videoStatus);
 router.get('/me/meetings', requireAuth, validateQuery(meetingsQuerySchema), reuniones.myMeetings);
 router.get('/sessions/:sessionId/my-note', requireAuth, reuniones.myNote);
 router.put('/sessions/:sessionId/my-note', requireAuth, escribir, validateBody(sessionNoteSchema), reuniones.saveMyNote);

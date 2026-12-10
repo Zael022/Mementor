@@ -42,5 +42,9 @@ export function tokenDeSala({ session, user, moderador, ahora = new Date() }) {
     },
     metadata: JSON.stringify({ rol: moderador ? 'docente' : 'estudiante' }),
   }, config.apiSecret, { algorithm: 'HS256', issuer: config.apiKey, subject: `u${user.id}`, expiresIn: segundos, notBefore: 0, jwtid: `${sala}-u${user.id}-${ahora.getTime()}` });
-  return { provider: 'livekit', serverUrl: config.url, roomName: sala, token, expiresInSeconds: segundos };
+  return {
+    provider: 'livekit', serverUrl: config.url, roomName: sala, token, expiresInSeconds: segundos,
+    session: { id: session.id, courseId: session.courseId, title: session.title, startsAt: session.startsAt, durationMinutes: session.durationMinutes },
+    moderator: Boolean(moderador),
+  };
 }

@@ -24,6 +24,7 @@ export const GENERAL = {
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
+    { to: '/reuniones', texto: 'Reuniones', icono: 'video' },
     { to: '/admin/drive', texto: 'Drive', icono: 'drive' },
     { to: '/admin/consumo', texto: 'Consumo IA', icono: 'consumo' },
     { to: '/admin/dedicacion', texto: 'Dedicación', icono: 'progreso' },
@@ -53,6 +54,7 @@ export const GENERAL = {
     { to: '/admisiones/candidatos', texto: 'Admisiones asignadas', icono: 'personas' },
     { to: '/docente/cursos', texto: 'Página principal', icono: 'inicio' },
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
+    { to: '/reuniones', texto: 'Reuniones', icono: 'video' },
     { to: '/pendientes', texto: 'Por revisar', icono: 'revisar' },
     { to: '/foros', texto: 'Sala de docentes', icono: 'foro' },
     { to: '/sedes', texto: 'Sedes', icono: 'instituciones' },
@@ -64,6 +66,7 @@ export const GENERAL = {
   learner: [
     { to: '/aprendiz/inicio', texto: 'Página principal', icono: 'inicio' },
     { to: '/aprendiz/aprendizaje', texto: 'Mi aprendizaje', icono: 'ruta' },
+    { to: '/reuniones', texto: 'Reuniones', icono: 'video' },
     { to: '/catalogo', texto: 'Catálogo de cursos', icono: 'cursos' },
     { to: '/foros', texto: 'Sala del catálogo', icono: 'foro' },
     { to: '/biblioteca', texto: 'Biblioteca', icono: 'libro' },
@@ -75,6 +78,7 @@ export const GENERAL = {
   student: [
     { to: '/estudiante/inicio', texto: 'Página principal', icono: 'inicio' },
     { to: '/calendario', texto: 'Calendario', icono: 'calendario' },
+    { to: '/reuniones', texto: 'Reuniones', icono: 'video' },
     { to: '/pendientes', texto: 'Pendientes', icono: 'pendientes' },
     { to: '/estudiante/plan', texto: 'Mi plan', icono: 'plan' },
     { to: '/estudiante/progreso', texto: 'Mi progreso', icono: 'progreso' },

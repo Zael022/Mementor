@@ -1,4 +1,5 @@
 import * as reuniones from '../services/meetingService.js';
+import { videoPropioDisponible } from '../services/videoService.js';
 import { readId } from '../utils/http.js';
 
 // Fase 6: historial de reuniones y apuntes privados por clase. Siempre sobre la persona de la sesión.
@@ -11,3 +12,4 @@ export const deleteMyNote = async (req, res) => {
   await reuniones.borrarApunteClase(req.user, readId(req.params.sessionId));
   res.status(204).end();
 };
+export const videoStatus = async (req, res) => ok(res, { available: await videoPropioDisponible(req.user) });
