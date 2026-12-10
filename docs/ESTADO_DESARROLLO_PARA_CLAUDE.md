@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-10 · Prueba de biblioteca en Playwright
+
+`e2e/biblioteca.spec.js` fallaba en `despliegue-nube` y en el PR #90 porque `getByRole('link', { name: 'Leer' })` coincidía también con la campana «Notificaciones, 0 sin leer» (el nombre se compara como texto parcial). Se agregó `exact: true` a los dos enlaces «Leer». La aplicación no cambió.
+
+Verificación: no se ejecutó Playwright localmente porque el entorno no tenía MySQL; el resultado queda a cargo del job «Navegador (Playwright)» del CI.
+
 ## Sesión 2026-12-10 · Fase 6 de los 52 componentes (reuniones)
 
 Rama `feature/fase-6-reuniones` desde la fase 5. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 13) y guía en `docs/VIDEO_LIVEKIT.md`. Migración `20261214000100-reuniones` con `down`.
