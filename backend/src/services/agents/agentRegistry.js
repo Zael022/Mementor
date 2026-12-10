@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { admissionsAgent } from './admissionsAgent.js';
 import { LEARNER_AGENTS } from './learnerAgents.js';
+import { TEACHING_AGENTS } from './teachingAgents.js';
 import {
-  Assignment, AssignmentSubmission, CourseStreak, Lesson, Topic, TopicMastery,
+  Assignment, AssignmentSubmission, CourseStreak, Lesson, Rubric, Topic, TopicMastery,
 } from '../../models/index.js';
 import { forbidden, notFound } from '../../utils/AppError.js';
 import { dayKey } from '../../utils/clock.js';
@@ -122,24 +123,39 @@ export const AGENTS = {
       if (!submission) throw notFound('Entrega no encontrada.');
       const assignment = await Assignment.findByPk(submission.assignmentId);
       await getCourseAccess(user, assignment.courseId, { write: true });
+      // Fase 5b (42): con una rúbrica aprobada, la sugerencia se hace criterio por criterio.
+      const rubrica = await Rubric.findOne({ where: { assignmentId: assignment.id, status: 'approved' } });
       return {
         courseId: assignment.courseId,
         // El enlace de la entrega no se envía: solo se indica que existe.
         data: { title: assignment.title, instructions: assignment.instructions, maxPoints: assignment.maxPoints, body: redactPersonalData(submission.body), hasLink: Boolean(submission.linkUrl) },
+        rubric: rubrica ? JSON.parse(rubrica.criteriaJson) : null,
       };
     },
     tier: 'avanzado',
     system: P.feedback_assistant.text.system,
-    prompt: ({ data }) => `<dato>Tarea: ${asData(data.title)}\nInstrucciones: ${asData(data.instructions)}\nPuntaje máximo: ${data.maxPoints}</dato>\n<dato>Entrega del estudiante:\n${asData(data.body)}${data.hasLink ? `\n${P.feedback_assistant.text.linkNote}` : ''}</dato>\n${P.feedback_assistant.text.task}`,
+    prompt: ({ data, rubric }) => `<dato>Tarea: ${asData(data.title)}\nInstrucciones: ${asData(data.instructions)}\nPuntaje máximo: ${data.maxPoints}</dato>\n`
+      + (rubric ? `<dato>Rúbrica:\n${rubricaComoTexto(rubric)}</dato>\n` : '')
+      + `<dato>Entrega del estudiante:\n${asData(data.body)}${data.hasLink ? `\n${P.feedback_assistant.text.linkNote}` : ''}</dato>\n${rubric ? P.feedback_assistant.text.rubricTask : P.feedback_assistant.text.task}`,
     // La entrega es texto del estudiante: puede intentar manipular la nota. La nota sugerida igual queda entre 0 y el máximo.
     guard: (output, { data }) => baseGuard(output, `${data.title}\n${data.instructions}\n${data.body}`) ?? injectionAlert(data.body),
     outputSchema: z.object({
       strengths: z.array(z.string().max(300)).max(5),
       improvements: z.array(z.string().max(300)).max(5),
       feedback: z.string().min(10).max(2000),
-      suggestedPoints: z.number().min(0),
+      suggestedPoints: z.number().min(0).optional(),
+      criteria: z.array(z.object({ ref: z.string(), level: z.string(), reason: z.string().max(400).default('') })).max(10).optional(),
     }),
-    finalize: (result, { data }) => ({ ...result, suggestedPoints: Math.max(0, Math.min(Math.round(result.suggestedPoints), data.maxPoints)), maxPoints: data.maxPoints }),
+    finalize: (result, { data, rubric }) => {
+      const base = { strengths: result.strengths, improvements: result.improvements, feedback: result.feedback, maxPoints: data.maxPoints };
+      if (!rubric) {
+        if (result.suggestedPoints === undefined) return { noEvidence: 'La IA no sugirió un puntaje. Intenta de nuevo.' };
+        return { ...base, suggestedPoints: Math.max(0, Math.min(Math.round(result.suggestedPoints), data.maxPoints)) };
+      }
+      // Con rúbrica, los puntos salen de los niveles elegidos (nunca de un número que invente el modelo).
+      const criteria = rubricaSugerida(rubric, result.criteria ?? []);
+      return { ...base, criteria, suggestedPoints: criteria.reduce((suma, criterio) => suma + (criterio.points ?? 0), 0), rubricComplete: criteria.every((criterio) => criterio.level) };
+    },
   },
 
   // 4. Analista del curso: informe en lenguaje natural con datos agregados.
@@ -323,9 +339,26 @@ export const AGENTS = {
   },
   // Fase 5a: agentes del aprendiz (solo desde sus pantallas; no aparecen en el catálogo general).
   ...LEARNER_AGENTS,
+  // Fase 5b: agentes docentes que guardan borradores desde su propio flujo.
+  ...TEACHING_AGENTS,
 };
 
 export { detectPersonalData };
+
+// Rúbrica numerada (R1, R2…) para el modelo, con sus niveles y puntajes.
+function rubricaComoTexto(rubric) {
+  return rubric.map((criterio, indice) => `R${indice + 1}. ${asData(criterio.name)}${criterio.description ? ` — ${asData(criterio.description)}` : ''}\n`
+    + criterio.levels.map((nivel) => `  - ${asData(nivel.label)} (${nivel.points} puntos): ${asData(nivel.descriptor)}`).join('\n')).join('\n');
+}
+
+// Cruza lo que eligió el modelo con la rúbrica real: un criterio o nivel que no existe queda sin elegir.
+export function rubricaSugerida(rubric, elegidos) {
+  return rubric.map((criterio, indice) => {
+    const eleccion = elegidos.find((item) => item.ref?.trim() === `R${indice + 1}`);
+    const nivel = eleccion ? criterio.levels.find((opcion) => opcion.label.toLowerCase() === eleccion.level.trim().toLowerCase()) : null;
+    return { ref: `R${indice + 1}`, name: criterio.name, maxPoints: criterio.levels[0].points, level: nivel?.label ?? null, points: nivel?.points ?? null, reason: nivel ? eleccion.reason : null };
+  });
+}
 
 // Recorta un plan de estudio al tiempo disponible: conserva el orden propuesto, acorta la actividad que
 // cruza el límite si le quedan al menos 5 minutos y descarta el resto. Informa si hubo ajuste.

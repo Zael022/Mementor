@@ -113,3 +113,16 @@ export const PersonalDocument = sequelize.define('PersonalDocument', {
   chars: { type: DataTypes.INTEGER, allowNull: false },
   textContent: { type: DataTypes.TEXT('long'), allowNull: false },
 }, { tableName: 'personal_documents', underscored: true });
+
+// Fase 5b (48): proyectos prácticos del aprendiz con hitos que marca a mano.
+export const LearnerProject = sequelize.define('LearnerProject', {
+  id: id(), userId: ref(), routeId: ref(true),
+  topic: { type: DataTypes.STRING(120), allowNull: false },
+  title: { type: DataTypes.STRING(160), allowNull: false },
+  level: { type: DataTypes.ENUM(...NIVELES), allowNull: true },
+  brief: { type: DataTypes.TEXT, allowNull: false },
+  deliverable: { type: DataTypes.STRING(500), allowNull: true },
+  milestonesJson: { type: DataTypes.TEXT, allowNull: false },
+  status: { type: DataTypes.ENUM('active', 'completed', 'archived'), allowNull: false, defaultValue: 'active' },
+  aiGenerated: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+}, { tableName: 'learner_projects', underscored: true });

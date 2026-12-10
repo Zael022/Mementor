@@ -18,6 +18,10 @@ export const FUNCIONES_IA = [
   { clave: 'learner_roadmap', nombre: 'Ruta de aprendizaje (aprendices)', nivel: 'avanzado', requisito: 'Solo recomienda cursos publicados del catálogo.' },
   { clave: 'flashcard_generator', nombre: 'Tarjetas de estudio (estudiantes y aprendices)', nivel: 'rapido' },
   { clave: 'personal_tutor', nombre: 'Base de conocimiento personal', nivel: 'avanzado', requisito: 'Además necesita la flag personal_rag encendida.' },
+  { clave: 'exam_generator', nombre: 'Examen borrador (docentes)', nivel: 'avanzado', requisito: 'Necesita material del curso con fuentes autorizadas.' },
+  { clave: 'lesson_planner', nombre: 'Planificador de clases (docentes)', nivel: 'avanzado' },
+  { clave: 'rubric_generator', nombre: 'Rúbricas de tareas (docentes)', nivel: 'avanzado' },
+  { clave: 'project_generator', nombre: 'Proyectos prácticos (aprendices)', nivel: 'avanzado' },
 ];
 
 // Traduce la respuesta del proveedor a una explicación en español con el paso que falta.

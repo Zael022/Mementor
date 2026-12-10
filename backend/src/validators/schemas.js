@@ -530,7 +530,7 @@ export const diagnosticSubmitSchema = z.object({
 }).strict();
 
 // Versiones adaptadas de una lección (Parte J5b).
-export const adaptationGenerateSchema = z.object({ kind: z.enum(['summary', 'outline', 'examples', 'glossary', 'simpler']) }).strict();
+export const adaptationGenerateSchema = z.object({ kind: z.enum(['summary', 'outline', 'examples', 'glossary', 'simpler', 'study_guide', 'exercises']) }).strict();
 export const adaptationReviewSchema = z.object({ status: z.enum(['draft', 'approved', 'hidden']) }).strict();
 
 
@@ -660,3 +660,49 @@ export const cardsGenerateSchema = z.object({
 }).strict().refine((data) => [data.noteId, data.documentId, data.text].filter((valor) => valor !== undefined && valor !== '').length === 1, 'Elige una sola fuente: un apunte, un documento o un texto.');
 export const knowledgeTextSchema = z.object({ title: text(160, 1), text: z.string().min(1).max(60000) }).strict();
 export const knowledgeAskSchema = z.object({ question: text(500, 3) }).strict();
+
+// ---------- Fase 5b: herramientas de IA del docente y proyectos del aprendiz ----------
+export const examGenerateSchema = z.object({
+  topicId: id, focus: text(200, 3), count: z.number().int().min(5).max(20).optional().default(10),
+  title: z.string().trim().max(180).optional(), passingScore: z.number().int().min(0).max(100).optional(),
+}).strict();
+const pasoPlan = z.object({
+  phase: z.enum(['inicio', 'desarrollo', 'cierre']), minutes: z.number().int().min(1).max(240),
+  activity: text(600, 3), purpose: z.string().trim().max(300).nullable().optional(),
+}).strict();
+const planContenido = z.object({
+  objectives: z.array(text(300, 3)).min(1).max(8), sequence: z.array(pasoPlan).min(1).max(15),
+  check: text(600, 3), differentiation: z.string().trim().max(600).nullable().optional(),
+}).strict();
+export const lessonPlanGenerateSchema = z.object({
+  topicId: id.nullable().optional(), title: text(180, 3), objectives: z.string().trim().max(800).nullable().optional(),
+  minutes: z.number().int().min(15).max(240), notes: z.string().trim().max(600).nullable().optional(),
+}).strict();
+export const lessonPlanCreateSchema = z.object({
+  topicId: id.nullable().optional(), title: text(180, 3), minutes: z.number().int().min(15).max(240), plan: planContenido.optional(),
+}).strict();
+export const lessonPlanUpdateSchema = z.object({
+  topicId: id.nullable().optional(), title: text(180, 3).optional(), minutes: z.number().int().min(15).max(240).optional(),
+  plan: planContenido.optional(), status: z.enum(['draft', 'ready']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const lessonFromPlanSchema = z.object({ topicId: id.optional() }).strict();
+const nivelRubrica = z.object({ label: text(60, 1), points: z.number().int().min(0).max(1000), descriptor: z.string().trim().max(400).optional().default('') }).strict();
+export const rubricSchema = z.object({
+  criteria: z.array(z.object({
+    name: text(120, 2), description: z.string().trim().max(400).optional().default(''), levels: z.array(nivelRubrica).min(2).max(5),
+  }).strict()).min(2).max(8),
+  aiGenerated: z.boolean().optional(),
+}).strict();
+const hito = z.object({ title: text(200, 3), detail: z.string().trim().max(600).nullable().optional(), done: z.boolean().optional() }).strict();
+export const projectGenerateSchema = z.object({ topic: text(120, 2), idea: z.string().trim().max(400).nullable().optional() }).strict();
+export const projectCreateSchema = z.object({
+  topic: text(120, 2), title: text(160, 3), brief: text(2000, 10), deliverable: z.string().trim().max(500).nullable().optional(),
+  milestones: z.array(hito).max(15).optional(),
+}).strict();
+export const projectUpdateSchema = z.object({
+  topic: text(120, 2).optional(), title: text(160, 3).optional(), brief: text(2000, 10).optional(),
+  deliverable: z.string().trim().max(500).nullable().optional(), milestones: z.array(hito).max(15).optional(),
+  status: z.enum(['active', 'completed', 'archived']).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, 'No hay cambios.');
+export const projectMilestoneSchema = z.object({ done: z.boolean() }).strict();
+export const projectRouteSchema = z.object({ routeId: id }).strict();

@@ -170,9 +170,50 @@ const personalTutor = {
   },
 };
 
+// 48: proyecto práctico según el tema, el nivel por habilidad, los objetivos y el tiempo de la persona.
+const projectGenerator = {
+  workflowOnly: true, catalog: false, key: 'project_generator', name: 'Proyecto práctico',
+  purpose: 'Propone un proyecto con hitos según tu nivel y tus objetivos; tú lo editas y marcas tu avance.',
+  roles: ['learner'], inputs: ['Tema', 'Idea opcional'], provider: PROVIDER,
+  privacy: 'Envía el tema, tu idea sin datos personales, tu nivel por habilidad, tus objetivos sin datos personales y tu tiempo semanal.',
+  inputSchema: z.object({ topic: z.string().trim().min(2).max(120), idea: z.string().trim().max(400).nullish() }),
+  async buildContext(user, input) {
+    const perfil = await LearnerProfile.findByPk(user.id);
+    const habilidades = await LearnerSkill.findAll({ where: { userId: user.id, topic: input.topic }, order: [['score', 'ASC']] });
+    return {
+      data: {
+        topic: input.topic, idea: input.idea ? redactPersonalData(input.idea) : null, level: perfil?.level ?? null,
+        goals: perfil?.goals ? redactPersonalData(perfil.goals) : null, weeklyMinutes: perfil?.weeklyMinutes ?? null,
+        skills: habilidades.map((fila) => ({ skill: fila.skill, level: NIVEL[fila.level] ?? fila.level })),
+      },
+    };
+  },
+  tier: 'avanzado',
+  system: P.project_generator.text.system,
+  prompt: ({ data }) => `<dato>${asData(JSON.stringify(data))}</dato>\n${P.project_generator.text.task}`,
+  guard: (output, { data }) => baseGuard(output, JSON.stringify(data)) ?? injectionAlert(data.idea || '', data.goals || ''),
+  outputSchema: z.object({
+    title: z.string().trim().min(3).max(160), brief: z.string().trim().min(20).max(2000), deliverable: z.string().trim().max(500).nullish(),
+    milestones: z.array(z.object({ title: z.string().trim().min(3).max(200), detail: z.string().trim().max(600).nullish() })).min(2).max(12),
+  }),
+  finalize: (result) => {
+    const vistas = new Set();
+    const milestones = result.milestones.filter((hito) => {
+      const llave = hito.title.toLowerCase();
+      if (vistas.has(llave)) return false;
+      vistas.add(llave);
+      return true;
+    }).slice(0, 8).map((hito) => ({ title: hito.title, detail: hito.detail?.trim() || null }));
+    return milestones.length >= 3
+      ? { title: result.title, brief: result.brief, deliverable: result.deliverable?.trim() || null, milestones }
+      : { noEvidence: 'La IA propuso muy pocos hitos para un proyecto. Intenta de nuevo o escribe el tuyo.' };
+  },
+};
+
 export const LEARNER_AGENTS = {
   diagnostic_generator: diagnosticGenerator,
   learner_roadmap: learnerRoadmap,
   flashcard_generator: flashcardGenerator,
   personal_tutor: personalTutor,
+  project_generator: projectGenerator,
 };

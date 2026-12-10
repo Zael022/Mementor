@@ -7,7 +7,7 @@ import {
   cardReviewSchema, cardUpdateSchema, cardsGenerateSchema, cardsSchema, deckSchema, deckUpdateSchema, diagnosticAnswerSchema,
   diagnosticSelfSchema, diagnosticStartSchema, diagnosticStatusSchema, knowledgeAskSchema, knowledgeTextSchema, learnerProfileSchema,
   onboardingSchema, routeCreateSchema, routeGenerateSchema, routeOrderSchema, routeStepSchema, routeStepUpdateSchema, routeUpdateSchema,
-  skillsManualSchema,
+  skillsManualSchema, projectCreateSchema, projectGenerateSchema, projectMilestoneSchema, projectRouteSchema, projectUpdateSchema,
 } from '../validators/schemas.js';
 
 // Fase 5a: recorrido, perfil, diagnóstico y rutas (aprendiz); tarjetas y base personal (estudiante y aprendiz).
@@ -67,4 +67,14 @@ router.post('/me/knowledge/files', persona, escribir, receivePersonalDocument, a
 router.get('/me/knowledge/documents/:id', persona, aprendiz.knowledgeDocument);
 router.delete('/me/knowledge/documents/:id', persona, escribir, aprendiz.deleteKnowledgeDocument);
 router.post('/me/knowledge/ask', persona, ia, validateBody(knowledgeAskSchema), aprendiz.askKnowledge);
+// Fase 5b (48): proyectos prácticos del aprendiz.
+router.get('/me/projects', aprendizRol, aprendiz.projects);
+router.post('/me/projects', aprendizRol, escribir, validateBody(projectCreateSchema), aprendiz.createProject);
+router.post('/me/projects/generate', aprendizRol, ia, validateBody(projectGenerateSchema), aprendiz.generateProject);
+router.get('/me/projects/:id', aprendizRol, aprendiz.project);
+router.patch('/me/projects/:id', aprendizRol, escribir, validateBody(projectUpdateSchema), aprendiz.updateProject);
+router.put('/me/projects/:id/milestones/:index', aprendizRol, escribir, validateBody(projectMilestoneSchema), aprendiz.markMilestone);
+router.post('/me/projects/:id/route', aprendizRol, escribir, validateBody(projectRouteSchema), aprendiz.projectToRoute);
+router.delete('/me/projects/:id', aprendizRol, escribir, aprendiz.deleteProject);
+
 export default router;

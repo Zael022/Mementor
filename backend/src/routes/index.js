@@ -29,6 +29,7 @@ import searchRoutes from './searchRoutes.js';
 import operationsRoutes from './operationsRoutes.js';
 import personalSpaceRoutes from './personalSpaceRoutes.js';
 import learnerRoutes from './learnerRoutes.js';
+import teachingRoutes from './teachingRoutes.js';
 
 // Reúne todas las rutas de la API.
 const router = Router();
@@ -40,6 +41,7 @@ router.use(searchRoutes);
 router.use(operationsRoutes);
 router.use(personalSpaceRoutes);
 router.use(learnerRoutes);
+router.use(teachingRoutes);
 router.use(learningRoutes);
 router.use(classroomRoutes);
 router.use(knowledgeRoutes);

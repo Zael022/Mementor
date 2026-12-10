@@ -2,6 +2,7 @@ import * as bienvenida from '../services/onboardingService.js';
 import * as camino from '../services/learnerPathService.js';
 import * as tarjetas from '../services/flashcardService.js';
 import * as conocimiento from '../services/personalKnowledgeService.js';
+import * as proyectos from '../services/learnerProjectService.js';
 import { readId } from '../utils/http.js';
 
 // Fase 5a: aprendiz e IA personal. Siempre actúa sobre la persona de la sesión.
@@ -63,3 +64,16 @@ export const addKnowledgeFile = async (req, res) => ok(res, await conocimiento.a
 export const knowledgeDocument = async (req, res) => ok(res, await conocimiento.verDocumento(req.user, idDe(req)));
 export const deleteKnowledgeDocument = async (req, res) => { await conocimiento.borrarDocumento(req.user, idDe(req)); res.status(204).end(); };
 export const askKnowledge = async (req, res) => ok(res, await conocimiento.preguntar(req.user, req.body.question));
+
+// Fase 5b (48): proyectos prácticos del aprendiz.
+export const projects = async (req, res) => ok(res, await proyectos.listar(req.user));
+export const project = async (req, res) => ok(res, await proyectos.ver(req.user, idDe(req)));
+export const generateProject = async (req, res) => {
+  const resultado = await proyectos.generar(req.user, req.body);
+  ok(res, resultado, resultado.project ? 201 : 200);
+};
+export const createProject = async (req, res) => ok(res, await proyectos.crear(req.user, req.body), 201);
+export const updateProject = async (req, res) => ok(res, await proyectos.actualizar(req.user, idDe(req), req.body));
+export const markMilestone = async (req, res) => ok(res, await proyectos.marcarHito(req.user, idDe(req), Number(req.params.index), req.body.done));
+export const deleteProject = async (req, res) => { await proyectos.borrar(req.user, idDe(req)); res.status(204).end(); };
+export const projectToRoute = async (req, res) => ok(res, await proyectos.agregarARuta(req.user, idDe(req), req.body.routeId));

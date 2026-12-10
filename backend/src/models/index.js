@@ -18,8 +18,9 @@ import {
 } from './Operations.js';
 import {
   OnboardingState, LearnerProfile, LearnerDiagnostic, LearnerDiagnosticItem, LearnerSkill,
-  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument,
+  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument, LearnerProject,
 } from './Learner.js';
+import { LessonPlan, Rubric } from './Teaching.js';
 import {
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
 } from './Knowledge.js';
@@ -121,6 +122,9 @@ LearnerDiagnostic.hasMany(LearnerDiagnosticItem, { foreignKey: 'diagnosticId', a
 LearningRoute.hasMany(LearningRouteStep, { foreignKey: 'routeId', as: 'steps' });
 LearningRouteStep.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 FlashcardDeck.hasMany(Flashcard, { foreignKey: 'deckId', as: 'cards' });
+// Fase 5b: planes de clase y rúbricas.
+LessonPlan.belongsTo(Topic, { foreignKey: 'topicId', as: 'topic' });
+Rubric.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
 Assignment.belongsTo(Course, { foreignKey: 'courseId', as: 'course' });
 Assignment.hasMany(AssignmentSubmission, { foreignKey: 'assignmentId', as: 'submissions' });
 AssignmentSubmission.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
@@ -220,7 +224,7 @@ export {
   MaterialPermission, MaterialComment,
   FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember, FocusSession, LearnerGoal, PersonalNote,
   OnboardingState, LearnerProfile, LearnerDiagnostic, LearnerDiagnosticItem, LearnerSkill,
-  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument,
+  LearningRoute, LearningRouteStep, FlashcardDeck, Flashcard, PersonalDocument, LearnerProject, LessonPlan, Rubric,
   sequelize, Institution, User, UserSession, Course, CourseTeacher, Enrollment,
   Module, Topic, TopicPrerequisite, Lesson, LessonProgress,
   Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer,
