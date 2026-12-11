@@ -1,5 +1,13 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Catálogo de prueba para compras
+
+Daisy no podía probar compras ni ver el catálogo como aprendiz externo porque no había cursos públicos. Con `DEMO_MODE=on`, el modo de prueba ahora crea cuatro cursos públicos con ficha publicada en la «Institución de prueba» (dos gratis, uno en colones con fechas y cupo, uno en dólares). La cuenta de aprendiz de prueba ya cursa el de HTML. Detalle en ADR 0011, punto 7. Sin migraciones; con el modo apagado no se crea nada.
+
+Prueba nueva en `tests/demo.test.js`: las fichas pasan el mismo validador del formulario, no se duplican, se ven sin sesión y la aprendiz compra el curso en colones con la pasarela simulada y entra al curso.
+
+Verificación local con PostgreSQL 16: backend lint y 459 de 459 pruebas; frontend lint, 292 pruebas y compilación; Playwright 124 aprobadas, 2 omitidas y ningún fallo (la corrida completa se cortó por tiempo en la prueba 109 y las 16 restantes de teléfono se corrieron aparte). No se probó en MySQL local. Capturas del catálogo con el modo encendido revisadas a mano. Nada desplegado.
+
 ## Sesión 2026-12-10 · Revisión visual con Playwright
 
 Se recorrieron con Chromium las 48 pantallas de `capturas/pantallas.spec.js` y todos los enlaces internos del menú de estudiante, docente, administración y operación de plataforma, en escritorio (1440 px) y móvil (Pixel 7), sobre `despliegue-nube` con las fases 5b y 6. En cada pantalla se midió desbordamiento horizontal, imágenes rotas, errores de la API y de la página.

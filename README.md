@@ -52,6 +52,7 @@ npm run dev                      # API en http://localhost:3001
 **Cuentas y curso de prueba (opcional).** Agrega `DEMO_MODE=on` al `.env` del backend y reinícialo. Se crean:
 - una «Institución de prueba» con una cuenta por rol;
 - el curso «Matemática 7° · curso de prueba», con actividad simulada: avance, racha, tareas calificadas, Parejas listo y dos compañeros.
+- cuatro cursos públicos en el catálogo para probar la vista de aprendices externos y las compras: dos gratis (la cuenta de aprendiz ya cursa uno), uno en colones con fechas y cupo, y uno en dólares. Se compran con la pasarela simulada (tarjeta `4242 4242 4242 4242`), sin cobrar dinero.
 
 En el inicio de sesión aparece el enlace discreto «Acceso rápido de prueba» para entrar sin contraseña. Con la cuenta de estudiante se abre solo un **recorrido guiado** que explica cómo cada función ayuda a estudiar; cualquiera puede verlo con «¿Cómo me ayuda esta página?». Para crearlo o repararlo: `npm run demo:cuentas`; para dejar el curso como nuevo: `npm run demo:cuentas -- --reiniciar`.
 
