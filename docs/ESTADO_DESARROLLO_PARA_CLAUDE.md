@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Inicio de sesión animado
+
+Se adaptó el componente «modern animated sign in» a JSX y CSS propio en `frontend/src/Componentes/ui/InicioSesionAnimado.jsx` (sin TypeScript, Tailwind, shadcn ni Next.js, por las reglas del proyecto; `motion` ya estaba instalado y se usan los íconos propios en lugar de lucide-react). El inicio de sesión suma órbitas con íconos y ondas detrás del título (prop `escena` de `Portada`, oculta en móvil), brillo que sigue al puntero en los campos, revelado en cascada del formulario y botón con degradado. Se conservan Pausa, el logo, la cuadrícula con onda de entrada y las partículas de la contraseña; con menos movimiento no hay animación. Se omitió el botón de Google porque ese acceso no existe.
+
+Verificación local con PostgreSQL 16: backend 458 pruebas aprobadas; frontend lint, 293 pruebas y compilación aprobados; Playwright 123 aprobadas, 2 omitidas y 1 fallo en `e2e/pagos.spec.js` (no aparece «MODO DE PRUEBAS: no se cobra dinero»), que también falla sin este cambio en `despliegue-nube`. Sin despliegue.
+
 ## Sesión 2026-12-11 · Carga diferida de navegación
 
 La estructura de navegación autenticada se carga al acceder a ella y también al abrir el catálogo con sesión; las rutas públicas no necesitan cargarla inicialmente. En compilaciones locales comparables, el bloque principal pasó de 113,85 kB (36,99 kB gzip) a 69,52 kB (23,22 kB gzip), y vendor-motion dejó de aparecer en la precarga del HTML. El precaché completo pasó de 190 entradas / 4439,04 KiB a 202 / 4446,37 KiB; no se afirma ahorro de descarga total. Verificación: 298 pruebas de frontend con dobles, lint y compilación. En Chromium local (320 y 1280 px), se abrió un PDF sintético guardado en Cache Storage tras activar modo sin conexión y se comprobó que el precaché incluía el worker PDF y ninguna URL de API. En escritorio se abrieron los seis paneles por rol con respuestas simuladas. No se empleó la base de datos ni se midió producción. No se ha desplegado.
