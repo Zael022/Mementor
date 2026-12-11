@@ -1,5 +1,12 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Despedida al cerrar sesión
+
+Después de aceptar «¿Deseas cerrar sesión?», Orbi aparece saludando sobre un velo difuminado con «¡Hasta pronto, nombre!» y «Cerrando tu sesión…». Dura unos 1,5 s, mientras el servidor cierra la sesión, y luego se desvanece sobre el inicio de sesión. Con menos movimiento se muestra quieta unos 0,7 s. Se anuncia con `role="status"`.
+
+Archivos: `services/confirmacion.js` (`mostrarDespedida`), `Componentes/Confirmaciones.jsx`/`.css` y `context/SesionContext.jsx`. Prueba nueva en `tests/Despedida.test.jsx`.
+
+Verificación local: lint y 295 pruebas de frontend; Playwright `acceso.spec.js` 4 de 4.
 ## Sesión 2026-12-11 · Tutor con avisos variados y lecciones sugeridas
 
 Daisy mostró en un video que el tutor repetía siempre «El material publicado de este curso no cubre esta pregunta», incluso ante «¿qué materia estamos viendo?». En `backend/src/services/tutorRespuestasLocales.js` se arman, sin modelo, respuestas que usan solo datos reales del curso: el título, la descripción y las lecciones publicadas.
