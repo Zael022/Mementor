@@ -1547,3 +1547,9 @@ fieldset.sin-borde { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
   .mosaicos { grid-template-columns: 1fr; }
   .controles-sala .boton { flex: 1 1 45%; }
 }
+
+/* Tutor: avisos con lista de lecciones y lecciones sugeridas (reusa .chips/.chip). */
+.aviso-tutor > :first-child { margin-top: 0; }
+.aviso-tutor > :last-child { margin-bottom: 0; }
+.aviso-tutor ul { margin: 6px 0; padding-left: 20px; }
+.sugerencias-tutor { margin: 4px 0 0; }

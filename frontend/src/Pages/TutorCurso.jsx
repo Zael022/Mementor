@@ -39,6 +39,9 @@ function ChatTutor({ courseId }) {
   if (curso.error) return <MensajeError error={curso.error} />;
   const volver = esEstudiante ? `${base}/cursos/${courseId}` : `/docente/cursos/${courseId}/contenidos`;
   const configurado = estado.datos?.configured;
+  // Si el último mensaje del tutor ofrece lecciones del curso, se pueden preguntar con un clic.
+  const ultimo = chat.mensajes.at(-1);
+  const sugerencias = !chat.enviando && !chat.borrador && ultimo?.kind === 'notice' ? (ultimo.suggestions || []) : [];
   const hayRespuesta = chat.mensajes.some((mensaje) => mensaje.role === 'assistant' && mensaje.kind !== 'notice' && mensaje.estado !== 'interrumpido');
 
   return (
@@ -72,6 +75,13 @@ function ChatTutor({ courseId }) {
         {!chat.cargandoHistorial && chat.mensajes.length === 0 && <p className="tenue">Aún no hay mensajes en esta conversación.</p>}
         <HistorialTutor mensajes={chat.mensajes} esEstudiante={esEstudiante} base={base} />
         {chat.borrador && <MensajeTutor mensaje={chat.borrador} esEstudiante={esEstudiante} base={base} />}
+        {sugerencias.length > 0 && configurado && (
+          <div className="chips sugerencias-tutor" role="group" aria-label="Preguntar sobre una lección">
+            {sugerencias.map((tema) => (
+              <button key={tema} type="button" className="chip" onClick={() => enviar(`Explícame «${tema}».`)}>{tema}</button>
+            ))}
+          </div>
+        )}
         {/* Orbi piensa mientras el tutor busca en el material; el texto sigue visible aunque se oculten las mascotas. */}
         {chat.enviando && !chat.borrador?.content && (
           <div className="tutor-pensando" role="status">
