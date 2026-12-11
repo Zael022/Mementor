@@ -11,6 +11,7 @@ import { finishQuestion, reserveQuestion } from './usageService.js';
 import { TUTOR_PROMPT, tutorPromptVersion } from '../prompts/index.js';
 import { GUARD_MESSAGES, looksLikeInjection, personalDataLeaks, revealsAnswerKey } from '../utils/outputGuard.js';
 import { terms } from '../utils/textChunks.js';
+import { armarRespuestaLocal, contextoDelCurso, esMismaPregunta, tipoDeRespuestaLocal } from './tutorRespuestasLocales.js';
 
 const HISTORY_MESSAGES = 6;
 
@@ -19,7 +20,17 @@ export const NOTICES = {
   NO_VALID_CITATIONS: 'El tutor no pudo respaldar su respuesta con fuentes del curso, así que no se muestra. Reformula la pregunta o consulta a tu docente.',
   BLOCKED_PERSONAL_DATA: 'La respuesta del tutor incluía datos personales que no vienen del material del curso, así que no se muestra. Reformula la pregunta o consulta a tu docente.',
   ASSESSMENT_ANSWER: GUARD_MESSAGES.assessment_answer,
+  // Respuestas locales (sin modelo): el texto real se arma con los datos del curso en tutorRespuestasLocales.js.
+  COURSE_OVERVIEW: 'Pregúntame sobre las lecciones publicadas de este curso.',
+  GREETING: '¡Hola! Pregúntame sobre las lecciones publicadas de este curso.',
+  THANKS: '¡Con gusto!',
 };
+// Avisos que ofrecen temas del curso como sugerencias para preguntar con un clic.
+const CON_SUGERENCIAS = new Set(['NO_EVIDENCE', 'COURSE_OVERVIEW', 'GREETING']);
+// Las sugerencias son las líneas «- Tema» del aviso, que solo contienen títulos de lecciones publicadas.
+const sugerenciasDe = (message) => (CON_SUGERENCIAS.has(message.noticeCode)
+  ? String(message.content || '').split('\n').filter((linea) => linea.startsWith('- ')).map((linea) => linea.slice(2).trim()).filter(Boolean)
+  : []);
 
 // Preguntas de evaluaciones y quizzes publicados del curso, con sus opciones correctas.
 // Solo se usan en el servidor para detectar que el estudiante pregunta por una de ellas; nunca van al modelo.
@@ -151,6 +162,7 @@ const messageDto = (message, available) => ({
   content: message.content,
   citations: (message.citationsJson || []).map((citation) => citationDto(citation, !citation.versionId || available.has(citation.versionId))),
   grounded: message.grounded,
+  suggestions: message.kind === 'notice' ? sugerenciasDe(message) : [],
   createdAt: message.createdAt,
 });
 
@@ -213,16 +225,20 @@ export async function getCitation(user, messageId, position) {
 }
 
 // Guarda la pregunta y un aviso del sistema.
-async function saveNotice(user, thread, question, code) {
+// «content» reemplaza el texto fijo cuando el aviso se arma con los datos del curso.
+async function saveNotice(user, thread, question, code, content = NOTICES[code]) {
   const notice = await sequelize.transaction(async (transaction) => {
     await AiMessage.create({ threadId: thread.id, role: 'user', content: question }, { transaction });
     const row = await AiMessage.create({
-      threadId: thread.id, role: 'assistant', kind: 'notice', noticeCode: code, content: NOTICES[code], citationsJson: [], grounded: false,
+      threadId: thread.id, role: 'assistant', kind: 'notice', noticeCode: code, content, citationsJson: [], grounded: false,
     }, { transaction });
     await recordAudit({ actor: user, action: 'ai.interaction.notice', resourceType: 'ai_thread', resourceId: thread.id, metadata: { code }, transaction });
     return row;
   });
-  return { messageId: notice.id, status: 'notice', noticeCode: code, answer: NOTICES[code], citations: [], grounded: false, suggestedTopicId: null };
+  return {
+    messageId: notice.id, status: 'notice', noticeCode: code, answer: content, citations: [], grounded: false, suggestedTopicId: null,
+    suggestions: sugerenciasDe(notice),
+  };
 }
 
 // Guarda la respuesta validada y qué versión respaldó cada cita.
@@ -286,6 +302,13 @@ export const searchQuery = (question) => redactPersonalData(question)
 async function prepareTurn(user, threadId, question, { intent, streamed, injected }) {
   const thread = await loadOwnThread(user, threadId);
   const config = injected ? { provider: 'prueba', model: 'modelo-de-prueba' } : assertAiConfigured({ tier: TUTOR_TIER });
+  // Saludos, agradecimientos y «¿de qué es este curso?» se responden con los datos del curso, sin modelo ni cuota.
+  const local = intent ? null : tipoDeRespuestaLocal(question);
+  if (local) {
+    const turno = await AiMessage.count({ where: { threadId: thread.id, kind: 'notice' } });
+    const { texto } = armarRespuestaLocal(local, { curso: await contextoDelCurso(thread.courseId), pregunta: question, turno });
+    return { notice: await saveNotice(user, thread, question, local, texto) };
+  }
   const reservation = await reserveQuestion(user, thread.courseId, { streamed, promptVersion: tutorPromptVersion(), modelTier: TUTOR_TIER });
   const startedAt = Date.now();
   try {
@@ -296,7 +319,12 @@ async function prepareTurn(user, threadId, question, { intent, streamed, injecte
     const retrieved = await retrievePassages(thread.courseId, searchQuery(query));
     if (retrieved.status !== 'ok') {
       await finishQuestion(reservation, { outcome: 'no_evidence', retrievalMode: retrieved.mode, startedAt });
-      return { notice: await saveNotice(user, thread, question, 'NO_EVIDENCE') };
+      // El aviso dice qué se buscó y ofrece las lecciones que sí hay; cambia de frase en cada turno y si se repite la pregunta.
+      const turno = await AiMessage.count({ where: { threadId: thread.id, kind: 'notice' } });
+      const { texto } = armarRespuestaLocal('NO_EVIDENCE', {
+        curso: await contextoDelCurso(thread.courseId), pregunta: question, turno, repetida: esMismaPregunta(lastQuestion?.content, question),
+      });
+      return { notice: await saveNotice(user, thread, question, 'NO_EVIDENCE', texto) };
     }
     const sources = retrieved.passages.map((passage, index) => ({ ...passage, sourceId: `S${index + 1}` }));
     const sourceBlock = sources.map((source) => {

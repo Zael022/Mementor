@@ -84,7 +84,8 @@ function MensajeTutor({ mensaje, esEstudiante, base: baseAlumnado = '/estudiante
             {mensaje.progreso ? 'Escribiendo la respuesta. Se muestra cuando cada idea quede revisada contra su fuente.' : 'Buscando en el material del curso…'}
           </p>
         ) : esTutor && mensaje.kind === 'notice'
-          ? <p className="aviso info">{mensaje.content}</p>
+          // Los avisos pueden traer la lista de lecciones del curso: se muestran con el mismo Markdown seguro.
+          ? <div className="aviso info aviso-tutor"><Markdown texto={mensaje.content} /></div>
           : esTutor ? <Markdown texto={mensaje.content} /> : <p>{mensaje.content}</p>}
         {interrumpido && (
           <p className="aviso error pequeno">Respuesta interrumpida antes de validarse: no se muestra ningún texto sin revisar.</p>
