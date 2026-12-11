@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import Layout from '../Componentes/Layout.jsx';
 import { Cargando } from '../Componentes/Estados.jsx';
 import RutaProtegida from './RutaProtegida.jsx';
 import DisenoCatalogo from './DisenoCatalogo.jsx';
 import Login from '../Pages/Login.jsx';
+const Layout = lazy(() => import('../Componentes/Layout.jsx'));
 const Inicio = lazy(() => import('../Pages/Inicio.jsx'));
 const CrmPanel = lazy(() => import('../Pages/CrmPanel.jsx'));
 const CrmCandidatos = lazy(() => import('../Pages/CrmCandidatos.jsx'));
@@ -168,7 +168,7 @@ export default function Rutas() {
       <Route path="/sin-conexion/libros/:id/leer" element={<main className="pagina-sin-conexion"><Suspense fallback={<Cargando />}><LectorLibro sinConexion /></Suspense></main>} />
 
       <Route element={<RutaProtegida />}>
-        <Route element={<Layout />}>
+        <Route element={<Suspense fallback={<Cargando />}><Layout /></Suspense>}>
           <Route path="/" element={<Inicio />} />
           <Route path="/configuracion" element={<Configuracion />} />
           <Route path="/notificaciones" element={<Notificaciones />} />
