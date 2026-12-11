@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Inicio de sesión animado
+
+Se adaptó el componente «modern animated sign in» a JSX y CSS propio en `frontend/src/Componentes/ui/InicioSesionAnimado.jsx` (sin TypeScript, Tailwind, shadcn ni Next.js, por las reglas del proyecto; `motion` ya estaba instalado y se usan los íconos propios en lugar de lucide-react). El inicio de sesión suma órbitas con íconos y ondas detrás del título (prop `escena` de `Portada`, oculta en móvil), brillo que sigue al puntero en los campos, revelado en cascada del formulario y botón con degradado. Se conservan Pausa, el logo, la cuadrícula con onda de entrada y las partículas de la contraseña; con menos movimiento no hay animación. Se omitió el botón de Google porque ese acceso no existe.
+
+Verificación local con PostgreSQL 16: backend 458 pruebas aprobadas; frontend lint, 293 pruebas y compilación aprobados; Playwright 123 aprobadas, 2 omitidas y 1 fallo en `e2e/pagos.spec.js` (no aparece «MODO DE PRUEBAS: no se cobra dinero»), que también falla sin este cambio en `despliegue-nube`. Sin despliegue.
+
 ## Sesión 2026-12-11 · Catálogo de prueba para compras
 
 Daisy no podía probar compras ni ver el catálogo como aprendiz externo porque no había cursos públicos. Con `DEMO_MODE=on`, el modo de prueba ahora crea cuatro cursos públicos con ficha publicada en la «Institución de prueba» (dos gratis, uno en colones con fechas y cupo, uno en dólares). La cuenta de aprendiz de prueba ya cursa el de HTML. Detalle en ADR 0011, punto 7. Sin migraciones; con el modo apagado no se crea nada.

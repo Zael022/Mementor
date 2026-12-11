@@ -386,6 +386,7 @@ tbody tr:hover { background: var(--fila-hover); }
 /* Cuadrícula decorativa (Shape Grid) concentrada en la zona del título; el formulario queda sobre una superficie fija. */
 .portada-cuadricula { position: absolute; inset: 0 auto 0 0; width: min(66%, 900px); z-index: 1; pointer-events: none; }
 .portada-cuadricula * { pointer-events: none; }
+.portada-escena { position: absolute; inset: 0 auto 0 0; width: min(64%, 880px); z-index: 1; pointer-events: none; }
 .formulario-portada { position: relative; z-index: 2; padding: 0; overflow: hidden; margin: 0; color: var(--tinta); border: 0; border-radius: var(--radio-grande); box-shadow: 0 30px 60px -20px rgba(10, 16, 60, 0.6); }
 .formulario-portada > h2 { background: var(--oscuro); color: #fff; margin: 0; padding: 18px 26px; font-size: 1.25rem; }
 .formulario-cuerpo { padding: 24px 26px 26px; display: flex; flex-direction: column; }
@@ -414,6 +415,7 @@ tbody tr:hover { background: var(--fila-hover); }
   /* Pausa cuelga de la barra del logo: el título empieza debajo de ella y de su burbuja. */
   .portada-hero { padding-top: calc(clamp(84px, 9vw, 128px) * 1.3 + 24px); }
   .portada-cuadricula { width: 100%; height: 55%; }
+  .portada-escena { display: none; }
   .dos-columnas, .navegacion-leccion, .clase-principal { grid-template-columns: 1fr; }
   .burbuja { max-width: 100%; }
   .meta { flex-direction: column; gap: 2px; }
