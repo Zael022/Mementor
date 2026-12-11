@@ -8,6 +8,14 @@ Prueba nueva en `tests/demo.test.js`: las fichas pasan el mismo validador del fo
 
 Verificación local con PostgreSQL 16: backend lint y 459 de 459 pruebas; frontend lint, 292 pruebas y compilación; Playwright 124 aprobadas, 2 omitidas y ningún fallo (la corrida completa se cortó por tiempo en la prueba 109 y las 16 restantes de teléfono se corrieron aparte). No se probó en MySQL local. Capturas del catálogo con el modo encendido revisadas a mano. Nada desplegado.
 
+## Sesión 2026-12-11 · Carga diferida de navegación
+
+La estructura de navegación autenticada se carga al acceder a ella y también al abrir el catálogo con sesión; las rutas públicas no necesitan cargarla inicialmente. En compilaciones locales comparables, el bloque principal pasó de 113,85 kB (36,99 kB gzip) a 69,52 kB (23,22 kB gzip), y vendor-motion dejó de aparecer en la precarga del HTML. El precaché completo pasó de 190 entradas / 4439,04 KiB a 202 / 4446,37 KiB; no se afirma ahorro de descarga total. Verificación: 298 pruebas de frontend con dobles, lint y compilación. En Chromium local (320 y 1280 px), se abrió un PDF sintético guardado en Cache Storage tras activar modo sin conexión y se comprobó que el precaché incluía el worker PDF y ninguna URL de API. En escritorio se abrieron los seis paneles por rol con respuestas simuladas. No se empleó la base de datos ni se midió producción. No se ha desplegado.
+
+## Sesión 2026-12-11 · Actualización y optimización local
+
+Se actualizó `despliegue-nube` hasta `8270c31` con avance rápido. Los cambios anteriores quedaron en un stash y se recuperaron los archivos locales independientes. Sobre la versión nueva se reaplicaron la carga diferida de Orbi para confirmaciones y la pausa de consultas de notificaciones mientras la pestaña está oculta. Se instalaron dependencias sin migraciones ni cambios de base de datos. Verificación local: 298 pruebas de frontend con dobles, lint de frontend y backend y compilación. La PWA generó 190 entradas de precaché (4439,04 KiB); la sala de video se excluye del precaché. No se ejecutaron las pruebas integrales que preparan datos ni se verificó el backend desplegado o el recorrido completo de PDF sin conexión. Sin despliegue.
+
 ## Sesión 2026-12-10 · Revisión visual con Playwright
 
 Se recorrieron con Chromium las 48 pantallas de `capturas/pantallas.spec.js` y todos los enlaces internos del menú de estudiante, docente, administración y operación de plataforma, en escritorio (1440 px) y móvil (Pixel 7), sobre `despliegue-nube` con las fases 5b y 6. En cada pantalla se midió desbordamiento horizontal, imágenes rotas, errores de la API y de la página.
