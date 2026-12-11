@@ -5,6 +5,9 @@ import { User } from '../src/models/index.js';
 import { DEMO_ACCOUNTS, ensureDemoAccounts } from '../src/services/demoService.js';
 import { ensureDemoCourse } from '../src/services/demoCourseService.js';
 import { DEMO_CLASSMATES, DEMO_COURSE } from '../src/services/demoContent.js';
+import { ensureDemoCatalog } from '../src/services/demoCatalogService.js';
+import { DEMO_CATALOG_COURSES } from '../src/services/demoCatalogContent.js';
+import { listingSchema } from '../src/validators/schemas.js';
 import { Course } from '../src/models/index.js';
 import { hashPassword } from '../src/utils/security.js';
 
@@ -121,4 +124,41 @@ test('el curso de prueba no se duplica y con reiniciar se archiva el anterior', 
   const viejo = await Course.findByPk(antes.id);
   assert.equal(viejo.status, 'archived');
   assert.notEqual(viejo.code, DEMO_COURSE.code);
+});
+
+test('el catálogo de prueba publica cursos gratis y con precio, y se puede comprar con la pasarela simulada', async () => {
+  encender();
+  await ensureDemoAccounts();
+  // Las fichas de prueba cumplen las mismas reglas que el formulario.
+  for (const datos of DEMO_CATALOG_COURSES) {
+    const ficha = Object.fromEntries(Object.entries(datos.listing).filter(([campo]) => !['startInDays', 'endInDays'].includes(campo)));
+    const fechas = ficha.selfPaced ? {} : { startDate: '2030-01-01', endDate: '2030-02-01' };
+    assert.equal(listingSchema.safeParse({ ...ficha, ...fechas }).success, true, datos.key);
+  }
+  const resultado = await ensureDemoCatalog();
+  assert.equal(resultado.created, DEMO_CATALOG_COURSES.length);
+  assert.equal((await ensureDemoCatalog()).created, 0);
+
+  // Sin iniciar sesión se ven los cuatro cursos, con y sin precio.
+  const lista = await request(app).get(`${API}/catalog`);
+  assert.equal(lista.status, 200);
+  const titulos = lista.body.data.map((item) => item.title);
+  for (const datos of DEMO_CATALOG_COURSES) assert.ok(titulos.includes(datos.course.title), datos.key);
+  assert.ok(lista.body.data.some((item) => item.priceAmount > 0 && item.currency === 'CRC'));
+  assert.ok(lista.body.data.some((item) => item.priceAmount > 0 && item.currency === 'USD'));
+
+  // La cuenta de aprendiz ya cursa el gratis y puede comprar uno con precio.
+  const aprendiz = request.agent(app);
+  const entrada = await aprendiz.post(`${API}/auth/demo`).send({ role: 'learner' });
+  const csrf = entrada.body.data.csrfToken;
+  const html = lista.body.data.find((item) => item.title === DEMO_CATALOG_COURSES[0].course.title);
+  const yaCursa = await aprendiz.get(`${API}/courses/${html.courseId}`);
+  assert.equal(yaCursa.status, 200);
+  const excel = lista.body.data.find((item) => item.title.startsWith('Hojas de cálculo'));
+  const pago = await aprendiz.post(`${API}/catalog/${excel.id}/checkout`).set('x-csrf-token', csrf);
+  assert.equal(pago.status, 201, JSON.stringify(pago.body));
+  const sesion = pago.body.data.checkoutUrl.split('/').pop();
+  const pagar = await request(app).post(`${API}/test-gateway/sessions/${sesion}/pay`).send({ cardNumber: '4242424242424242' });
+  assert.equal(pagar.status, 200);
+  assert.equal((await aprendiz.get(`${API}/courses/${excel.courseId}`)).status, 200);
 });
