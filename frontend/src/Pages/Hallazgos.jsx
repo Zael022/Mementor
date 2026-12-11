@@ -119,7 +119,7 @@ export default function Hallazgos() {
               </span>
             </div>
             <p className="tenue pequeno">
-              {texto(ALCANCES, hallazgo.scopeType)}{hallazgo.scopeRef && `: ${hallazgo.scopeRef}`} · {hallazgo.auditor?.displayName || 'Auditoría'} · {new Date(hallazgo.createdAt).toLocaleDateString()}
+              {texto(ALCANCES, hallazgo.scopeType)}{hallazgo.scopeRef && `: ${hallazgo.scopeRef}`} · {hallazgo.auditor?.displayName || 'Auditoría'} · {new Date(hallazgo.createdAt).toLocaleDateString('es')}
             </p>
             <p className="texto-mensaje">{hallazgo.description}</p>
             {hallazgo.evidence.length > 0 && (

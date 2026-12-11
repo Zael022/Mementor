@@ -1,5 +1,6 @@
 import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import { useDatos } from '../hooks/useDatos.js';
+import { fechaHoraCompleta } from '../utils/fechas.js';
 
 const ESTADOS = {
   ok: { texto: 'Funciona', clase: 'active' },
@@ -32,7 +33,7 @@ export default function PlataformaSalud() {
         <>
           <div className="tarjeta salud-resumen" role="status">
             <span>Estado general: <EstadoServicio estado={datos.status} /></span>
-            <span className="tenue pequeno">Comprobado el {new Date(datos.checkedAt).toLocaleString()} · API activa hace {duracion(datos.uptimeSeconds)}</span>
+            <span className="tenue pequeno">Comprobado el {fechaHoraCompleta(datos.checkedAt)} · API activa hace {duracion(datos.uptimeSeconds)}</span>
             <button type="button" className="boton secundario" disabled={salud.cargando} aria-busy={salud.cargando} onClick={salud.recargar}>
               {salud.cargando ? 'Comprobando…' : 'Volver a comprobar'}
             </button>

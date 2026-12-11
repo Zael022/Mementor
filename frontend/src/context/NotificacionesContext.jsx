@@ -20,17 +20,22 @@ export function NotificacionesProvider({ usuario, children }) {
 
   useEffect(() => {
     let activo = true;
+    let consultando = false;
     const controller = new AbortController();
     async function cargar() {
+      if (document.hidden || consultando) return;
+      consultando = true;
       try {
         const respuesta = await api.get('/me/notifications', { signal: controller.signal });
         if (activo) { setAvisos(Array.isArray(respuesta.data) ? respuesta.data : []); setError(false); }
       } catch (fallo) { if (activo && fallo.name !== 'AbortError') setError(true); }
-      finally { if (activo) setCargando(false); }
+      finally { consultando = false; if (activo) setCargando(false); }
     }
+    function alCambiarVisibilidad() { if (!document.hidden) cargar(); }
     cargar();
     const intervalo = window.setInterval(cargar, 60000);
-    return () => { activo = false; controller.abort(); window.clearInterval(intervalo); };
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
+    return () => { activo = false; controller.abort(); window.clearInterval(intervalo); document.removeEventListener('visibilitychange', alCambiarVisibilidad); };
   }, []);
 
   const actualizar = useCallback((cambio) => {

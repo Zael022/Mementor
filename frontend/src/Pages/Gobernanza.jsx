@@ -1,5 +1,6 @@
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
+import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { fechaHora } from '../utils/fechas.js';
 import { NOMBRE_DOCUMENTO } from '../utils/legal.js';
@@ -10,7 +11,10 @@ const NOTIFICACION = { sent: 'Enviada', not_configured: 'Correo no configurado',
 export default function Gobernanza() {
   const solicitudes = useDatos('/governance/deletion-requests');
   const consentimientos = useDatos('/governance/consents');
-  const ejecuciones = useDatos('/governance/agent-runs');
+  const { usuario } = useSesion();
+  // El uso de agentes es por institución: la operación de plataforma no lo consulta.
+  const verAgentes = usuario?.role !== 'platform_admin';
+  const ejecuciones = useDatos(verAgentes ? '/governance/agent-runs' : null);
 
   return (
     <>
@@ -35,7 +39,7 @@ export default function Gobernanza() {
         </table>
       )}
 
-      <h2>Uso de los agentes de IA</h2>
+      {verAgentes && <h2>Uso de los agentes de IA</h2>}
       <MensajeError error={ejecuciones.error} />
       {ejecuciones.datos?.length === 0 && <p className="tenue">Todavía no hay ejecuciones registradas.</p>}
       {ejecuciones.datos?.length > 0 && (

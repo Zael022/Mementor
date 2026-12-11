@@ -5,6 +5,7 @@ import { sequelize } from './config/database.js';
 import { startBackgroundJobs } from './services/backgroundJobs.js';
 import { ensureDemoAccounts } from './services/demoService.js';
 import { ensureDemoCourse } from './services/demoCourseService.js';
+import { ensureDemoCatalog } from './services/demoCatalogService.js';
 import { demoEnabled } from './utils/demo.js';
 import { ensureReviewerAccounts, parseReviewerEmails } from './services/reviewerService.js';
 import { reviewModeEnabled } from './utils/reviewMode.js';
@@ -26,6 +27,8 @@ try {
     await ensureDemoAccounts();
     const curso = await ensureDemoCourse();
     if (curso.created) console.log('Curso de prueba creado con actividad simulada.');
+    const catalogo = await ensureDemoCatalog();
+    if (catalogo.created) console.log(`Catálogo de prueba: ${catalogo.created} cursos públicos creados.`);
     console.warn('Modo de prueba encendido (DEMO_MODE): cuentas de prueba y acceso rápido habilitados. Apágalo para uso real.');
   }
   const server = app.listen(port, () => console.log(`MENTOR IA API escuchando en puerto ${port}`));

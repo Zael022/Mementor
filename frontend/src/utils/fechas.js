@@ -4,6 +4,12 @@ export function fechaHora(valor) {
   return new Date(valor).toLocaleString('es', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
+// Fecha y hora completas en español, sin depender del idioma del navegador.
+export function fechaHoraCompleta(valor) {
+  if (!valor) return 'Sin fecha';
+  return new Date(valor).toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
 // Convierte el valor de un campo datetime-local a formato ISO para la API.
 export function aIso(valorLocal) {
   return valorLocal ? new Date(valorLocal).toISOString() : null;

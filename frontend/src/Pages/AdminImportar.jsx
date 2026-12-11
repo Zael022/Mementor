@@ -5,6 +5,7 @@ import { Aviso, MensajeError } from '../Componentes/Estados.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { confirmarAccion } from '../services/confirmacion.js';
+import { fechaHoraCompleta } from '../utils/fechas.js';
 
 const NOMBRE_ROL = { student: 'Estudiante', teacher: 'Docente', auditor: 'Auditoría' };
 const PLANTILLA = 'correo,nombre,rol,grupo\nana.perez@ejemplo.edu,Ana Pérez,estudiante,Primero A\nluis.mora@ejemplo.edu,Luis Mora,docente,\n';
@@ -20,7 +21,7 @@ function EnlacesCreados({ creadas }) {
   return (
     <section className="tarjeta destacada" role="status" aria-labelledby="titulo-creadas">
       <h2 id="titulo-creadas">{creadas.length} {creadas.length === 1 ? 'cuenta creada' : 'cuentas creadas'}</h2>
-      <p>No se envió ningún correo. Comparte cada enlace de forma privada: solo se muestran ahora y vencen el {new Date(creadas[0].invitationExpiresAt).toLocaleString()}. Si alguno vence, genera otro desde Usuarios.</p>
+      <p>No se envió ningún correo. Comparte cada enlace de forma privada: solo se muestran ahora y vencen el {fechaHoraCompleta(creadas[0].invitationExpiresAt)}. Si alguno vence, genera otro desde Usuarios.</p>
       <textarea readOnly rows={Math.min(10, creadas.length + 1)} value={`nombre,correo,enlace\n${enlaces}`} aria-label="Enlaces de activación" onFocus={(evento) => evento.target.select()} />
       <div className="acciones">
         <button type="button" className="boton" onClick={copiar}>{copiado ? 'Copiados' : 'Copiar todos'}</button>

@@ -1,5 +1,37 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Inicio de sesión animado
+
+Se adaptó el componente «modern animated sign in» a JSX y CSS propio en `frontend/src/Componentes/ui/InicioSesionAnimado.jsx` (sin TypeScript, Tailwind, shadcn ni Next.js, por las reglas del proyecto; `motion` ya estaba instalado y se usan los íconos propios en lugar de lucide-react). El inicio de sesión suma órbitas con íconos y ondas detrás del título (prop `escena` de `Portada`, oculta en móvil), brillo que sigue al puntero en los campos, revelado en cascada del formulario y botón con degradado. Se conservan Pausa, el logo, la cuadrícula con onda de entrada y las partículas de la contraseña; con menos movimiento no hay animación. Se omitió el botón de Google porque ese acceso no existe.
+
+Verificación local con PostgreSQL 16: backend 458 pruebas aprobadas; frontend lint, 293 pruebas y compilación aprobados; Playwright 123 aprobadas, 2 omitidas y 1 fallo en `e2e/pagos.spec.js` (no aparece «MODO DE PRUEBAS: no se cobra dinero»), que también falla sin este cambio en `despliegue-nube`. Sin despliegue.
+
+## Sesión 2026-12-11 · Catálogo de prueba para compras
+
+Daisy no podía probar compras ni ver el catálogo como aprendiz externo porque no había cursos públicos. Con `DEMO_MODE=on`, el modo de prueba ahora crea cuatro cursos públicos con ficha publicada en la «Institución de prueba» (dos gratis, uno en colones con fechas y cupo, uno en dólares). La cuenta de aprendiz de prueba ya cursa el de HTML. Detalle en ADR 0011, punto 7. Sin migraciones; con el modo apagado no se crea nada.
+
+Prueba nueva en `tests/demo.test.js`: las fichas pasan el mismo validador del formulario, no se duplican, se ven sin sesión y la aprendiz compra el curso en colones con la pasarela simulada y entra al curso.
+
+Verificación local con PostgreSQL 16: backend lint y 459 de 459 pruebas; frontend lint, 292 pruebas y compilación; Playwright 124 aprobadas, 2 omitidas y ningún fallo (la corrida completa se cortó por tiempo en la prueba 109 y las 16 restantes de teléfono se corrieron aparte). No se probó en MySQL local. Capturas del catálogo con el modo encendido revisadas a mano. Nada desplegado.
+
+## Sesión 2026-12-11 · Carga diferida de navegación
+
+La estructura de navegación autenticada se carga al acceder a ella y también al abrir el catálogo con sesión; las rutas públicas no necesitan cargarla inicialmente. En compilaciones locales comparables, el bloque principal pasó de 113,85 kB (36,99 kB gzip) a 69,52 kB (23,22 kB gzip), y vendor-motion dejó de aparecer en la precarga del HTML. El precaché completo pasó de 190 entradas / 4439,04 KiB a 202 / 4446,37 KiB; no se afirma ahorro de descarga total. Verificación: 298 pruebas de frontend con dobles, lint y compilación. En Chromium local (320 y 1280 px), se abrió un PDF sintético guardado en Cache Storage tras activar modo sin conexión y se comprobó que el precaché incluía el worker PDF y ninguna URL de API. En escritorio se abrieron los seis paneles por rol con respuestas simuladas. No se empleó la base de datos ni se midió producción. No se ha desplegado.
+
+## Sesión 2026-12-11 · Actualización y optimización local
+
+Se actualizó `despliegue-nube` hasta `8270c31` con avance rápido. Los cambios anteriores quedaron en un stash y se recuperaron los archivos locales independientes. Sobre la versión nueva se reaplicaron la carga diferida de Orbi para confirmaciones y la pausa de consultas de notificaciones mientras la pestaña está oculta. Se instalaron dependencias sin migraciones ni cambios de base de datos. Verificación local: 298 pruebas de frontend con dobles, lint de frontend y backend y compilación. La PWA generó 190 entradas de precaché (4439,04 KiB); la sala de video se excluye del precaché. No se ejecutaron las pruebas integrales que preparan datos ni se verificó el backend desplegado o el recorrido completo de PDF sin conexión. Sin despliegue.
+
+## Sesión 2026-12-10 · Revisión visual con Playwright
+
+Se recorrieron con Chromium las 48 pantallas de `capturas/pantallas.spec.js` y todos los enlaces internos del menú de estudiante, docente, administración y operación de plataforma, en escritorio (1440 px) y móvil (Pixel 7), sobre `despliegue-nube` con las fases 5b y 6. En cada pantalla se midió desbordamiento horizontal, imágenes rotas, errores de la API y de la página.
+
+Arreglos: la insignia «Reforzar» de Mi progreso se comprimía letra por letra en móvil; las transiciones de Convocatorias quedaban escalonadas; varias fechas (auditoría, progreso, analítica, invitaciones, soporte, salud, cuentas, hallazgos, organización, Mi espacio, importación) usaban el idioma del navegador y salían en formato inglés; Gobernanza mostraba «No tienes permisos» a la operación de plataforma. El script de capturas usa el selector exacto de Contraseña.
+
+Sin desbordamiento horizontal en ninguna ruta. Pausa paseante puede quedar sobre el título del aviso de actividad al detenerse (diseño actual, no se cambió). Los mensajes de validación nativos y los campos de fecha siguen el idioma del navegador.
+
+Verificación local con PostgreSQL 16 en bases efímeras: frontend lint, 292 pruebas y compilación aprobados; backend lint y 458 pruebas aprobadas; Playwright 123 aprobadas, 2 omitidas y 1 fallo intermitente de contraste de axe en `asistencia.spec.js` que pasó dos veces al repetirlo solo (en la corrida previa ocurrió lo mismo con `busqueda.spec.js`).
+
 ## Sesión 2026-12-10 · Prueba de biblioteca en Playwright
 
 `e2e/biblioteca.spec.js` fallaba en `despliegue-nube` y en el PR #90 porque `getByRole('link', { name: 'Leer' })` coincidía también con la campana «Notificaciones, 0 sin leer» (el nombre se compara como texto parcial). Se agregó `exact: true` a los dos enlaces «Leer». La aplicación no cambió.

@@ -7,7 +7,7 @@ import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { confirmarAccion } from '../services/confirmacion.js';
 
-const fechaCorta = (valor) => new Date(`${valor}T00:00:00`).toLocaleDateString();
+const fechaCorta = (valor) => new Date(`${valor}T00:00:00`).toLocaleDateString('es');
 
 // Periodos académicos: nombre y fechas.
 function Periodos({ periodos, alCambiar }) {

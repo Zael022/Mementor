@@ -58,7 +58,7 @@ export default function PlataformaCuentas() {
                   <td>{nombreRol(cuenta.role)}</td>
                   <td>{cuenta.institution?.name || <span className="tenue">Sin institución</span>}</td>
                   <td><Insignia estado={cuenta.status} /></td>
-                  <td>{new Date(cuenta.createdAt).toLocaleDateString()}</td>
+                  <td>{new Date(cuenta.createdAt).toLocaleDateString('es')}</td>
                 </tr>
               ))}
             </tbody>

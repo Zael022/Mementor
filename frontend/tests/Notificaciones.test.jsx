@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import Confirmaciones from '../src/Componentes/Confirmaciones.jsx';
 import { NotificacionesProvider } from '../src/context/NotificacionesContext.jsx';
@@ -40,5 +40,29 @@ describe('Notificaciones de cursos', () => {
     api.get.mockRejectedValue(new Error('sin conexión'));
     render(vista());
     expect((await screen.findByRole('alert')).textContent).toContain('No se pudieron cargar');
+  });
+
+  it('pausa las consultas en segundo plano y actualiza al volver', async () => {
+    vi.useFakeTimers();
+    let oculta = false;
+    const visibilidad = vi.spyOn(document, 'hidden', 'get').mockImplementation(() => oculta);
+    api.get.mockResolvedValue({ data: [] });
+    try {
+      render(vista());
+      await act(async () => {});
+      expect(api.get).toHaveBeenCalledTimes(1);
+      oculta = true;
+      fireEvent(document, new Event('visibilitychange'));
+      await act(async () => { await vi.advanceTimersByTimeAsync(180000); });
+      expect(api.get).toHaveBeenCalledTimes(1);
+      oculta = false;
+      await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+      expect(api.get).toHaveBeenCalledTimes(2);
+      await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+      expect(api.get).toHaveBeenCalledTimes(3);
+    } finally {
+      visibilidad.mockRestore();
+      vi.useRealTimers();
+    }
   });
 });

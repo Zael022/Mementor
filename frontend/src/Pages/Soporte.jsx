@@ -7,6 +7,7 @@ import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { fechaHoraCompleta } from '../utils/fechas.js';
 
 export const CATEGORIAS = [
   { valor: 'access', texto: 'Acceso y cuenta' },
@@ -29,7 +30,7 @@ export const ESTADOS_TICKET = [
 ];
 const texto = (lista, valor) => lista.find((opcion) => opcion.valor === valor)?.texto || valor;
 const CLASE_ESTADO = { open: 'pending', in_progress: 'processing', waiting: 'pending', resolved: 'active', closed: 'disabled' };
-const fecha = (valor) => new Date(valor).toLocaleString();
+const fecha = (valor) => fechaHoraCompleta(valor);
 // Atienden solicitudes la dirección (su institución) y la plataforma (escaladas o sin institución).
 const atiendeSoporte = (rol) => rol === 'institution_admin' || rol === 'platform_admin';
 
