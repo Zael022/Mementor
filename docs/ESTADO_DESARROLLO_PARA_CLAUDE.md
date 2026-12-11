@@ -1,5 +1,13 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Catálogo de prueba para compras
+
+Daisy no podía probar compras ni ver el catálogo como aprendiz externo porque no había cursos públicos. Con `DEMO_MODE=on`, el modo de prueba ahora crea cuatro cursos públicos con ficha publicada en la «Institución de prueba» (dos gratis, uno en colones con fechas y cupo, uno en dólares). La cuenta de aprendiz de prueba ya cursa el de HTML. Detalle en ADR 0011, punto 7. Sin migraciones; con el modo apagado no se crea nada.
+
+Prueba nueva en `tests/demo.test.js`: las fichas pasan el mismo validador del formulario, no se duplican, se ven sin sesión y la aprendiz compra el curso en colones con la pasarela simulada y entra al curso.
+
+Verificación local con PostgreSQL 16: backend lint y 459 de 459 pruebas; frontend lint, 292 pruebas y compilación; Playwright 124 aprobadas, 2 omitidas y ningún fallo (la corrida completa se cortó por tiempo en la prueba 109 y las 16 restantes de teléfono se corrieron aparte). No se probó en MySQL local. Capturas del catálogo con el modo encendido revisadas a mano. Nada desplegado.
+
 ## Sesión 2026-12-11 · Carga diferida de navegación
 
 La estructura de navegación autenticada se carga al acceder a ella y también al abrir el catálogo con sesión; las rutas públicas no necesitan cargarla inicialmente. En compilaciones locales comparables, el bloque principal pasó de 113,85 kB (36,99 kB gzip) a 69,52 kB (23,22 kB gzip), y vendor-motion dejó de aparecer en la precarga del HTML. El precaché completo pasó de 190 entradas / 4439,04 KiB a 202 / 4446,37 KiB; no se afirma ahorro de descarga total. Verificación: 298 pruebas de frontend con dobles, lint y compilación. En Chromium local (320 y 1280 px), se abrió un PDF sintético guardado en Cache Storage tras activar modo sin conexión y se comprobó que el precaché incluía el worker PDF y ninguna URL de API. En escritorio se abrieron los seis paneles por rol con respuestas simuladas. No se empleó la base de datos ni se midió producción. No se ha desplegado.

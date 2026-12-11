@@ -39,6 +39,16 @@ Para mostrar y probar la plataforma (por ejemplo, ante el profesor) hacía falta
    - Va en un portal sobre `<body>`, no bloquea la página y Escape lo cierra; las flechas avanzan o retroceden y al cerrar el foco vuelve al botón.
    - Respeta «Menos movimiento» y «Mostrar mascotas» (Orbi narra). Si un paso no tiene qué mostrar, se salta.
 
+7. **Catálogo de prueba** (agregado el 2026-12-11 a pedido de Daisy, para probar compras y la vista de aprendices externos):
+   - Cuatro cursos públicos de la «Institución de prueba» con su ficha publicada (`demoCatalogService.js`, contenido en `demoCatalogContent.js`):
+     - «Primeros pasos con HTML» y «Finanzas personales básicas», gratis;
+     - «Hojas de cálculo para el trabajo», ₡18 000, con fechas (empieza en 14 días) y cupo de 25;
+     - «Inglés para conversar», USD 30, a tu ritmo.
+   - Se arman como en la interfaz: el docente crea el curso y las lecciones, la administración lo vuelve público y publica la ficha. Los de precio tienen política de reembolso.
+   - La cuenta de aprendiz queda matriculada en el de HTML con la primera lección hecha; los de precio quedan libres para probar el pago simulado.
+   - Se crean al arrancar con el modo encendido o con `npm run demo:cuentas`; `--reiniciar` archiva los anteriores sin borrar pagos.
+   - Con el modo apagado no se crean: el catálogo real sigue empezando vacío (ADR 0018).
+
 ## Consecuencias
 - Probar cada rol toma un clic. El riesgo queda limitado a entornos con `DEMO_MODE=on`, y el backend lo avisa en la consola al arrancar.
 - En Render, encender el modo para una demostración y apagarlo después cierra todas las sesiones de prueba.
