@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AccesoRapido from '../Componentes/AccesoRapido.jsx';
+import Campo from '../Componentes/Campo.jsx';
 import Icono from '../Componentes/Iconos.jsx';
 import { Aviso, MensajeError } from '../Componentes/Estados.jsx';
 import Portada from '../Componentes/Portada.jsx';
 import ParticulasContrasena from '../Componentes/ParticulasContrasena.jsx';
-import { CampoBrillo, DegradadoInferior, EscenaOrbitas, RevelarCaja } from '../Componentes/ui/InicioSesionAnimado.jsx';
+import { EscenaOrbitas, RevelarCaja } from '../Componentes/ui/InicioSesionAnimado.jsx';
 import { prefiereMenosMovimiento } from '../hooks/useMovimiento.js';
 import { rutaInicial, useSesion } from '../context/SesionContext.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
@@ -71,19 +72,16 @@ export default function Login() {
         <ParticulasContrasena ref={particulas} contenedor={formulario} />
         {vencida && <Aviso tipo="error">Tu sesión venció. Vuelve a ingresar para continuar.</Aviso>}
         <RevelarCaja orden={0}>
-          <CampoBrillo etiqueta="Correo" tipo="email" valor={email} alCambiar={setEmail} autoComplete="username" required />
+          <Campo etiqueta="Correo" tipo="email" valor={email} alCambiar={setEmail} autoComplete="username" required />
         </RevelarCaja>
         <RevelarCaja orden={1}>
-          <CampoBrillo etiqueta="Contraseña" tipo={mostrarPassword ? 'text' : 'password'} valor={password} alCambiar={setPassword} autoComplete="current-password" required
+          <Campo etiqueta="Contraseña" tipo={mostrarPassword ? 'text' : 'password'} valor={password} alCambiar={setPassword} autoComplete="current-password" required
             accesorio={<button type="button" className="campo-accesorio" aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               aria-pressed={mostrarPassword} onClick={() => setMostrarPassword((visible) => !visible)}><Icono nombre={mostrarPassword ? 'ojoCerrado' : 'ojo'} /></button>} />
         </RevelarCaja>
         <MensajeError error={error} />
         <RevelarCaja orden={2}>
-          <button type="submit" className="boton-acceso" disabled={enviando} aria-busy={enviando}>
-            {enviando ? 'Ingresando…' : 'Ingresar'}
-            <DegradadoInferior />
-          </button>
+          <button type="submit" className="boton" disabled={enviando} aria-busy={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
         </RevelarCaja>
         <RevelarCaja orden={3}>
           <p className="pequeno"><Link className="enlace-tactil" to="/recuperar">¿Olvidaste tu contraseña?</Link></p>

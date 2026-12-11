@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Pausa estático con el estilo plano
+
+`Componentes/Pausa.jsx` (portada, bienvenida de regreso, configuración, estados vacíos y ruta de lecciones) ahora usa el mismo estilo plano sin contornos, la paleta y la cara de Pausa paseante (`utils/pausaAnimada.js`). Se conservan las poses (bienvenida, leyendo, dormido y las expresiones del paseante), las coordenadas y los nombres `data-parte`, así que las animaciones de GSAP y `useMascotaViva` siguen igual. Se regeneraron `docs/marca/mascotas/estados/pausa-{bienvenida,leyendo,dormido}` con `scripts/exportar-mascotas.mjs`. Daisy aprobó las capturas de antes y después en cada lugar.
+
+Verificación local: lint y 293 pruebas de frontend. Sin migraciones.
+
 ## Sesión 2026-12-11 · Inicio de sesión animado
 
 Se adaptó el componente «modern animated sign in» a JSX y CSS propio en `frontend/src/Componentes/ui/InicioSesionAnimado.jsx` (sin TypeScript, Tailwind, shadcn ni Next.js, por las reglas del proyecto; `motion` ya estaba instalado y se usan los íconos propios en lugar de lucide-react). El inicio de sesión suma órbitas con íconos y ondas detrás del título (prop `escena` de `Portada`, oculta en móvil), brillo que sigue al puntero en los campos, revelado en cascada del formulario y botón con degradado. Se conservan Pausa, el logo, la cuadrícula con onda de entrada y las partículas de la contraseña; con menos movimiento no hay animación. Se omitió el botón de Google porque ese acceso no existe.
