@@ -119,7 +119,7 @@ export function useChatTutor(courseId, hilos, alCrearHilo) {
       // La respuesta final reemplaza al borrador con el texto y las citas validadas por el servidor.
       setMensajes((previos) => [...previos, {
         id: final.messageId, role: 'assistant', kind: final.status === 'notice' ? 'notice' : 'answer', noticeCode: final.noticeCode,
-        content: final.answer, citations: final.citations, grounded: final.grounded, estado: 'final',
+        content: final.answer, citations: final.citations, grounded: final.grounded, suggestions: final.suggestions || [], estado: 'final',
       }]);
       setBorrador(null);
       const fuentes = final.citations?.length || 0;

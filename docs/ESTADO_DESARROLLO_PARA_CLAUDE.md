@@ -1,5 +1,16 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Tutor con avisos variados y lecciones sugeridas
+
+Daisy mostró en un video que el tutor repetía siempre «El material publicado de este curso no cubre esta pregunta», incluso ante «¿qué materia estamos viendo?». En `backend/src/services/tutorRespuestasLocales.js` se arman, sin modelo, respuestas que usan solo datos reales del curso: el título, la descripción y las lecciones publicadas.
+- **Sin respaldo (`NO_EVIDENCE`):** el aviso nombra lo que se buscó, cambia de frase en cada turno y tiene una versión propia si se repite la pregunta. También lista hasta 4 lecciones publicadas, primero las que comparten palabras con la pregunta.
+- **Saludo, agradecimiento y «¿de qué es este curso?»:** responden con `GREETING`, `THANKS` y `COURSE_OVERVIEW`, sin llamar al modelo y sin gastar cuota.
+- **Lecciones sugeridas:** la API devuelve `suggestions`, también en el historial. El chat las muestra como fichas con las clases existentes `.chips`/`.chip`, y cada ficha pregunta «Explícame «lección»».
+
+Se mantiene la regla de no llamar al modelo sin evidencia.
+
+Verificación local: backend lint y 461 de 461 pruebas en PostgreSQL; tutor, streaming y evals en MySQL 41 de 41; frontend 293 pruebas; Playwright `tutor.spec.js` 6 de 6. Sin migraciones.
+
 ## Sesión 2026-12-11 · Pausa estático con el estilo plano
 
 `Componentes/Pausa.jsx` (portada, bienvenida de regreso, configuración, estados vacíos y ruta de lecciones) ahora usa el mismo estilo plano sin contornos, la paleta y la cara de Pausa paseante (`utils/pausaAnimada.js`). Se conservan las poses (bienvenida, leyendo, dormido y las expresiones del paseante), las coordenadas y los nombres `data-parte`, así que las animaciones de GSAP y `useMascotaViva` siguen igual. Se regeneraron `docs/marca/mascotas/estados/pausa-{bienvenida,leyendo,dormido}` con `scripts/exportar-mascotas.mjs`. Daisy aprobó las capturas de antes y después en cada lugar.
