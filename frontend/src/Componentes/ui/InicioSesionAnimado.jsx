@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { LazyMotion, domAnimation, m, useMotionTemplate, useMotionValue } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { LazyMotion, domAnimation, m } from 'motion/react';
 import Icono from '../Iconos.jsx';
 import { prefiereMenosMovimiento } from '../../hooks/useMovimiento.js';
 import './InicioSesionAnimado.css';
@@ -8,35 +8,7 @@ const MotionDiv = m.div;
 const MotionSpan = m.span;
 
 // Piezas del inicio de sesión animado (adaptado de «modern animated sign in» a JSX y CSS propio):
-// campo con brillo que sigue al puntero, revelado en cascada, ondas y órbitas decorativas.
-
-// Campo con la misma interfaz que Campo.jsx; el brillo azul sigue al puntero alrededor del control.
-export function CampoBrillo({ etiqueta, tipo = 'text', valor, alCambiar, accesorio, radio = 110, ...resto }) {
-  const id = useId();
-  const [encima, setEncima] = useState(false);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const fondo = useMotionTemplate`radial-gradient(${encima ? radio : 0}px circle at ${x}px ${y}px, #6d83ff, transparent 80%)`;
-
-  function mover({ currentTarget, clientX, clientY }) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    x.set(clientX - left);
-    y.set(clientY - top);
-  }
-
-  const control = <input id={id} type={tipo} value={valor} onChange={(evento) => alCambiar(evento.target.value)} {...resto} />;
-  return (
-    <div className="campo campo-brillo">
-      <label htmlFor={id}>{etiqueta}</label>
-      <LazyMotion features={domAnimation}>
-      <MotionDiv className="campo-brillo-marco" style={{ background: fondo }}
-        onMouseMove={mover} onMouseEnter={() => setEncima(true)} onMouseLeave={() => setEncima(false)}>
-        {accesorio ? <div className="campo-con-accesorio">{control}{accesorio}</div> : control}
-      </MotionDiv>
-      </LazyMotion>
-    </div>
-  );
-}
+// revelado en cascada, ondas y órbitas decorativas.
 
 // Revela su contenido con una franja que se desliza; «orden» escalona la entrada. Sin movimiento, se muestra tal cual.
 export function RevelarCaja({ children, orden = 0, ancho = '100%', className = '' }) {
@@ -111,12 +83,3 @@ export function EscenaOrbitas({ elementos }) {
   );
 }
 
-// Destello que aparece en el borde inferior de un botón al pasar el puntero.
-export function DegradadoInferior() {
-  return (
-    <>
-      <span className="degradado-inferior" aria-hidden="true" />
-      <span className="degradado-inferior degradado-inferior-difuso" aria-hidden="true" />
-    </>
-  );
-}
