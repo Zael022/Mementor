@@ -25,3 +25,23 @@
   .ventana-emergente.confirmacion-nube::before, .ventana-emergente.confirmacion-nube::after, .confirmacion-nube .confirmacion-orbi { display: none; }
   .ventana-emergente.confirmacion-nube .ventana-emergente-cuerpo { overflow: visible; padding: 20px; }
 }
+
+/* Despedida al cerrar sesión: Orbi saluda sobre un velo que cubre la app y luego se desvanece. */
+.despedida-capa {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--fondo, #F6F7FB) 82%, transparent); backdrop-filter: blur(6px);
+}
+.despedida-tarjeta { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.despedida-orbi svg { display: block; width: 128px; height: auto; }
+.despedida-titulo { margin: 8px 0 0; font-size: 1.35rem; font-weight: 800; color: var(--tinta); }
+.despedida-tarjeta .tenue { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-movimiento="reducido"]) .despedida-capa { animation: despedida-entra 0.28s ease-out both; }
+  html:not([data-movimiento="reducido"]) .despedida-capa.saliendo { animation: despedida-sale 0.32s ease-in both; }
+  html:not([data-movimiento="reducido"]) .despedida-orbi { animation: despedida-orbi 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  html:not([data-movimiento="reducido"]) .despedida-tarjeta p { animation: despedida-texto 0.4s 0.2s ease-out both; }
+}
+@keyframes despedida-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes despedida-sale { from { opacity: 1; } to { opacity: 0; } }
+@keyframes despedida-orbi { from { opacity: 0; transform: translateY(24px) scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes despedida-texto { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

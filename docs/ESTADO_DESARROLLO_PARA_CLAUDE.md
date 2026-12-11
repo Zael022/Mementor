@@ -1,5 +1,13 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Despedida al cerrar sesión
+
+Después de aceptar «¿Deseas cerrar sesión?», Orbi aparece saludando sobre un velo difuminado con «¡Hasta pronto, nombre!» y «Cerrando tu sesión…». Dura unos 1,5 s, mientras el servidor cierra la sesión, y luego se desvanece sobre el inicio de sesión. Con menos movimiento se muestra quieta unos 0,7 s. Se anuncia con `role="status"`.
+
+Archivos: `services/confirmacion.js` (`mostrarDespedida`), `Componentes/Confirmaciones.jsx`/`.css` y `context/SesionContext.jsx`. Prueba nueva en `tests/Despedida.test.jsx`.
+
+Verificación local: lint y 295 pruebas de frontend; Playwright `acceso.spec.js` 4 de 4.
+
 ## Sesión 2026-12-11 · Pausa estático con el estilo plano
 
 `Componentes/Pausa.jsx` (portada, bienvenida de regreso, configuración, estados vacíos y ruta de lecciones) ahora usa el mismo estilo plano sin contornos, la paleta y la cara de Pausa paseante (`utils/pausaAnimada.js`). Se conservan las poses (bienvenida, leyendo, dormido y las expresiones del paseante), las coordenadas y los nombres `data-parte`, así que las animaciones de GSAP y `useMascotaViva` siguen igual. Se regeneraron `docs/marca/mascotas/estados/pausa-{bienvenida,leyendo,dormido}` con `scripts/exportar-mascotas.mjs`. Daisy aprobó las capturas de antes y después en cada lugar.
