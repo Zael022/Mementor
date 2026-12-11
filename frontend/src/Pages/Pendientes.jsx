@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { anunciar } from '../Componentes/Anunciador.jsx';
 import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
@@ -8,6 +9,7 @@ import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { colorDeCurso } from '../utils/cursos.js';
 import { fechaHora } from '../utils/fechas.js';
+import { nombreVisible } from '../utils/nombres.js';
 
 const PESTANAS = [
   { id: 'assigned', texto: 'Asignado', vacio: 'No tienes trabajo asignado pendiente.' },
@@ -24,7 +26,7 @@ function PorRevisar({ datos, rol }) {
       {datos.toReview.map((item) => (
         <li key={item.submissionId} style={{ '--color-clase': colorDeCurso(item.courseId) }}>
           <Link to={`${base}/cursos/${item.courseId}/tareas`}>{item.assignmentTitle}</Link>
-          <span className="tenue pequeno">{item.studentName} · {item.courseTitle}</span>
+          <span className="tenue pequeno">{nombreVisible(item.studentName)} · {item.courseTitle}</span>
           <span className="tenue pequeno">Entregada {fechaHora(item.submittedAt)}</span>
         </li>
       ))}
@@ -56,13 +58,11 @@ export default function Pendientes() {
   return (
     <>
       <h1>Pendientes</h1>
-      {rachasPendientes.map((racha) => (
-        <div key={racha.courseId}>
-          <p className="tenue pequeno etiqueta-curso">{racha.courseTitle}</p>
-          <TarjetaRacha racha={racha} enlace={`/estudiante/cursos/${racha.courseId}/racha`} />
-        </div>
-      ))}
-      <nav className="pestanas" aria-label="Estado del trabajo">
+      <div className="filtro-seleccion-movil">
+        <Campo etiqueta="Estado del trabajo" tipo="select" valor={pestana} alCambiar={setPestana}
+          opciones={PESTANAS.map(({ id, texto }) => ({ valor: id, texto: `${texto} (${datos[id].length})` }))} />
+      </div>
+      <nav className="pestanas filtro-pestanas-escritorio" aria-label="Estado del trabajo">
         {PESTANAS.map((opcion) => (
           <a key={opcion.id} href={`#${opcion.id}`} className={pestana === opcion.id ? 'active' : ''} aria-current={pestana === opcion.id ? 'page' : undefined}
             onClick={(evento) => { evento.preventDefault(); setPestana(opcion.id); anunciar(`${opcion.texto}: ${datos[opcion.id].length}`); }}>
@@ -72,7 +72,7 @@ export default function Pendientes() {
       </nav>
       {datos[pestana].length === 0 && <EstadoVacio ilustracion="tarea" titulo={actual.vacio} />}
       <ul className="lista-trabajo panel-seccion" key={pestana}>
-        {datos[pestana].map((tarea) => (
+        {[...datos[pestana]].sort((a, b) => (a.dueAt ? new Date(a.dueAt).getTime() : Infinity) - (b.dueAt ? new Date(b.dueAt).getTime() : Infinity)).map((tarea) => (
           <li key={tarea.id} style={{ '--color-clase': colorDeCurso(tarea.courseId) }}>
             <Link to={`/estudiante/tareas/${tarea.id}`}>{tarea.title}</Link>
             <span className="tenue pequeno">{tarea.courseTitle}</span>
@@ -84,6 +84,13 @@ export default function Pendientes() {
           </li>
         ))}
       </ul>
+      {rachasPendientes.length > 0 && <h2>Práctica diaria</h2>}
+      {rachasPendientes.map((racha) => (
+        <div key={racha.courseId}>
+          <p className="tenue pequeno etiqueta-curso">{racha.courseTitle}</p>
+          <TarjetaRacha racha={racha} enlace={`/estudiante/cursos/${racha.courseId}/racha`} />
+        </div>
+      ))}
     </>
   );
 }

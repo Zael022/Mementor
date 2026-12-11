@@ -59,6 +59,27 @@ export function rutaEstudiante(itemType, itemId, courseId, { lessonId } = {}) {
 
 const hash = (texto) => createHash('sha256').update(texto).digest('hex');
 
+// Vista de solo lectura de la cola de correo existente. Nunca expone avisos de
+// otros usuarios ni de cursos a los que la persona ya no tiene acceso.
+export async function listMyNotifications(user) {
+  let accesos = [];
+  if (user.role === 'student' || user.role === 'learner') {
+    accesos = await Enrollment.findAll({ where: { studentId: user.id, status: 'active' }, attributes: ['courseId'], raw: true });
+  } else if (user.role === 'teacher') {
+    accesos = await CourseTeacher.findAll({ where: { userId: user.id }, attributes: ['courseId'], raw: true });
+  }
+  if (!accesos.length) return [];
+  const cursos = await Course.findAll({ where: { id: [...new Set(accesos.map((acceso) => acceso.courseId))], status: 'published' }, attributes: ['id', 'title'], raw: true });
+  if (!cursos.length) return [];
+  const nombres = new Map(cursos.map((curso) => [String(curso.id), curso.title]));
+  const filas = await NotificationOutbox.findAll({
+    where: { userId: user.id, courseId: cursos.map((curso) => curso.id) },
+    attributes: ['id', 'courseId', 'event', 'title', 'createdAt'],
+    order: [['id', 'DESC']], limit: 50, raw: true,
+  });
+  return filas.map((fila) => ({ id: String(fila.id), titulo: ACCION[fila.event] || 'Novedad del curso', detalle: fila.title, curso: nombres.get(String(fila.courseId)), fecha: fila.createdAt }));
+}
+
 // Encola un aviso para los estudiantes matriculados (o para las personas indicadas). Devuelve cuántas filas nuevas quedaron.
 // `version` distingue cambios distintos del mismo elemento (por ejemplo, la nueva fecha) para no repetir el mismo aviso.
 export async function enqueueNotification({

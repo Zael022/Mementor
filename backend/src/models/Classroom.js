@@ -22,6 +22,8 @@ export const ClassSession = sequelize.define('ClassSession', {
   recordingUrl: { type: DataTypes.STRING(500), allowNull: true },
   recordingPublishedAt: { type: DataTypes.DATE, allowNull: true },
   status: { type: DataTypes.ENUM('scheduled', 'cancelled'), allowNull: false, defaultValue: 'scheduled' },
+  // Fase 6 (14): enlace externo o sala propia con LiveKit.
+  videoProvider: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'external', validate: { isIn: [['external', 'livekit']] } },
   createdBy: ref(),
 }, { tableName: 'class_sessions', underscored: true });
 registrarGrabacion(ClassSession);
@@ -57,7 +59,30 @@ export const Material = sequelize.define('Material', {
   sizeBytes: { type: DataTypes.INTEGER, allowNull: true },
   contentSha256: { type: DataTypes.CHAR(64), allowNull: true },
   uploadedBy: ref(),
+  // Quién puede comentar: todo el curso, solo personas autorizadas o nadie.
+  commentPolicy: { type: DataTypes.ENUM('course', 'restricted', 'closed'), allowNull: false, defaultValue: 'course' },
 }, { tableName: 'materials', underscored: true });
+
+// Excepción explícita de acceso a un material (el dueño no se guarda aquí).
+export const MaterialPermission = sequelize.define('MaterialPermission', {
+  id: id(),
+  materialId: ref(),
+  userId: ref(),
+  role: { type: DataTypes.ENUM('editor', 'commenter', 'viewer'), allowNull: false },
+  grantedBy: ref(true),
+}, { tableName: 'material_permissions', underscored: true });
+
+// Comentario sobre un material; la moderación lo oculta sin borrarlo.
+export const MaterialComment = sequelize.define('MaterialComment', {
+  id: id(),
+  materialId: ref(),
+  courseId: ref(),
+  authorId: ref(),
+  parentId: ref(true),
+  body: { type: DataTypes.TEXT, allowNull: false },
+  hiddenAt: { type: DataTypes.DATE, allowNull: true },
+  hiddenBy: ref(true),
+}, { tableName: 'material_comments', underscored: true });
 
 // Pregunta o respuesta escrita en una lección.
 export const LessonComment = sequelize.define('LessonComment', {

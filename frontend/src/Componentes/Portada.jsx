@@ -49,7 +49,7 @@ function TarjetaRasgo({ rasgo }) {
 }
 
 // Portada pública para ingresar y activar la cuenta, con una cuadrícula discreta detrás del título.
-export default function Portada({ titulo, children }) {
+export default function Portada({ titulo, children, escena = null }) {
   useEffect(() => { document.title = `${titulo} · MENTOR IA`; }, [titulo]);
   const detalles = useRef(null);
   const [animar, setAnimar] = useState(false);
@@ -74,7 +74,7 @@ export default function Portada({ titulo, children }) {
         {/* Pausa se agarra del borde inferior de esta barra y saluda una vez; es decorativa y respeta
             «Mostrar mascotas» y «Menos movimiento». */}
         <Suspense fallback={null}>
-          <Mascota personaje="pausa" estado="bienvenida" rama={false} animacion={1} mensaje={MENSAJE_PORTADA} className="pausa-colgada" interactiva />
+          <Mascota personaje="pausa" estado="bienvenida" rama={false} animacion={1} mensaje={MENSAJE_PORTADA} className="pausa-colgada" interactiva mensajeTemporal />
         </Suspense>
       </header>
 
@@ -83,6 +83,8 @@ export default function Portada({ titulo, children }) {
         <div className="portada-cuadricula" aria-hidden="true">
           <Suspense fallback={null}><ShapeGrid {...CUADRICULA} /></Suspense>
         </div>
+        {/* Escena decorativa opcional (por ejemplo, las órbitas del inicio de sesión), detrás del título. */}
+        {escena && <div className="portada-escena" aria-hidden="true">{escena}</div>}
         <div className="portada-texto">
           <h1>Tus clases, tus tareas y tu avance en un solo lugar</h1>
           <ul className="lista-check">

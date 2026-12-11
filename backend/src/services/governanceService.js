@@ -11,6 +11,7 @@ import { conflict, forbidden, notFound } from '../utils/AppError.js';
 import { recordAudit } from './auditService.js';
 import { confirmPassword } from './authService.js';
 import { isMailConfigured, sendMail } from './mailService.js';
+import { runSql } from '../utils/sql.js';
 
 // Lo que se conserva tras una baja y su motivo (se muestra a la persona y queda en la solicitud).
 export const RETAINED_SUMMARY = [
@@ -100,7 +101,7 @@ export async function exportMyData(user) {
   const row = await User.findByPk(user.id);
   const learning = {};
   for (const [section, sql] of Object.entries(LEARNING_EXPORT)) {
-    learning[section] = await sequelize.query(sql, { replacements: { id: user.id }, type: QueryTypes.SELECT });
+    learning[section] = await runSql(sql, { replacements: { id: user.id }, type: QueryTypes.SELECT });
   }
   return {
     generatedAt: new Date().toISOString(),
@@ -205,29 +206,29 @@ export async function processDeletion(requestId, via, { notify = true } = {}) {
     await DiagnosticResponse.destroy({ where: { userId: user.id }, transaction });
     await RefundRequest.update({ reason: 'Eliminado por la baja de la cuenta.' }, { where: { userId: user.id }, transaction });
     // Conversaciones con el tutor (sus mensajes y citas se borran en cascada) y preferencias personales.
-    await sequelize.query('DELETE FROM ai_threads WHERE user_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM user_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM reminder_deliveries WHERE user_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM notification_outbox WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM ai_threads WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM user_preferences WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM reminder_deliveries WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM notification_outbox WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     // Indicadores de dedicación (Parte B): se borran con la baja.
-    await sequelize.query('DELETE FROM learning_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM lesson_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM notification_unsubscribe_tokens WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM learning_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM lesson_activity_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM notification_unsubscribe_tokens WHERE user_id = :id', { replacements: { id: user.id }, transaction });
     // Comprobantes de asistencia (pueden traer datos de salud): se borran el archivo y el motivo; el registro de asistencia queda.
-    const [comprobantes] = await sequelize.query('SELECT stored_name AS storedName FROM attendance_justifications WHERE student_id = :id AND stored_name IS NOT NULL', { replacements: { id: user.id }, transaction });
-    await sequelize.query("UPDATE attendance_justifications SET stored_name = NULL, file_name = NULL, reason = '(eliminado con la baja de la cuenta)', file_purged_at = :ahora WHERE student_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
+    const [comprobantes] = await runSql('SELECT stored_name AS storedName FROM attendance_justifications WHERE student_id = :id AND stored_name IS NOT NULL', { replacements: { id: user.id }, transaction });
+    await runSql("UPDATE attendance_justifications SET stored_name = NULL, file_name = NULL, reason = '(eliminado con la baja de la cuenta)', file_purged_at = :ahora WHERE student_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
     transaction.afterCommit(() => Promise.all(comprobantes.map((fila) => removeStored('proofs', fila.storedName).catch(() => {}))));
     // Parte C: los mensajes del foro dejan de mostrarse y se vacían; la retroalimentación queda anónima sin vínculo con la persona.
-    await sequelize.query("UPDATE forum_posts SET body = '', deleted_at = COALESCE(deleted_at, :ahora) WHERE author_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
-    await sequelize.query('DELETE FROM forum_reactions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM forum_moderators WHERE user_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM forum_sanctions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM class_feedback_authors WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql("UPDATE forum_posts SET body = '', deleted_at = COALESCE(deleted_at, :ahora) WHERE author_id = :id", { replacements: { id: user.id, ahora: new Date() }, transaction });
+    await runSql('DELETE FROM forum_reactions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM forum_moderators WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM forum_sanctions WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM class_feedback_authors WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     // Parte G: posición y tiempo de lectura de la persona.
-    await sequelize.query('DELETE FROM library_reading_progress WHERE user_id = :id', { replacements: { id: user.id }, transaction });
-    await sequelize.query('DELETE FROM library_reading_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM library_reading_progress WHERE user_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM library_reading_daily WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     // Las partidas de Parejas son práctica personal: no forman parte del registro académico.
-    await sequelize.query('DELETE FROM memory_games WHERE student_id = :id', { replacements: { id: user.id }, transaction });
+    await runSql('DELETE FROM memory_games WHERE student_id = :id', { replacements: { id: user.id }, transaction });
     await row.update({ status: 'completed', processedAt: new Date(), processedVia: via, retainedSummary: RETAINED_SUMMARY }, { transaction });
     return row;
   });
@@ -278,7 +279,7 @@ export async function listDeletionRequests(user) {
 // Resumen de aceptación por documento y versión, sin datos de cada persona.
 export async function consentSummary(user) {
   // Consulta fija con parámetros: ningún fragmento de SQL se arma con texto.
-  const [rows] = await sequelize.query(
+  const [rows] = await runSql(
     `SELECT c.document, c.version, COUNT(*) AS total FROM consent_records c JOIN users u ON u.id = c.user_id
       WHERE (:all = 1 OR u.institution_id = :institutionId)
       GROUP BY c.document, c.version ORDER BY c.document, c.version DESC`,

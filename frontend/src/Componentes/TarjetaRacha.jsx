@@ -11,7 +11,7 @@ export function Llama({ encendida = true, tamano = 56 }) {
 }
 
 // Resumen de la racha: días seguidos, mejor marca y lo que falta hoy.
-export default function TarjetaRacha({ racha, enlace, valorDia }) {
+export default function TarjetaRacha({ racha, enlace, valorDia, topeBono }) {
   const viva = racha.current > 0;
   let estado = 'Completa la práctica de hoy para empezar tu racha.';
   if (racha.completedToday) estado = '¡Listo por hoy! Vuelve mañana para seguir sumando.';
@@ -22,7 +22,7 @@ export default function TarjetaRacha({ racha, enlace, valorDia }) {
       <Llama encendida={viva} />
       <div className="racha-texto">
         <p className="racha-dias"><strong>{racha.current}</strong> {racha.current === 1 ? 'día' : 'días'} seguidos</p>
-        <p className="tenue pequeno">Mejor racha: {racha.best} · {valorDia !== undefined ? `cada día cumplido suma ${String(valorDia).replace('.', ',')} a tu nota` : 'cada día cumplido suma a tu nota'}</p>
+        <p className="tenue pequeno">Mejor racha: {racha.best}{Number(valorDia) > 0 && Number(topeBono) > 0 && ` · cada día cumplido puede sumar ${String(valorDia).replace('.', ',')} a tu nota, hasta el tope del curso`}</p>
         <p>{estado}</p>
       </div>
       {enlace && !racha.completedToday && <Link className="boton" to={enlace}>{racha.atRisk ? 'Salvar mi racha' : 'Practicar hoy'}</Link>}

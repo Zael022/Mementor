@@ -85,6 +85,8 @@ describe('Lector de PDF', () => {
   });
 });
 
+vi.mock('../src/services/confirmacion.js', () => ({ confirmarAccion: vi.fn().mockResolvedValue(true) }));
+
 describe('Sin conexión', () => {
   it('lista los libros guardados y permite borrarlos', async () => {
     localStorage.setItem('mentor.libros.7', JSON.stringify([{ id: 3, title: 'Cuentos de la selva', authors: 'Horacio Quiroga', format: 'pdf', sizeBytes: 2097152 }]));

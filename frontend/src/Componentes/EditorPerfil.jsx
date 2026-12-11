@@ -3,6 +3,7 @@ import Avatar from './Avatar.jsx';
 import Campo from './Campo.jsx';
 import { Aviso, Cargando, MensajeError } from './Estados.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
+import { nombreVisible } from '../utils/nombres.js';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
@@ -45,7 +46,7 @@ export function FotoPerfil() {
 
   return (
     <div className="foto-perfil">
-      <Avatar nombre={usuario.displayName} url={usuario.avatarUrl} className="perfil-avatar" />
+      <Avatar nombre={nombreVisible(usuario.displayName, usuario.email)} url={usuario.avatarUrl} className="perfil-avatar" />
       <div>
         <div className="acciones-compactas">
           <label className="boton secundario">

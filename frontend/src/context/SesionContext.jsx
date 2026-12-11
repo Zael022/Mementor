@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, setCsrfToken } from '../services/api.js';
+import { confirmarAccion } from '../services/confirmacion.js';
 import {
   PREFERENCIAS_BASE, aplicarPreferencias, borrarPreferenciasLocales, guardarPreferenciasLocales, leerPreferenciasLocales,
 } from '../services/preferencias.js';
@@ -37,7 +38,7 @@ export function SesionProvider({ children }) {
   useEffect(() => {
     api.get('/auth/me')
       .then(({ data }) => {
-        setCsrfToken(data.csrfToken);
+        setCsrfToken(data.csrfToken, data.user.id);
         setUsuario(data.user);
         setPendientes(data.pendingConsents || []);
         // Parte G: recuerda quién usa el dispositivo (para sus libros sin conexión) y envía el avance pendiente.
@@ -77,7 +78,7 @@ export function SesionProvider({ children }) {
   const abrirSesion = useCallback(async (data) => {
     // Cada entrada con una cuenta de prueba vuelve a mostrar el recorrido guiado.
     if (data.user?.isDemo) reiniciarRecorridos();
-    setCsrfToken(data.csrfToken);
+    setCsrfToken(data.csrfToken, data.user.id);
     setUsuario(data.user);
     recordarUsuario(data.user);
     setPendientes(data.pendingConsents || []);
@@ -104,6 +105,7 @@ export function SesionProvider({ children }) {
   }, [abrirSesion]);
 
   const cerrarSesion = useCallback(async () => {
+    if (!await confirmarAccion('¿Deseas cerrar sesión?')) return false;
     try {
       await api.post('/auth/logout');
     } finally {
@@ -114,6 +116,7 @@ export function SesionProvider({ children }) {
       confirmadas.current = PREFERENCIAS_BASE;
       setPreferencias(aplicarPreferencias(PREFERENCIAS_BASE));
     }
+    return true;
   }, []);
 
   // Muestra el cambio al instante y lo guarda; si el servidor lo rechaza, vuelve a lo anterior.

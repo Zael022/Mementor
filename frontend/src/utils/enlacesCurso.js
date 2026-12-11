@@ -12,6 +12,17 @@ export function enlaceElemento({ type, id, courseId, lessonId }, rol) {
       default: return `${curso}?seccion=trabajo&ver=clases`;
     }
   }
+  // Quien aprende por su cuenta (catálogo) tiene su propia vista del curso.
+  if (rol === 'learner') {
+    const curso = `/aprendiz/cursos/${courseId}`;
+    switch (type) {
+      case 'lesson': return `/aprendiz/lecciones/${id}`;
+      case 'assignment': return `/aprendiz/tareas/${id}`;
+      case 'assessment': return `/aprendiz/evaluaciones/${id}`;
+      case 'material': case 'document': return lessonId ? `/aprendiz/lecciones/${lessonId}` : curso;
+      default: return curso;
+    }
+  }
   const base = `${rol === 'teacher' ? '/docente' : '/admin'}`;
   const curso = `${base}/cursos/${courseId}`;
   switch (type) {

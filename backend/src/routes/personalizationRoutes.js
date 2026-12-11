@@ -9,6 +9,7 @@ const router = Router();
 const student = requireRole('student');
 
 router.get('/me/preferences', requireAuth, personalization.getPreferences);
+router.get('/me/notifications', requireAuth, personalization.myNotifications);
 router.patch('/me/preferences', requireAuth, validateBody(preferencesSchema), personalization.updatePreferences);
 // Baja de avisos por correo con el enlace del propio correo: no pide sesión, el enlace es de un solo uso (Parte F).
 router.post('/notifications/unsubscribe', limiter({ name: 'avisos-baja', windowMinutes: 15, max: 30 }), validateBody(unsubscribeSchema), personalization.unsubscribe);

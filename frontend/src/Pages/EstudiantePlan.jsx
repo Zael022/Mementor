@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import BarraProgreso from '../Componentes/BarraProgreso.jsx';
 import { Link } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
@@ -28,7 +29,11 @@ function sumarDias(dia, cantidad) {
 }
 // El mediodía UTC evita que la fecha cambie al mostrarla en otra zona.
 const nombreDia = (dia) => new Date(`${dia}T12:00:00Z`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-const fechaCorta = (iso) => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' });
+const fechaRepaso = (iso) => new Date(iso).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+function RepasoProgramado({ tema }) {
+  return <li><div><h4>{tema.topicTitle}</h4></div><div className="memoria" title="Estimación del modelo, no una calificación"><div className="memoria-barra" aria-hidden="true"><div style={{ width: `${tema.recallPct}%` }} /></div><span>{tema.recallPct} %</span></div></li>;
+}
 
 // Repasos del curso: los que tocan hoy se pueden registrar con una autoevaluación.
 function Repasos({ cursoId }) {
@@ -49,14 +54,20 @@ function Repasos({ cursoId }) {
   const tocan = lista.filter((tema) => tema.status === 'due');
   const programados = lista.filter((tema) => tema.status === 'scheduled');
   const nuevos = lista.filter((tema) => tema.status === 'new');
+  const porDia = new Map();
+  for (const tema of [...programados].sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt))) {
+    const dia = fechaRepaso(tema.dueAt);
+    if (!porDia.has(dia)) porDia.set(dia, []);
+    porDia.get(dia).push(tema);
+  }
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-repaso">
       <h2 id="titulo-repaso">Repaso espaciado</h2>
-      <p className="tenue">
-        Cada tema vuelve justo antes de que sea probable olvidarlo. Tus evaluaciones lo programan solas;
-        al repasar, intenta recordar sin mirar y luego elige qué tan bien te fue.
-      </p>
+      <details className="ayuda-compacta">
+        <summary>¿Cómo funciona el repaso?</summary>
+        <p className="tenue">Cada tema vuelve justo antes de que sea probable olvidarlo. Tus evaluaciones lo programan solas; al repasar, intenta recordar sin mirar y luego elige qué tan bien te fue.</p>
+      </details>
       <MensajeError error={repasos.error || envio.error} />
       <p role="status" className="texto-exito">{mensaje}</p>
 
@@ -83,20 +94,14 @@ function Repasos({ cursoId }) {
       {programados.length > 0 && (
         <>
           <h3>Próximos repasos</h3>
-          <ul className="lista-repaso">
-            {programados.map((tema) => (
-              <li key={tema.topicId}>
-                <div>
-                  <h3>{tema.topicTitle}</h3>
-                  <p className="tenue pequeno">Toca el {fechaCorta(tema.dueAt)}</p>
-                </div>
-                <div className="memoria" title="Estimación del modelo, no una calificación">
-                  <div className="memoria-barra" aria-hidden="true"><div style={{ width: `${tema.recallPct}%` }} /></div>
-                  <span>{tema.recallPct} %</span>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {[...porDia].map(([dia, temas]) => (
+            <details key={dia} className="ayuda-compacta">
+              <summary>{dia} ({temas.length})</summary>
+              <ul className="lista-repaso">
+                {temas.map((tema) => <RepasoProgramado key={tema.topicId} tema={tema} />)}
+              </ul>
+            </details>
+          ))}
         </>
       )}
       {nuevos.length > 0 && (
@@ -169,7 +174,6 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
     if (respuesta) alCambiar(respuesta.data);
   }
   async function archivar() {
-    if (!window.confirm('¿Archivar este plan? Podrás crear otro cuando quieras.')) return;
     if (await envio.ejecutar(() => api.delete(`/study-plans/${plan.id}`)) !== undefined) alCambiar(null);
   }
 
@@ -180,9 +184,7 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
         <li>{plan.minutesPerSession} min por día</li>
         <li>{plan.doneMinutes} de {plan.totalMinutes} min hechos ({avance} %)</li>
       </ul>
-      <div className="medidor-barra" role="progressbar" aria-valuenow={avance} aria-valuemin={0} aria-valuemax={100} aria-label="Avance del plan">
-        <div style={{ width: `${avance}%` }} />
-      </div>
+      <BarraProgreso valor={avance} etiqueta="Avance del plan" textoValor={`${plan.doneMinutes} de ${plan.totalMinutes} minutos (${avance} %)`} />
       {plan.unscheduledMinutes > 0 && (
         <Aviso tipo="error">
           No caben {plan.unscheduledMinutes} minutos antes de la fecha objetivo. Elige una fecha posterior, más días o más minutos y rehaz el plan.
@@ -192,7 +194,7 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
       {plan.items.length === 0 && <p className="tenue">No hay nada pendiente en este curso por ahora. ¡Buen trabajo!</p>}
       {[...porDia.entries()].map(([dia, items]) => (
         <div key={dia}>
-          <h3 className={`plan-dia${dia === plan.today ? ' hoy' : ''}`}>{nombreDia(dia)}</h3>
+          <h3 className={dia === plan.today ? 'plan-dia hoy' : 'plan-dia'}>{dia === plan.today ? 'Hoy · ' : ''}{nombreDia(dia)}</h3>
           <ul className="plan-sesiones">
             {items.map((item) => (
               <li key={item.id} className={item.status}>
@@ -205,9 +207,11 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
                 </div>
                 <span className="tenue minutos">{item.minutes} min</span>
                 {item.status !== 'done' && (
-                  <div className="acciones-compactas">
+                  <details className="sesion-acciones">
+                    <summary aria-label={`Más acciones para ${item.description}`}>Más acciones</summary>
+                    <div className="acciones-compactas">
                     <label className="pequeno">
-                      Mover a{' '}
+                      Reprogramar{' '}
                       <input type="date" value={item.scheduledDate} min={plan.today} max={plan.targetDate} disabled={envio.enviando}
                         onChange={(evento) => evento.target.value && editar(item, { scheduledDate: evento.target.value })} />
                     </label>
@@ -215,7 +219,8 @@ function PlanVigente({ plan, alCambiar, alRehacer }) {
                       onClick={() => editar(item, { status: item.status === 'skipped' ? 'pending' : 'skipped' })}>
                       {item.status === 'skipped' ? 'Recuperar' : 'Omitir'}
                     </button>
-                  </div>
+                    </div>
+                  </details>
                 )}
               </li>
             ))}
@@ -240,7 +245,7 @@ function PlanEstudio({ cursoId }) {
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-plan">
-      <h2 id="titulo-plan">Plan de estudio</h2>
+      <h2 id="titulo-plan" className="plan-salto" tabIndex={-1}>Plan de estudio</h2>
       <p className="tenue">
         Se arma con tu dominio por tema y los prerrequisitos del curso: primero lo que más te cuesta, sin pasar de los minutos que elijas.
       </p>
@@ -273,12 +278,14 @@ export default function EstudiantePlan() {
 
   return (
     <>
-      <h1>Mi plan</h1>
+      <h1 id="inicio-plan" className="plan-salto" tabIndex={-1}>Mi plan</h1>
       <Campo etiqueta="Curso" tipo="select" valor={cursoId} alCambiar={setElegido}
         opciones={cursos.datos.map((curso) => ({ valor: curso.id, texto: curso.title }))} />
+      <p><a href="#titulo-plan">Ir al plan de estudio</a></p>
       {/* La clave reinicia el estado al cambiar de curso. */}
       <Repasos key={`r${cursoId}`} cursoId={cursoId} />
       <PlanEstudio key={`p${cursoId}`} cursoId={cursoId} />
+      <p><a href="#inicio-plan">Volver arriba</a></p>
     </>
   );
 }

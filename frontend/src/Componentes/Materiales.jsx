@@ -4,6 +4,7 @@ import { useBaseGestion } from './EncabezadoCurso.jsx';
 import Campo from './Campo.jsx';
 import CargaArchivo from './CargaArchivo.jsx';
 import { Cargando, Insignia, MensajeError } from './Estados.jsx';
+import { AccionesMaterial } from './MaterialPermisos.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
@@ -27,12 +28,13 @@ export function ListaMateriales({ cursoId, leccionId, vacio = 'No hay materiales
   return (
     <ul className="lista-simple">
       {materiales.datos.map((material) => (
-        <li key={material.id}>
+        <li key={material.id} className="material-con-acciones">
           <span><span className="icono-material">{material.kind === 'link' ? 'Enlace' : 'Archivo'}</span> <EnlaceMaterial material={material} /></span>
           <span className="tenue pequeno">
             {mostrarLeccion && material.lessonTitle ? `${material.lessonTitle} · ` : ''}
             {material.kind === 'file' ? `${material.fileName} · ${tamanoArchivo(material.sizeBytes)}` : 'Se abre en otra pestaña'}
           </span>
+          <AccionesMaterial material={material} alCambiar={materiales.recargar} />
         </li>
       ))}
     </ul>
@@ -106,26 +108,31 @@ export function GestorMateriales({ cursoId, leccionId = null }) {
       {propios.length === 0 && !materiales.cargando && <p className="tenue">No hay materiales todavía.</p>}
       <ul className="lista-simple">
         {propios.map((material) => (
-          <li key={material.id}>
+          <li key={material.id} className="material-con-acciones">
             <span>
               <span className="icono-material">{material.kind === 'link' ? 'Enlace' : 'Archivo'}</span> <EnlaceMaterial material={material} />
               {material.kind === 'file' && <EstadoIndexacion knowledge={material.knowledge} cursoId={cursoId} />}
             </span>
-            <button type="button" className="boton peligro" onClick={() => eliminar(material.id)}>Quitar</button>
+            {material.canModerate !== false && (
+              <button type="button" className="boton peligro" onClick={() => eliminar(material.id)}>Quitar <span className="solo-lector">{material.title}</span></button>
+            )}
+            <AccionesMaterial material={material} alCambiar={materiales.recargar} />
           </li>
         ))}
       </ul>
       <Campo etiqueta="Título del material" valor={titulo} alCambiar={setTitulo} maxLength={180} ayuda="Opcional si subes un archivo: se usa el nombre del archivo." />
       <div className="fila-formulario">
         <Campo etiqueta="Enlace (https://…)" tipo="url" valor={url} alCambiar={setUrl} placeholder="https://" />
-        <button type="button" className="boton secundario" disabled={enviando || !titulo || !url} onClick={agregarEnlace}>Agregar enlace</button>
+        <button type="button" className="boton secundario" disabled={enviando || !titulo.trim() || !url.trim()} onClick={agregarEnlace}>Agregar enlace</button>
       </div>
+      {!enviando && (!titulo.trim() || !url.trim()) && <p className="tenue pequeno">Escribe un título y un enlace para agregarlo.</p>}
       <CargaArchivo archivo={archivo} alElegir={elegir} alRechazar={(motivo) => { setArchivo(null); setRechazo(motivo); }} deshabilitado={enviando} />
       <div className="acciones">
         <button type="button" className="boton" disabled={enviando || !archivo} onClick={subirArchivo}>
           {enviando && archivo ? 'Subiendo…' : error && archivo ? 'Reintentar subida' : 'Subir archivo'}
         </button>
       </div>
+      {!enviando && !archivo && <p className="tenue pequeno">Elige un archivo para subirlo.</p>}
       {rechazo && <p className="aviso error" role="alert">{rechazo}</p>}
       {subido && (
         <p className="aviso exito" role="status">

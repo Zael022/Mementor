@@ -1,5 +1,222 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-11 · Inicio de sesión animado
+
+Se adaptó el componente «modern animated sign in» a JSX y CSS propio en `frontend/src/Componentes/ui/InicioSesionAnimado.jsx` (sin TypeScript, Tailwind, shadcn ni Next.js, por las reglas del proyecto; `motion` ya estaba instalado y se usan los íconos propios en lugar de lucide-react). El inicio de sesión suma órbitas con íconos y ondas detrás del título (prop `escena` de `Portada`, oculta en móvil), brillo que sigue al puntero en los campos, revelado en cascada del formulario y botón con degradado. Se conservan Pausa, el logo, la cuadrícula con onda de entrada y las partículas de la contraseña; con menos movimiento no hay animación. Se omitió el botón de Google porque ese acceso no existe.
+
+Verificación local con PostgreSQL 16: backend 458 pruebas aprobadas; frontend lint, 293 pruebas y compilación aprobados; Playwright 123 aprobadas, 2 omitidas y 1 fallo en `e2e/pagos.spec.js` (no aparece «MODO DE PRUEBAS: no se cobra dinero»), que también falla sin este cambio en `despliegue-nube`. Sin despliegue.
+
+## Sesión 2026-12-11 · Catálogo de prueba para compras
+
+Daisy no podía probar compras ni ver el catálogo como aprendiz externo porque no había cursos públicos. Con `DEMO_MODE=on`, el modo de prueba ahora crea cuatro cursos públicos con ficha publicada en la «Institución de prueba» (dos gratis, uno en colones con fechas y cupo, uno en dólares). La cuenta de aprendiz de prueba ya cursa el de HTML. Detalle en ADR 0011, punto 7. Sin migraciones; con el modo apagado no se crea nada.
+
+Prueba nueva en `tests/demo.test.js`: las fichas pasan el mismo validador del formulario, no se duplican, se ven sin sesión y la aprendiz compra el curso en colones con la pasarela simulada y entra al curso.
+
+Verificación local con PostgreSQL 16: backend lint y 459 de 459 pruebas; frontend lint, 292 pruebas y compilación; Playwright 124 aprobadas, 2 omitidas y ningún fallo (la corrida completa se cortó por tiempo en la prueba 109 y las 16 restantes de teléfono se corrieron aparte). No se probó en MySQL local. Capturas del catálogo con el modo encendido revisadas a mano. Nada desplegado.
+
+## Sesión 2026-12-11 · Carga diferida de navegación
+
+La estructura de navegación autenticada se carga al acceder a ella y también al abrir el catálogo con sesión; las rutas públicas no necesitan cargarla inicialmente. En compilaciones locales comparables, el bloque principal pasó de 113,85 kB (36,99 kB gzip) a 69,52 kB (23,22 kB gzip), y vendor-motion dejó de aparecer en la precarga del HTML. El precaché completo pasó de 190 entradas / 4439,04 KiB a 202 / 4446,37 KiB; no se afirma ahorro de descarga total. Verificación: 298 pruebas de frontend con dobles, lint y compilación. En Chromium local (320 y 1280 px), se abrió un PDF sintético guardado en Cache Storage tras activar modo sin conexión y se comprobó que el precaché incluía el worker PDF y ninguna URL de API. En escritorio se abrieron los seis paneles por rol con respuestas simuladas. No se empleó la base de datos ni se midió producción. No se ha desplegado.
+
+## Sesión 2026-12-11 · Actualización y optimización local
+
+Se actualizó `despliegue-nube` hasta `8270c31` con avance rápido. Los cambios anteriores quedaron en un stash y se recuperaron los archivos locales independientes. Sobre la versión nueva se reaplicaron la carga diferida de Orbi para confirmaciones y la pausa de consultas de notificaciones mientras la pestaña está oculta. Se instalaron dependencias sin migraciones ni cambios de base de datos. Verificación local: 298 pruebas de frontend con dobles, lint de frontend y backend y compilación. La PWA generó 190 entradas de precaché (4439,04 KiB); la sala de video se excluye del precaché. No se ejecutaron las pruebas integrales que preparan datos ni se verificó el backend desplegado o el recorrido completo de PDF sin conexión. Sin despliegue.
+
+## Sesión 2026-12-10 · Revisión visual con Playwright
+
+Se recorrieron con Chromium las 48 pantallas de `capturas/pantallas.spec.js` y todos los enlaces internos del menú de estudiante, docente, administración y operación de plataforma, en escritorio (1440 px) y móvil (Pixel 7), sobre `despliegue-nube` con las fases 5b y 6. En cada pantalla se midió desbordamiento horizontal, imágenes rotas, errores de la API y de la página.
+
+Arreglos: la insignia «Reforzar» de Mi progreso se comprimía letra por letra en móvil; las transiciones de Convocatorias quedaban escalonadas; varias fechas (auditoría, progreso, analítica, invitaciones, soporte, salud, cuentas, hallazgos, organización, Mi espacio, importación) usaban el idioma del navegador y salían en formato inglés; Gobernanza mostraba «No tienes permisos» a la operación de plataforma. El script de capturas usa el selector exacto de Contraseña.
+
+Sin desbordamiento horizontal en ninguna ruta. Pausa paseante puede quedar sobre el título del aviso de actividad al detenerse (diseño actual, no se cambió). Los mensajes de validación nativos y los campos de fecha siguen el idioma del navegador.
+
+Verificación local con PostgreSQL 16 en bases efímeras: frontend lint, 292 pruebas y compilación aprobados; backend lint y 458 pruebas aprobadas; Playwright 123 aprobadas, 2 omitidas y 1 fallo intermitente de contraste de axe en `asistencia.spec.js` que pasó dos veces al repetirlo solo (en la corrida previa ocurrió lo mismo con `busqueda.spec.js`).
+
+## Sesión 2026-12-10 · Prueba de biblioteca en Playwright
+
+`e2e/biblioteca.spec.js` fallaba en `despliegue-nube` y en el PR #90 porque `getByRole('link', { name: 'Leer' })` coincidía también con la campana «Notificaciones, 0 sin leer» (el nombre se compara como texto parcial). Se agregó `exact: true` a los dos enlaces «Leer». La aplicación no cambió.
+
+Verificación: no se ejecutó Playwright localmente porque el entorno no tenía MySQL; el resultado queda a cargo del job «Navegador (Playwright)» del CI.
+
+## Sesión 2026-12-10 · Fase 6 de los 52 componentes (reuniones)
+
+Rama `feature/fase-6-reuniones` desde la fase 5. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 13) y guía en `docs/VIDEO_LIVEKIT.md`. Migración `20261214000100-reuniones` con `down`.
+
+- 15 apuntes privados por clase: extiende `PersonalNote`, así que también salen en «Mi espacio».
+- 20 historial de reuniones en `/reuniones`.
+- 14 sala de video propia con LiveKit para pruebas:
+  - detrás de la flag `video_livekit` (apagada) y de `LIVEKIT_URL`, `LIVEKIT_API_KEY` y `LIVEKIT_API_SECRET`, que solo van en el servidor;
+  - el token se firma en la API y vale solo para esa sala;
+  - sin grabación.
+- `vercel.json` ahora permite cámara, micrófono y pantalla solo en el propio sitio, y la conexión a `*.livekit.cloud`. Necesita autorización antes de publicarse.
+- 16 a 19 siguen bloqueados (consentimiento, almacenamiento y costo de voz a texto).
+
+Verificación local:
+- Lint y compilación aprobados.
+- Vitest: 292 (5 nuevas en `Reuniones6.test.jsx`, con `livekit-client` simulado).
+- Backend: 458 de 458 en PostgreSQL; en MySQL 8, 457 aprobadas y 1 omitida (solo de PostgreSQL). Las 3 pruebas nuevas están en `meetings.test.js`: privacidad entre personas e instituciones, filtros y token limitado.
+- Migración down/up en ambos motores.
+- Playwright completo: 122 aprobadas, incluidas las 4 nuevas de `fase-6-reuniones` (escritorio y teléfono, con axe). Fallaron `biblioteca` y `pagos`, que ya fallaban antes.
+- La conexión real con LiveKit no se probó, porque no hay cuenta ni red hacia `livekit.cloud`.
+- Nada desplegado.
+
+Pendiente: fase 7 (regresión y documentación); probar la sala con una cuenta real de LiveKit; sincronizar `develop` con `despliegue-nube` antes de los PR.
+
+## Sesión 2026-12-10 · Fase 5b de los 52 componentes (docente con IA y proyectos del aprendiz)
+
+Misma rama `feature/fase-5-ia-aprendiz`. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 12). Migración `20261213000100-docente-ia` con `down`.
+
+- 39 examen completo con IA, con fuentes por pregunta y revisión obligatoria antes de publicar.
+- 40 planificador de clases (tiempos que cuadran, solo recursos reales del curso) que se convierte en lección en borrador.
+- 41 guía de estudio y ejercicios con soluciones como versiones de la lección.
+- 42 rúbricas por tarea que suman el puntaje y deben aprobarse; la retroalimentación sugiere un nivel por criterio y la nota la pone el docente.
+- 48 proyectos prácticos del aprendiz con hitos.
+- Se extendieron piezas existentes en lugar de duplicarlas (lista en la sección 12).
+
+Verificación local:
+- Lint y compilación aprobados.
+- Vitest: 287 (5 nuevas en `Docente5b.test.jsx`).
+- Backend: 455 de 455 en PostgreSQL; en MySQL 8, 454 aprobadas y 1 omitida (solo de PostgreSQL). Las 7 pruebas nuevas están en `teachingAi.test.js`.
+- Migración down/up en ambos motores.
+- Playwright completo: 118 aprobadas, incluidas las 8 nuevas de `fase-5b-docente` (escritorio y teléfono, con axe y sin desborde). Fallaron `biblioteca` y `pagos`, que ya fallaban en la rama base; `asistencia` esta vez pasó.
+- Nada desplegado.
+
+Pendiente (fase 6 resuelta en la sesión siguiente): fase 7 (regresión y documentación); sincronizar `develop` con `despliegue-nube` antes de los PR.
+
+## Sesión 2026-12-10 · Fase 5a de los 52 componentes (aprendiz con IA)
+
+Rama `feature/fase-5-ia-aprendiz` desde la fase 4. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 11). Migración `20261212000100-aprendiz-ia` con `down`.
+
+- 23 recorrido de bienvenida con pausa (extiende `RecorridoGuiado`), 24 diagnóstico adaptativo, 25 rutas editables con cursos reales del catálogo, 46 tarjetas con repaso espaciado, 47 base de conocimiento personal detrás de la flag `personal_rag` (apagada).
+- Cuatro agentes nuevos solo de flujo (no salen en el catálogo del panel de IA), con instrucción versionada y hash en `prompts.lock.json`.
+
+Verificación local: lint y compilación aprobados; Vitest 282 (7 nuevas); backend 448 de 448 en PostgreSQL y 447 de 447 en MySQL 8 (7 pruebas nuevas en `learnerAi.test.js`; `tests/evals/router.test.js` ahora incluye los niveles de los agentes nuevos); migración down/up en ambos motores. Playwright completo: 109 aprobadas (incluidas las 6 nuevas de `fase-5a-aprendiz` en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente (resuelto en la sesión siguiente): fase 5b; sincronizar `develop` con `despliegue-nube` antes de los PR.
+
+## Sesión 2026-12-09 · Fase 4a de los 52 componentes (operación y paneles)
+
+Rama `feature/fase-4-paneles` desde la fase 3. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 10). Migración nueva con `down`.
+
+- 30 flags, 31 salud, 35 informes CSV seguros, 36 soporte, 27 organización e importación CSV, 28 hallazgos, 29 cuentas globales, 37 analítica institucional.
+- Corregido: el filtro por grupo de acciones de la bitácora borraba los `_`.
+
+Verificación local: lint y compilación aprobados; Vitest 270; backend 436 de 436 en PostgreSQL y 435 de 435 en MySQL 8 (una prueba es solo de PostgreSQL); migración down/up en ambos motores. Playwright completo: 99 aprobadas (incluidas las 8 nuevas de la fase 4a en escritorio y teléfono) y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). Capturas en 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Fase 4b en la misma rama (migración `20261211000100-espacio-personal` con `down`): Pomodoro (49), metas (50) y «Mi espacio» (45) para estudiantes y aprendices, todo privado. Pruebas nuevas: 5 del backend, 5 de Vitest y 2 E2E (escritorio y teléfono). Verificación al cerrar la fase 4: lint y compilación aprobados; Vitest 275; backend 441 de 441 en PostgreSQL y 440 de 440 en MySQL 8; migración down/up en ambos motores; Playwright completo con 102 aprobadas y las mismas 3 fallas previas (`asistencia`, `biblioteca`, `pagos`). La prueba `busqueda` fallaba a veces por contraste medido a mitad de una animación: ahora espera a que terminen antes de revisar la accesibilidad (6 de 6 corridas aprobadas). Capturas de «Mi espacio» sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 5.
+
+## Sesión 2026-12-09 · Fase 3 de los 52 componentes (permisos por material, comentarios, semillas y bitácora)
+
+Rama `feature/fase-3-permisos-materiales` desde la fase 2. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 9). Migración nueva con `down`.
+
+- 09–11: roles por material (dueño, editor, comentarista, lector), sin delegación; el lector siempre lee y descarga.
+- 10: comentarios moderables por material con política (curso, restringida, cerrada).
+- 22: `npm run semillas` en bases aisladas, con reinicio protegido.
+- 33: bitácora con filtros y línea de tiempo.
+
+Verificación local: lint y compilación aprobados; Vitest 263; backend 429 de 429 en PostgreSQL; en MySQL 8 la suite completa pasa (la prueba de migraciones up/down/up necesitó un usuario con permisos de root, como en el CI). Hay 8 pruebas nuevas de permisos y bitácora y 3 de semillas. Playwright completo: aprobadas salvo las 3 fallas previas de la rama base (`asistencia`, `biblioteca`, `pagos`); `comunidad` se ajustó porque la bitácora ahora tiene filtros. Capturas en 360, 390 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 4.
+
+## Sesión 2026-12-09 · Fase 2 de los 52 componentes (búsqueda, acceso y herramientas IA)
+
+Rama `feature/fase-2-busqueda-login` desde la fase 1. Detalle en `docs/AUDITORIA_52_COMPONENTES.md` (sección 8).
+
+- 06: partículas en el login solo ante un `401` real (`ParticulasContrasena.jsx`).
+- 07–08: buscador global en la cabecera con `GET /api/v1/search` autorizado por rol e institución.
+- 21: fila de iconos de herramientas de IA solo en teléfono (`HerramientasTelefono.jsx`).
+
+Verificación local: lint y compilación aprobados; Vitest 257 aprobadas; backend 418 aprobadas (3 nuevas de búsqueda); Playwright completo 87 aprobadas y las 3 fallas previas de la rama base (`asistencia`, `biblioteca`, `pagos`). La revisión de axe en el buscador encontró poco contraste en la opción activa y se corrigió. Capturas en 360, 390, 768 y 1280 px, claro y oscuro, sin errores ni violaciones. Sin migraciones. Nada desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` antes de los PR; fase 3.
+
+## Sesión 2026-12-09 · Fase 1 de los 52 componentes (navegación)
+
+Rama local `feature/fase-1-navegacion` desde `origin/despliegue-nube` en `8fcc723`. La auditoría de fase 0 y el detalle de lo implementado están en `docs/AUDITORIA_52_COMPONENTES.md` (secciones 1–7).
+
+- 01, 13: barra estrecha de módulos y barra contextual por rol; cuenta y plegado abajo; cabecera con Atrás/Adelante reales (índice de `history.state`), notificaciones intactas.
+- 02, 03: indicadores compartidos de puntero/foco y de ruta activa (`Indicadores.jsx`, `layoutId`, resorte 380/32/0,8).
+- 04: cada clase es un submenú con sus secciones reales; en el teléfono los módulos son secciones plegables del cajón.
+- 05: completa, compacta u oculta por persona (`localStorage` con id de usuario), `inert` y movimiento reducido; el cambio a cajón es por CSS a 900 px.
+- 12: `GrupoMenus` (`MenuDesplegableAnimado.jsx`), un contenedor flotante que se transforma entre menús del grupo; menú de cuenta y módulos compactos.
+- 32: navegación por rol en `utils/navegacion.js`; `tests/NavegacionRoles.test.js` la contrasta con `Rutas.jsx`.
+- 51: `Desplazamiento.css` y `utils/desplazamiento.js`. 52: `BarraProgreso.jsx` en el rango del curso, Mi plan y el curso del aprendiz.
+
+Verificación local: lint y compilación aprobados; 247 pruebas de Vitest (21 nuevas). Playwright con backend real sobre PostgreSQL local en bases `_e2e` efímeras: 28 recorridos de menú, móvil, rediseño, acceso y accesibilidad aprobados. Capturas con datos ficticios interceptados en 360, 390, 768 y 1280 px, claro y oscuro, sin errores ni violaciones de axe. En la suite completa fallan también en la rama base `asistencia` (contraste), `biblioteca` (el nombre «leer» coincide con el enlace de notificaciones) y `pagos` (texto del modo de pruebas): no son de esta fase. Las dos de `gobernanza-agentes` sí venían de esta fase (selector `getByLabel('Curso')` ambiguo) y se ajustaron. Sin cambios de backend ni migraciones. Nada subido ni desplegado.
+
+Pendiente: sincronizar `develop` con `despliegue-nube` (77 commits) antes del PR de la fase; fase 2 (06, 07–08, 21).
+
+## Sesión 2026-12-09 · Capa transparente de Pausa
+
+Se verificaron los 87 PR fusionados como ancestros de `origin/despliegue-nube` en `21ec3cf`. El PR #89 sigue abierto desde `despliegue-nube` hacia `main`. El PR #23 figura cerrado sin fusión.
+
+Pausa vuelve a estar superpuesto con una capa transparente de altura cero. Conserva su posición al desplazar Mi plan y puede caminar en el piso de la pantalla. En móvil reserva distancia sobre los accesos inferiores mediante la altura medida de la barra, sin agregar espacio al contenido. Se mantienen los controles de visibilidad y de movimiento.
+
+Verificación local: lint, compilación y 221 pruebas de frontend aprobadas. Playwright aprobó 17 recorridos dirigidos y omitió dos por el tipo de dispositivo, con Chromium y MySQL real en una base efímera. Se comprobó el desplazamiento de Mi plan y el paseo por el piso en móvil y escritorio. El backend no cambió.
+
+## Sesión 2026-12-08 · Pausa y desplazamiento móvil
+
+En la grabación de Mi plan, Pausa aparecía sobre el texto o se ocultaba al desplazar la página. La cabecera móvil ahora reserva una franja para el personaje. La franja se ajusta a la altura de sus frases y mantiene las preferencias de movimiento y visibilidad. La barra inferior del estudiante centra Inicio y reparte los accesos de ambos lados. Las barras de desplazamiento siguen la paleta del tema, el mes cabe en móvil y Mi plan ofrece enlaces para saltar al plan y volver arriba.
+
+Verificación local: lint, compilación y 221 pruebas de frontend aprobadas. La primera pasada de Chromium para Pausa, menú y reflujo aprobó 10 y omitió 3 según el perfil. La repetición móvil con la barra centrada aprobó 4 y omitió las 2 pruebas específicas de escritorio. Se comprobó Pausa en Mi plan a 320 px con desplazamiento y texto al 150 %. Se midió el centro de Inicio y el ancho de la cuadrícula mensual en 320, 360, 390 y 430 px, en ambos temas y escalas. Playwright usó el backend local, MySQL real en bases efímeras y dobles de los servicios externos. No se repitió la suite de backend ni se usaron teléfonos físicos.
+
+## Sesión 2026-12-08 · Pasarela del catálogo
+
+Se adaptó Liquid Checkout a React y CSS del proyecto para la pasarela simulada de estudiantes externos. El comercio, el curso y el importe provienen de la sesión de pago. El efecto de agua respeta «Menos movimiento». El formulario ofrece las tarjetas de prueba del servidor y conserva el flujo de rechazo, matrícula, recibo y reembolso.
+
+Verificación local: lint y compilación de frontend aprobados, 221 pruebas con jsdom y dobles de API aprobadas. Playwright aprobó el recorrido de pago, incluidos rechazo, reintento, compra, recibo y reembolso, con una comprobación de ancho y axe a 320 px. Se usaron el backend local, MySQL real en `mentor_checkout_e2e` y la pasarela simulada. La base efímera se eliminó. El backend no cambió y se conserva el resultado de su suite de la sesión anterior.
+
+## Sesión 2026-12-08 · Recorridos móviles
+
+Rama `codex/mejoras-moviles` desde `origin/despliegue-nube` en `1837e1a`. Se preservó la copia de trabajo de `main`. Los cambios son de la aplicación y sus pruebas. La portada, el Anteproyecto y el Libro de Marca quedan fuera del alcance de esta sesión.
+
+- Mi progreso reinicia las tres consultas al elegir otro curso. Recomendaciones distingue carga, error con reintento y consulta vacía. Los temas sin evidencia se agrupan. Mi actividad vincula la consulta al curso y ofrece selección de día en el gráfico y tabla.
+- La barra inferior permite varias filas sin reducir la escala de texto. El menú móvil enfoca el botón de cierre, contiene la navegación de teclado, muestra el perfil activo y facilita el selector de perfiles autorizado. Al cambiar de ruta enfoca el contenido.
+- El calendario comparte el desplazamiento mensual entre días y fechas. Los controles cambian la semana o el mes activo y mantienen filtros y salto a fecha. En la primera pasada la página midió 330 px a 320 px de viewport y texto al 150 %.
+- Pendientes y Sala muestran selectores móviles. Inicio sitúa las entregas antes de las demás clases y de la bienvenida de regreso. Mi plan agrupa sesiones y repasos por día. Sala deja más espacio al formulario al escribir. Biblioteca distingue estados de la consulta y conserva las descargas. La tarjeta de estudiante muestra la acción de abrir el curso.
+
+[Capturas comparables y reproducción](mockups/mejoras-moviles/README.md)
+
+### Verificación de esta rama
+
+- Frontend: `npm run lint`, `npm test -- --maxWorkers=4` (221 aprobadas) y `npm run build`. Vitest usa jsdom y dobles HTTP para el cambio de curso.
+- Backend: `npm run lint` y `npm test` contra MySQL real en `mentor_movil_test`. 411 aprobadas, 0 fallidas y 1 omitida porque requiere PostgreSQL.
+- Playwright, suite general: 71 aprobadas, 9 fallidas y 2 omitidas en la ejecución anterior a los ajustes finales. Los fallos incluyeron contraste, el selector de prueba del encabezado docente, un tiempo de espera y Pausa en móvil. La repetición final de navegación, menú y reflujo aprobó 11 de 11, incluida la regresión nueva en ambos perfiles. Catálogo y Diagnóstico quedaron con hallazgos de contraste en la suite general. Pausa paseante quedó pendiente de repetir como suite propia en el perfil móvil.
+- La matriz final comprobó el reflujo de las nueve rutas a 320, 360, 390, 430 y 1280 px en temas claro y oscuro con la escala de MENTOR al 100 % y 150 %. El recorrido comprobó la cuadrícula desplazada, los destinos por rol, el foco y cierre del menú mediante teclado y toque emulado. Las capturas comparan el primer viewport de cada ruta. Faltó comprobar en dispositivos físicos el teclado virtual y los lectores de pantalla.
+- Playwright usó Chromium, Vite, el backend local, MySQL real en bases `_e2e` y dobles locales de IA e indicadores externos. No se usaron cuentas académicas reales ni se desplegó la rama.
+
+## Sesión 2026-12-08 · Menú lateral
+
+Se corrigió la cuadrícula del aula al contraer el menú en escritorio: el contenido ocupa la columna disponible en vez de quedar en una columna de ancho cero. `frontend/e2e/menu-lateral.spec.js` comprueba el ancho y la reapertura del menú con perfiles de docente y administración en 1280 px, y su apertura y cierre en 390 px. Verificación local: lint, compilación y prueba de navegador aprobados con base MySQL temporal y proveedores de prueba. No se verificó el despliegue en línea.
+
+## Sesión 2026-12-08 · Interfaz compacta
+
+Se actualizó la estructura compartida del aula: barra lateral contraíble y agrupada, navegación inferior para estudiante y docente, escala visual compacta y cabeceras adaptables. Los anuncios tienen avatar y opciones; el inicio prioriza las próximas tareas y limita las listas con acceso al resto. El avance del curso y la ayuda de repaso se despliegan cuando se necesitan; la práctica diaria se presenta después de las tareas. El buscador mantiene el campo y la acción accesibles en móvil. No se modificó la lógica del backend ni se cargaron datos reales para las pruebas.
+
+Validación local: lint y compilación del frontend; 220 pruebas de frontend, 411 de backend aprobadas y una omitida por requerir PostgreSQL. La suite general de navegador se interrumpió tras cerrarse el servidor local; las comprobaciones por grupos incluyeron búsqueda, avance, Parejas, biblioteca, lectura sin conexión, catálogo, clases y comunidad. CRM, dedicación, diagnóstico, asistentes con proveedor doble, quizzes y materiales pasaron 15/15 en escritorio. En otro grupo pasaron 8/9 pruebas de Pausa, seguridad y tutor: una transición animada de Pausa agotó el tiempo. El pago simulado falló nuevamente. La repetición táctil, tras aumentar el tiempo de arranque, pasó 4/4: 360 y 390 píxeles, persistencia y adaptación en tableta/escritorio. Se verificó el ancho del documento en 320, 360, 390, 430, 768, 1024, 1440 y 1920 píxeles en páginas seleccionadas de estudiante y docente; una pasada por 57 enlaces principales de seis roles en 360 píxeles no detectó desbordamientos ni rutas inexistentes. Axe comprobó los accesos inferiores en temas claro y oscuro, y las pantallas públicas de acceso y recuperación en varios tamaños. Estas pruebas no equivalen a una auditoría integral de accesibilidad ni a revisar todas las pantallas en todos los tamaños. No se probaron proveedores de IA reales, Safari ni lectores de pantalla. Las capturas locales se guardaron en `../mentor-capturas-rediseno/`.
+
+Se añadieron a `docs/mockups/` tres capturas del rediseño y se regeneraron las capturas de CRM de escritorio con datos temporales de prueba. Las demás capturas y los documentos Word/PDF de `docs/entregables/` no se han regenerado para este rediseño. Los cambios permanecen locales y no se han desplegado.
+
+## Sesión 2026-12-07 · Revisión móvil
+
+Se adaptaron Pausa y su preferencia persistente, el aviso de actividad y el mensaje del bono, el calendario semanal, tablas simples, nombres visibles, pestañas y búsqueda, formularios, filtros y mensajes de carga. Las tablas complejas conservan desplazamiento horizontal dentro de su contenedor. El inicio de sesión recupera una vez un token CSRF rechazado sin cambiar de identidad.
+
+**Corrección del mismo día (pedido de Daisy):** esa restricción dejó a los profes de revisión sin poder entrar en producción («Correo o contraseña incorrectos» aunque la clave fuera correcta). Ahora las cuentas de revisión funcionan en producción con `REVIEW_MODE=on` en Render, sin exigir `NODE_ENV=test`, y el grupo ya no incluye «Admin. de plataforma» (veía todas las instituciones reales); los perfiles de ese tipo creados antes se desactivan al arrancar y sus sesiones dejan de valer. Con el modo apagado, quien da la contraseña correcta ve «Las cuentas de revisión están desactivadas por ahora». La migración `20261207000100-preferencia-ocultar-pausa.js` debe aplicarse antes de ejecutar el backend actualizado.
+
+Se realizaron pruebas móviles en Chrome y Brave, accesibilidad automatizada en temas claro y oscuro, persistencia entre dos sesiones y recorrido de enlaces principales de seis roles. Las capturas locales están en `../mentor-capturas-movil/`. No se verificaron Safari ni los dos estados de los escudos de Brave; el zoom simulado no sustituye una revisión con lector de pantalla. Una consulta a la API publicada tardó 32,6 segundos, una sola muestra que no demuestra un arranque en frío. No se configuró ningún ping ni se desplegaron estos cambios.
+
+Verificación local: frontend 217/217, lint y compilación; backend 411 aprobadas, una omitida por requerir PostgreSQL. La suite amplia de navegador se interrumpió tras cerrarse Vite: los casos posteriores recibieron conexión rechazada. Se repitieron con éxito asistencia, búsqueda y diagnóstico tras precisar sus selectores; los seis casos finales de Chrome, Brave y navegación móvil pasaron usando la compilación local. El recorrido de pago simulado mostró «Sesión de pago no encontrada» y queda pendiente de investigación; no se probaron pagos reales. No hay capturas de antes y después para cada uno de los dieciséis puntos.
+
+## Sesión 2026-12-07 · Confirmaciones y acceso en despliegue-nube
+
+El control para mostrar u ocultar la contraseña se ajustó a un icono de ojo dentro del campo. Se comprobó en una vista de 425 px, con prueba de mostrar y ocultar, pruebas dirigidas del frontend, lint y compilación.
+
+El inicio de sesión permite mostrar u ocultar la contraseña. Una ventana de confirmación con los estilos de la aplicación precede al cierre de sesión, las eliminaciones mediante la API, la baja de la cuenta, la supresión de datos del CRM y el borrado de libros descargados. Cancelar o usar Escape no ejecuta la operación. Se conservan las verificaciones de identidad de la baja.
+
+Verificación local en la rama `despliegue-nube`: frontend 208/208, lint y compilación; backend 409 aprobadas, ninguna fallida y una omitida por requerir PostgreSQL, además de lint; navegador 4/4 en escritorio para acceso, cierre de sesión y biblioteca, con MySQL temporal, correo y proveedor de IA de prueba. Las bases temporales se eliminaron. Las pruebas no verifican Render ni proveedores reales. Capturas y entregables Word/PDF aún no se regeneraron; deben actualizarse y revisarse visualmente antes de usarlos como entrega final.
+
 **Última actualización** — 2026-12-05. Cuentas de revisión con el curso de ejemplo para probar la IA; antes, Cuentas de revisión para que docentes evaluadores vean todos los perfiles; antes, Correo en línea con Brevo y correos con el diseño de MENTOR IA; antes, Asistente de retroalimentación con ventana para elegir estudiante y ver su trabajo; tutor: menos bloqueos falsos del verificador de citas (cuentas revisadas, negaciones más precisas) y un segundo intento con solo las fuentes; limpieza de ramas (de 60 a 5, registro en `docs/HISTORIAL_DE_RAMAS.md`); calendario sin eventos encimados ni días estirados, con el día completo y el editor de lecciones en ventanas emergentes; catálogo y asistentes de IA en la misma pestaña, y verificador de citas sin el falso «contradice la fuente» en el resumen; antes, Pausa paseante en estilo plano, como el corto de referencia; antes, Pausa con paso de perezoso, paseo en tierra y más páginas; antes, el tutor estable con DeepSeek, la Parte J completa (J5b, J5a, J4 y el cambio a DeepSeek, J3, J2b, J2, J1) y las Partes G, H, E, C, B, I, F y D.
 
 ## Sesión 2026-12-05 · Curso de ejemplo para las cuentas de revisión
@@ -16,6 +233,8 @@ Pedido de Rossman: 4 cuentas para que sus profesores vean todos los perfiles. De
 - **Cambio de perfil**: `POST /auth/review/switch {role}` (sesión, CSRF y límite de intentos) cierra la sesión actual y abre la del rol pedido dentro del mismo grupo; queda en la bitácora (`auth.review_switch`). Si la persona ya aceptó los documentos vigentes, se aceptan también para la cuenta destino. `publicUser` incluye `reviewRoles` y el frontend muestra el menú «Ver como» (`Componentes/CambiarPerfil.jsx`) en la barra lateral.
 - **Cuidado**: el perfil «Admin. de plataforma» ve todas las instituciones de la plataforma.
 - **Pruebas**: `reviewers.test.js` 5/5 (lectura de correos, alta idempotente con invitación, no toma cuentas reales, cambio de perfil sin pedir de nuevo los documentos, las cuentas del grupo no entran con contraseña, una cuenta normal recibe 403); frontend `CambiarPerfil.test.jsx`, 205/205, lint y build.
+
+Rama `despliegue-nube`: al día con `main`: ventanas emergentes (calendario, editor de lecciones y entregas por estudiante en el asistente de retroalimentación), tutor con menos bloqueos falsos y un segundo intento con solo las fuentes, catálogo y asistentes en la misma pestaña; la API publicada está en Render como mentor-api-fyme. Los cambios nuevos usan solo Sequelize (sin SQL a mano) y no se probaron aún en PostgreSQL; antes, la Parte J completa probada en PostgreSQL (383/383) y el despliegue Vercel + Render + Supabase (ADR 0012).
 
 ## Sesión 2026-12-05 · Correo en línea y correos con diseño
 Pedido de Rossman: habilitar la comprobación de correo para que otras personas prueben la página y luego darle diseño al correo.

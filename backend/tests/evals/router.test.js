@@ -33,6 +33,10 @@ test('asignación de modelos: tareas simples (incluye borradores de admisiones) 
   assert.deepEqual(niveles, {
     question_generator: 'avanzado', feedback_assistant: 'avanzado', course_analyst: 'rapido', compliance_checker: 'avanzado',
     announcement_writer: 'rapido', study_coach: 'rapido', lesson_summarizer: 'rapido', admissions_writer: 'rapido',
+    // Fase 5a: claves del diagnóstico, rutas y respuestas citadas van al avanzado; las tarjetas, al rápido.
+    diagnostic_generator: 'avanzado', learner_roadmap: 'avanzado', personal_tutor: 'avanzado', flashcard_generator: 'rapido',
+    // Fase 5b: examen, plan de clase, rúbrica y proyecto van al avanzado.
+    exam_generator: 'avanzado', lesson_planner: 'avanzado', rubric_generator: 'avanzado', project_generator: 'avanzado',
   });
   // Se puede reasignar un agente sin tocar código; un valor inválido se ignora.
   process.env.AI_TIER_ANNOUNCEMENT_WRITER = 'avanzado';

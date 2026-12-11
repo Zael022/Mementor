@@ -6,6 +6,7 @@ import { useSesion } from '../context/SesionContext.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { confirmarAccion } from '../services/confirmacion.js';
 import { fechaHora } from '../utils/fechas.js';
 import { NOMBRE_DOCUMENTO, RUTA_DOCUMENTO } from '../utils/legal.js';
 
@@ -33,6 +34,7 @@ export default function PrivacidadDatos() {
 
   async function eliminar(evento) {
     evento.preventDefault();
+    if (!await confirmarAccion('¿Deseas eliminar tu cuenta? Esta acción no se puede deshacer.')) return;
     const respuesta = await ejecutar(() => api.post('/me/deletion-request', {
       password: formulario.password, confirm: formulario.confirm, ...(formulario.reason ? { reason: formulario.reason } : {}),
     }));

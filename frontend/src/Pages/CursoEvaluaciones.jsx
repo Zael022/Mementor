@@ -8,6 +8,7 @@ import { useSesion } from '../context/SesionContext.jsx';
 import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import EditorEvaluacion from '../Componentes/EditorEvaluacion.jsx';
+import GenerarExamen from '../Componentes/GenerarExamen.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
@@ -68,6 +69,8 @@ export default function CursoEvaluaciones() {
         </section>
       </Desplegable>
 
+      {temas.length > 0 && <GenerarExamen cursoId={id} temas={temas} alCrear={(nuevo) => { setAbierta(nuevo); evaluaciones.recargar(); }} />}
+
       <MensajeError error={evaluaciones.error} />
       {evaluaciones.cargando && <Cargando />}
       {evaluaciones.datos?.length === 0 && <EstadoVacio ilustracion="tarea" titulo="No hay evaluaciones todavía" detalle="Crea un cuestionario y agrégale preguntas antes de publicarlo." />}
@@ -75,7 +78,8 @@ export default function CursoEvaluaciones() {
         <article className="tarjeta" key={evaluacion.id}>
           <div className="tarjeta-cabecera">
             <div>
-              <h3>{evaluacion.title} <Insignia estado={evaluacion.status} /></h3>
+              <h3>{evaluacion.title} <Insignia estado={evaluacion.status} />
+                {evaluacion.aiGenerated && <span className="chip-ia">{evaluacion.aiReviewedAt || evaluacion.status !== 'draft' ? 'Propuesto por IA' : 'IA · revisión pendiente'}</span>}</h3>
               <p className="tenue">Tema: {evaluacion.topicTitle} · {evaluacion.questionCount} pregunta(s) · mínimo {evaluacion.passingScore} % · {evaluacion.maxAttempts} intento(s)
                 {evaluacion.exitControl?.mode && evaluacion.exitControl.mode !== 'off' ? ` · ${MODO_CORTO[evaluacion.exitControl.mode]}` : ''}</p>
             </div>

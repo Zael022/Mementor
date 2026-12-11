@@ -4,6 +4,7 @@ import EstadoVacio from '../Componentes/EstadoVacio.jsx';
 import { Aviso, MensajeError } from '../Componentes/Estados.jsx';
 import { useSesion } from '../context/SesionContext.jsx';
 import { borrarDescargado, espacio, formatoTamano, listarDescargados, ultimoUsuario } from '../services/librosSinConexion.js';
+import { confirmarAccion } from '../services/confirmacion.js';
 
 // «Mis libros descargados» (Parte G). Funciona sin conexión: lee la lista y los archivos guardados en este dispositivo.
 export default function LibrosDescargados({ sinConexion = false }) {
@@ -16,6 +17,7 @@ export default function LibrosDescargados({ sinConexion = false }) {
   useEffect(() => { espacio().then(setUso).catch(() => {}); }, [libros]);
 
   async function borrar(id) {
+    if (!await confirmarAccion('¿Deseas borrar este libro del dispositivo?')) return;
     try { setLibros(await borrarDescargado(usuario?.id, id)); } catch (fallo) { setError(fallo); }
   }
 

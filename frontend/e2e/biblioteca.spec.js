@@ -58,7 +58,7 @@ test('biblioteca: publicar, leer, guardar y leer sin conexión', async ({ browse
   await expect(estudiante.locator('.libro .texto-exito', { hasText: 'Disponible sin conexión' })).toBeVisible();
 
   // Leer en línea (carga el lector) y avanzar con el teclado.
-  await estudiante.getByRole('link', { name: 'Leer' }).click();
+  await estudiante.getByRole('link', { name: 'Leer', exact: true }).click();
   await expect(estudiante.getByText('Página 1 de 2')).toBeVisible();
   await estudiante.getByLabel(/Página 1 del libro/).press('ArrowRight');
   await expect(estudiante.getByText('Página 2 de 2')).toBeVisible();
@@ -70,11 +70,12 @@ test('biblioteca: publicar, leer, guardar y leer sin conexión', async ({ browse
   await expect(estudiante.getByRole('heading', { name: 'Mis libros descargados' })).toBeVisible();
   await contexto.setOffline(true);
   await expect(estudiante.getByText(/Sin conexión/).first()).toBeVisible();
-  await estudiante.getByRole('link', { name: 'Leer' }).click();
+  await estudiante.getByRole('link', { name: 'Leer', exact: true }).click();
   await expect(estudiante.getByText(/Página 2 de 2/)).toBeVisible();
   await contexto.setOffline(false);
   await estudiante.goto('/biblioteca/descargados');
   await estudiante.getByRole('button', { name: 'Borrar del dispositivo' }).click();
+  await estudiante.getByRole('dialog', { name: 'Confirmar acción' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(estudiante.getByText('No hay libros descargados')).toBeVisible();
   await contexto.close();
 });

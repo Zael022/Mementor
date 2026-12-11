@@ -22,6 +22,7 @@ export const UserPreference = sequelize.define('UserPreference', {
   showBigCelebrations: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   // Pausa paseante: si puede pasear y el día local en que la persona la escondió «por hoy».
   pausaWalks: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+  pausaHidden: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   pausaHiddenOn: { type: DataTypes.DATEONLY, allowNull: true },
   // Avisos por correo (Parte F): inmediato, resumen diario o nunca, por categoría.
   notifyPublications: { type: DataTypes.ENUM('immediate', 'daily', 'never'), allowNull: false, defaultValue: 'daily' },

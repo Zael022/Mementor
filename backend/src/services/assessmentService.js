@@ -11,7 +11,7 @@ import { reglasDeSalida, resumenSalidas } from './exitRules.js';
 import { avisarCierre } from './exitNotices.js';
 import { clock } from '../utils/clock.js';
 
-const assessmentDto = (assessment) => ({
+export const assessmentDto = (assessment) => ({
   id: assessment.id,
   courseId: assessment.courseId,
   topicId: assessment.topicId,
@@ -23,14 +23,17 @@ const assessmentDto = (assessment) => ({
   exitControl: reglasDeSalida(assessment),
 });
 
+// Datos de revisión de un examen propuesto por la IA (solo para el personal).
+const revisionIa = (assessment) => ({ aiGenerated: Boolean(assessment.aiGenerated), aiReviewedAt: assessment.aiReviewedAt ?? null });
+
 // Arma la pregunta; la clave solo se incluye para quien puede editar.
-const questionDto = (question, withKey) => ({
+export const questionDto = (question, withKey) => ({
   id: question.id,
   topicId: question.topicId,
   stem: question.stem,
   points: question.points,
   position: question.position,
-  ...(withKey ? { explanation: question.explanation } : {}),
+  ...(withKey ? { explanation: question.explanation, citations: question.citationsJson ? JSON.parse(question.citationsJson) : [] } : {}),
   options: [...question.options].sort((a, b) => a.position - b.position).map((option) => ({
     id: option.id,
     body: option.body,
@@ -38,7 +41,7 @@ const questionDto = (question, withKey) => ({
   })),
 });
 
-async function loadAssessment(user, assessmentId, { write = false, transaction } = {}) {
+export async function loadAssessment(user, assessmentId, { write = false, transaction } = {}) {
   const assessment = assessmentId ? await Assessment.findByPk(assessmentId, { transaction }) : null;
   if (!assessment) throw notFound('Evaluación no encontrada.');
   const access = await getCourseAccess(user, assessment.courseId, { write, transaction });
@@ -46,7 +49,7 @@ async function loadAssessment(user, assessmentId, { write = false, transaction }
   return { assessment, ...access };
 }
 
-async function assertTopicInCourse(topicId, courseId) {
+export async function assertTopicInCourse(topicId, courseId) {
   const topic = await Topic.findOne({ where: { id: topicId, courseId } });
   if (!topic) throw invalid('El tema indicado no pertenece a este curso.');
 }
@@ -78,6 +81,7 @@ export async function listAssessments(user, courseId) {
     const submitted = attempts.filter((attempt) => attempt.status === 'submitted');
     return {
       ...assessmentDto(assessment),
+      ...(canEdit ? revisionIa(assessment) : {}),
       topicTitle: assessment.topic.title,
       questionCount: assessment.questions.length,
       ...(esAlumno(user) ? {
@@ -97,7 +101,7 @@ export async function getAssessment(user, assessmentId) {
     include: [{ model: QuestionOption, as: 'options' }],
     order: [['position', 'ASC'], ['id', 'ASC']],
   });
-  const data = { ...assessmentDto(assessment), canEdit, questions: questions.map((question) => questionDto(question, canEdit)) };
+  const data = { ...assessmentDto(assessment), ...(canEdit ? revisionIa(assessment) : {}), canEdit, questions: questions.map((question) => questionDto(question, canEdit)) };
 
   if (esAlumno(user)) {
     const attempts = await AssessmentAttempt.findAll({ where: { assessmentId: assessment.id, studentId: user.id } });
@@ -144,6 +148,10 @@ export async function changeStatus(user, assessmentId, status) {
     if (assessment.status !== 'draft') throw conflict('INVALID_STATUS', 'Solo se publica una evaluación en borrador.');
     const count = await Question.count({ where: { assessmentId: assessment.id } });
     if (count === 0) throw invalid('Agrega al menos una pregunta antes de publicar.');
+    // Fase 5b (39): un examen propuesto por la IA no se publica sin la revisión explícita del docente.
+    if (assessment.aiGenerated && !assessment.aiReviewedAt) {
+      throw conflict('AI_REVIEW_REQUIRED', 'Este examen lo propuso la IA: revisa cada pregunta y confirma la revisión antes de publicarlo.');
+    }
   }
   if (status === 'closed' && assessment.status !== 'published') {
     throw conflict('INVALID_STATUS', 'Solo se cierra una evaluación publicada.');

@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { useState } from 'react';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
@@ -85,14 +86,14 @@ export function Excepciones({ evaluacion }) {
       <ul className="lista-simple">
         {lista.datos?.map((fila) => (
           <li key={fila.studentId}>
-            {fila.displayName} · {fila.kind === 'exempt' ? 'exento' : `tolerancia de ${fila.toleranceSeconds} s`}{fila.note ? ` · ${fila.note}` : ''}{' '}
+            {nombreVisible(fila.displayName, fila.email)} · {fila.kind === 'exempt' ? 'exento' : `tolerancia de ${fila.toleranceSeconds} s`}{fila.note ? ` · ${fila.note}` : ''}{' '}
             <button type="button" className="boton-texto" disabled={enviando} onClick={() => ejecutar(() => api.delete(`/assessments/${evaluacion.id}/exit-exemptions/${fila.studentId}`)).then(lista.recargar)}>Quitar</button>
           </li>
         ))}
       </ul>
       <form className="fila-formulario" onSubmit={guardar}>
         <Campo etiqueta="Estudiante" tipo="select" valor={estudiante} alCambiar={setEstudiante} required
-          opciones={[{ valor: '', texto: 'Elige a alguien' }, ...activos.map((fila) => ({ valor: String(fila.student.id), texto: fila.student.displayName }))]} />
+          opciones={[{ valor: '', texto: 'Elige a alguien' }, ...activos.map((fila) => ({ valor: String(fila.student.id), texto: nombreVisible(fila.student.displayName, fila.student.email) }))]} />
         <Campo etiqueta="Excepción" tipo="select" valor={tipo} alCambiar={setTipo} opciones={[{ valor: 'exempt', texto: 'Exento' }, { valor: 'extra_tolerance', texto: 'Más tolerancia' }]} />
         {tipo === 'extra_tolerance' && <Campo etiqueta="Segundos" tipo="number" min={1} max={300} valor={segundos} alCambiar={setSegundos} />}
         <Campo etiqueta="Nota (opcional)" valor={nota} alCambiar={setNota} maxLength={300} />
@@ -150,7 +151,7 @@ export function RevisionSalidas({ evaluacion }) {
       {conSalidas.length === 0 && <p className="tenue">Nadie salió de la pestaña en esta evaluación.</p>}
       {conSalidas.map((fila) => (
         <article key={fila.attemptId} className="tarjeta">
-          <h4>{fila.displayName} <span className="tenue pequeno">intento {fila.attemptId}</span></h4>
+          <h4>{nombreVisible(fila.displayName, fila.email)} <span className="tenue pequeno">intento {fila.attemptId}</span></h4>
           <p className="pequeno">
             {fila.scorePct != null ? `Nota de las respuestas ${fila.scorePct} % · penalización −${fila.penaltyPct} % · nota final ${fila.finalScorePct} %` : 'Intento en curso'}
             {fila.finishedByExits && ' · Finalizado por salidas de pestaña'}

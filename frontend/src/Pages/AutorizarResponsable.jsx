@@ -4,6 +4,7 @@ import { Aviso, MensajeError } from '../Componentes/Estados.jsx';
 import Portada from '../Componentes/Portada.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { nombreVisible } from '../utils/nombres.js';
 
 // Parte J1: la persona responsable de alguien de 13 a 17 años autoriza su cuenta personal.
 // No necesita cuenta propia: basta el enlace de un solo uso que recibió por correo.
@@ -15,7 +16,7 @@ export default function AutorizarResponsable() {
 
   async function autorizar() {
     const respuesta = await ejecutar(() => api.post('/auth/guardian/approve', { token }));
-    if (respuesta) setNombre(respuesta.data.displayName);
+    if (respuesta) setNombre(nombreVisible(respuesta.data.displayName));
   }
 
   return (

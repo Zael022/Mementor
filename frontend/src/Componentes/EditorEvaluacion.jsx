@@ -11,6 +11,7 @@ const PREGUNTA_VACIA = { stem: '', explanation: '', points: 1, options: ['', '',
 export default function EditorEvaluacion({ evaluacionId, alCambiar }) {
   const evaluacion = useDatos(`/assessments/${evaluacionId}`);
   const [pregunta, setPregunta] = useState(PREGUNTA_VACIA);
+  const [revisado, setRevisado] = useState(false);
   const { enviando, error, ejecutar } = useEnvio();
 
   async function accion(llamada) {
@@ -44,6 +45,8 @@ export default function EditorEvaluacion({ evaluacionId, alCambiar }) {
   if (evaluacion.error) return <MensajeError error={evaluacion.error} />;
   const datos = evaluacion.datos;
   const borrador = datos.status === 'draft';
+  // Fase 5b (39): un examen propuesto por la IA se publica solo después de confirmar la revisión.
+  const faltaRevision = borrador && datos.aiGenerated && !datos.aiReviewedAt;
 
   return (
     <div className="subpanel">
@@ -58,10 +61,21 @@ export default function EditorEvaluacion({ evaluacionId, alCambiar }) {
               ))}
             </ul>
             {item.explanation && <p className="tenue">Explicación: {item.explanation}</p>}
+            {item.citations?.length > 0 && <p className="tenue pequeno">Fuente del curso: {item.citations.map((cita) => cita.title).join(' · ')}</p>}
             {borrador && <button type="button" className="boton peligro" onClick={() => accion(() => api.delete(`/questions/${item.id}`))}>Eliminar pregunta</button>}
           </li>
         ))}
       </ol>
+
+      {faltaRevision && (
+        <section className="aviso-ia" aria-label="Revisión del examen propuesto por la IA">
+          <p><span className="chip-ia">Propuesto por IA</span> Revisa cada pregunta, su respuesta correcta y su fuente; elimina o corrige lo que no sirva. Solo después podrás publicarlo.</p>
+          <label className="casilla"><input type="checkbox" checked={revisado} onChange={(evento) => setRevisado(evento.target.checked)} /> Revisé cada pregunta, su clave y su fuente</label>
+          <button type="button" className="boton secundario" disabled={!revisado || enviando || datos.questions.length === 0}
+            onClick={() => accion(() => api.post(`/assessments/${evaluacionId}/ai-review`))}>Confirmar revisión</button>
+        </section>
+      )}
+      {borrador && datos.aiGenerated && datos.aiReviewedAt && <p className="tenue pequeno">Propuesto por IA · revisión confirmada.</p>}
 
       {borrador ? (
         <form className="editor" onSubmit={agregar}>
@@ -84,7 +98,7 @@ export default function EditorEvaluacion({ evaluacionId, alCambiar }) {
           </div>
           <div className="acciones">
             <button type="submit" className="boton secundario" disabled={enviando}>Agregar pregunta</button>
-            <button type="button" className="boton" disabled={enviando || datos.questions.length === 0}
+            <button type="button" className="boton" disabled={enviando || datos.questions.length === 0 || faltaRevision}
               onClick={() => accion(() => api.post(`/assessments/${evaluacionId}/publish`))}>Publicar evaluación</button>
           </div>
           <p className="tenue pequeno">Al publicar, las preguntas quedan bloqueadas para no alterar intentos ya calificados.</p>

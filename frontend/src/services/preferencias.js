@@ -13,6 +13,7 @@ export const PREFERENCIAS_BASE = {
   showMascots: true,
   showBigCelebrations: true,
   pausaWalks: true,
+  pausaHidden: false,
   pausaHiddenToday: false,
   notifyPublications: 'daily',
   notifyDates: 'immediate',

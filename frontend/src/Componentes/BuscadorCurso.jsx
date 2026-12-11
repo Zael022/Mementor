@@ -4,7 +4,9 @@ import { api } from '../services/api.js';
 import { NOMBRE_TIPO, TIPOS_CONTENIDO, diaLocal, sumarDias, terminosDe } from '../utils/busqueda.js';
 import { enlaceElemento } from '../utils/enlacesCurso.js';
 import { fechaHora } from '../utils/fechas.js';
+import { nombreVisible } from '../utils/nombres.js';
 import Campo from './Campo.jsx';
+import Icono from './Iconos.jsx';
 import { MensajeError } from './Estados.jsx';
 import Resaltado from './Resaltado.jsx';
 
@@ -125,11 +127,11 @@ export default function BuscadorCurso({ cursoId, rol }) {
         <label htmlFor={`${idResultados}-q`}>Buscar en el curso</label>
         <div className="buscador-entrada">
           <input ref={entrada} id={`${idResultados}-q`} type="search" value={texto} maxLength={100} autoComplete="off"
-            placeholder="Anuncios, lecciones, tareas, archivos…" aria-describedby={`${idResultados}-atajo`} aria-controls={idResultados}
+            placeholder="Buscar en el curso" aria-keyshortcuts="/" aria-controls={idResultados}
             onChange={(evento) => setTexto(evento.target.value)}
             onKeyDown={(evento) => { if (evento.key === 'Escape' && texto) { evento.preventDefault(); setTexto(''); } }} />
-          <kbd id={`${idResultados}-atajo`} title="Atajo de teclado"><span className="solo-lector">Atajo: </span>/</kbd>
-          <button type="submit" className="boton">Buscar</button>
+          <kbd aria-hidden="true" title="Atajo de teclado">/</kbd>
+          <button type="submit" className="boton buscador-enviar"><Icono nombre="buscar" /><span>Buscar</span></button>
         </div>
       </form>
 
@@ -153,7 +155,7 @@ export default function BuscadorCurso({ cursoId, rol }) {
           <Campo etiqueta="Lo de una clase" tipo="select" valor={valor('bclase')} alCambiar={(nuevo) => actualizar({ bclase: nuevo })}
             opciones={[{ valor: '', texto: 'Cualquier día' }, ...sesiones.map((item) => ({ valor: String(item.id), texto: `${item.title} · ${fechaHora(item.startsAt)}` }))]} />
           <Campo etiqueta="Publicado por" tipo="select" valor={valor('bautor')} alCambiar={(nuevo) => actualizar({ bautor: nuevo })}
-            opciones={[{ valor: '', texto: 'Cualquier persona' }, ...(opciones?.authors || []).map((item) => ({ valor: String(item.id), texto: item.name }))]} />
+            opciones={[{ valor: '', texto: 'Cualquier persona' }, ...(opciones?.authors || []).map((item) => ({ valor: String(item.id), texto: nombreVisible(item.name, item.email) }))]} />
           <Campo etiqueta="Orden" tipo="select" valor={valor('borden') || 'newest'} alCambiar={(nuevo) => actualizar({ borden: nuevo === 'newest' ? '' : nuevo })}
             opciones={[{ valor: 'newest', texto: 'Más reciente primero' }, { valor: 'oldest', texto: 'Más antiguo primero' }, { valor: 'relevance', texto: 'Más parecido primero' }]} />
           <label className="casilla buscador-archivo">
@@ -200,7 +202,7 @@ export default function BuscadorCurso({ cursoId, rol }) {
                     {item.fileName && <li>Archivo: <Resaltado texto={item.fileName} terminos={terminos} /></li>}
                     {item.dueAt && <li>Vence {fechaHora(item.dueAt)}</li>}
                     {item.startsAt && <li>Clase {fechaHora(item.startsAt)}</li>}
-                    {item.author && <li>Por {item.author.name}</li>}
+                    {item.author && <li>Por {nombreVisible(item.author.name, item.author.email)}</li>}
                   </ul>
                 </li>
               ))}

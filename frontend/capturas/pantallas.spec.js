@@ -201,7 +201,7 @@ test('pantallas de administración', async ({ page }, testInfo) => {
 test('pantallas de plataforma', async ({ page }, testInfo) => {
   await page.goto('/login');
   await page.getByLabel('Correo').fill('operador@e2e.test');
-  await page.getByLabel('Contraseña').fill('OperadorE2E2026');
+  await page.getByLabel('Contraseña', { exact: true }).fill('OperadorE2E2026');
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
   // La cuenta del operador se crea por script: acepta los documentos legales en el aviso.

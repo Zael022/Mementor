@@ -57,7 +57,6 @@ export default function DiagnosticoCurso() {
   }
 
   async function borrar() {
-    if (!window.confirm('¿Borrar tu diagnóstico de este curso? Podrás hacerlo de nuevo cuando quieras.')) return;
     if (await ejecutar(() => api.delete(`/courses/${id}/diagnostic`))) { setMensaje('Borramos tu diagnóstico.'); diagnostico.recargar(); }
   }
 

@@ -59,7 +59,7 @@ export default function CargaArchivo({ archivo, alElegir, alRechazar, deshabilit
           <Patron />
           <input {...getInputProps({ 'aria-describedby': idAyuda, 'aria-label': 'Archivo para subir' })} />
           <div className="carga-contenido">
-            <p className="carga-titulo">{isDragActive ? 'Suelta el archivo aquí' : 'Arrastra un archivo o elígelo'}</p>
+            <p className="carga-titulo">{isDragActive ? 'Suelta el archivo aquí' : <><span className="carga-texto-raton">Arrastra un archivo o elígelo</span><span className="carga-texto-tactil">Toca para elegir un archivo</span></>}</p>
             <p id={idAyuda} className="carga-ayuda">PDF, Word, PowerPoint, Excel, imagen o texto · máximo {MAXIMO_MB} MB. PDF con texto, DOCX y TXT también los consulta el tutor.</p>
             <AnimatePresence mode="wait" initial={false}>
               {archivo ? (

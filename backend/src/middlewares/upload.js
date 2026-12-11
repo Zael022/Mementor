@@ -137,3 +137,18 @@ export const receiveFile = multer({
     done(null, Boolean(ALLOWED[extension]?.includes(file.mimetype)));
   },
 }).single('file');
+
+// Fase 5a: documento de la base personal. Queda en memoria para extraer el texto; el archivo nunca se guarda.
+const PERSONAL_TYPES = {
+  '.pdf': ['application/pdf'],
+  '.docx': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+  '.txt': ['text/plain'],
+  '.md': ['text/markdown', 'text/plain', 'text/x-markdown', 'application/octet-stream'],
+};
+export const PERSONAL_DOC_MAX_MB = 5;
+
+export const receivePersonalDocument = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: PERSONAL_DOC_MAX_MB * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, done) => done(null, Boolean(PERSONAL_TYPES[path.extname(file.originalname).toLowerCase()]?.includes(file.mimetype))),
+}).single('file');

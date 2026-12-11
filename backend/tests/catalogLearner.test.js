@@ -123,7 +123,7 @@ test('Sala del catálogo: aparte del alumnado y de los docentes', async () => {
   for (const persona of [ctx.ana, ctx.beto, ctx.a.student]) await persona.post('/forums/rules/accept');
   const tema = await ctx.ana.post(`/forums/rooms/catalogo-${ctx.a.institutionId}/topics`, { title: 'Hola a todas', body: '¿Alguien más empezó esta semana?' });
   assert.equal(tema.status, 201, JSON.stringify(tema.body));
-  assert.equal((await ctx.beto.get(`/forums/topics/${tema.body.data.topicId}`)).status, 200);
+  const visto = await ctx.beto.get(`/forums/topics/${tema.body.data.topicId}`); assert.equal(visto.status, 200, JSON.stringify(visto.body));
   // El alumnado institucional no ve la sala del catálogo, ni el aprendiz las del colegio.
   assert.equal((await ctx.a.student.get(`/forums/topics/${tema.body.data.topicId}`)).status, 404);
   assert.equal((await ctx.ana.get('/forums/rooms/institucion/topics')).status, 404);

@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import Layout from '../Componentes/Layout.jsx';
 import { Cargando } from '../Componentes/Estados.jsx';
 import RutaProtegida from './RutaProtegida.jsx';
 import DisenoCatalogo from './DisenoCatalogo.jsx';
 import Login from '../Pages/Login.jsx';
+const Layout = lazy(() => import('../Componentes/Layout.jsx'));
 const Inicio = lazy(() => import('../Pages/Inicio.jsx'));
 const CrmPanel = lazy(() => import('../Pages/CrmPanel.jsx'));
 const CrmCandidatos = lazy(() => import('../Pages/CrmCandidatos.jsx'));
@@ -29,6 +29,25 @@ const AprendizCurso = lazy(() => import('../Pages/AprendizCurso.jsx'));
 const CursoCatalogo = lazy(() => import('../Pages/CursoCatalogo.jsx'));
 const AdminCatalogo = lazy(() => import('../Pages/AdminCatalogo.jsx'));
 const PlataformaCatalogo = lazy(() => import('../Pages/PlataformaCatalogo.jsx'));
+// Fase 4a: operación y paneles.
+const PlataformaSalud = lazy(() => import('../Pages/PlataformaSalud.jsx'));
+const PlataformaBanderas = lazy(() => import('../Pages/PlataformaBanderas.jsx'));
+const PlataformaCuentas = lazy(() => import('../Pages/PlataformaCuentas.jsx'));
+const Soporte = lazy(() => import('../Pages/Soporte.jsx'));
+const Hallazgos = lazy(() => import('../Pages/Hallazgos.jsx'));
+const AdminOrganizacion = lazy(() => import('../Pages/AdminOrganizacion.jsx'));
+const AdminImportar = lazy(() => import('../Pages/AdminImportar.jsx'));
+const AnaliticaInstitucional = lazy(() => import('../Pages/AnaliticaInstitucional.jsx'));
+const Informes = lazy(() => import('../Pages/Informes.jsx'));
+const MiEspacio = lazy(() => import('../Pages/MiEspacio.jsx'));
+const AprendizAprendizaje = lazy(() => import('../Pages/AprendizAprendizaje.jsx'));
+const AprendizDiagnostico = lazy(() => import('../Pages/AprendizDiagnostico.jsx'));
+const AprendizRuta = lazy(() => import('../Pages/AprendizRuta.jsx'));
+const AprendizProyecto = lazy(() => import('../Pages/AprendizProyecto.jsx'));
+const Reuniones = lazy(() => import('../Pages/Reuniones.jsx'));
+const SalaClase = lazy(() => import('../Pages/SalaClase.jsx'));
+const Tarjetas = lazy(() => import('../Pages/Tarjetas.jsx'));
+const BaseConocimiento = lazy(() => import('../Pages/BaseConocimiento.jsx'));
 const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
 const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
 const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
@@ -38,6 +57,8 @@ const CursoDiagnostico = lazy(() => import('../Pages/CursoDiagnostico.jsx'));
 const AprendizInicio = lazy(() => import('../Pages/AprendizInicio.jsx'));
 const ConfirmarCorreo = lazy(() => import('../Pages/ConfirmarCorreo.jsx'));
 const BajaAvisos = lazy(() => import('../Pages/BajaAvisos.jsx'));
+const Notificaciones = lazy(() => import('../Pages/Notificaciones.jsx'));
+const PanelPrincipal = lazy(() => import('../Pages/PanelPrincipal.jsx'));
 const PlataformaInstituciones = lazy(() => import('../Pages/PlataformaInstituciones.jsx'));
 const PlataformaCrm = lazy(() => import('../Pages/PlataformaCrm.jsx'));
 const AdminUsuarios = lazy(() => import('../Pages/AdminUsuarios.jsx'));
@@ -54,6 +75,8 @@ const EstudianteInicio = lazy(() => import('../Pages/EstudianteInicio.jsx'));
 const EstudianteTarea = lazy(() => import('../Pages/EstudianteTarea.jsx'));
 const CursoClases = lazy(() => import('../Pages/CursoClases.jsx'));
 const CursoTareas = lazy(() => import('../Pages/CursoTareas.jsx'));
+const CursoPlanificacion = lazy(() => import('../Pages/CursoPlanificacion.jsx'));
+const PlanClase = lazy(() => import('../Pages/PlanClase.jsx'));
 const CursoAnuncios = lazy(() => import('../Pages/CursoAnuncios.jsx'));
 const EstudianteEvaluacion = lazy(() => import('../Pages/EstudianteEvaluacion.jsx'));
 const EstudianteResultado = lazy(() => import('../Pages/EstudianteResultado.jsx'));
@@ -97,6 +120,8 @@ function rutasDeGestion(base) {
       <Route path={`${base}/cursos/:id/clases`} element={<CursoClases />} />
       <Route path={`${base}/cursos/:id/tareas`} element={<CursoTareas />} />
       <Route path={`${base}/cursos/:id/evaluaciones`} element={<CursoEvaluaciones />} />
+      <Route path={`${base}/cursos/:id/planificacion`} element={<CursoPlanificacion />} />
+      <Route path={`${base}/planes/:id`} element={<PlanClase />} />
       <Route path={`${base}/cursos/:id/anuncios`} element={<CursoAnuncios />} />
       <Route path={`${base}/cursos/:id/fuentes`} element={<CursoFuentes />} />
       <Route path={`${base}/lecciones/:id`} element={<Leccion />} />
@@ -143,9 +168,21 @@ export default function Rutas() {
       <Route path="/sin-conexion/libros/:id/leer" element={<main className="pagina-sin-conexion"><Suspense fallback={<Cargando />}><LectorLibro sinConexion /></Suspense></main>} />
 
       <Route element={<RutaProtegida />}>
-        <Route element={<Layout />}>
+        <Route element={<Suspense fallback={<Cargando />}><Layout /></Suspense>}>
           <Route path="/" element={<Inicio />} />
           <Route path="/configuracion" element={<Configuracion />} />
+          <Route path="/notificaciones" element={<Notificaciones />} />
+          <Route path="/soporte" element={<Soporte />} />
+          <Route path="/soporte/:id" element={<Soporte />} />
+          <Route element={<RutaProtegida roles={['institution_admin', 'auditor', 'platform_admin']} />}>
+            <Route path="/informes" element={<Informes />} />
+          </Route>
+          <Route element={<RutaProtegida roles={['student', 'learner']} />}>
+            <Route path="/mi-espacio" element={<MiEspacio />} />
+            <Route path="/tarjetas" element={<Tarjetas />} />
+            <Route path="/mi-conocimiento" element={<BaseConocimiento />} />
+          </Route>
+          <Route path="/panel" element={<PanelPrincipal />} />
           <Route element={<RutaProtegida roles={['institution_admin', 'auditor']} />}>
             <Route path="/admisiones" element={<CrmPanel />} />
           </Route>
@@ -171,6 +208,12 @@ export default function Rutas() {
             <Route path="/biblioteca/libros/:id/leer" element={<LectorLibro />} />
           </Route>
 
+          {/* Fase 6: historial de reuniones con apuntes privados y sala de video propia (LiveKit, detrás de flag). */}
+          <Route element={<RutaProtegida roles={['institution_admin', 'teacher', 'student', 'learner']} />}>
+            <Route path="/reuniones" element={<Reuniones />} />
+            <Route path="/clases/:id/sala" element={<SalaClase />} />
+          </Route>
+
           {/* Vistas de trabajo diario para quien tiene clases. */}
           <Route element={<RutaProtegida roles={['institution_admin', 'teacher', 'student']} />}>
             <Route path="/calendario" element={<Calendario />} />
@@ -189,6 +232,9 @@ export default function Rutas() {
             <Route path="/plataforma/crm-instituciones" element={<PlataformaCrm />} />
             <Route path="/plataforma/crm-instituciones/:id" element={<PlataformaCrm />} />
             <Route path="/plataforma/catalogo" element={<PlataformaCatalogo />} />
+            <Route path="/plataforma/salud" element={<PlataformaSalud />} />
+            <Route path="/plataforma/flags" element={<PlataformaBanderas />} />
+            <Route path="/plataforma/cuentas" element={<PlataformaCuentas />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['institution_admin', 'platform_admin']} />}>
@@ -202,10 +248,16 @@ export default function Rutas() {
             <Route path="/auditoria/gobernanza" element={<Gobernanza />} />
             <Route path="/auditoria/dedicacion" element={<DedicacionInstitucion />} />
             <Route path="/auditoria/alertas" element={<AlertasSeguridad />} />
+            <Route path="/auditoria/hallazgos" element={<Hallazgos />} />
+            <Route path="/auditoria/analitica" element={<AnaliticaInstitucional />} />
           </Route>
 
           <Route element={<RutaProtegida roles={['institution_admin']} />}>
             <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+            <Route path="/admin/usuarios/importar" element={<AdminImportar />} />
+            <Route path="/admin/organizacion" element={<AdminOrganizacion />} />
+            <Route path="/admin/analitica" element={<AnaliticaInstitucional />} />
+            <Route path="/admin/hallazgos" element={<Hallazgos />} />
             <Route path="/admin/drive" element={<AdminDrive />} />
             <Route path="/admin/consumo" element={<AdminConsumo />} />
             <Route path="/admin/catalogo" element={<AdminCatalogo />} />
@@ -221,6 +273,10 @@ export default function Rutas() {
 
           <Route element={<RutaProtegida roles={['learner']} />}>
             <Route path="/aprendiz/inicio" element={<AprendizInicio />} />
+            <Route path="/aprendiz/aprendizaje" element={<AprendizAprendizaje />} />
+            <Route path="/aprendiz/diagnosticos/:id" element={<AprendizDiagnostico />} />
+            <Route path="/aprendiz/rutas/:id" element={<AprendizRuta />} />
+            <Route path="/aprendiz/proyectos/:id" element={<AprendizProyecto />} />
             <Route path="/aprendiz/cursos/:id" element={<AprendizCurso />} />
             <Route path="/aprendiz/cursos/:id/diagnostico" element={<DiagnosticoCurso />} />
             <Route path="/aprendiz/pagos" element={<AprendizPagos />} />

@@ -1,3 +1,4 @@
+import { nombreVisible } from '../utils/nombres.js';
 import { fechaHora } from '../utils/fechas.js';
 
 // Piezas compartidas de asistencia (Parte I): nombres de estados, totales y detalle por clase.
@@ -56,7 +57,7 @@ export function DetalleAsistencia({ registros, mostrarEstudiante = false, accion
             const ultima = registro.justifications[0];
             return (
               <tr key={registro.id}>
-                {mostrarEstudiante && <th scope="row">{registro.studentName}</th>}
+                {mostrarEstudiante && <th scope="row">{nombreVisible(registro.studentName)}</th>}
                 <td>{diaLegible(registro.classDate)}{registro.session ? <span className="tenue pequeno bloque">{registro.session.title}</span> : null}</td>
                 <td>
                   <EstadoAsistencia estado={registro.effectiveStatus} />

@@ -1,0 +1,27 @@
+.ventana-emergente.confirmacion-nube { width: min(320px, calc(100vw - 32px)); border: 1px solid var(--linea-fuerte); border-radius: 40px; }
+@supports (mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E")) {
+  .ventana-emergente.confirmacion-nube { isolation: isolate; overflow: visible; border: 0; background: transparent; box-shadow: none; }
+  .ventana-emergente.confirmacion-nube::before, .ventana-emergente.confirmacion-nube::after {
+    content: ''; position: absolute; pointer-events: none;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200' preserveAspectRatio='none'%3E%3Cpath d='M 18 105 C 6 91 8 64 31 58 C 32 31 60 20 83 32 C 98 9 134 10 151 28 C 175 7 211 16 222 36 C 247 23 277 39 277 61 C 306 61 317 88 303 105 C 319 126 304 153 280 155 C 272 182 244 186 225 173 C 203 194 174 187 157 177 C 135 192 102 190 87 173 C 64 187 35 176 34 157 C 9 155 0 127 18 105 Z'/%3E%3C/svg%3E");
+    mask-size: 100% 100%; mask-repeat: no-repeat;
+  }
+  .ventana-emergente.confirmacion-nube::before { inset: 0; z-index: -2; background: var(--linea-fuerte); }
+  .ventana-emergente.confirmacion-nube::after { inset: 2px; z-index: -1; background: var(--panel); }
+}
+.ventana-emergente.confirmacion-nube .ventana-emergente-cabecera { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; }
+.ventana-emergente.confirmacion-nube .ventana-emergente-cuerpo { overflow: visible; padding: 54px 32px 54px; }
+.confirmacion-nube .confirmacion-orbi { position: absolute; bottom: -83px; left: 4px; width: 116px; }
+.confirmacion-nube .confirmacion-orbi svg { display: block; width: 110px; height: auto; }
+.confirmacion-nube .confirmacion-orbi span { position: absolute; top: 0; right: -3px; color: var(--enlace); font-size: 1.2rem; font-weight: 800; line-height: 1; }
+.confirmacion-nube .confirmacion-orbi::before, .confirmacion-nube .confirmacion-orbi::after { content: ''; position: absolute; border: 1px solid var(--linea-fuerte); border-radius: 50%; background: var(--panel); }
+.confirmacion-nube .confirmacion-orbi::before { width: 8px; height: 8px; right: -15px; top: 3px; }
+.confirmacion-nube .confirmacion-orbi::after { width: 13px; height: 13px; right: -30px; top: -9px; }
+.confirmacion-nube .confirmacion-orbi + p { margin: 0; overflow-wrap: anywhere; text-align: center; }
+.confirmacion-nube .confirmacion-orbi ~ .acciones { justify-content: center; margin: 12px 0 0; }
+.ventana-emergente.confirmacion-nube .acciones .boton { width: 100px; min-height: 40px; padding: 8px 12px; }
+@media (max-height: 550px) {
+  .ventana-emergente.confirmacion-nube { overflow: auto; border: 1px solid var(--linea-fuerte); border-radius: 24px; background: var(--panel); }
+  .ventana-emergente.confirmacion-nube::before, .ventana-emergente.confirmacion-nube::after, .confirmacion-nube .confirmacion-orbi { display: none; }
+  .ventana-emergente.confirmacion-nube .ventana-emergente-cuerpo { overflow: visible; padding: 20px; }
+}
