@@ -42,7 +42,10 @@ test.describe('Tutor con fuentes @movil', () => {
     const antes = await llamadasAlModelo();
     await page.getByLabel('Tu pregunta').fill('¿Qué es la tectónica volcánica?');
     await page.getByRole('button', { name: 'Enviar' }).click();
-    await expect(page.locator('.burbuja.tutor').last()).toContainText('no cubre esta pregunta');
+    // El aviso nombra lo que se buscó y ofrece las lecciones publicadas como botones.
+    await expect(page.locator('.burbuja.tutor').last()).toContainText('tectónica volcánica');
+    await expect(page.locator('.burbuja.tutor').last()).toContainText('Lo que sí puedo explicarte');
+    await expect(page.getByRole('group', { name: 'Preguntar sobre una lección' }).getByRole('button').first()).toBeVisible();
     expect(await llamadasAlModelo()).toBe(antes);
   });
 

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, setCsrfToken } from '../services/api.js';
-import { confirmarAccion } from '../services/confirmacion.js';
+import { confirmarAccion, mostrarDespedida } from '../services/confirmacion.js';
+import { nombreVisible } from '../utils/nombres.js';
 import {
   PREFERENCIAS_BASE, aplicarPreferencias, borrarPreferenciasLocales, guardarPreferenciasLocales, leerPreferenciasLocales,
 } from '../services/preferencias.js';
@@ -106,9 +107,13 @@ export function SesionProvider({ children }) {
 
   const cerrarSesion = useCallback(async () => {
     if (!await confirmarAccion('¿Deseas cerrar sesión?')) return false;
+    // Orbi se despide mientras el servidor cierra la sesión; se sigue cuando terminan las dos cosas.
+    const actual = usuarioActual.current;
+    const despedida = mostrarDespedida(actual ? nombreVisible(actual.displayName, actual.email).split(/\s+/)[0] : '');
     try {
       await api.post('/auth/logout');
     } finally {
+      await despedida;
       setCsrfToken(null);
       setUsuario(null);
       // En un equipo compartido, la siguiente persona empieza con la apariencia del sistema.

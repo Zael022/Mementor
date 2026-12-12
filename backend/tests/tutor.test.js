@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   prepareDatabase, closeDatabase, createPlatformAdmin, loginAs, setupInstitution, setupCourse, publishLesson,
 } from './helpers.js';
-import { AiMessage, AssessmentAttempt, AuditLog, TopicMastery, User } from '../src/models/index.js';
+import { AiMessage, AiUsageEvent, AssessmentAttempt, AuditLog, TopicMastery, User } from '../src/models/index.js';
 import { askTutor, getCitation, parseModelReply } from '../src/services/tutorService.js';
 import { splitSections } from '../src/utils/textChunks.js';
 
@@ -53,6 +53,42 @@ test('una pregunta sin respaldo da aviso, cero citas y ninguna llamada al modelo
   assert.equal(reply.status, 'notice');
   assert.equal(reply.noticeCode, 'NO_EVIDENCE');
   assert.equal(reply.citations.length, 0);
+});
+
+test('sin respaldo: el aviso nombra lo buscado, ofrece lecciones reales y cambia de frase en el siguiente turno', async () => {
+  const model = fakeModel(groundedReply);
+  const hilo = (await ctx.org.student.post(`/courses/${ctx.course.courseId}/tutor/threads`, { title: 'Variado' })).body.data.id;
+  const primera = await askTutor(ctx.student, hilo, '¿catetos?', { complete: model.complete });
+  const segunda = await askTutor(ctx.student, hilo, '¿Cómo funciona la fotosíntesis?', { complete: model.complete });
+  const repetida = await askTutor(ctx.student, hilo, '¿Cómo funciona la fotosíntesis?', { complete: model.complete });
+  assert.equal(model.calls.length, 0);
+  for (const aviso of [primera, segunda, repetida]) {
+    assert.equal(aviso.noticeCode, 'NO_EVIDENCE');
+    assert.deepEqual(aviso.suggestions, ['Fracciones']);
+    assert.match(aviso.answer, /- Fracciones/);
+  }
+  assert.match(primera.answer, /catetos/);
+  assert.match(segunda.answer, /fotosíntesis/);
+  assert.notEqual(primera.answer.split('\n')[0].replace('catetos', 'X'), segunda.answer.split('\n')[0].replace('fotosíntesis', 'X'));
+  assert.match(repetida.answer, /^Sigo sin encontrar/);
+  // El historial devuelve las mismas sugerencias.
+  const historial = (await ctx.org.student.get(`/tutor/threads/${hilo}/messages`)).body.data;
+  assert.deepEqual(historial.at(-1).suggestions, ['Fracciones']);
+});
+
+test('«¿qué materia estamos viendo?» y el saludo se responden con el curso, sin modelo ni cuota', async () => {
+  const model = fakeModel(groundedReply);
+  const hilo = (await ctx.org.student.post(`/courses/${ctx.course.courseId}/tutor/threads`, { title: 'Curso' })).body.data.id;
+  const antes = await AiUsageEvent.count();
+  const resumen = await askTutor(ctx.student, hilo, '¿Qué materia estamos viendo?', { complete: model.complete });
+  const saludo = await askTutor(ctx.student, hilo, 'Hola', { complete: model.complete });
+  assert.equal(model.calls.length, 0);
+  assert.equal(await AiUsageEvent.count(), antes);
+  assert.equal(resumen.noticeCode, 'COURSE_OVERVIEW');
+  assert.match(resumen.answer, /^Estás en \*\*/);
+  assert.deepEqual(resumen.suggestions, ['Fracciones']);
+  assert.equal(saludo.noticeCode, 'GREETING');
+  assert.match(saludo.answer, /^¡Hola/);
 });
 
 test('recupera el pasaje del final de un párrafo largo', async () => {
