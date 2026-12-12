@@ -9,3 +9,15 @@ export function registrarConfirmacion(abrir) {
 export function confirmarAccion(mensaje) {
   return abrirConfirmacion ? abrirConfirmacion(mensaje) : Promise.resolve(false);
 }
+
+// Despedida al cerrar sesión: muestra a Orbi un momento y se resuelve cuando termina.
+let abrirDespedida = null;
+
+export function registrarDespedida(abrir) {
+  abrirDespedida = abrir;
+  return () => { if (abrirDespedida === abrir) abrirDespedida = null; };
+}
+
+export function mostrarDespedida(nombre) {
+  return abrirDespedida ? abrirDespedida(nombre) : Promise.resolve();
+}
