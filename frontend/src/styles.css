@@ -281,7 +281,14 @@ tbody tr:hover { background: var(--fila-hover); }
 .volver { display: inline-block; margin-bottom: 8px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
 .volver:hover { text-decoration: underline; }
 .encabezado-curso h1 { margin-bottom: 4px; }
-.pestanas { display: flex; gap: 2px; overflow-x: auto; border-bottom: 2px solid var(--linea); margin: 16px 0 26px; scrollbar-width: thin; }
+.pestanas { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; border-bottom: 2px solid var(--linea); margin: 16px 0 26px; }
+/* Barra de desplazamiento fina, sin flechas; azul al pasar el mouse. Firefox usa las propiedades estándar. */
+.pestanas::-webkit-scrollbar { height: 6px; }
+.pestanas::-webkit-scrollbar-button { display: none; }
+.pestanas::-webkit-scrollbar-track { background: transparent; }
+.pestanas::-webkit-scrollbar-thumb { background: var(--linea-fuerte); border-radius: 999px; }
+.pestanas:hover::-webkit-scrollbar-thumb { background: var(--azul); }
+@supports not selector(::-webkit-scrollbar) { .pestanas { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; } }
 .pestanas a { flex: none; padding: 10px 16px; text-decoration: none; color: var(--tenue); font-weight: 700; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 0.2s, border-color 0.25s var(--suave); }
 .pestanas a:hover { color: var(--tinta); }
 .pestanas a.active { color: var(--azul-hondo); border-bottom-color: var(--naranja-visible); }
