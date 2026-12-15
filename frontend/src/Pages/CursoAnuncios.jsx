@@ -9,6 +9,7 @@ import { GestorMateriales } from '../Componentes/Materiales.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { celebrarGuardado } from '../services/confirmacion.js';
 
 // Permite publicar anuncios y materiales generales del curso.
 export default function CursoAnuncios() {
@@ -30,6 +31,7 @@ export default function CursoAnuncios() {
     if (await ejecutar(() => api.post(`/courses/${id}/announcements`, { title: titulo, body: mensaje }))) {
       setTitulo('');
       setMensaje('');
+      celebrarGuardado('¡Anuncio publicado!');
       anuncios.recargar();
     }
   }

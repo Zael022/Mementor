@@ -21,3 +21,15 @@ export function registrarDespedida(abrir) {
 export function mostrarDespedida(nombre) {
   return abrirDespedida ? abrirDespedida(nombre) : Promise.resolve();
 }
+
+// Orbi celebra un guardado importante (crear o editar una tarea, una clase, una rúbrica…).
+let abrirCelebracion = null;
+
+export function registrarCelebracion(abrir) {
+  abrirCelebracion = abrir;
+  return () => { if (abrirCelebracion === abrir) abrirCelebracion = null; };
+}
+
+export function celebrarGuardado(texto) {
+  abrirCelebracion?.(texto);
+}

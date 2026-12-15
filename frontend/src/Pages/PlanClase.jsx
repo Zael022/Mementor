@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Campo from '../Componentes/Campo.jsx';
-import { anunciar } from '../Componentes/Anunciador.jsx';
 import { useBaseGestion } from '../Componentes/EncabezadoCurso.jsx';
 import { Cargando, MensajeError } from '../Componentes/Estados.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
-import { confirmarAccion } from '../services/confirmacion.js';
+import { celebrarGuardado, confirmarAccion } from '../services/confirmacion.js';
 
 const FASES = [{ valor: 'inicio', texto: 'Inicio' }, { valor: 'desarrollo', texto: 'Desarrollo' }, { valor: 'cierre', texto: 'Cierre' }];
 const pasoVacio = () => ({ phase: 'desarrollo', minutes: 10, activity: '', purpose: '' });
@@ -54,7 +53,7 @@ export default function PlanClase() {
         check: borrador.check.trim(), differentiation: borrador.differentiation.trim() || null,
       },
     }));
-    if (respuesta) { anunciar('Plan guardado.'); plan.recargar(); }
+    if (respuesta) { celebrarGuardado('¡Plan guardado!'); plan.recargar(); }
   }
   async function crearLeccion() {
     const respuesta = await accion.ejecutar(() => api.post(`/lesson-plans/${id}/lesson`, borrador.topicId ? { topicId: Number(borrador.topicId) } : {}));

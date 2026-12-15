@@ -11,6 +11,7 @@ import { useDatos } from '../hooks/useDatos.js';
 import { ResumenCurso } from './CursoAsistencia.jsx';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { celebrarGuardado } from '../services/confirmacion.js';
 
 const coma = (valor, decimales = 1) => (valor === null || valor === undefined ? '—' : Number(valor).toFixed(decimales).replace('.', ','));
 
@@ -145,6 +146,7 @@ export default function CursoCalificaciones() {
     }));
     if (!respuesta) return;
     setNueva({ title: '', maxPoints: 100, workDate: '' });
+    celebrarGuardado('¡Actividad creada!');
     setSeleccionada(respuesta.data.id);
     actividades.recargar();
   }

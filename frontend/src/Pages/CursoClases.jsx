@@ -14,6 +14,7 @@ import { api } from '../services/api.js';
 import { aIso, fechaHora } from '../utils/fechas.js';
 import { MODALIDADES } from '../utils/mapas.js';
 import UbicacionClase from '../Componentes/UbicacionClase.jsx';
+import { celebrarGuardado } from '../services/confirmacion.js';
 
 const VACIO = { title: '', description: '', startsAt: '', durationMinutes: 60, meetingUrl: '', modality: 'virtual', classroomId: '', videoProvider: 'external' };
 
@@ -36,7 +37,7 @@ function CambiarLugar({ sesion, aulas, alGuardar }) {
     evento.preventDefault();
     const cambios = { modality: modalidad, classroomId: modalidad === 'virtual' ? null : Number(aula), notify: avisar };
     if (modalidad !== 'in_person' && enlace) cambios.meetingUrl = enlace;
-    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, cambios))) alGuardar();
+    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, cambios))) { celebrarGuardado('¡Clase actualizada!'); alGuardar(); }
   }
   return (
     <form className="formulario" onSubmit={guardar}>
@@ -57,7 +58,7 @@ function Reprogramar({ sesion, alGuardar }) {
   const { enviando, error, ejecutar } = useEnvio();
   async function guardar(evento) {
     evento.preventDefault();
-    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, { startsAt: aIso(fecha), notify: avisar }))) { setFecha(''); alGuardar(); }
+    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, { startsAt: aIso(fecha), notify: avisar }))) { setFecha(''); celebrarGuardado('¡Clase reprogramada!'); alGuardar(); }
   }
   return (
     <form className="fila-formulario" onSubmit={guardar}>
@@ -134,7 +135,7 @@ export default function CursoClases() {
         : { meetingUrl: formulario.modality === 'in_person' ? undefined : formulario.meetingUrl }),
       classroomId: formulario.modality === 'virtual' ? undefined : Number(formulario.classroomId),
     }));
-    if (respuesta) setFormulario(VACIO);
+    if (respuesta) { setFormulario(VACIO); celebrarGuardado('¡Clase programada!'); }
   }
 
   return (

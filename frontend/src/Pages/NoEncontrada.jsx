@@ -8,6 +8,7 @@ export default function NoEncontrada() {
       titulo="No encontramos esta página"
       detalle="La dirección no existe o no está disponible para tu cuenta."
       ilustracion="busqueda"
+      orbi="pensando"
     >
       <Link className="boton" to="/">Volver al inicio</Link>
     </EstadoVacio>

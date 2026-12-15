@@ -12,6 +12,7 @@ import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { aIso, fechaHora } from '../utils/fechas.js';
+import { celebrarGuardado } from '../services/confirmacion.js';
 
 const VACIO = { title: '', instructions: '', dueAt: '', maxPoints: 100, topicId: '' };
 
@@ -40,7 +41,7 @@ function EditarTarea({ tarea, alGuardar }) {
     if (datos.dueAt !== inicial.dueAt) cambios.dueAt = aIso(datos.dueAt);
     if (datos.instructions !== inicial.instructions) cambios.instructions = datos.instructions;
     if (!Object.keys(cambios).length) return;
-    if (await ejecutar(() => api.patch(`/assignments/${tarea.id}`, { ...cambios, notify: avisar }))) alGuardar();
+    if (await ejecutar(() => api.patch(`/assignments/${tarea.id}`, { ...cambios, notify: avisar }))) { celebrarGuardado('¡Tarea guardada!'); alGuardar(); }
   }
 
   return (
@@ -91,7 +92,7 @@ export default function CursoTareas() {
       maxPoints: Number(formulario.maxPoints),
       topicId: formulario.topicId ? Number(formulario.topicId) : null,
     }));
-    if (respuesta) setFormulario(VACIO);
+    if (respuesta) { setFormulario(VACIO); celebrarGuardado('¡Tarea creada!'); }
   }
 
   return (

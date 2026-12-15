@@ -45,3 +45,26 @@
 @keyframes despedida-sale { from { opacity: 1; } to { opacity: 0; } }
 @keyframes despedida-orbi { from { opacity: 0; transform: translateY(24px) scale(0.8); } to { opacity: 1; transform: none; } }
 @keyframes despedida-texto { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Orbi en el globo: entra saltando desde abajo, aparecen las burbujas y el «?», y luego queda flotando. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-movimiento="reducido"]) .confirmacion-nube .confirmacion-orbi { animation: orbi-salta 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both, orbi-flota 3.2s ease-in-out 0.9s infinite; }
+  html:not([data-movimiento="reducido"]) .confirmacion-nube .confirmacion-orbi::before { animation: orbi-burbuja 0.25s ease-out 0.75s both; }
+  html:not([data-movimiento="reducido"]) .confirmacion-nube .confirmacion-orbi::after { animation: orbi-burbuja 0.25s ease-out 0.9s both; }
+  html:not([data-movimiento="reducido"]) .confirmacion-nube .confirmacion-orbi span { animation: orbi-burbuja 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 1.05s both, orbi-pregunta 1.6s ease-in-out 1.4s infinite; }
+  html:not([data-movimiento="reducido"]) .orbi-guardado { animation: orbi-aparece 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  html:not([data-movimiento="reducido"]) .estado-vacio .figura-orbi { animation: orbi-aparece 0.5s ease-out both, orbi-flota 3.6s ease-in-out 0.6s infinite; }
+}
+@keyframes orbi-salta { 0% { opacity: 0; transform: translateY(48px) scale(0.55) rotate(-10deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes orbi-flota { 0%, 100% { transform: none; } 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes orbi-burbuja { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes orbi-pregunta { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) scale(1.15); } }
+@keyframes orbi-aparece { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* Aviso de guardado: Orbi celebra abajo a la derecha, sin tapar los botones principales. */
+.orbi-guardado { position: fixed; right: 24px; bottom: 24px; z-index: 900; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--lima-hondo, #6a8f2a); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7); font-weight: 800; color: var(--tinta); pointer-events: none; }
+.orbi-guardado svg { display: block; flex: none; }
+@media (max-width: 560px) { .orbi-guardado { right: 12px; left: 12px; bottom: 84px; justify-content: center; } }
+
+/* Orbi en pantallas vacías y en la página no encontrada. */
+.estado-vacio .figura-orbi { display: inline-grid; place-items: center; width: 96px; }

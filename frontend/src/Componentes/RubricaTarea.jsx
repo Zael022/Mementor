@@ -6,7 +6,7 @@ import { Cargando, MensajeError } from './Estados.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
-import { confirmarAccion } from '../services/confirmacion.js';
+import { celebrarGuardado, confirmarAccion } from '../services/confirmacion.js';
 
 const nivelVacio = () => ({ label: '', points: 0, descriptor: '' });
 const criterioVacio = () => ({ name: '', description: '', levels: [{ label: 'Logrado', points: 0, descriptor: '' }, { label: 'En proceso', points: 0, descriptor: '' }] });
@@ -84,7 +84,7 @@ export default function RubricaTarea({ tarea }) {
         levels: criterio.levels.map((nivel) => ({ label: nivel.label.trim(), points: Number(nivel.points), descriptor: (nivel.descriptor ?? '').trim() })),
       })),
     };
-    if (await guardar.ejecutar(() => api.put(`/assignments/${tarea.id}/rubric`, cuerpo))) { anunciar('Rúbrica guardada como borrador.'); rubrica.recargar(); }
+    if (await guardar.ejecutar(() => api.put(`/assignments/${tarea.id}/rubric`, cuerpo))) { celebrarGuardado('¡Rúbrica guardada!'); rubrica.recargar(); }
   }
   async function aprobar() {
     if (await guardar.ejecutar(() => api.post(`/assignments/${tarea.id}/rubric/approve`))) { anunciar('Rúbrica aprobada: ya la ven tus estudiantes.'); rubrica.recargar(); }

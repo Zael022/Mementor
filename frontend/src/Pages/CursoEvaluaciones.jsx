@@ -12,6 +12,7 @@ import GenerarExamen from '../Componentes/GenerarExamen.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { celebrarGuardado } from '../services/confirmacion.js';
 
 // Permite crear cuestionarios y administrar sus preguntas.
 // Nombre corto del control de salidas para la tarjeta.
@@ -41,6 +42,7 @@ export default function CursoEvaluaciones() {
       maxAttempts: Number(formulario.maxAttempts),
     }));
     if (!respuesta) return;
+    celebrarGuardado('¡Evaluación creada!');
     setFormulario({ title: '', topicId: '', passingScore: 60, maxAttempts: 3 });
     setAbierta(respuesta.data.id);
     evaluaciones.recargar();

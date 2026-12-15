@@ -6,6 +6,7 @@ import AvisoSinConexion from './Componentes/AvisoSinConexion.jsx';
 import { SesionProvider } from './context/SesionContext.jsx';
 import Confirmaciones from './Componentes/Confirmaciones.jsx';
 import TablasAdaptables from './Componentes/TablasAdaptables.jsx';
+import OrbiGuardado from './Componentes/OrbiGuardado.jsx';
 
 // Muestra las rutas principales; el límite de errores evita una pantalla en blanco si algo falla.
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <Anunciador />
         <AvisoSinConexion />
         <TablasAdaptables />
+        <OrbiGuardado />
       </SesionProvider></Confirmaciones>
     </BrowserRouter>
   );
