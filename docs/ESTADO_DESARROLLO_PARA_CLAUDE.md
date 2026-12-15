@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-15 · Subidas a Supabase Storage rechazadas
+
+«Subir foto» del perfil respondía «No se pudo completar la solicitud.». Los registros de Supabase mostraban `POST 400 FST_ERR_VALIDATION: headers must have required property 'authorization'` en `storage.object.upload`, y el bucket `mentor-originales` estaba vacío. Ninguna subida llegaba al bucket: materiales, comprobantes, biblioteca y fotos de sedes tenían la misma falla. `services/supabaseStorage.js` enviaba la clave `sb_secret_…` solo en `apikey`. Ahora también la envía en `Authorization: Bearer`, idéntica a `apikey`, que Supabase acepta por compatibilidad. El doble de `tests/supabaseStorage.test.js` ahora exige ese encabezado, como la API real.
+
+Verificación local: con el código anterior fallan 2 de las 3 pruebas de `supabaseStorage.test.js`; con el arreglo pasan las 3. También pasan las 9 de `profile.test.js` y `storage.test.js` (PostgreSQL local de prueba) y el lint del backend. Sin migraciones. Sin verificar en producción hasta publicar la rama.
+
 ## Sesión 2026-12-11 · Despedida al cerrar sesión
 
 Después de aceptar «¿Deseas cerrar sesión?», Orbi aparece saludando sobre un velo difuminado con «¡Hasta pronto, nombre!» y «Cerrando tu sesión…». Dura unos 1,5 s, mientras el servidor cierra la sesión, y luego se desvanece sobre el inicio de sesión. Con menos movimiento se muestra quieta unos 0,7 s. Se anuncia con `role="status"`.

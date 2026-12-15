@@ -22,8 +22,8 @@ export function readSupabaseConfig() {
   return { configured: true, url, key, bucket };
 }
 
-// Las claves nuevas (sb_secret_…) van solo en «apikey»; la clave antigua service_role es un JWT y también va en Authorization.
-const authHeaders = (key) => ({ apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}) });
+// Storage exige «Authorization»; con las claves nuevas (sb_secret_…) solo se acepta si es igual a «apikey».
+const authHeaders = (key) => ({ apikey: key, Authorization: `Bearer ${key}` });
 
 // Transporte HTTP real; las pruebas lo cambian por un doble en memoria.
 async function fetchTransport({ method, url, headers, body }) {
