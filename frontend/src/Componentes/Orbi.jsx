@@ -7,12 +7,12 @@ import { useMascotaViva } from '../hooks/useMascotaViva.js';
 export const ESTADOS_ORBI = ['saludo', 'animo', 'pensando', 'celebrando', 'descanso'];
 export const VISTA_ORBI = '70 36 236 184';
 
-const TINTA = '#181B3E';
-const AZUL = '#3452E1';
-const AZUL_CLARO = '#6F86FF';
-const LIMA = '#C5EF6A';
-const NARANJA = '#F0591A';
-const CIELO = '#EAEEFF';
+// Estilo plano, sin contornos, como Pausa: las partes se separan por tono, no por una línea tinta.
+const C = {
+  tinta: '#181B3E', birrete: '#2A2F5E', azul: '#3452E1', cuerpo: '#6F86FF', tono: '#5A72F5', sombra: '#6178FA',
+  luz: '#8C9EFF', lima: '#C5EF6A', limaHonda: '#9CC746', naranja: '#F0591A', cielo: '#EAEEFF', grisClaro: '#A9B1CF', blanco: '#FFFFFF',
+};
+const BRAZO = 13;
 
 // Posición del brazo libre según el estado (hombro fijo en el cuerpo).
 const BRAZO_SALUDO = {
@@ -21,12 +21,12 @@ const BRAZO_SALUDO = {
   abajo: { trazo: 'M130 154 q-10 10 -10 22', mano: [120, 178] },
 };
 const brazoDe = (estado) => (estado === 'celebrando' ? BRAZO_SALUDO.arriba : estado === 'descanso' ? BRAZO_SALUDO.abajo : BRAZO_SALUDO.normal);
+const BIRRETE_CELEBRANDO = 'translate(0 -14) rotate(-14 183 72)';
 
 // Silueta del dibujo: la usan el papel y la sombra del sticker para seguir la misma pose.
 export function SiluetaOrbi({ estado = 'saludo' }) {
   const brazo = brazoDe(estado);
   const doblado = estado === 'descanso';
-  const birrete = estado === 'celebrando' ? 'translate(0 -14) rotate(-14 183 72)' : undefined;
   return (
     <>
       <path d={brazo.trazo} fill="none" strokeWidth="34" />
@@ -34,12 +34,12 @@ export function SiluetaOrbi({ estado = 'saludo' }) {
       <circle cx={brazo.mano[0]} cy={brazo.mano[1]} r="19" />
       <circle cx="262" cy="130" r="18" />
       {doblado
-        ? <rect x="250" y="96" width="22" height="32" rx="3" strokeWidth="22" transform="rotate(10 268 108)" />
-        : <rect x="248" y="92" width="40" height="32" rx="3" strokeWidth="22" transform="rotate(10 268 108)" />}
+        ? <rect x="248" y="94" width="26" height="36" rx="3" strokeWidth="22" transform="rotate(10 268 108)" />
+        : <rect x="246" y="90" width="44" height="36" rx="3" strokeWidth="22" transform="rotate(10 268 108)" />}
       <ellipse cx="162" cy="196" rx="21" ry="16" />
       <ellipse cx="198" cy="196" rx="21" ry="16" />
       <circle cx="180" cy="132" r="64" />
-      <g transform={birrete}>
+      <g transform={estado === 'celebrando' ? BIRRETE_CELEBRANDO : undefined}>
         <path d="M158 82 q22 -8 46 2 q-4 8 -22 8 q-18 0 -24 -10 z" strokeWidth="22" />
         <path d="M142 72 l42 -18 l40 16 l-42 18 z" strokeWidth="22" />
         <path d="M220 70 q6 10 4 24" fill="none" strokeWidth="18" />
@@ -49,75 +49,85 @@ export function SiluetaOrbi({ estado = 'saludo' }) {
   );
 }
 
+const trazoTinta = { fill: 'none', stroke: C.tinta, strokeLinecap: 'round', strokeLinejoin: 'round' };
+
 function Ojos({ estado }) {
   if (estado === 'celebrando') {
     // Ojos felices, cerrados hacia arriba.
-    return (
-      <g fill="none" strokeWidth="4.5">
-        <path d="M152 127 q10 -13 20 0" />
-        <path d="M188 127 q10 -13 20 0" />
-      </g>
-    );
+    return <path d="M152 127 q10 -13 20 0 M188 127 q10 -13 20 0" {...trazoTinta} strokeWidth="4.5" />;
   }
   if (estado === 'descanso') {
     // Ojos cerrados y tranquilos.
-    return (
-      <g fill="none" strokeWidth="4">
-        <path d="M152 124 q10 8 20 0" />
-        <path d="M188 124 q10 8 20 0" />
-      </g>
-    );
+    return <path d="M152 124 q10 8 20 0 M188 124 q10 8 20 0" {...trazoTinta} strokeWidth="4" />;
   }
-  // Pensando: mira hacia arriba y a la derecha.
+  // Pensando: mira hacia arriba y a la derecha. Ánimo: pupilas un poco más grandes.
   const [dx, dy] = estado === 'pensando' ? [2, -6] : [0, 0];
-  const pupila = estado === 'animo' ? 7.2 : 6.5;
+  const pupila = estado === 'animo' ? 7.4 : 6.6;
   return (
     <g data-parte="parpados">
-      <ellipse cx="162" cy="124" rx="11" ry="13" fill="#fff" />
-      <ellipse cx="198" cy="124" rx="11" ry="13" fill="#fff" />
+      {[162, 198].map((x) => <ellipse key={x} cx={x} cy="124" rx="11.5" ry="13.5" fill={C.blanco} />)}
       <g data-parte="pupilas">
-        <circle cx={165 + dx} cy={126 + dy} r={pupila} fill={TINTA} stroke="none" />
-        <circle cx={201 + dx} cy={126 + dy} r={pupila} fill={TINTA} stroke="none" />
-        <circle cx={167 + dx} cy={122 + dy} r="2.3" fill="#fff" stroke="none" />
-        <circle cx={203 + dx} cy={122 + dy} r="2.3" fill="#fff" stroke="none" />
+        {[165, 201].map((x) => <circle key={x} cx={x + dx} cy={126 + dy} r={pupila} fill={C.tinta} />)}
+        {[167.5, 203.5].map((x) => <circle key={x} cx={x + dx} cy={122.5 + dy} r="2.3" fill={C.blanco} />)}
       </g>
     </g>
   );
 }
 
 function Boca({ estado }) {
-  if (estado === 'animo') return <path d="M164 138 q16 19 32 0 z" fill={TINTA} />;
-  if (estado === 'celebrando') {
+  if (estado === 'animo') {
     return (
       <g>
-        <path d="M163 137 q17 22 34 0 z" fill={TINTA} />
-        <path d="M172 146 q8 6 16 0 q-8 -4 -16 0 z" fill={NARANJA} stroke="none" />
+        <path d="M165 138 q15 18 30 0 z" fill={C.tinta} />
+        <path d="M173 145 q7 5 14 0 q-7 -3 -14 0 z" fill={C.naranja} />
       </g>
     );
   }
-  if (estado === 'pensando') return <ellipse cx="183" cy="144" rx="4.5" ry="5" fill={TINTA} />;
-  if (estado === 'descanso') return <path d="M172 142 q8 6 16 0" fill="none" strokeWidth="3.5" />;
-  return <path d="M170 140 q10 10 20 0 z" fill={TINTA} />;
+  if (estado === 'celebrando') {
+    return (
+      <g>
+        <path d="M163 137 q17 22 34 0 z" fill={C.tinta} />
+        <path d="M172 146 q8 6 16 0 q-8 -4 -16 0 z" fill={C.naranja} />
+      </g>
+    );
+  }
+  if (estado === 'pensando') return <ellipse cx="183" cy="144" rx="4.2" ry="4.8" fill={C.tinta} />;
+  if (estado === 'descanso') return <path d="M173 142 q7 5 14 0" {...trazoTinta} strokeWidth="3.2" />;
+  return <path d="M170 139 q10 10 20 0 z" fill={C.tinta} />;
 }
 
-// Mapa con el camino punteado; en descanso queda doblado por la mitad.
+// Mapa con el camino punteado sobre una tapa azul; en descanso queda doblado por la mitad.
 function Mapa({ estado, recorte }) {
   if (estado === 'descanso') {
     return (
       <g transform="rotate(10 268 108)">
-        <rect x="250" y="96" width="22" height="30" rx="3" fill={CIELO} />
-        <path d="M261 97 v28" fill="none" strokeWidth="2" opacity="0.5" />
-        <path d="M254 116 q4 -6 8 -3" fill="none" stroke={NARANJA} strokeWidth="2.5" strokeDasharray="4 4" />
+        <rect x="248" y="94" width="26" height="34" rx="3.5" fill={C.azul} />
+        <rect x="250" y="96" width="22" height="30" rx="2" fill={C.cielo} />
+        <path d="M261 97 v28" fill="none" stroke={C.grisClaro} strokeWidth="1.6" />
+        <path d="M254 116 q4 -6 8 -3" fill="none" stroke={C.naranja} strokeWidth="2.5" strokeDasharray="4 4" strokeLinecap="round" />
       </g>
     );
   }
   return (
     <g transform="rotate(10 268 108)">
-      <rect x="248" y="92" width="40" height="32" rx="3" fill={CIELO} />
+      <rect x="246" y="90" width="44" height="36" rx="3.5" fill={C.azul} />
+      <rect x="248" y="92" width="40" height="32" rx="2" fill={C.cielo} />
+      <path d="M261 92.5 v31 M275 92.5 v31" fill="none" stroke={C.grisClaro} strokeWidth="1.2" opacity="0.7" />
       {recorte && <clipPath id={recorte}><rect data-parte="trazo-camino" x="250" y="94" width="36" height="28" /></clipPath>}
-      <path d="M254 114 q8 -12 16 -4 q8 8 14 -6" fill="none" stroke={NARANJA} strokeWidth="2.5" strokeDasharray="4 4"
+      <path d="M254 114 q8 -12 16 -4 q8 8 14 -6" fill="none" stroke={C.naranja} strokeWidth="2.5" strokeDasharray="4 4" strokeLinecap="round"
         clipPath={recorte ? `url(#${recorte})` : undefined} />
+      <circle cx="284" cy="104" r="2.6" fill={C.naranja} />
     </g>
+  );
+}
+
+// Brazo: un trazo azul medio con la mano redonda al final (sin contorno).
+function Brazo({ trazo, mano }) {
+  return (
+    <>
+      <path d={trazo} fill="none" stroke={C.tono} strokeWidth={BRAZO} strokeLinecap="round" />
+      <circle cx={mano[0]} cy={mano[1]} r="10" fill={C.tono} />
+    </>
   );
 }
 
@@ -125,52 +135,53 @@ function Mapa({ estado, recorte }) {
 export function DibujoOrbi({ estado = 'saludo', idBase }) {
   const brazo = brazoDe(estado);
   const recorte = idBase ? `${idBase}-camino` : null;
+  const rubor = estado === 'animo' || estado === 'celebrando' ? 0.75 : 0.45;
   return (
-    <g data-parte="orbi" stroke={TINTA} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
-      <g data-parte="brazo-saludo">
-        <path d={brazo.trazo} fill="none" strokeWidth="16" />
-        <path d={brazo.trazo} fill="none" stroke={AZUL_CLARO} strokeWidth="9" />
-        <circle cx={brazo.mano[0]} cy={brazo.mano[1]} r="10" fill={AZUL_CLARO} />
-      </g>
-      <g data-parte="brazo-mapa">
-        <path d="M234 150 q22 -4 28 -22" fill="none" strokeWidth="16" />
-        <path d="M234 150 q22 -4 28 -22" fill="none" stroke={AZUL_CLARO} strokeWidth="9" />
-        <g data-parte="mapa"><Mapa estado={estado} recorte={recorte} /></g>
-        <circle cx="262" cy="130" r="9" fill={AZUL_CLARO} />
-      </g>
+    <g data-parte="orbi">
+      <g data-parte="brazo-saludo"><Brazo trazo={brazo.trazo} mano={brazo.mano} /></g>
       <g data-parte="pies">
-        <ellipse cx="162" cy="196" rx="12" ry="7" fill={AZUL} />
-        <ellipse cx="198" cy="196" rx="12" ry="7" fill={AZUL} />
+        <ellipse cx="162" cy="195" rx="13" ry="8" fill={C.azul} />
+        <ellipse cx="198" cy="195" rx="13" ry="8" fill={C.azul} />
       </g>
       <g data-parte="cuerpo">
-        <circle cx="180" cy="132" r="55" fill={AZUL_CLARO} />
-        <circle cx="146" cy="108" r="6" fill={AZUL} stroke="none" />
-        <circle cx="214" cy="104" r="4" fill={AZUL} stroke="none" />
+        <circle cx="180" cy="132" r="55" fill={C.cuerpo} />
+        {/* Sombra plana en la parte de abajo y un brillo arriba: dan volumen sin contorno. */}
+        <path d="M125 134 a55 55 0 0 0 110 0 q-55 34 -110 0 z" fill={C.sombra} />
+        <path d="M140 96 q14 -16 34 -18" fill="none" stroke={C.luz} strokeWidth="5" strokeLinecap="round" />
+        <circle cx="146" cy="108" r="6" fill={C.tono} />
+        <circle cx="214" cy="104" r="4" fill={C.tono} />
+        <circle cx="208" cy="168" r="3.5" fill={C.tono} />
+      </g>
+      <g data-parte="brazo-mapa">
+        <path d="M234 150 q22 -4 28 -22" fill="none" stroke={C.tono} strokeWidth={BRAZO} strokeLinecap="round" />
+        <g data-parte="mapa"><Mapa estado={estado} recorte={recorte} /></g>
+        <circle cx="262" cy="130" r="10" fill={C.tono} />
       </g>
       <g data-parte="cinturon">
-        <path d="M126 146 q54 24 108 0" fill="none" strokeWidth="10" />
-        <path d="M126 146 q54 24 108 0" fill="none" stroke={AZUL} strokeWidth="4" />
+        <path d="M126 146 q54 24 108 0" fill="none" stroke={C.azul} strokeWidth="7" strokeLinecap="round" />
         {estado === 'animo' && (
-          <g data-parte="brillo-hebilla" stroke={LIMA} strokeWidth="3">
-            <circle cx="180" cy="158" r="15" fill={LIMA} opacity="0.45" stroke="none" />
-            <path d="M158 158 h-7 M202 158 h7 M165 171 l-5 5 M195 171 l5 5" fill="none" />
+          <g data-parte="brillo-hebilla">
+            <circle cx="180" cy="158" r="15" fill={C.lima} opacity="0.45" />
+            <path d="M158 158 h-7 M202 158 h7 M165 171 l-5 5 M195 171 l5 5" fill="none" stroke={C.lima} strokeWidth="3" strokeLinecap="round" />
           </g>
         )}
-        <circle data-parte="hebilla" cx="180" cy="158" r="8" fill={LIMA} />
+        <circle data-parte="hebilla" cx="180" cy="158" r="8.5" fill={C.lima} />
+        <circle cx="180" cy="158" r="3.6" fill={C.limaHonda} />
       </g>
       <g data-parte="ojos"><Ojos estado={estado} /></g>
       <g data-parte="mejillas">
-        <ellipse cx="146" cy="140" rx="7" ry="4" fill={NARANJA} opacity={estado === 'animo' || estado === 'celebrando' ? 0.6 : 0.4} stroke="none" />
-        <ellipse cx="214" cy="140" rx="7" ry="4" fill={NARANJA} opacity={estado === 'animo' || estado === 'celebrando' ? 0.6 : 0.4} stroke="none" />
+        <ellipse cx="146" cy="140" rx="7" ry="4" fill={C.naranja} opacity={rubor} />
+        <ellipse cx="214" cy="140" rx="7" ry="4" fill={C.naranja} opacity={rubor} />
       </g>
       <g data-parte="boca"><Boca estado={estado} /></g>
       <g data-parte="birrete">
-        <g transform={estado === 'celebrando' ? 'translate(0 -14) rotate(-14 183 72)' : undefined}>
-          <path d="M158 82 q22 -8 46 2 q-4 8 -22 8 q-18 0 -24 -10 z" fill={TINTA} />
-          <path d="M142 72 l42 -18 l40 16 l-42 18 z" fill={TINTA} />
+        <g transform={estado === 'celebrando' ? BIRRETE_CELEBRANDO : undefined}>
+          <path d="M158 82 q22 -8 46 2 q-4 8 -22 8 q-18 0 -24 -10 z" fill={C.tinta} />
+          <path d="M142 72 l42 -18 l40 16 l-42 18 z" fill={C.birrete} />
+          <circle cx="183" cy="71" r="3" fill={C.tinta} />
           <g data-parte="borla">
-            <path d="M220 70 q6 10 4 24" fill="none" stroke={NARANJA} strokeWidth="3" />
-            <circle cx="224" cy="97" r="4" fill={NARANJA} stroke={NARANJA} />
+            <path d="M183 71 q30 -6 37 -1 q6 10 4 24" fill="none" stroke={C.naranja} strokeWidth="3" strokeLinecap="round" />
+            <ellipse cx="224" cy="98" rx="4.5" ry="5.5" fill={C.naranja} />
           </g>
         </g>
       </g>

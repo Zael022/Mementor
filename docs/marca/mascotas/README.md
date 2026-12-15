@@ -3,7 +3,7 @@
 ![Ficha de las mascotas](ficha-mascotas.png)
 
 ## Quiénes son
-- **Orbi** (principal): un planeta con birrete, cinturón con hebilla lima y un mapa con el camino punteado. Acompaña el recorrido del curso: el mapa, el rango, Parejas, las celebraciones y el tutor.
+- **Orbi** (principal): un planeta con birrete, cinturón con hebilla lima y un mapa con el camino punteado. Desde el 2026-12-15 se dibuja en el mismo estilo plano que Pausa: sin contorno tinta, con brazos en azul medio, una sombra plana abajo y un brillo arriba para dar volumen. Acompaña el recorrido del curso: el mapa, el rango, Parejas, las celebraciones y el tutor.
 - **Pausa** (bienestar): un perezoso colgado de una rama, con bufanda lima. Aparece en los momentos tranquilos: el saludo de la portada, la bienvenida de regreso, los estados vacíos y el aviso de «Menos movimiento».
 
 ## Archivos
@@ -45,7 +45,7 @@ Para estudiantes, en su inicio, sus cursos, el mapa y Parejas: en estilo plano y
 - Pausa se dibuja un 35 % más ancha porque la rama ocupa espacio. Así el personaje mide lo mismo que Orbi.
 
 ## Paleta
-Tinta `#181B3E`, azul `#3452E1`, azul Orbi `#6F86FF`, lima `#C5EF6A`, naranja `#F0591A`, cielo `#EAEEFF`, gris Pausa `#6B7494`, gris claro `#A9B1CF`, rama `#8A5A3B`. En tema oscuro, un halo claro mantiene visible el contorno tinta.
+Tinta `#181B3E`, azul `#3452E1`, azul Orbi `#6F86FF`, lima `#C5EF6A`, naranja `#F0591A`, cielo `#EAEEFF`, gris Pausa `#6B7494`, gris claro `#A9B1CF`, rama `#8A5A3B`. Tonos planos de Orbi: azul medio `#5A72F5` (brazos y cráteres), sombra `#6178FA`, brillo `#8C9EFF`, lima honda `#9CC746` (centro de la hebilla) y birrete `#2A2F5E`. Ninguna mascota lleva contorno: en tema oscuro, un halo claro mantiene visible la silueta.
 
 ## Sticker de papel
 - **Pegar**: al aparecer una celebración, al entrar a Parejas y al completar el tablero.
