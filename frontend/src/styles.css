@@ -387,7 +387,8 @@ tbody tr:hover { background: var(--fila-hover); }
 
 /* ===== Portada de acceso ===== */
 .portada { min-height: 100vh; display: flex; flex-direction: column; background: var(--panel); }
-.portada .cabecera { position: static; border-bottom: 0; }
+/* Relativa (no fija): Pausa se cuelga de su borde inferior. */
+.portada .cabecera { position: relative; z-index: 3; border-bottom: 0; }
 .portada-hero { position: relative; flex: 1; overflow: hidden; display: grid; grid-template-columns: 1.2fr minmax(300px, 420px); gap: clamp(24px, 5vw, 70px); align-items: center; padding: clamp(70px, 8vw, 110px) clamp(16px, 6vw, 90px) clamp(90px, 10vw, 130px); background: var(--azul); color: #fff; }
 .portada-hero::before { content: ''; position: absolute; left: -120px; bottom: -180px; width: 460px; height: 460px; border-radius: 50%; border: 70px solid rgba(255, 255, 255, 0.07); }
 .portada-texto { position: relative; z-index: 2; }

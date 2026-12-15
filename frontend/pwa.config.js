@@ -27,7 +27,9 @@ export const opcionesPwa = {
     // El lector de PDF trae un archivo grande (el worker de pdf.js).
     maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
     navigateFallback: '/index.html',
-    navigateFallbackDenylist: [/^\/api\//],
+    // Los enlaces de invitado se abren siempre desde la red: quien tenía guardada una versión anterior
+    // (sin esa página) terminaba en «Iniciar sesión». La página carga la versión publicada.
+    navigateFallbackDenylist: [/^\/api\//, /^\/invitado\//],
     runtimeCaching: [],
     cleanupOutdatedCaches: true,
   },
