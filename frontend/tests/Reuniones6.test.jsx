@@ -41,10 +41,11 @@ vi.mock('livekit-client', () => {
       salas.push(this);
     }
     on(evento, oyente) { (this.oyentes[evento] ||= []).push(oyente); return this; }
+    off(evento, oyente) { this.oyentes[evento] = (this.oyentes[evento] || []).filter((actual) => actual !== oyente); return this; }
     emitir(evento, ...args) { (this.oyentes[evento] || []).forEach((oyente) => oyente(...args)); }
   }
   const nombres = ['ParticipantConnected', 'ParticipantDisconnected', 'TrackSubscribed', 'TrackUnsubscribed', 'TrackMuted', 'TrackUnmuted',
-    'LocalTrackPublished', 'LocalTrackUnpublished', 'ActiveSpeakersChanged', 'ConnectionStateChanged', 'AudioPlaybackStatusChanged', 'Disconnected'];
+    'LocalTrackPublished', 'LocalTrackUnpublished', 'ActiveSpeakersChanged', 'ConnectionStateChanged', 'AudioPlaybackStatusChanged', 'Disconnected', 'DataReceived'];
   return {
     Room, RoomEvent: Object.fromEntries(nombres.map((nombre) => [nombre, nombre])),
     Track: { Source: { Camera: 'camera', Microphone: 'microphone', ScreenShare: 'screen_share' } },

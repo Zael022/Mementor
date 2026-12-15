@@ -49,6 +49,8 @@ const SalaClase = lazy(() => import('../Pages/SalaClase.jsx'));
 const Tarjetas = lazy(() => import('../Pages/Tarjetas.jsx'));
 const BaseConocimiento = lazy(() => import('../Pages/BaseConocimiento.jsx'));
 const PasarelaPruebas = lazy(() => import('../Pages/PasarelaPruebas.jsx'));
+// Entrada a una clase en vivo por enlace de invitado (sin cuenta).
+const InvitadoClase = lazy(() => import('../Pages/InvitadoClase.jsx'));
 const AprendizPagos = lazy(() => import('../Pages/AprendizPagos.jsx'));
 const ReciboPago = lazy(() => import('../Pages/ReciboPago.jsx'));
 const AdminVentas = lazy(() => import('../Pages/AdminVentas.jsx'));
@@ -156,6 +158,7 @@ export default function Rutas() {
         <Route path="/catalogo/:id" element={<CatalogoCurso />} />
       </Route>
       {/* Parte J3: página de la pasarela de pruebas, aparte de la app (también para la persona responsable, sin cuenta). */}
+      <Route path="/invitado/:token" element={<Suspense fallback={<Cargando />}><InvitadoClase /></Suspense>} />
       <Route path="/pasarela-de-pruebas/:referencia" element={<Suspense fallback={<Cargando />}><PasarelaPruebas /></Suspense>} />
       <Route path="/confirmar-correo" element={<Suspense fallback={<Cargando />}><ConfirmarCorreo /></Suspense>} />
       <Route path="/baja-avisos" element={<Suspense fallback={<Cargando />}><BajaAvisos /></Suspense>} />

@@ -19,7 +19,8 @@ const SIN_SERVICIO = 'El servicio no está disponible en este momento. Intenta d
 function errorDeRespuesta(response, payload, path) {
   const error = payload?.error || {};
   // Si el JWT venció o se cerró la sesión en otro lado, la aplicación vuelve al inicio de sesión.
-  if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('mentor:sesion-vencida'));
+  // Las rutas de invitados no usan la sesión de la cuenta: su 401 no la cierra.
+  if (response.status === 401 && !path.startsWith('/auth/') && !path.startsWith('/guest-')) window.dispatchEvent(new Event('mentor:sesion-vencida'));
   // Términos o privacidad renovados: la aplicación vuelve a mostrar el diálogo de aceptación.
   if (response.status === 403 && error.code === 'CONSENT_REQUIRED') {
     window.dispatchEvent(new CustomEvent('mentor:consentimiento-pendiente', { detail: error.details || [] }));
@@ -37,9 +38,9 @@ export function setCsrfToken(token, userId = null) {
 }
 
 // Consulta la API y comunica posibles errores.
-async function request(method, path, body, { signal } = {}, reintentado = false) {
+async function request(method, path, body, { signal, headers: extra } = {}, reintentado = false) {
   const usuarioInicial = csrfUserId;
-  const headers = {};
+  const headers = { ...extra };
   const esArchivo = body instanceof FormData;
   if (body !== undefined && !esArchivo) headers['content-type'] = 'application/json';
   if (method !== 'GET' && csrfToken) headers['x-csrf-token'] = csrfToken;
@@ -76,7 +77,7 @@ async function request(method, path, body, { signal } = {}, reintentado = false)
       const loginSinSesionConocida = path === '/auth/login' && usuarioInicial == null && csrfUserId == null;
       if (sesion?.csrfToken && sesion?.user?.id != null && (mismaCuenta || loginSinSesionConocida)) {
         setCsrfToken(sesion.csrfToken, sesion.user.id);
-        return request(method, path, body, { signal }, true);
+        return request(method, path, body, { signal, headers: extra }, true);
       }
     } catch (error) {
       if (error.name === 'AbortError') throw error;
@@ -158,8 +159,9 @@ export const api = {
   post: (path, body = {}, options) => request('POST', path, body, options),
   patch: (path, body = {}) => request('PATCH', path, body),
   put: (path, body = {}) => request('PUT', path, body),
-  delete: async (path) => {
-    if (!await confirmarAccion('¿Deseas eliminar o quitar este elemento?')) return undefined;
+  // La pregunta de confirmación se puede ajustar a la acción (por ejemplo, «¿Desactivar el enlace…?»).
+  delete: async (path, { pregunta = '¿Deseas eliminar o quitar este elemento?' } = {}) => {
+    if (!await confirmarAccion(pregunta)) return undefined;
     return request('DELETE', path);
   },
   upload: (path, formData) => request('POST', path, formData),
