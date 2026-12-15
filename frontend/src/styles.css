@@ -229,6 +229,11 @@ fieldset { border: 1.5px solid var(--linea); border-radius: var(--radio); margin
 .desplegable .tarjeta { margin: 0; border-color: var(--azul); border-width: 1.5px; }
 .desplegable-boton::before { content: '+'; display: inline-block; margin-right: 8px; font-weight: 800; transition: transform 0.3s var(--suave); }
 .desplegable.abierto .desplegable-boton::before { transform: rotate(45deg); }
+/* Desplegables dentro de tarjetas de Tareas, Evaluaciones y Clases: separados del contenido y contorneados como botón secundario. */
+.tarjeta.con-desplegables > .desplegable { margin: 16px 0 0; }
+.tarjeta.con-desplegables > .desplegable + .desplegable { margin-top: 10px; }
+.tarjeta.con-desplegables > .desplegable > .boton.desplegable-boton { background: transparent; color: var(--azul-hondo); border-color: var(--linea-fuerte); }
+.tarjeta.con-desplegables > .desplegable > .boton.desplegable-boton:is(:hover, :focus-visible):not(:disabled) { background: var(--azul); color: #fff; border-color: var(--azul); box-shadow: 0 10px 20px -8px rgba(52, 81, 225, 0.7); }
 
 .opcion-editor { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .opcion { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 8px; border: 1.5px solid var(--linea); border-radius: var(--radio-control); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }

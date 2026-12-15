@@ -117,7 +117,7 @@ export default function CursoTareas() {
       {tareas.cargando && !tareas.datos && <Cargando texto="Cargando las tareas…" forma="lista" />}
       {tareas.datos?.length === 0 && <EstadoVacio ilustracion="tarea" titulo="No hay tareas todavía" detalle="Crea la primera tarea con el formulario de arriba." />}
       {tareas.datos?.map((tarea) => (
-        <article className="tarjeta" key={tarea.id}>
+        <article className="tarjeta con-desplegables" key={tarea.id}>
           <div className="tarjeta-cabecera">
             <div>
               <h3>{tarea.title} <Insignia estado={tarea.status} /></h3>

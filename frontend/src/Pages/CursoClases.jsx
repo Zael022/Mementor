@@ -175,7 +175,7 @@ export default function CursoClases() {
       {sesiones.cargando && !sesiones.datos && <Cargando />}
       {sesiones.datos?.length === 0 && <EstadoVacio ilustracion="calendario" titulo="No hay clases programadas" detalle="Programa la primera clase con el formulario de arriba." />}
       {sesiones.datos?.map((sesion) => (
-        <article className="tarjeta sesion" key={sesion.id}>
+        <article className="tarjeta sesion con-desplegables" key={sesion.id}>
           <div className="tarjeta-cabecera">
             <div>
               <h3>{sesion.title} <Insignia estado={sesion.state} /></h3>
