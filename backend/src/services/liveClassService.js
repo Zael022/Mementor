@@ -92,12 +92,21 @@ async function invitadoPorAcceso(acceso) {
   return ClassGuest.findOne({ where: { accessHash: hashToken(acceso), removedAt: null } });
 }
 
+async function accesoRetirado(acceso, sessionId) {
+  if (typeof acceso !== 'string' || acceso.length < 20 || acceso.length > 100) return false;
+  return Boolean(await ClassGuest.findOne({ where: { accessHash: hashToken(acceso), sessionId, removedAt: { [Op.ne]: null } } }));
+}
+
 export async function joinAsGuest(token, nombre, accesoPrevio) {
   const { session, course } = await sesionDelEnlace(token);
   if (session.status === 'cancelled') throw conflict('SESSION_NOT_OPEN', 'Esta clase fue cancelada.');
   if (!isOpen(session)) throw conflict('SESSION_NOT_OPEN', `La clase solo se puede abrir desde ${OPEN_BEFORE_MINUTES} minutos antes hasta que termina.`);
   if (!configuracionLivekit() || !(await flagActivo({ institutionId: course.institutionId }, 'video_livekit'))) {
     throw new AppError(503, 'VIDEO_NOT_CONFIGURED', 'La sala de video de MENTOR no está disponible en este momento.');
+  }
+  // Quien fue sacado de esta clase no vuelve a entrar con el mismo acceso.
+  if (await accesoRetirado(accesoPrevio, session.id)) {
+    throw new AppError(403, 'GUEST_REMOVED', 'El docente te sacó de esta clase. Si fue un error, pídele que te vuelva a invitar.');
   }
   // Si el navegador ya entró antes a esta clase, vuelve con la misma identidad.
   let guest = await invitadoPorAcceso(accesoPrevio);

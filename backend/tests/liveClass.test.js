@@ -166,6 +166,10 @@ test('el docente saca a un invitado o desactiva el enlace y el acceso deja de se
   assert.equal(sacado.body.data.removed, true);
   assert.equal((await pedro.get('/guest-access/chat')).status, 401);
   assert.equal((await pedro.post('/guest-access/chat', { body: 'Sigo aquí' })).status, 401);
+  // Con el mismo acceso no vuelve a entrar.
+  const reintento = await publico().post(`/api/v1/guest-invitations/${ctx.token}/join`).set('x-invitado', segunda.body.data.guestAccess).send({ name: 'Pedro Solís' });
+  assert.equal(reintento.status, 403);
+  assert.equal(reintento.body.error.code, 'GUEST_REMOVED');
   assert.equal((await ctx.b.teacher.delete(`/sessions/${ctx.enVivo.id}/guests/${segunda.body.data.guest.id}`)).status, 404);
 
   assert.equal((await ctx.a.teacher.delete(`/sessions/${ctx.enVivo.id}/guest-link`)).body.data.enabled, false);
