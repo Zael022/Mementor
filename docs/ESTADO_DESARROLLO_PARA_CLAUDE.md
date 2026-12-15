@@ -1,5 +1,11 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-15 · Orbi con el estilo plano de Pausa
+
+`Componentes/Orbi.jsx` (mapa, rango, Parejas, celebraciones, tutor, despedida y sticker) ahora usa el mismo estilo plano sin contornos que Pausa. Las partes se separan por tono: brazos y cráteres en azul medio, una sombra plana abajo, un brillo arriba, hebilla con centro lima hondo, birrete en dos tintas y el mapa sobre una tapa azul. Se conservan los cinco estados, las coordenadas, la silueta del sticker y los nombres `data-parte`, así que GSAP, `useMascotaViva` y `OrbiSticker` siguen igual. Se regeneraron `docs/marca/mascotas/estados/orbi-*`, `orbi.svg` y `ficha-mascotas.png`, y se actualizó la paleta en el README de mascotas.
+
+Verificación local: lint, 295 pruebas de frontend y build. Sin migraciones.
+
 ## Sesión 2026-12-11 · Despedida al cerrar sesión
 
 Después de aceptar «¿Deseas cerrar sesión?», Orbi aparece saludando sobre un velo difuminado con «¡Hasta pronto, nombre!» y «Cerrando tu sesión…». Dura unos 1,5 s, mientras el servidor cierra la sesión, y luego se desvanece sobre el inicio de sesión. Con menos movimiento se muestra quieta unos 0,7 s. Se anuncia con `role="status"`.
