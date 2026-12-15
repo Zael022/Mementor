@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../src/services/api.js';
 import PrivacidadDatos from '../src/Componentes/PrivacidadDatos.jsx';
 
-vi.mock('../src/services/confirmacion.js', () => ({ confirmarAccion: vi.fn().mockResolvedValue(true) }));
+vi.mock('../src/services/confirmacion.js', () => ({ celebrarGuardado: vi.fn(), confirmarAccion: vi.fn().mockResolvedValue(true) }));
 
 vi.mock('../src/services/api.js', async (importOriginal) => ({
   ...await importOriginal(),

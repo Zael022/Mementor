@@ -85,7 +85,7 @@ describe('Lector de PDF', () => {
   });
 });
 
-vi.mock('../src/services/confirmacion.js', () => ({ confirmarAccion: vi.fn().mockResolvedValue(true) }));
+vi.mock('../src/services/confirmacion.js', () => ({ celebrarGuardado: vi.fn(), confirmarAccion: vi.fn().mockResolvedValue(true) }));
 
 describe('Sin conexión', () => {
   it('lista los libros guardados y permite borrarlos', async () => {

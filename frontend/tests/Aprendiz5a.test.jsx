@@ -21,7 +21,7 @@ vi.mock('../src/services/api.js', () => ({
   api: { get: responder('GET'), post: responder('POST'), put: responder('PUT'), patch: responder('PATCH'), delete: responder('DELETE') },
 }));
 vi.mock('../src/context/SesionContext.jsx', () => ({ useSesion: () => ({ usuario: { id: 1, role: 'learner' }, preferencias: {} }) }));
-vi.mock('../src/services/confirmacion.js', () => ({ confirmarAccion: vi.fn(() => Promise.resolve(true)) }));
+vi.mock('../src/services/confirmacion.js', () => ({ celebrarGuardado: vi.fn(), confirmarAccion: vi.fn(() => Promise.resolve(true)) }));
 
 beforeEach(() => { estado.respuestas = {}; estado.llamadas = []; });
 afterEach(cleanup);
