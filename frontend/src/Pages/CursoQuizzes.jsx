@@ -9,6 +9,7 @@ import { Cargando, Insignia, MensajeError } from '../Componentes/Estados.jsx';
 import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
+import { celebrarGuardado } from '../services/confirmacion.js';
 
 // El docente crea quizzes rápidos; al publicarlos alimentan la práctica diaria de la racha.
 export default function CursoQuizzes() {
@@ -29,6 +30,7 @@ export default function CursoQuizzes() {
     }));
     if (!respuesta) return;
     setFormulario({ title: '', secondsPerQuestion: 20 });
+    celebrarGuardado('¡Quiz creado!');
     setAbierto(respuesta.data.id);
     quizzes.recargar();
   }

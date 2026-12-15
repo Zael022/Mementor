@@ -14,6 +14,9 @@ import { api } from '../services/api.js';
 import { aIso, fechaHora } from '../utils/fechas.js';
 import { MODALIDADES } from '../utils/mapas.js';
 import UbicacionClase from '../Componentes/UbicacionClase.jsx';
+import { celebrarGuardado } from '../services/confirmacion.js';
+import ChatClase from '../Componentes/ChatClase.jsx';
+import EnlaceInvitados from '../Componentes/EnlaceInvitados.jsx';
 
 const VACIO = { title: '', description: '', startsAt: '', durationMinutes: 60, meetingUrl: '', modality: 'virtual', classroomId: '', videoProvider: 'external' };
 
@@ -36,7 +39,7 @@ function CambiarLugar({ sesion, aulas, alGuardar }) {
     evento.preventDefault();
     const cambios = { modality: modalidad, classroomId: modalidad === 'virtual' ? null : Number(aula), notify: avisar };
     if (modalidad !== 'in_person' && enlace) cambios.meetingUrl = enlace;
-    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, cambios))) alGuardar();
+    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, cambios))) { celebrarGuardado('¡Clase actualizada!'); alGuardar(); }
   }
   return (
     <form className="formulario" onSubmit={guardar}>
@@ -57,7 +60,7 @@ function Reprogramar({ sesion, alGuardar }) {
   const { enviando, error, ejecutar } = useEnvio();
   async function guardar(evento) {
     evento.preventDefault();
-    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, { startsAt: aIso(fecha), notify: avisar }))) { setFecha(''); alGuardar(); }
+    if (await ejecutar(() => api.patch(`/sessions/${sesion.id}`, { startsAt: aIso(fecha), notify: avisar }))) { setFecha(''); celebrarGuardado('¡Clase reprogramada!'); alGuardar(); }
   }
   return (
     <form className="fila-formulario" onSubmit={guardar}>
@@ -74,10 +77,14 @@ function Asistencia({ sesionId }) {
   const asistencia = useDatos(`/sessions/${sesionId}/attendance`);
   if (asistencia.cargando) return <Cargando />;
   if (asistencia.error) return <MensajeError error={asistencia.error} />;
-  const { students: estudiantes } = asistencia.datos;
-  if (estudiantes.length === 0) return <p className="tenue">No hay estudiantes matriculados en este curso.</p>;
+  const { students: estudiantes, guests: invitados = [] } = asistencia.datos;
+  async function sacar(invitado) {
+    if (await api.delete(`/sessions/${sesionId}/guests/${invitado.id}`, { pregunta: `¿Sacar a ${invitado.name} de la clase? Ya no podrá escribir en el chat.` })) asistencia.recargar();
+  }
 
   return (
+    <>
+    {estudiantes.length === 0 ? <p className="tenue">No hay estudiantes matriculados en este curso.</p> : (
     <div className="tabla-contenedor">
       <table>
         <thead><tr><th>Estudiante</th><th>Asistencia</th></tr></thead>
@@ -91,6 +98,24 @@ function Asistencia({ sesionId }) {
         </tbody>
       </table>
     </div>
+    )}
+    {invitados.length > 0 && (
+      <div className="tabla-contenedor">
+        <table>
+          <thead><tr><th>Invitado (por enlace)</th><th>Entró</th><th><span className="solo-lector">Acciones</span></th></tr></thead>
+          <tbody>
+            {invitados.map((invitado) => (
+              <tr key={invitado.id}>
+                <td>{invitado.name} <span className="insignia-rol invitado">Invitado</span></td>
+                <td>{fechaHora(invitado.joinedAt)}</td>
+                <td>{invitado.removed ? <span className="tenue">Fuera de la clase</span> : <button type="button" className="boton-texto" onClick={() => sacar(invitado)}>Sacar de la clase</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+    </>
   );
 }
 
@@ -108,6 +133,7 @@ export default function CursoClases() {
   const [lugar, setLugar] = useState(null);
   const [formulario, setFormulario] = useState(VACIO);
   const [abierta, setAbierta] = useState(null);
+  const [chat, setChat] = useState(null);
   const [grabaciones, setGrabaciones] = useState({});
   const { enviando, error, ejecutar } = useEnvio();
   const cambiar = (campo) => (valor) => setFormulario((previo) => ({ ...previo, [campo]: valor }));
@@ -134,7 +160,7 @@ export default function CursoClases() {
         : { meetingUrl: formulario.modality === 'in_person' ? undefined : formulario.meetingUrl }),
       classroomId: formulario.modality === 'virtual' ? undefined : Number(formulario.classroomId),
     }));
-    if (respuesta) setFormulario(VACIO);
+    if (respuesta) { setFormulario(VACIO); celebrarGuardado('¡Clase programada!'); }
   }
 
   return (
@@ -175,14 +201,14 @@ export default function CursoClases() {
       {sesiones.cargando && !sesiones.datos && <Cargando />}
       {sesiones.datos?.length === 0 && <EstadoVacio ilustracion="calendario" titulo="No hay clases programadas" detalle="Programa la primera clase con el formulario de arriba." />}
       {sesiones.datos?.map((sesion) => (
-        <article className="tarjeta sesion" key={sesion.id}>
+        <article className="tarjeta sesion con-desplegables" key={sesion.id}>
           <div className="tarjeta-cabecera">
             <div>
-              <h3>{sesion.title} <Insignia estado={sesion.state} /></h3>
+              <h3>{sesion.title} <Insignia estado={sesion.state} />{sesion.chatPending > 0 && <span className="chat-pendientes">{sesion.chatPending} {sesion.chatPending === 1 ? 'mensaje sin atender' : 'mensajes sin atender'}</span>}</h3>
               <ul className="meta">
                 <li>{fechaHora(sesion.startsAt)}</li>
                 <li>{sesion.durationMinutes} min</li>
-                <li>{sesion.attendanceCount} asistencia(s) registrada(s)</li>
+                <li>{sesion.attendanceCount} asistencia(s) registrada(s){sesion.guestCount > 0 ? ` · ${sesion.guestCount} invitado(s)` : ''}</li>
                 {sesion.modality !== 'virtual' && <li>{MODALIDADES[sesion.modality]}{sesion.location ? ` · ${sesion.location.label}` : ' · sin aula'}</li>}
                 {sesion.videoProvider === 'livekit' && <li>Sala de MENTOR</li>}
               </ul>
@@ -203,12 +229,28 @@ export default function CursoClases() {
             <button type="button" className="boton secundario" onClick={() => setAbierta(abierta === sesion.id ? null : sesion.id)}>
               {abierta === sesion.id ? 'Ocultar asistencia' : 'Ver asistencia'}
             </button>
+            {sesion.videoProvider === 'livekit' && sesion.state !== 'upcoming' && sesion.state !== 'cancelled' && (
+              <button type="button" className="boton secundario" aria-expanded={chat === sesion.id} onClick={() => { setChat(chat === sesion.id ? null : sesion.id); if (chat === sesion.id) sesiones.recargar(); }}>
+                {chat === sesion.id ? 'Ocultar chat' : 'Ver chat'}
+              </button>
+            )}
             {sesion.state === 'upcoming' && (
               <button type="button" className="boton secundario" onClick={() => accion(() => api.patch(`/sessions/${sesion.id}`, { status: 'cancelled' }))}>Cancelar clase</button>
             )}
             <button type="button" className="boton peligro" onClick={() => accion(() => api.delete(`/sessions/${sesion.id}`))}>Eliminar</button>
           </div>
           {lugar === sesion.id && <UbicacionClase ubicacion={sesion.location} modalidad={sesion.modality} />}
+          {chat === sesion.id && (
+            <section className="tarjeta chat-revision" aria-label={`Chat de ${sesion.title}`}>
+              <ChatClase esDocente tituloClase={sesion.title} cargar={(despues) => api.get(`/sessions/${sesion.id}/chat?after=${despues}`)}
+                enviar={(cuerpo) => api.post(`/sessions/${sesion.id}/chat`, { body: cuerpo })} atender={(cuerpo) => api.post(`/sessions/${sesion.id}/chat/attended`, cuerpo)} />
+            </section>
+          )}
+          {sesion.videoProvider === 'livekit' && (sesion.state === 'upcoming' || sesion.state === 'live') && (
+            <Desplegable etiqueta="Enlace para invitados">
+              <EnlaceInvitados sesionId={sesion.id} alCambiar={sesiones.recargar} />
+            </Desplegable>
+          )}
           {sesion.state === 'upcoming' && aulas.length > 0 && (
             <Desplegable etiqueta="Cambiar aula o modalidad">
               <CambiarLugar sesion={sesion} aulas={aulas} alGuardar={sesiones.recargar} />

@@ -1,4 +1,5 @@
-import { ClassSession, SessionAttendance, Enrollment, Topic, User } from '../models/index.js';
+import { Op } from 'sequelize';
+import { ClassChatMessage, ClassGuest, ClassSession, SessionAttendance, Enrollment, Topic, User } from '../models/index.js';
 import { enqueueNotification } from './notificationService.js';
 import { conflict, forbidden, invalid, notFound } from '../utils/AppError.js';
 import { esAlumno, getCourseAccess } from './accessService.js';
@@ -6,7 +7,7 @@ import { recordAudit } from './auditService.js';
 import { INCLUIR_AULA, exigirAulaDelCurso, ubicacionDto } from './campusService.js';
 import { exigirVideoPropio, tokenDeSala } from './videoService.js';
 
-const OPEN_BEFORE_MINUTES = 15;
+export const OPEN_BEFORE_MINUTES = 15;
 
 // Calcula en qué momento está la clase respecto a la hora actual.
 export function sessionState(session, now = new Date()) {
@@ -19,7 +20,7 @@ export function sessionState(session, now = new Date()) {
 }
 
 // Indica si ya se puede entrar al enlace (desde 15 minutos antes hasta el final). Las presenciales no tienen enlace.
-function isOpen(session, now = new Date()) {
+export function isOpen(session, now = new Date()) {
   if (session.modality === 'in_person') return false;
   const start = new Date(session.startsAt).getTime();
   const end = start + session.durationMinutes * 60000;
@@ -27,7 +28,7 @@ function isOpen(session, now = new Date()) {
 }
 
 // Arma la respuesta; el enlace de la reunión solo lo ve quien gestiona el curso.
-export function sessionDto(session, { canEdit, attended, attendanceCount } = {}) {
+export function sessionDto(session, { canEdit, attended, attendanceCount, chatPending, guestCount } = {}) {
   return {
     id: session.id,
     courseId: session.courseId,
@@ -45,11 +46,15 @@ export function sessionDto(session, { canEdit, attended, attendanceCount } = {})
     videoProvider: session.videoProvider ?? 'external',
     classroomId: session.classroomId ?? null,
     location: session.modality !== 'virtual' ? ubicacionDto(session.classroom) : null,
-    ...(canEdit ? { meetingUrl: session.meetingUrl, attendanceCount: attendanceCount ?? 0 } : { attended: Boolean(attended) }),
+    ...(canEdit ? {
+      meetingUrl: session.meetingUrl, attendanceCount: attendanceCount ?? 0,
+      // Invitados por enlace y mensajes del chat que el docente aún no atiende.
+      guestLinkEnabled: Boolean(session.guestLinkToken), guestCount: guestCount ?? 0, chatPending: chatPending ?? 0,
+    } : { attended: Boolean(attended) }),
   };
 }
 
-async function loadSession(user, sessionId, { write = false } = {}) {
+export async function loadSession(user, sessionId, { write = false } = {}) {
   const session = sessionId ? await ClassSession.findByPk(sessionId, { include: [INCLUIR_AULA] }) : null;
   if (!session) throw notFound('Clase no encontrada.');
   const access = await getCourseAccess(user, session.courseId, { write });
@@ -69,11 +74,23 @@ export async function listSessions(user, courseId) {
     include: [{ model: SessionAttendance, as: 'attendance', attributes: ['studentId'] }, INCLUIR_AULA],
     order: [['startsAt', 'ASC']],
   });
+  const ids = sessions.map((session) => session.id);
+  const [pendientes, invitados] = canEdit ? await Promise.all([contarPorClase(ClassChatMessage, ids, { attendedAt: null, authorRole: { [Op.ne]: 'docente' } }), contarPorClase(ClassGuest, ids)]) : [new Map(), new Map()];
   return sessions.map((session) => sessionDto(session, {
     canEdit,
     attendanceCount: session.attendance.length,
     attended: session.attendance.some((row) => row.studentId === user.id),
+    chatPending: pendientes.get(Number(session.id)), guestCount: invitados.get(Number(session.id)),
   }));
+}
+
+// Cuenta filas por clase (mensajes sin atender o invitados) sin traer los textos.
+async function contarPorClase(modelo, sessionIds, filtro = {}) {
+  const conteo = new Map();
+  if (!sessionIds.length) return conteo;
+  const filas = await modelo.findAll({ where: { sessionId: sessionIds, ...filtro }, attributes: ['sessionId'], raw: true });
+  for (const { sessionId } of filas) conteo.set(Number(sessionId), (conteo.get(Number(sessionId)) ?? 0) + 1);
+  return conteo;
 }
 
 // Reglas de modalidad: virtual con enlace, presencial con aula (sin enlace) e híbrida con ambos.
@@ -192,9 +209,12 @@ export async function getAttendance(user, sessionId) {
     }),
     SessionAttendance.findAll({ where: { sessionId: session.id } }),
   ]);
+  const invitados = await ClassGuest.findAll({ where: { sessionId: session.id }, order: [['createdAt', 'ASC']] });
   const joined = new Map(attendance.map((row) => [row.studentId, row.joinedAt]));
   return {
-    session: sessionDto(session, { canEdit: true, attendanceCount: attendance.length }),
+    session: sessionDto(session, { canEdit: true, attendanceCount: attendance.length, guestCount: invitados.length }),
+    // Personas invitadas por enlace: solo su nombre visible y cuándo entraron.
+    guests: invitados.map((fila) => ({ id: fila.id, name: fila.displayName, joinedAt: fila.createdAt, removed: Boolean(fila.removedAt) })),
     students: enrollments.map((row) => ({
       id: row.student.id,
       displayName: row.student.displayName,

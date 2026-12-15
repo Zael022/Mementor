@@ -717,3 +717,8 @@ export const meetingsQuerySchema = z.object({
   withNotes: z.enum(['true', 'false']).optional().transform((valor) => valor === 'true'),
 });
 export const sessionNoteSchema = z.object({ body: z.string().trim().min(1).max(20000) }).strict();
+
+// Clases en vivo: entrada de invitados por enlace y chat de la clase.
+export const guestJoinSchema = z.object({ name: text(60, 2) });
+export const chatMessageSchema = z.object({ body: text(1000) });
+export const chatAttendSchema = z.union([z.object({ messageId: id }).strict(), z.object({ all: z.literal(true) }).strict()]);

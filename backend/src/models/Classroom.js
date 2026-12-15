@@ -24,6 +24,8 @@ export const ClassSession = sequelize.define('ClassSession', {
   status: { type: DataTypes.ENUM('scheduled', 'cancelled'), allowNull: false, defaultValue: 'scheduled' },
   // Fase 6 (14): enlace externo o sala propia con LiveKit.
   videoProvider: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'external', validate: { isIn: [['external', 'livekit']] } },
+  // Enlace para invitados (vacío = desactivado). Solo lo ve quien gestiona el curso.
+  guestLinkToken: { type: DataTypes.STRING(64), allowNull: true },
   createdBy: ref(),
 }, { tableName: 'class_sessions', underscored: true });
 registrarGrabacion(ClassSession);
@@ -35,6 +37,28 @@ export const SessionAttendance = sequelize.define('SessionAttendance', {
   studentId: ref(),
   joinedAt: { type: DataTypes.DATE, allowNull: false },
 }, { tableName: 'session_attendance', underscored: true });
+
+// Persona invitada a una clase en vivo por enlace: sin cuenta, solo ve, escucha y escribe en el chat.
+export const ClassGuest = sequelize.define('ClassGuest', {
+  id: id(),
+  sessionId: ref(),
+  displayName: { type: DataTypes.STRING(60), allowNull: false },
+  accessHash: { type: DataTypes.CHAR(64), allowNull: false },
+  removedAt: { type: DataTypes.DATE, allowNull: true },
+}, { tableName: 'class_guests', underscored: true });
+
+// Mensaje del chat de una clase en vivo; «attendedAt» marca que el docente ya lo atendió.
+export const ClassChatMessage = sequelize.define('ClassChatMessage', {
+  id: id(),
+  sessionId: ref(),
+  authorUserId: ref(true),
+  guestId: ref(true),
+  authorName: { type: DataTypes.STRING(80), allowNull: false },
+  authorRole: { type: DataTypes.STRING(20), allowNull: false, validate: { isIn: [['docente', 'estudiante', 'invitado']] } },
+  body: { type: DataTypes.TEXT, allowNull: false },
+  attendedAt: { type: DataTypes.DATE, allowNull: true },
+  attendedBy: ref(true),
+}, { tableName: 'class_chat_messages', underscored: true });
 
 // Aviso publicado por el docente en un curso.
 export const Announcement = sequelize.define('Announcement', {

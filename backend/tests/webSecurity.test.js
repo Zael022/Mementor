@@ -89,7 +89,7 @@ test('CORS: el origen autorizado recibe permiso con métodos y encabezados limit
   assert.equal(res.headers['access-control-allow-origin'], PERMITIDO);
   assert.equal(res.headers['access-control-allow-credentials'], 'true');
   assert.equal(res.headers['access-control-allow-methods'], 'GET,POST,PUT,PATCH,DELETE');
-  assert.equal(res.headers['access-control-allow-headers'], 'Content-Type,Accept,X-CSRF-Token');
+  assert.equal(res.headers['access-control-allow-headers'], 'Content-Type,Accept,X-CSRF-Token,X-Invitado');
 });
 
 test('CORS: un origen no autorizado se rechaza con 403 y sin encabezados de permiso', async () => {

@@ -1,5 +1,56 @@
 # Estado de desarrollo — mantener actualizado
 
+## Sesión 2026-12-15 · Clases en vivo: invitados por enlace y chat con avisos al docente
+
+Rama `fix/botones-desplegables-tarjeta`, sin publicar en `despliegue-nube`. Daisy aprobó los diseños antes de cada cambio.
+
+- **Desplegables de las tarjetas** (opción B): en Tareas, Evaluaciones y Clases se separan y se contornean (`.tarjeta.con-desplegables`).
+- **Barra de las pestañas del curso** (opción A): `.pestanas` tiene una barra fina sin flechas, que se vuelve azul al pasar el puntero.
+- **Orbi más presente:**
+  - Entra con un salto y luego flota en el diálogo de confirmación.
+  - Aparece en los estados vacíos (`EstadoVacio`, prop `orbi`) y en la página 404.
+  - Celebra al guardar (`Componentes/OrbiGuardado.jsx`, `celebrarGuardado()` en `services/confirmacion.js`).
+  - Saluda en la entrada de invitados.
+  - Respeta «ocultar mascotas» y el movimiento reducido.
+- **Invitados por enlace:**
+  - Migración `20261215000100-invitados-y-chat.js`: `class_sessions.guest_link_token` y las tablas `class_guests` y `class_chat_messages`.
+  - El docente crea, copia, renueva o desactiva el enlace desde la tarjeta de la clase (`EnlaceInvitados.jsx`).
+  - Página pública `/invitado/:token` (`Pages/InvitadoClase.jsx`): la persona entra directo con su nombre, sin cuenta.
+  - El token de LiveKit del invitado tiene `canPublish:false` y `canPublishData:true`: puede ver, escuchar y usar el chat.
+  - El acceso del invitado es un secreto aleatorio que viaja en el encabezado `X-Invitado`. Se guarda como hash.
+  - El docente puede sacar a un invitado desde «Ver asistencia», que lo expulsa de LiveKit con `RemoveParticipant`. Con el mismo acceso, el invitado no vuelve a entrar (`GUEST_REMOVED`).
+  - Límite de 100 invitados por clase, con limitadores de solicitudes en las rutas públicas.
+  - Todo queda en la bitácora.
+- **Chat de la clase** (`Componentes/ChatClase.jsx`):
+  - Los mensajes se guardan en la base.
+  - Se consulta cada 4 s y hay un aviso inmediato por la sala de LiveKit (tema `chat`).
+  - Se puede escribir desde 15 min antes hasta 30 min después de la clase.
+  - Al docente le avisa de cada mensaje de otra persona:
+    - Un aviso dentro de la sala.
+    - Una notificación del sistema y el contador «(n)» en el título cuando la pestaña está oculta o sin foco.
+    - Un sonido corto.
+    - La marca «sin atender», con «Marcar como atendido» por mensaje o todos a la vez.
+  - La tarjeta de la clase muestra «N mensajes sin atender», «N invitado(s)» y «Ver chat».
+  - `SalaVideo.jsx` reúne el mosaico compartido, con la insignia Docente/Invitado.
+- **Clases de prueba en producción:** ids 7–12, creadas por la API con el docente de prueba en los cursos «… · prueba». Se pueden eliminar desde la interfaz.
+
+Verificación local:
+- Backend:
+  - Lint aprobado.
+  - Suite completa en PostgreSQL: 433 de 433 pruebas aprobadas. Se actualizó `webSecurity.test.js` por el nuevo encabezado CORS `X-Invitado`.
+  - Suite completa en MySQL 8: 432 aprobadas y 1 omitida (la de RLS, que solo aplica a PostgreSQL).
+- Frontend: lint, 300 pruebas y compilación aprobados.
+- Recorrido real en Chromium con un servidor LiveKit 1.8.4 local en modo dev, detrás de TLS propio, con la base `_e2e`: 29 de 29 comprobaciones.
+  - El invitado ve el video del docente y no tiene micrófono, cámara ni pantalla.
+  - El chat funciona en los dos sentidos, con avisos y notificación con la pestaña oculta.
+  - Funcionan las insignias, marcar como atendido, sacar al invitado y desactivar el enlace.
+- Ese recorrido destapó y corrigió tres fallas, cada una con prueba:
+  - El primer mensaje no avisaba si la sala abría sin mensajes.
+  - Las consultas cruzadas podían repetir un aviso.
+  - La insignia de rol se cortaba con nombres largos.
+- El invitado expulsado podía volver a entrar con un clic; también se corrigió.
+- Sin desplegar: la migración corre al publicar la rama.
+
 ## Sesión 2026-12-15 · Subidas a Supabase Storage rechazadas
 
 «Subir foto» del perfil respondía «No se pudo completar la solicitud.». Los registros de Supabase mostraban `POST 400 FST_ERR_VALIDATION: headers must have required property 'authorization'` en `storage.object.upload`, y el bucket `mentor-originales` estaba vacío. Ninguna subida llegaba al bucket: materiales, comprobantes, biblioteca y fotos de sedes tenían la misma falla. `services/supabaseStorage.js` enviaba la clave `sb_secret_…` solo en `apikey`. Ahora también la envía en `Authorization: Bearer`, idéntica a `apikey`, que Supabase acepta por compatibilidad. El doble de `tests/supabaseStorage.test.js` ahora exige ese encabezado, como la API real.

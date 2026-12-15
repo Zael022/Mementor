@@ -54,7 +54,7 @@ export default function Confirmaciones({ children }) {
     return () => { retirar(); pendiente.current?.(false); pendiente.current = null; };
   }, [abrir]);
   return <>{children}{despedida && <Despedida {...despedida} />}{mensaje && <VentanaEmergente titulo="Confirmar acción" className="confirmacion-nube" mostrarCerrar={false} alCerrar={() => responder(false)}>
-    <div className="confirmacion-orbi" aria-hidden="true"><Suspense fallback={null}><Orbi estado="pensando" ancho={110} parpadeo={false} /></Suspense><span>?</span></div>
+    <div className="confirmacion-orbi" aria-hidden="true"><Suspense fallback={null}><Orbi estado="pensando" ancho={110} animacion={1} parpadeo={false} /></Suspense><span>?</span></div>
     <p>{mensaje}</p>
     <div className="acciones">
       <button type="button" className="boton secundario" autoFocus onClick={() => responder(false)}>Cancelar</button>

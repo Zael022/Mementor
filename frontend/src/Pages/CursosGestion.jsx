@@ -9,6 +9,7 @@ import { useDatos } from '../hooks/useDatos.js';
 import { useEnvio } from '../hooks/useEnvio.js';
 import { api } from '../services/api.js';
 import { colorDeCurso } from '../utils/cursos.js';
+import { celebrarGuardado } from '../services/confirmacion.js';
 
 // Lista los cursos que la persona gestiona y permite crear uno nuevo.
 export default function CursosGestion() {
@@ -23,6 +24,7 @@ export default function CursosGestion() {
     const respuesta = await ejecutar(() => api.post('/courses', formulario));
     if (!respuesta) return;
     setFormulario({ code: '', title: '', description: '' });
+    celebrarGuardado('¡Curso creado!');
     cursos.recargar();
   }
 

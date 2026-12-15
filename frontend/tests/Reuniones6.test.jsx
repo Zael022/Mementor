@@ -20,7 +20,7 @@ vi.mock('../src/services/api.js', () => ({
   api: { get: responder('GET'), post: responder('POST'), put: responder('PUT'), patch: responder('PATCH'), delete: responder('DELETE') },
 }));
 vi.mock('../src/context/SesionContext.jsx', () => ({ useSesion: () => ({ usuario: { id: 1, role: 'student' }, preferencias: {} }) }));
-vi.mock('../src/services/confirmacion.js', () => ({ confirmarAccion: vi.fn(() => Promise.resolve(true)) }));
+vi.mock('../src/services/confirmacion.js', () => ({ celebrarGuardado: vi.fn(), confirmarAccion: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('livekit-client', () => {
   class Room {
     constructor() {
@@ -41,10 +41,11 @@ vi.mock('livekit-client', () => {
       salas.push(this);
     }
     on(evento, oyente) { (this.oyentes[evento] ||= []).push(oyente); return this; }
+    off(evento, oyente) { this.oyentes[evento] = (this.oyentes[evento] || []).filter((actual) => actual !== oyente); return this; }
     emitir(evento, ...args) { (this.oyentes[evento] || []).forEach((oyente) => oyente(...args)); }
   }
   const nombres = ['ParticipantConnected', 'ParticipantDisconnected', 'TrackSubscribed', 'TrackUnsubscribed', 'TrackMuted', 'TrackUnmuted',
-    'LocalTrackPublished', 'LocalTrackUnpublished', 'ActiveSpeakersChanged', 'ConnectionStateChanged', 'AudioPlaybackStatusChanged', 'Disconnected'];
+    'LocalTrackPublished', 'LocalTrackUnpublished', 'ActiveSpeakersChanged', 'ConnectionStateChanged', 'AudioPlaybackStatusChanged', 'Disconnected', 'DataReceived'];
   return {
     Room, RoomEvent: Object.fromEntries(nombres.map((nombre) => [nombre, nombre])),
     Track: { Source: { Camera: 'camera', Microphone: 'microphone', ScreenShare: 'screen_share' } },

@@ -9,7 +9,7 @@ import { Module, Topic, TopicPrerequisite, Lesson, LessonProgress } from './Cont
 import { Assessment, Question, QuestionOption, AssessmentAttempt, AttemptAnswer, AttemptExit, AssessmentExitExemption } from './Assessment.js';
 import { TopicMastery, LearningRecommendation, AiThread, AiMessage, AuditLog } from './Learning.js';
 import {
-  ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
+  ClassSession, SessionAttendance, ClassGuest, ClassChatMessage, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
   MaterialPermission, MaterialComment,
 } from './Classroom.js';
 import {
@@ -221,7 +221,7 @@ export {
   CrmCycle, CrmProspect, CrmApplication, CrmStageEvent, CrmFollowup, CrmDraft, CrmConsent, CrmPrivacyCase,
   UserPreference, TopicReview, TopicReviewLog, StudyPlan, StudyPlanItem,
   CourseRagCorpus, KnowledgeSource, SourceVersion, AiMessageSource, InstitutionDriveFolder, CourseDriveLink, AiUsageEvent,
-  ClassSession, SessionAttendance, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
+  ClassSession, SessionAttendance, ClassGuest, ClassChatMessage, Announcement, Material, LessonComment, Assignment, AssignmentSubmission,
   MaterialPermission, MaterialComment,
   FeatureFlag, SupportTicket, SupportTicketMessage, AuditFinding, AcademicPeriod, StudentGroup, StudentGroupMember, FocusSession, LearnerGoal, PersonalNote,
   OnboardingState, LearnerProfile, LearnerDiagnostic, LearnerDiagnosticItem, LearnerSkill,

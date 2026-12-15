@@ -1,79 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ConnectionState, Room, RoomEvent, Track } from 'livekit-client';
+import { ConnectionState, Room, RoomEvent } from 'livekit-client';
+import { EVENTOS, Mosaico, mensajeDe } from '../Componentes/SalaVideo.jsx';
 import ApunteClase from '../Componentes/ApunteClase.jsx';
+import ChatClase from '../Componentes/ChatClase.jsx';
 import { anunciar } from '../Componentes/Anunciador.jsx';
 import { MensajeError } from '../Componentes/Estados.jsx';
 import { api } from '../services/api.js';
 import { fechaHora } from '../utils/fechas.js';
-
-// Eventos de la sala que cambian lo que se ve (quién está, sus cámaras, micrófonos y pantallas).
-const EVENTOS = [
-  RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected, RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed,
-  RoomEvent.TrackMuted, RoomEvent.TrackUnmuted, RoomEvent.LocalTrackPublished, RoomEvent.LocalTrackUnpublished,
-  RoomEvent.ActiveSpeakersChanged, RoomEvent.ConnectionStateChanged, RoomEvent.AudioPlaybackStatusChanged,
-];
-
-// Traduce los errores del navegador y de la conexión a mensajes claros.
-function mensajeDe(error) {
-  const nombre = error?.name || '';
-  if (nombre === 'NotAllowedError' || nombre === 'SecurityError') return 'El navegador no dio permiso para usar la cámara o el micrófono. Puedes permitirlo en la barra de direcciones y volver a intentarlo.';
-  if (nombre === 'NotFoundError' || nombre === 'OverconstrainedError') return 'No encontramos una cámara o un micrófono en este dispositivo.';
-  if (nombre === 'NotReadableError') return 'Otra aplicación está usando la cámara o el micrófono.';
-  return error?.message && /[áéíóúñ¿]/i.test(error.message) ? error.message : 'No se pudo conectar con la sala. Revisa tu conexión e inténtalo de nuevo.';
-}
-
-// Video de una fuente (cámara o pantalla) de una persona; se adjunta y se suelta con el elemento.
-function VideoPista({ pista, nombre, pantalla }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const elemento = ref.current;
-    if (!pista || !elemento) return undefined;
-    pista.attach(elemento);
-    return () => { pista.detach(elemento); };
-  }, [pista]);
-  return <video ref={ref} className={pantalla ? 'video-pantalla' : 'video-camara'} autoPlay playsInline muted aria-label={pantalla ? `Pantalla compartida por ${nombre}` : `Cámara de ${nombre}`} />;
-}
-
-// El audio de las demás personas va en elementos ocultos (el propio nunca se reproduce).
-function AudioPista({ pista }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const elemento = ref.current;
-    if (!pista || !elemento) return undefined;
-    pista.attach(elemento);
-    return () => { pista.detach(elemento); };
-  }, [pista]);
-  return <audio ref={ref} autoPlay />;
-}
-
-function Mosaico({ participante, local, hablando }) {
-  const camara = participante.getTrackPublication(Track.Source.Camera);
-  const pantalla = participante.getTrackPublication(Track.Source.ScreenShare);
-  const micro = participante.getTrackPublication(Track.Source.Microphone);
-  const nombre = participante.name || participante.identity;
-  const camaraVisible = camara?.track && !camara.isMuted;
-  const microActivo = micro?.track && !micro.isMuted;
-  return (
-    <>
-      {pantalla?.track && (
-        <figure className="mosaico pantalla">
-          <VideoPista pista={pantalla.track} nombre={nombre} pantalla />
-          <figcaption>Pantalla de {local ? 'ti' : nombre}</figcaption>
-        </figure>
-      )}
-      <figure className={`mosaico ${hablando ? 'hablando' : ''}`}>
-        {camaraVisible ? <VideoPista pista={camara.track} nombre={nombre} /> : <div className="sin-camara" aria-hidden="true">{nombre.slice(0, 1).toUpperCase()}</div>}
-        <figcaption>
-          {local ? `${nombre} (tú)` : nombre}
-          <span className="solo-lector">{microActivo ? ', micrófono encendido' : ', micrófono apagado'}{hablando ? ', hablando' : ''}</span>
-          {!microActivo && <span className="micro-apagado" aria-hidden="true"> · sin micrófono</span>}
-        </figcaption>
-        {!local && micro?.track && <AudioPista pista={micro.track} />}
-      </figure>
-    </>
-  );
-}
 
 // Fase 6 (14): sala de video de MENTOR con LiveKit. Se entra con cámara y micrófono apagados salvo que
 // la persona elija encenderlos; nada se graba. El token lo firma el servidor y solo sirve para esta clase.
@@ -85,6 +19,8 @@ export default function SalaClase() {
   const [preferencias, setPreferencias] = useState({ micro: false, camara: false });
   const [estado, setEstado] = useState('fuera');
   const [error, setError] = useState(null);
+  const [panel, setPanel] = useState('chat');
+  const [sinLeer, setSinLeer] = useState(0);
   const refrescar = useCallback(() => setVersion((valor) => valor + 1), []);
 
   const salir = useCallback(async () => {
@@ -198,8 +134,21 @@ export default function SalaClase() {
             </>
           )}
         </section>
-        <aside className="tarjeta sala-apuntes" aria-label="Mis apuntes">
-          <ApunteClase sesionId={id} filas={10} />
+        <aside className="tarjeta sala-apuntes">
+          <div className="sala-pestanas" role="tablist" aria-label="Chat y apuntes">
+            <button type="button" role="tab" id="pestana-chat" aria-controls="panel-chat" aria-selected={panel === 'chat'} onClick={() => setPanel('chat')}>
+              Chat{sinLeer > 0 && <span className="contador">{sinLeer}<span className="solo-lector"> sin leer</span></span>}
+            </button>
+            <button type="button" role="tab" id="pestana-apuntes" aria-controls="panel-apuntes" aria-selected={panel === 'apuntes'} onClick={() => setPanel('apuntes')}>Mis apuntes</button>
+          </div>
+          <div role="tabpanel" id="panel-chat" aria-labelledby="pestana-chat" hidden={panel !== 'chat'}>
+            <ChatClase sala={dentro ? sala : null} esDocente={Boolean(info?.moderator)} visible={panel === 'chat'} alAbrir={() => setPanel('chat')} alSinLeer={setSinLeer}
+              tituloClase={info?.session.title} cargar={(despues) => api.get(`/sessions/${id}/chat?after=${despues}`)}
+              enviar={(cuerpo) => api.post(`/sessions/${id}/chat`, { body: cuerpo })} atender={(cuerpo) => api.post(`/sessions/${id}/chat/attended`, cuerpo)} />
+          </div>
+          <div role="tabpanel" id="panel-apuntes" aria-labelledby="pestana-apuntes" hidden={panel !== 'apuntes'}>
+            <ApunteClase sesionId={id} filas={10} />
+          </div>
         </aside>
       </div>
     </>

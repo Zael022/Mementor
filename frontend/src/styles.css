@@ -229,6 +229,11 @@ fieldset { border: 1.5px solid var(--linea); border-radius: var(--radio); margin
 .desplegable .tarjeta { margin: 0; border-color: var(--azul); border-width: 1.5px; }
 .desplegable-boton::before { content: '+'; display: inline-block; margin-right: 8px; font-weight: 800; transition: transform 0.3s var(--suave); }
 .desplegable.abierto .desplegable-boton::before { transform: rotate(45deg); }
+/* Desplegables dentro de tarjetas de Tareas, Evaluaciones y Clases: separados del contenido y contorneados como botón secundario. */
+.tarjeta.con-desplegables > .desplegable { margin: 16px 0 0; }
+.tarjeta.con-desplegables > .desplegable + .desplegable { margin-top: 10px; }
+.tarjeta.con-desplegables > .desplegable > .boton.desplegable-boton { background: transparent; color: var(--azul-hondo); border-color: var(--linea-fuerte); }
+.tarjeta.con-desplegables > .desplegable > .boton.desplegable-boton:is(:hover, :focus-visible):not(:disabled) { background: var(--azul); color: #fff; border-color: var(--azul); box-shadow: 0 10px 20px -8px rgba(52, 81, 225, 0.7); }
 
 .opcion-editor { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .opcion { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 8px; border: 1.5px solid var(--linea); border-radius: var(--radio-control); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
@@ -276,7 +281,14 @@ tbody tr:hover { background: var(--fila-hover); }
 .volver { display: inline-block; margin-bottom: 8px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
 .volver:hover { text-decoration: underline; }
 .encabezado-curso h1 { margin-bottom: 4px; }
-.pestanas { display: flex; gap: 2px; overflow-x: auto; border-bottom: 2px solid var(--linea); margin: 16px 0 26px; scrollbar-width: thin; }
+.pestanas { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; border-bottom: 2px solid var(--linea); margin: 16px 0 26px; }
+/* Barra de desplazamiento fina, sin flechas; azul al pasar el mouse. Firefox usa las propiedades estándar. */
+.pestanas::-webkit-scrollbar { height: 6px; }
+.pestanas::-webkit-scrollbar-button { display: none; }
+.pestanas::-webkit-scrollbar-track { background: transparent; }
+.pestanas::-webkit-scrollbar-thumb { background: var(--linea-fuerte); border-radius: 999px; }
+.pestanas:hover::-webkit-scrollbar-thumb { background: var(--azul); }
+@supports not selector(::-webkit-scrollbar) { .pestanas { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; } }
 .pestanas a { flex: none; padding: 10px 16px; text-decoration: none; color: var(--tenue); font-weight: 700; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 0.2s, border-color 0.25s var(--suave); }
 .pestanas a:hover { color: var(--tinta); }
 .pestanas a.active { color: var(--azul-hondo); border-bottom-color: var(--naranja-visible); }
@@ -1553,3 +1565,56 @@ fieldset.sin-borde { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
 .aviso-tutor > :last-child { margin-bottom: 0; }
 .aviso-tutor ul { margin: 6px 0; padding-left: 20px; }
 .sugerencias-tutor { margin: 4px 0 0; }
+
+/* ===== Clases en vivo: invitados por enlace y chat de la clase ===== */
+.insignia-rol { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--cielo); color: var(--azul-hondo); font-size: 0.72rem; font-weight: 800; vertical-align: 1px; white-space: nowrap; }
+.insignia-rol.docente { background: var(--suave-exito); color: var(--texto-exito); }
+.mosaico figcaption .insignia-rol { background: rgba(255, 255, 255, 0.18); color: #fff; }
+/* El nombre largo se recorta; la insignia del rol siempre queda visible. */
+.mosaico figcaption { display: flex; align-items: center; }
+.mosaico figcaption .mosaico-nombre, .mosaico figcaption .micro-apagado { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mosaico figcaption .micro-apagado { margin-left: 4px; }
+.mosaico figcaption .insignia-rol { flex-shrink: 0; }
+.chat-pendientes { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--naranja-visible); color: #1a1230; font-size: 0.78rem; font-weight: 800; vertical-align: 2px; }
+.sala-pestanas { display: flex; gap: 4px; margin: -4px 0 12px; border-bottom: 2px solid var(--linea); }
+.sala-pestanas button { position: relative; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 8px 14px; font: inherit; font-weight: 700; color: var(--tenue); cursor: pointer; }
+.sala-pestanas button:hover { color: var(--tinta); }
+.sala-pestanas button[aria-selected="true"] { color: var(--azul-hondo); border-bottom-color: var(--naranja-visible); }
+.sala-pestanas button:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; border-radius: 6px; }
+.sala-pestanas .contador { margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--naranja-visible); color: #1a1230; font-size: 0.75rem; }
+.chat-clase { display: grid; gap: 10px; }
+.chat-lista { list-style: none; margin: 0; padding: 0 2px 0 0; display: grid; gap: 10px; max-height: min(52vh, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.chat-revision .chat-lista { max-height: 360px; }
+.chat-mensaje { padding: 8px 12px; border-radius: 14px; background: var(--fondo); border: 1px solid var(--linea); }
+.chat-mensaje.propio { background: var(--cielo); border-color: transparent; }
+.chat-mensaje.sin-atender { border-color: var(--naranja-visible); box-shadow: inset 3px 0 0 var(--naranja-visible); }
+.chat-mensaje p { margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat-mensaje .boton { margin-top: 6px; }
+.chat-autor { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; font-weight: 800; }
+.chat-autor time { font-weight: 600; color: var(--tenue); white-space: nowrap; }
+.chat-resumen { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 0; font-weight: 700; color: var(--tinta); }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; min-width: 0; font: inherit; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--campo-borde); background: var(--fondo); color: var(--tinta); }
+.chat-form input:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
+/* Aviso del docente: arriba a la derecha para no tapar los controles de la sala ni el aviso de guardado. */
+.aviso-chat { position: fixed; right: 20px; top: 84px; z-index: 950; width: min(320px, calc(100vw - 40px)); display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--naranja-visible); box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.6); color: var(--tinta); }
+.aviso-chat strong { font-size: 0.9rem; }
+.aviso-chat p, .aviso-chat .boton-texto { grid-column: 2; margin: 0; font-size: 0.88rem; justify-self: start; }
+.aviso-chat p { color: var(--tenue); overflow-wrap: anywhere; }
+.aviso-chat .punto { grid-row: span 2; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--naranja-visible); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-movimiento="reducido"]) .aviso-chat { animation: aviso-chat-entra 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+}
+@keyframes aviso-chat-entra { from { opacity: 0; transform: translateY(-10px) scale(0.97); } to { opacity: 1; transform: none; } }
+.enlace-invitados-panel { margin: 14px 0 0; }
+.enlace-invitados-panel > p:first-child { margin-top: 0; }
+.enlace-invitados { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.enlace-invitados input { flex: 1 1 320px; min-width: 0; font: inherit; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--campo-borde); background: var(--fondo); color: var(--tinta); }
+.chat-revision { margin: 16px 0 0; }
+/* Página pública de la persona invitada. */
+.pagina-invitado { max-width: 1180px; margin: 0 auto; padding: 32px 20px 48px; }
+.entrada-invitado { max-width: 520px; margin: 4vh auto 0; }
+.entrada-invitado h1 { margin: 6px 0; }
+.entrada-invitado input { width: 100%; }
+.entrada-orbi { display: flex; justify-content: center; margin: -6px 0 2px; }
+@media (max-width: 560px) { .chat-form .boton { padding-inline: 14px; } .aviso-chat { top: auto; bottom: 150px; } }
