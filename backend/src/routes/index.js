@@ -29,6 +29,7 @@ import searchRoutes from './searchRoutes.js';
 import operationsRoutes from './operationsRoutes.js';
 import personalSpaceRoutes from './personalSpaceRoutes.js';
 import meetingRoutes from './meetingRoutes.js';
+import liveClassRoutes from './liveClassRoutes.js';
 import learnerRoutes from './learnerRoutes.js';
 import teachingRoutes from './teachingRoutes.js';
 
@@ -42,6 +43,7 @@ router.use(searchRoutes);
 router.use(operationsRoutes);
 router.use(personalSpaceRoutes);
 router.use(meetingRoutes);
+router.use(liveClassRoutes);
 router.use(learnerRoutes);
 router.use(teachingRoutes);
 router.use(learningRoutes);

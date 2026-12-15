@@ -18,7 +18,7 @@ export function corsOptions(allowedOrigins) {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Accept', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'Accept', 'X-CSRF-Token', 'X-Invitado'],
     exposedHeaders: ['X-Content-SHA256', 'Content-Disposition'],
     maxAge: 600,
   };
