@@ -20,7 +20,9 @@ function supabaseFake() {
   const reply = (status, data) => ({ status, buffer: Buffer.isBuffer(data) ? data : Buffer.from(JSON.stringify(data ?? {})) });
   state.transport = async ({ method, url, headers, body }) => {
     state.calls.push({ method, url, headers });
-    if (headers.apikey !== CLAVE) return reply(401, { statusCode: '401', error: 'Unauthorized' });
+    // Como la API real: sin «Authorization» responde 400; con una clave nueva, debe coincidir con «apikey».
+    if (!headers.Authorization) return reply(400, { statusCode: 400, code: 'FST_ERR_VALIDATION', error: "headers must have required property 'authorization'" });
+    if (headers.apikey !== CLAVE || headers.Authorization !== `Bearer ${CLAVE}`) return reply(401, { statusCode: '401', error: 'Unauthorized' });
     const { pathname } = new URL(url);
     const ruta = decodeURIComponent(pathname.replace(/^\/storage\/v1\//, ''));
     let match = ruta.match(/^object\/list\/([^/]+)$/);
@@ -101,8 +103,8 @@ test('el original queda en Supabase Storage, sobrevive a la pérdida del disco y
   assert.equal(fake.objects.size, 1);
   const [nombre] = fake.objects.keys();
   assert.match(nombre, /^originales\/materials\/[0-9a-f]{32}\.png$/);
-  // La clave nueva va solo en «apikey» y nunca en la URL.
-  assert.ok(fake.calls.every((call) => !call.headers.Authorization && !call.url.includes(CLAVE)));
+  // La clave viaja en los encabezados («apikey» y «Authorization» iguales) y nunca en la URL.
+  assert.ok(fake.calls.every((call) => call.headers.Authorization === `Bearer ${CLAVE}` && !call.url.includes(CLAVE)));
 
   rmSync(uploadDir(), { recursive: true, force: true });
   const row = await Material.findByPk(response.body.data.id);
